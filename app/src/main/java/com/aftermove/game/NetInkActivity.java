@@ -39,6 +39,10 @@ public class NetInkActivity extends Activity implements InkUi.Listener, InkLink.
         LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER);
         icon(R.drawable.ic_home, R.string.menu, row).setOnClickListener(v -> finish());
         icon(R.drawable.ic_help, R.string.how_to_play, row).setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.showView(this, new InkUi.Legend(this), R.string.close, null); });
+        final ImageButton wallBtn = icon(R.drawable.ic_wall, R.string.build_wall, row);
+        wallBtn.setOnClickListener(v -> { if (!Overlay.isShowing(this)) board.toggleBuild(); });
+        board.setBuildListener(() -> wallBtn.setAlpha(board.isBuild() ? 1f : .6f));
+        wallBtn.setAlpha(.6f);
         icon(R.drawable.ic_check, R.string.draw_wall, row).setOnClickListener(v -> {
             int idx = board.preview();
             if (link != null && !animating && idx >= 0 && InkGame.legal(link.state(), idx) && !Overlay.isShowing(this)) link.place(idx);

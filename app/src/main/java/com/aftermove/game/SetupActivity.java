@@ -37,7 +37,8 @@ public class SetupActivity extends BaseActivity {
         pointsView.setOnClickListener(v -> showPointsInfo());
         root.addView(pointsView);
 
-        int[] init = {0, 2, -1, -1};
+        int lv = Feedback.level(this), np = Feedback.players(this);
+        int[] init = {0, lv, np > 2 ? lv : -1, np > 3 ? lv : -1};
         for (int i = 0; i < 4; i++) {
             final SeatView sv = new SeatView(this, i);
             sv.type = init[i];

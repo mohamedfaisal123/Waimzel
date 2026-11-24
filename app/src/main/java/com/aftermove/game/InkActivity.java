@@ -17,13 +17,13 @@ public class InkActivity extends Activity implements InkUi.Listener {
     static final String EXTRA_SEATS = GameActivity.EXTRA_SEATS;
     private InkUi.Board board;
     private InkUi.Hud hud;
-    private ImageButton lenBtn, okBtn, skipBtn;
+    private ImageButton okBtn;
     private InkGame.State state;
     private final int[] seats = {0, 1, -1, -1};
     private final int[] types = new int[4];
     private final Random rng = new Random();
     private final Handler main = new Handler(Looper.getMainLooper());
-    private int gameId, len = 1;
+    private int gameId;
     private boolean busy;
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
@@ -59,22 +59,13 @@ public class InkActivity extends Activity implements InkUi.Listener {
         ImageButton home = icon(R.drawable.ic_home, R.string.menu, row);
         ImageButton help = icon(R.drawable.ic_help, R.string.how_to_play, row);
         ImageButton restart = icon(R.drawable.ic_restart, R.string.restart, row);
-        lenBtn = icon(R.drawable.ic_len1, R.string.wall_length, row);
         okBtn = icon(R.drawable.ic_check, R.string.draw_wall, row);
-        skipBtn = icon(R.drawable.ic_pass, R.string.pass_turn, row);
         root.addView(row, new LinearLayout.LayoutParams(-1, -2));
         setContentView(root);
         home.setOnClickListener(v -> finish());
         help.setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.showView(this, new InkUi.Legend(this), R.string.close, null); });
         restart.setOnClickListener(v -> newGame());
-        lenBtn.setOnClickListener(v -> {
-            if (busy || Overlay.isShowing(this)) return;
-            len = len % 3 + 1;
-            lenBtn.setImageResource(len == 1 ? R.drawable.ic_len1 : len == 2 ? R.drawable.ic_len2 : R.drawable.ic_len3);
-            board.setLen(len);
-        });
         okBtn.setOnClickListener(v -> confirm());
-        skipBtn.setOnClickListener(v -> { if (!busy && !Overlay.isShowing(this)) submit(-1); });
         int[] ex = getIntent().getIntArrayExtra(EXTRA_SEATS);
         if (ex != null && ex.length == 4) System.arraycopy(ex, 0, seats, 0, 4);
         newGame();
@@ -105,7 +96,8 @@ public class InkActivity extends Activity implements InkUi.Listener {
     private void next() {
         final int id = gameId, p = state.placer();
         hud.set(state, types);
-        if (types[p] == 0) { busy = false; board.setSelecting(true); }
+        if (InkGame.legalActions(state).isEmpty()) { busy = true; board.setSelecting(false); main.postDelayed(() -> { if (id == gameId) submit(-1); }, 600); }
+        else if (types[p] == 0) { busy = false; board.setSelecting(true); }
         else {
             busy = true; board.setSelecting(false);
             final InkGame.State snap = state.copy();
@@ -122,7 +114,7 @@ public class InkActivity extends Activity implements InkUi.Listener {
         busy = true; board.setSelecting(false);
         List<InkGame.Step> steps = InkGame.place(state, idx);
         board.setState(state); hud.set(state, types);
-        if (steps != null) {
+        if (!steps.isEmpty()) {
             board.play(steps, () -> { if (id == gameId) { board.setState(state); after(); } });
         } else after();
     }
@@ -149,7 +141,7 @@ public class InkActivity extends Activity implements InkUi.Listener {
             }
         }
         StringBuilder sc = new StringBuilder();
-        for (int i = 0; i < state.players; i++) sc.append(i == 0 ? "" : "  -  ").append(state.score[i]);
+        for (int i = 0; i < state.players; i++) sc.append(i == 0 ? "" : "  -  ").append(state.walls[i]);
         Overlay.show(this, title, (body.isEmpty() ? "" : body + "\n") + sc, R.string.play_again, this::newGame, R.string.menu, this::finish);
     }
 

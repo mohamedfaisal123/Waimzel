@@ -61,4 +61,11 @@
     <string name="boost_buy">اشتري</string>
     <string name="boost_max">الحد الأقصى</string>
     <string name="points_balance">النقط: %1$d</string>
+    <string name="set_play">اللعب</string>
+    <string name="set_sound">الصوت</string>
+    <string name="set_haptics">الاهتزاز</string>
+    <string name="set_level">مستوى الكمبيوتر (ألعاب جديدة)</string>
+    <string name="set_players">عدد اللاعبين (ألعاب جديدة)</string>
+    <string name="on">شغال</string>
+    <string name="off">مقفول</string>
 </resources>

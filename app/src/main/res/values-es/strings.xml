@@ -61,4 +61,11 @@
     <string name="boost_buy">Comprar</string>
     <string name="boost_max">Máximo</string>
     <string name="points_balance">Puntos: %1$d</string>
+    <string name="set_play">Juego</string>
+    <string name="set_sound">Sonido</string>
+    <string name="set_haptics">Vibración</string>
+    <string name="set_level">Nivel del ordenador (partidas nuevas)</string>
+    <string name="set_players">Jugadores (partidas nuevas)</string>
+    <string name="on">Sí</string>
+    <string name="off">No</string>
 </resources>

@@ -21,3 +21,5 @@ Status: playable prototype v0.1. Rules engine and screens are tested on a JVM (s
 
 ## Build and run
 See RUN_AR.md (step by step, Arabic).
+
+Note: this GitHub copy has no `gradle-wrapper.jar`, `gradlew` or `gradlew.bat` (binary and executable files could not be uploaded through the web editor). Opening it in Android Studio without the wrapper has not been tested. Run `gradle wrapper --gradle-version 8.7` once with Gradle 8.7 installed, or use the complete source zip that was sent separately.

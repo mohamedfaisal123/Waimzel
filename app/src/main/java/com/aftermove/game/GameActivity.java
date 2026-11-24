@@ -175,6 +175,7 @@ public class GameActivity extends BaseActivity implements BoardView.Listener {
     }
 
     private void applyMove(Game.Move move) {
+        Feedback.move(this, board);
         final int id = gameId;
         busy = true;
         final int p = state.turn;

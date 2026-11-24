@@ -3,7 +3,7 @@
     <string name="app_name">AFTERMOVE</string>
     <string name="hub_name">مجموعة الألعاب</string>
     <string name="game_aftermove">AFTERMOVE</string>
-    <string name="game_inkwar">INK WAR</string>
+    <string name="game_inkwar">حرب الحيط</string>
     <string name="how_to_play">إزاي ألعب؟</string>
     <string name="pass_turn">تخطّي الدور</string>
     <string name="menu">القايمة</string>
@@ -15,6 +15,7 @@
     <string name="play_again">العب تاني</string>
     <string name="continue_match">كمّل المباراة اللي فاتت</string>
     <string name="wall_length">طول الجدار</string>
+    <string name="build_wall">ابني حيطة</string>
     <string name="draw_wall">ارسم الجدار</string>
     <string name="close">تمام</string>
     <string name="points_won">+%1$d نقطة</string>

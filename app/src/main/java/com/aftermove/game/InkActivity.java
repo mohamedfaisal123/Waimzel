@@ -118,6 +118,7 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
     private void submit(int idx) {
         final int id = gameId;
         busy = true; board.setSelecting(false);
+        Feedback.move(this, board);
         List<InkGame.Step> steps = InkGame.place(state, idx);
         board.setState(state); hud.set(state, types);
         if (!steps.isEmpty()) {

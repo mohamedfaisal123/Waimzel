@@ -15,6 +15,10 @@ final class Look {
         {0xFFFF7AC8, 0xFF7AE0FF, 0xFFFFD77A, 0xFFA9FF7A, 0xFF241A33, 0xFF1C1428},   // candy
         {0xFFF2F2F2, 0xFFB0B8C4, 0xFF8892A0, 0xFFD6DAE0, 0xFF1C1F26, 0xFF15181E},   // mono
         {0xFFFF5252, 0xFF52C8FF, 0xFFFFFFFF, 0xFFFFC84A, 0xFF1A1A1A, 0xFF121212},   // arcade
+        {0xFF4CC9F0, 0xFFF72585, 0xFFB5E48C, 0xFFFFD166, 0xFF10253A, 0xFF0A1A2C},   // ocean
+        {0xFFFF6B6B, 0xFFFFD93D, 0xFF6BCB77, 0xFF4D96FF, 0xFF2A1414, 0xFF1F0E0E},   // lava
+        {0xFFE0AAFF, 0xFF9D4EDD, 0xFFC7F9CC, 0xFFFFB5A7, 0xFF1E1233, 0xFF150C26},   // violet
+        {0xFFFFE066, 0xFF5EEAD4, 0xFFFB7185, 0xFFA78BFA, 0xFF2B2A14, 0xFF201F0E},   // sand
     };
     static final int[] COLORS = {0xFF3CE1FF, 0xFFFF465C, 0xFF5CFF8A, 0xFFE080FF};
     static final int GOLD = 0xFFFFC84A, BG = 0xFF070B16, WALL = 0xFF3A4660;
@@ -25,16 +29,9 @@ final class Look {
         TILE = s[4]; TILE2 = s[5];
     }
 
-    /** Runner marker: 0 circle, 1 square, 2 triangle, 3 diamond. */
+    /** Runner marker: always a ball. Players are told apart by colour only (user request). */
     static void marker(Canvas c, int shape, float x, float y, float r, Paint p) {
-        Path path = new Path();
-        switch (shape) {
-            case 0: c.drawCircle(x, y, r, p); return;
-            case 1: c.drawRoundRect(x - r * .85f, y - r * .85f, x + r * .85f, y + r * .85f, r * .25f, r * .25f, p); return;
-            case 2: path.moveTo(x, y - r); path.lineTo(x + r * .95f, y + r * .8f); path.lineTo(x - r * .95f, y + r * .8f); path.close(); break;
-            default: path.moveTo(x, y - r); path.lineTo(x + r, y); path.lineTo(x, y + r); path.lineTo(x - r, y); path.close(); break;
-        }
-        c.drawPath(path, p);
+        c.drawCircle(x, y, r, p);
     }
 
     /** Arrow pointing in direction d (0 up, 1 down, 2 left, 3 right) centred at x,y. */

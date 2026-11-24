@@ -54,32 +54,35 @@ final class InkUi {
             setMeasuredDimension(MeasureSpec.getSize(w), MeasureSpec.getSize(hh));
         }
 
+        private int bn() { return state == null ? InkGame.N : state.n; }
+        private int ownerColor(int o) { return o == InkGame.NEUTRAL ? 0xFF8EA2BC : Look.COLORS[o - 1]; }
+
         private void layoutBoard() {
-            ts = Math.min(getWidth(), getHeight()) / (float) InkGame.N;
-            ox = (getWidth() - ts * InkGame.N) / 2f; oy = (getHeight() - ts * InkGame.N) / 2f;
+            ts = Math.min(getWidth(), getHeight()) / (float) bn();
+            ox = (getWidth() - ts * bn()) / 2f; oy = (getHeight() - ts * bn()) / 2f;
         }
 
         /** Action for a touch point: near a grid line = wall, otherwise the tapped tile = move. -1 when nothing fits. */
         int actionForTouch(float x, float y) {
             layoutBoard();
             float gx = (x - ox) / ts, gy = (y - oy) / ts;
-            if (gx < 0 || gy < 0 || gx > InkGame.N || gy > InkGame.N) return -1;
+            if (gx < 0 || gy < 0 || gx > bn() || gy > bn()) return -1;
             float fx = gx - Math.round(gx), fy = gy - Math.round(gy);
             float near = Math.min(Math.abs(fx), Math.abs(fy));
             if (near < .2f) {
                 int type, c, r;
                 if (Math.abs(fy) <= Math.abs(fx)) { type = 0; r = Math.round(gy); c = (int) Math.floor(gx); }
                 else { type = 1; c = Math.round(gx); r = (int) Math.floor(gy); }
-                if (type == 0) { if (r < 1 || r > InkGame.N - 1) return -1; c = Math.max(0, Math.min(c, InkGame.N - len)); }
-                else { if (c < 1 || c > InkGame.N - 1) return -1; r = Math.max(0, Math.min(r, InkGame.N - len)); }
-                for (int i = 0; i < InkGame.RUNS.size(); i++) {
-                    InkGame.Run w = InkGame.RUNS.get(i);
+                if (type == 0) { if (r < 1 || r > bn() - 1) return -1; c = Math.max(0, Math.min(c, bn() - len)); }
+                else { if (c < 1 || c > bn() - 1) return -1; r = Math.max(0, Math.min(r, bn() - len)); }
+                for (int i = 0; i < InkGame.runs(bn()).size(); i++) {
+                    InkGame.Run w = InkGame.runs(bn()).get(i);
                     if (w.type == type && w.c == c && w.r == r && w.len == len) return i;
                 }
                 return -1;
             }
             int c = (int) Math.floor(gx), r = (int) Math.floor(gy);
-            return InkGame.MOVE_BASE + c * InkGame.N + r;
+            return InkGame.MOVE_BASE + c * bn() + r;
         }
 
         @Override public boolean onTouchEvent(MotionEvent e) {
@@ -95,13 +98,13 @@ final class InkUi {
         @Override protected void onDraw(Canvas cv) {
             if (state == null) return;
             layoutBoard();
-            for (int c = 0; c < InkGame.N; c++) for (int r = 0; r < InkGame.N; r++) {
+            for (int c = 0; c < bn(); c++) for (int r = 0; r < bn(); r++) {
                 fill.setColor(((c + r) & 1) == 0 ? Look.TILE : Look.TILE2);
                 float l = ox + c * ts, t = oy + r * ts;
                 cv.drawRoundRect(l + 1.5f, t + 1.5f, l + ts - 1.5f, t + ts - 1.5f, ts * .12f, ts * .12f, fill);
             }
             {
-                float cx = ox + (InkGame.CENTER[0] + .5f) * ts, cy = oy + (InkGame.CENTER[1] + .5f) * ts;
+                float cx = ox + (InkGame.centre(bn()) + .5f) * ts, cy = oy + (InkGame.centre(bn()) + .5f) * ts;
                 fill.setColor(0x33FFC84A); cv.drawCircle(cx, cy, ts * .46f, fill);
                 line.setStyle(Paint.Style.STROKE); line.setColor(Look.GOLD); line.setStrokeWidth(ts * .07f); line.setPathEffect(null);
                 cv.drawCircle(cx, cy, ts * .36f, line); cv.drawCircle(cx, cy, ts * .18f, line);
@@ -109,17 +112,17 @@ final class InkUi {
             if (selecting && state.winner < 0) {   // legal steps for whoever moves now
                 for (int m : InkGame.moves(state, state.placer())) {
                     fill.setColor((Look.COLORS[state.placer()] & 0x00FFFFFF) | 0x44000000);
-                    cv.drawCircle(ox + (m / InkGame.N + .5f) * ts, oy + (m % InkGame.N + .5f) * ts, ts * .3f, fill);
+                    cv.drawCircle(ox + (m / bn() + .5f) * ts, oy + (m % bn() + .5f) * ts, ts * .3f, fill);
                 }
             }
             line.setStyle(Paint.Style.STROKE); line.setStrokeCap(Paint.Cap.ROUND); line.setPathEffect(null);
             line.setStrokeWidth(ts * .12f);
-            for (int c = 0; c < InkGame.N; c++) for (int r = 1; r < InkGame.N; r++) if (state.h[c][r] != 0) {
-                line.setColor(Look.COLORS[state.h[c][r] - 1]);
+            for (int c = 0; c < bn(); c++) for (int r = 1; r < bn(); r++) if (state.h[c][r] != 0) {
+                line.setColor(ownerColor(state.h[c][r]));
                 cv.drawLine(ox + c * ts + ts * .06f, oy + r * ts, ox + (c + 1) * ts - ts * .06f, oy + r * ts, line);
             }
-            for (int c = 1; c < InkGame.N; c++) for (int r = 0; r < InkGame.N; r++) if (state.v[c][r] != 0) {
-                line.setColor(Look.COLORS[state.v[c][r] - 1]);
+            for (int c = 1; c < bn(); c++) for (int r = 0; r < bn(); r++) if (state.v[c][r] != 0) {
+                line.setColor(ownerColor(state.v[c][r]));
                 cv.drawLine(ox + c * ts, oy + r * ts + ts * .06f, ox + c * ts, oy + (r + 1) * ts - ts * .06f, line);
             }
             if (preview >= InkGame.MOVE_BASE) {
@@ -127,9 +130,9 @@ final class InkUi {
                 boolean ok = InkGame.legal(state, preview);
                 line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(ts * .07f);
                 line.setColor(ok ? Look.COLORS[state.placer()] : 0xFFFF465C);
-                cv.drawCircle(ox + (m / InkGame.N + .5f) * ts, oy + (m % InkGame.N + .5f) * ts, ts * .4f, line);
+                cv.drawCircle(ox + (m / bn() + .5f) * ts, oy + (m % bn() + .5f) * ts, ts * .4f, line);
             } else if (preview >= 0) {
-                InkGame.Run w = InkGame.RUNS.get(preview);
+                InkGame.Run w = InkGame.runs(bn()).get(preview);
                 boolean ok = InkGame.legal(state, preview);
                 line.setStrokeWidth(ts * .12f);
                 line.setColor(ok ? Look.COLORS[state.placer()] : 0xFFFF465C);

@@ -24,4 +24,5 @@ See RUN_AR.md. This GitHub copy has no `gradle-wrapper.jar`, `gradlew` or `gradl
 Bluetooth screen, "room mode" (mic icon): the host accepts up to 2 more phones into a lobby with names, text chat, a mic button (target: all or one player), and a sound button.
 The host picks the game (INK or AFTER), computer players (count and level, fills seats up to 4) and presses the check mark to start. Guests open the game automatically.
 The host is the referee: guests send moves, the host checks them and broadcasts, every phone compares a state hash (a mismatch is flagged, not repaired yet).
-Not done: real microphone audio, a phone leaving mid-game, online rooms. No points are awarded in room games. Wall budget, wall length and the 120-turn rule are provisional defaults.
+A phone that leaves mid-game is played on by the host as a level-2 computer. A phone whose state hash mismatches asks the host to replay the move log and repairs itself (tested with fake links only; a host that leaves is not handled).
+Not done: real microphone audio, online rooms. No points are awarded in room games. Wall budget, wall length and the 120-turn rule are provisional defaults.

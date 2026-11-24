@@ -9,7 +9,7 @@ import java.util.Random;
  * Mismatch sets {@link #desync} (no resync yet). A phone leaving mid-game is not handled.
  */
 public final class MatchRoomSession {
-    public interface Listener { void onState(Game.State s); void onRejected(String why); }
+    public interface Listener { void onState(Game.State s); void onRejected(String why); default void onHostLeft() { } }
 
     private final Listener ev; private final boolean host; private final RoomHub hub; private final RoomClient client;
     public final int humans, players, mySeat; private final int[] cpuLevels; private final Random rng;
@@ -46,7 +46,7 @@ public final class MatchRoomSession {
         MatchRoomSession s = new MatchRoomSession(null, client, humans, players, client.seat, new int[0], 0, ev);
         s.template = template; s.firstSeat = first;
         s.state = Game.newGame(template, players, first); Game.startTurn(s.state);
-        client.setActionListener(s::onBroadcast);
+        client.setActionListener(s::onBroadcast); client.setClosedListener(() -> { if (s.state.winner < 0) ev.onHostLeft(); });
         ev.onState(s.state);
         return s;
     }

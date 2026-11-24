@@ -61,4 +61,11 @@
     <string name="boost_buy">购买</string>
     <string name="boost_max">已满级</string>
     <string name="points_balance">积分：%1$d</string>
+    <string name="set_play">游戏</string>
+    <string name="set_sound">声音</string>
+    <string name="set_haptics">振动</string>
+    <string name="set_level">电脑难度（新游戏）</string>
+    <string name="set_players">玩家数（新游戏）</string>
+    <string name="on">开</string>
+    <string name="off">关</string>
 </resources>

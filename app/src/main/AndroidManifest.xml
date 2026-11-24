@@ -19,6 +19,9 @@
         <activity android:name=".BluetoothActivity" android:exported="false" android:screenOrientation="portrait"/>
         <activity android:name=".NetGameActivity" android:exported="false" android:screenOrientation="portrait"/>
         <activity android:name=".NetInkActivity" android:exported="false" android:screenOrientation="portrait"/>
+        <activity android:name=".RoomActivity" android:exported="false" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".RoomInkActivity" android:exported="false" android:screenOrientation="portrait"/>
+        <activity android:name=".RoomMatchActivity" android:exported="false" android:screenOrientation="portrait"/>
         <activity android:name=".InkActivity" android:exported="false" android:screenOrientation="portrait"/>
         <activity android:name=".GameActivity" android:exported="false"
             android:screenOrientation="portrait"/>

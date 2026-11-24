@@ -20,6 +20,26 @@ public final class Points {
     public static final int DAILY_COMPUTER_CAP = 30;
     public static final int FREE_TEMPLATES = 3;        // first three templates are free
     public static final int TEMPLATE_COST = 40;
+    // rewarded ad (test ads only until a real ad account is connected) and wall boost
+    public static final boolean BOOST_ENABLED = false;
+    public static final int AD_REWARD = 10, AD_DAILY_MAX = 5, BOOST_MAX = 2;
+    public static final int[] BOOST_COST = {80, 160};
+    public static int adsLeft(Context c) { long d = today(); return Math.max(0, AD_DAILY_MAX - (sp(c).getLong("adday", -1) == d ? sp(c).getInt("ads", 0) : 0)); }
+    /** Credits one rewarded ad. Returns the points added, 0 when the daily limit is reached. */
+    public static int grantAd(Context c) {
+        if (adsLeft(c) <= 0) return 0;
+        long d = today(); int used = sp(c).getLong("adday", -1) == d ? sp(c).getInt("ads", 0) : 0;
+        sp(c).edit().putInt("balance", balance(c) + AD_REWARD).putLong("adday", d).putInt("ads", used + 1).apply();
+        return AD_REWARD;
+    }
+    public static int wallBoost(Context c) { return Math.min(BOOST_MAX, sp(c).getInt("wallboost", 0)); }
+    public static boolean buyWallBoost(Context c) {
+        int lvl = wallBoost(c);
+        if (lvl >= BOOST_MAX || balance(c) < BOOST_COST[lvl]) return false;
+        sp(c).edit().putInt("balance", balance(c) - BOOST_COST[lvl]).putInt("wallboost", lvl + 1).apply();
+        return true;
+    }
+
     private static final String PREFS = "aftermove_points";
 
     private static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }

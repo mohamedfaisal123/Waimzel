@@ -14,8 +14,8 @@ import java.util.Random;
 /** INK WAR between two phones over Bluetooth. Host is seat 1. Unverified on real devices. */
 public class NetInkActivity extends Activity implements InkUi.Listener, InkLink.Events {
     private InkUi.Board board; private InkUi.Hud hud; private InkLink link;
-    private boolean host, finished, animating; private int len = 1;
-    private ImageButton lenBtn;
+    private boolean host, finished, animating;
+
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
     private ImageButton icon(int res, int desc, LinearLayout row) {
@@ -39,13 +39,10 @@ public class NetInkActivity extends Activity implements InkUi.Listener, InkLink.
         LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER);
         icon(R.drawable.ic_home, R.string.menu, row).setOnClickListener(v -> finish());
         icon(R.drawable.ic_help, R.string.how_to_play, row).setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.showView(this, new InkUi.Legend(this), R.string.close, null); });
-        lenBtn = icon(R.drawable.ic_len1, R.string.wall_length, row);
-        lenBtn.setOnClickListener(v -> { len = len % 3 + 1; lenBtn.setImageResource(len == 1 ? R.drawable.ic_len1 : len == 2 ? R.drawable.ic_len2 : R.drawable.ic_len3); board.setLen(len); });
         icon(R.drawable.ic_check, R.string.draw_wall, row).setOnClickListener(v -> {
             int idx = board.preview();
             if (link != null && !animating && idx >= 0 && InkGame.legal(link.state(), idx) && !Overlay.isShowing(this)) link.place(idx);
         });
-        icon(R.drawable.ic_pass, R.string.pass_turn, row).setOnClickListener(v -> { if (link != null && !animating && !Overlay.isShowing(this)) link.place(-1); });
         root.addView(row, new LinearLayout.LayoutParams(-1, -2));
         setContentView(root);
         Transport t = NetGameActivity.pendingTransport; host = NetGameActivity.pendingHost; NetGameActivity.pendingTransport = null;
@@ -69,6 +66,7 @@ public class NetInkActivity extends Activity implements InkUi.Listener, InkLink.
         hud.set(s, new int[4]);
         if (s.winner >= 0) { finish(s); return; }
         board.setSelecting(s.placer() == (host ? 0 : 1));
+        if (s.winner < 0 && s.placer() == (host ? 0 : 1) && InkGame.legalActions(s).isEmpty() && link != null) link.place(-1);
     }
 
     private void finish(InkGame.State s) {

@@ -85,6 +85,7 @@ public final class InkGame {
         public final List<int[]> targets = new ArrayList<>();  // always the centre
         public int round, first, placed, winner = -1;          // placed = turns taken so far
         public int lastWall = -1;
+        public int maxWalls = WALLS;                           // walls each player starts with (more with the wall boost)
 
         public State copy() {
             State s = new State(template);
@@ -93,7 +94,7 @@ public final class InkGame {
             for (int i = 0; i <= n; i++) s.v[i] = v[i].clone();
             for (int i = 0; i < players; i++) { s.pos[i] = pos[i].clone(); s.score[i] = score[i]; s.walls[i] = walls[i]; }
             for (int[] t : targets) s.targets.add(t.clone());
-            s.round = round; s.first = first; s.placed = placed; s.winner = winner; s.lastWall = lastWall;
+            s.round = round; s.first = first; s.placed = placed; s.winner = winner; s.lastWall = lastWall; s.maxWalls = maxWalls;
             return s;
         }
         /** Seat whose turn it is. */
@@ -102,11 +103,14 @@ public final class InkGame {
 
     public static State newGame(int players) { return newGame(players, 0); }
 
-    public static State newGame(int players, int template) {
+    public static State newGame(int players, int template) { return newGame(players, template, 0); }
+
+    /** extraWalls: starting walls added on top of the default budget (points boost, local games only). */
+    public static State newGame(int players, int template, int extraWalls) {
         State s = new State(template);
-        s.players = players;
+        s.players = players; s.maxWalls = WALLS + extraWalls;
         int[][] st = starts(s.n, players);
-        for (int i = 0; i < players; i++) { s.pos[i] = st[i].clone(); s.walls[i] = WALLS; }
+        for (int i = 0; i < players; i++) { s.pos[i] = st[i].clone(); s.walls[i] = s.maxWalls; }
         s.targets.add(new int[]{centre(s.n), centre(s.n)});
         for (int[] w : TPL_WALLS[template]) {
             int[] e = w.clone();

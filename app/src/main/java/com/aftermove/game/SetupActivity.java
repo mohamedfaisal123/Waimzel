@@ -12,7 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** Pick 2 to 4 seats (person on this phone or computer level) and a board, then start. */
-public class SetupActivity extends Activity {
+public class SetupActivity extends BaseActivity {
     private final SeatView[] seats = new SeatView[4];
     private final TemplateThumb[] thumbs = new TemplateThumb[Game.TEMPLATES.length + 1];
     private int template = -1;

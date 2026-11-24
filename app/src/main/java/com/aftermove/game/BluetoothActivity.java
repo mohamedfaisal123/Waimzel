@@ -12,6 +12,7 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.aftermove.game.net.BluetoothTransport;
@@ -24,7 +25,8 @@ import java.util.Set;
 public class BluetoothActivity extends Activity {
     private LinearLayout list;
     private TextView status;
-    private boolean wantHost;
+    private boolean wantHost, roomMode;
+    private android.widget.EditText nameBox;
     private volatile boolean busy;
     private static final int REQ = 7;
 
@@ -42,10 +44,17 @@ public class BluetoothActivity extends Activity {
         TextView hint = new TextView(this);
         hint.setText(R.string.bt_hint); hint.setTextColor(0xFF8EA2BC); hint.setTextSize(14); hint.setPadding(0, dp(10), 0, dp(10));
         root.addView(hint);
+        nameBox = new android.widget.EditText(this); nameBox.setText(Points.playerName(this)); nameBox.setTextColor(0xFFF0F4FF); nameBox.setSingleLine(true);
+        nameBox.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(16)});
+        root.addView(nameBox, new LinearLayout.LayoutParams(-1, dp(52)));
         LinearLayout row = new LinearLayout(this);
         row.addView(button(R.string.bt_host, v -> start(true)), new LinearLayout.LayoutParams(0, dp(64), 1f));
         row.addView(button(R.string.bt_join, v -> start(false)), new LinearLayout.LayoutParams(0, dp(64), 1f));
         root.addView(row);
+        final ImageButton roomBtn = new ImageButton(this); roomBtn.setImageResource(R.drawable.ic_mic); roomBtn.setContentDescription(getString(R.string.room_title));
+        roomBtn.setBackgroundResource(R.drawable.btn_neon); roomBtn.setAlpha(.45f);
+        roomBtn.setOnClickListener(v -> { roomMode = !roomMode; roomBtn.setAlpha(roomMode ? 1f : .45f); });
+        root.addView(roomBtn, new LinearLayout.LayoutParams(-1, dp(48)));
         root.addView(button(R.string.bt_settings, v -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))), new LinearLayout.LayoutParams(-1, dp(48)));
         status = new TextView(this);
         status.setTextColor(Look.GOLD); status.setTextSize(16); status.setPadding(0, dp(12), 0, dp(8));
@@ -68,6 +77,7 @@ public class BluetoothActivity extends Activity {
 
     private void start(boolean host) {
         if (busy) return;
+        Points.setPlayerName(this, nameBox.getText().toString().trim().isEmpty() ? "Player" : nameBox.getText().toString().trim());
         wantHost = host;
         BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
         if (a == null || !a.isEnabled()) { status.setText(R.string.bt_none); return; }
@@ -109,11 +119,35 @@ public class BluetoothActivity extends Activity {
     }
 
     private void open(BluetoothTransport t, boolean host) {
+        if (roomMode) {
+            runOnUiThread(() -> {
+                busy = false;
+                RoomActivity.pendingHost = host; RoomActivity.pendingName = Points.playerName(this);
+                if (host) { RoomActivity.pendingHostLinks.clear(); RoomActivity.pendingHostLinks.add(t); startMoreGuests(); } else RoomActivity.pendingGuest = t;
+                startActivity(new Intent(this, RoomActivity.class));
+                finish();
+            });
+            return;
+        }
         runOnUiThread(() -> {
             busy = false;
             NetGameActivity.pendingTransport = t; NetGameActivity.pendingHost = host;
             startActivity(new Intent(this, getIntent().getIntExtra("game", 0) == 1 ? NetInkActivity.class : NetGameActivity.class));
             finish();
         });
+    }
+
+    /** Room host: keep accepting up to two more phones in the background; each link is handed to the room screen. UNVERIFIED on devices. */
+    @android.annotation.SuppressLint("MissingPermission")
+    private void startMoreGuests() {
+        final BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+        new Thread(() -> {
+            for (int i = 0; i < 2; i++) {
+                try {
+                    final BluetoothTransport t = BluetoothTransport.accept(a, 120000);
+                    RoomActivity.addLater(t);
+                } catch (java.io.IOException e) { return; }
+            }
+        }, "room-accept").start();
     }
 }

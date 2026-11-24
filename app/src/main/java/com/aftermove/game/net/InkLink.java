@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * Host-authoritative INK WAR session over a Transport (2 players: host seat 0, guest seat 1).
- * Lines: H|v  S|first  W|turnIndex,seat,wallIdx(-1 skip)  A|turnIndex,hash. No state resync yet: a hash mismatch closes the link.
+ * Lines: H|v  S|first  W|turnIndex,seat,action (wall index, 1000+tile move, -1 pass)  A|turnIndex,hash. No state resync yet: a hash mismatch closes the link.
  */
 public final class InkLink {
     public interface Events { void onState(InkGame.State s, List<InkGame.Step> steps); void onRejected(String why); void onClosed(); }
@@ -37,7 +37,7 @@ public final class InkLink {
     /** Host only: nothing else to do for computers in this 2-phone mode. */
 
     private void applyAndSend(int seat, int idx) {
-        if (state.placer() != seat || !InkGame.legal(state, idx)) { ev.onRejected("illegal wall"); return; }
+        if (state.placer() != seat || !InkGame.legal(state, idx)) { ev.onRejected("illegal action"); return; }
         List<InkGame.Step> steps = InkGame.place(state, idx);
         t.send("W|" + turnIndex + "," + seat + "," + idx);
         t.send("A|" + turnIndex + "," + hash(state));
@@ -46,11 +46,11 @@ public final class InkLink {
     }
 
     static int hash(InkGame.State s) {
-        int h = s.round * 31 + s.placed;
+        int h = s.placed * 31 + s.winner;
         for (int[] r : s.h) h = h * 31 + java.util.Arrays.hashCode(r);
         for (int[] r : s.v) h = h * 31 + java.util.Arrays.hashCode(r);
-        for (int i = 0; i < s.players; i++) h = h * 31 + s.pos[i][0] * 7 + s.pos[i][1] + s.score[i] * 101;
-        return h * 31 + s.targets.size();
+        for (int i = 0; i < s.players; i++) h = h * 31 + s.pos[i][0] * 7 + s.pos[i][1] + s.walls[i] * 101;
+        return h;
     }
 
     private void handle(String line) {

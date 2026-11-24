@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AFTERMOVE</string>
+    <string name="app_name">Waimzel</string>
     <string name="hub_name">游戏中心</string>
     <string name="game_aftermove">移动之后</string>
     <string name="game_inkwar">围墙大战</string>

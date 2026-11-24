@@ -10,7 +10,7 @@ import java.util.Random;
  * the same action and compares the hash. A hash mismatch sets {@link #desync} (no automatic resync yet). A phone that leaves mid-game is not handled yet.
  */
 public final class InkRoomSession {
-    public interface Listener { void onState(InkGame.State s, List<InkGame.Step> steps); void onRejected(String why); }
+    public interface Listener { void onState(InkGame.State s, List<InkGame.Step> steps); void onRejected(String why); default void onHostLeft() { } }
 
     private final Listener ev; private final boolean host; private final RoomHub hub; private final RoomClient client;
     public final int humans, players, mySeat; private final int[] cpuLevels; private final Random rng;
@@ -48,7 +48,7 @@ public final class InkRoomSession {
         int players = Integer.parseInt(a[0]), humans = Integer.parseInt(a[1]), first = Integer.parseInt(a[2]);
         InkRoomSession s = new InkRoomSession(null, client, humans, players, client.seat, new int[0], 0, ev);
         s.state = InkGame.newGame(players); s.state.first = first; s.firstSeat = first;
-        client.setActionListener(s::onBroadcast);
+        client.setActionListener(s::onBroadcast); client.setClosedListener(() -> { if (s.state.winner < 0) ev.onHostLeft(); });
         ev.onState(s.state, null);
         return s;
     }

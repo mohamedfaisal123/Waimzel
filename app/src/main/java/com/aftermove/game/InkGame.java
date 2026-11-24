@@ -202,12 +202,20 @@ public final class InkGame {
         for (int i = 0; i < w.len; i++) { if (w.type == 0) s.h[w.c + i][w.r] = 0; else s.v[w.c][w.r + i] = 0; }
     }
 
+    /** Plus-shaped crossing (PROVISIONAL reading of the user's "interlocking places"): a wall may not cross another wall at its own middle point. */
+    static boolean crossesAtMiddle(State s, Run w) {
+        int m = w.len / 2;
+        if (w.type == 0) { int c = w.c + m, r = w.r; return c >= 1 && c < s.n && s.v[c][r - 1] != 0 && s.v[c][r] != 0; }
+        int c = w.c, r = w.r + m; return r >= 1 && r < s.n && s.h[c - 1][r] != 0 && s.h[c][r] != 0;
+    }
+
     static boolean wallLegal(State s, int idx) {
         List<Run> RUNS = runs(s.n);
         if (idx < 0 || idx >= RUNS.size()) return false;
         if (s.walls[s.placer()] <= 0) return false;
         Run w = RUNS.get(idx);
         if (!isLegalShape(s, w)) return false;
+        if (crossesAtMiddle(s, w)) return false;
         apply(s, w, s.placer());
         int[][] d = distMap(s);
         boolean ok = true;

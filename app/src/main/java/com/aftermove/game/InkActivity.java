@@ -14,7 +14,7 @@ import java.util.Random;
 
 /** One INK WAR match on this phone, 2 to 4 seats (person or computer level). */
 public class InkActivity extends Activity implements InkUi.Listener {
-    static final String EXTRA_SEATS = GameActivity.EXTRA_SEATS;
+    static final String EXTRA_SEATS = GameActivity.EXTRA_SEATS, EXTRA_TEMPLATE = GameActivity.EXTRA_TEMPLATE;
     private InkUi.Board board;
     private InkUi.Hud hud;
     private ImageButton okBtn;
@@ -87,7 +87,9 @@ public class InkActivity extends Activity implements InkUi.Listener {
         int n = Math.max(2, act.size());
         for (int i = 0; i < 4; i++) types[i] = 0;
         for (int i = 0; i < n && i < act.size(); i++) types[i] = Math.max(0, seats[act.get(i)]);
-        state = InkGame.newGame(n);
+        int tpl = getIntent().getIntExtra(EXTRA_TEMPLATE, 0);
+        if (tpl < 0 || tpl >= InkGame.TEMPLATE_COUNT || !Points.isUnlocked(this, tpl)) tpl = 0;
+        state = InkGame.newGame(n, tpl);
         state.first = rng.nextInt(n);
         board.setState(state); hud.set(state, types);
         next();

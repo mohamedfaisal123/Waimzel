@@ -3,7 +3,7 @@
     <string name="app_name">AFTERMOVE</string>
     <string name="hub_name">Game Hub</string>
     <string name="game_aftermove">AFTERMOVE</string>
-    <string name="game_inkwar">INK WAR</string>
+    <string name="game_inkwar">WALL WAR</string>
     <string name="how_to_play">How to play</string>
     <string name="pass_turn">Skip turn</string>
     <string name="menu">Menu</string>
@@ -15,6 +15,7 @@
     <string name="play_again">Play again</string>
     <string name="continue_match">Continue last match</string>
     <string name="wall_length">Wall length</string>
+    <string name="build_wall">Build wall</string>
     <string name="draw_wall">Draw wall</string>
     <string name="close">OK</string>
     <string name="points_won">+%1$d points</string>

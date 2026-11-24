@@ -23,20 +23,22 @@ public final class InkGame {
     public static final int NEUTRAL = 5;
 
     /**
-     * INK board templates (PROVISIONAL reading of the user's "10 templates"): board size plus fixed neutral walls, rotated four ways so every seat sees the same board.
+     * INK board templates (as relayed by Main from the user's latest message: several ready templates with a few preplaced walls spread over the board): 7x7 with sparse fixed neutral walls, rotated four ways so every seat sees the same board.
      * Each fixed wall is a pair of adjacent tiles {c1,r1,c2,r2} on the base quarter. Rules (centre race, starts, move order) are the same on every template.
      */
     public static final int TEMPLATE_COUNT = 10;
-    static final int[] TPL_SIZE = {7, 5, 9, 7, 9, 5, 7, 9, 9, 7};
+    static final int[] TPL_SIZE = {7, 7, 7, 7, 7, 7, 7, 7, 7, 7};
     static final int[][][] TPL_WALLS = {
-        {}, {}, {},
-        {{2, 2, 3, 2}, {2, 2, 2, 3}},
-        {{3, 3, 4, 3}, {3, 3, 3, 4}, {1, 5, 2, 5}},
-        {{1, 1, 2, 1}},
-        {{1, 3, 2, 3}},
-        {{2, 2, 3, 2}, {2, 2, 2, 3}},
-        {{1, 4, 2, 4}, {3, 2, 3, 3}},
-        {{1, 1, 1, 2}},
+        {},
+        {{1, 2, 2, 2}},
+        {{2, 2, 3, 2}},
+        {{2, 1, 3, 1}, {1, 4, 1, 5}},
+        {{3, 1, 3, 2}},
+        {{1, 1, 2, 1}, {4, 2, 4, 3}},
+        {{2, 3, 2, 4}},
+        {{1, 3, 2, 3}, {3, 1, 3, 2}},
+        {{2, 2, 2, 3}, {4, 1, 5, 1}},
+        {{1, 2, 1, 3}, {2, 5, 3, 5}},
     };
     public static int size(int template) { return TPL_SIZE[template]; }
     static int[][] starts(int n, int players) {

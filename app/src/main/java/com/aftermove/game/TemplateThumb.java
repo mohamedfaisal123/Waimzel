@@ -33,23 +33,29 @@ public class TemplateThumb extends View {
             return;
         }
         Game.Template t = Game.TEMPLATES[index];
-        fill.setAlpha(locked ? 90 : 255);
+        fill.setAlpha(255);
         for (int c = 0; c < Game.N; c++) for (int r = 0; r < Game.N; r++) if (t.wall[c][r]) {
-            fill.setColor(Look.WALL); if (locked) fill.setAlpha(90);
+            fill.setColor(Look.WALL); 
             cv.drawRect(pad + c * ts + 1, pad + r * ts + 1, pad + (c + 1) * ts - 1, pad + (r + 1) * ts - 1, fill);
         }
-        for (int[] b : t.beacons) { fill.setColor(Look.GOLD); if (locked) fill.setAlpha(90); cv.drawCircle(pad + (b[0] + .5f) * ts, pad + (b[1] + .5f) * ts, ts * .38f, fill); }
+        for (int[] b : t.beacons) { fill.setColor(Look.GOLD);  cv.drawCircle(pad + (b[0] + .5f) * ts, pad + (b[1] + .5f) * ts, ts * .38f, fill); }
         fill.setAlpha(255);
         for (int i = 0; i < 4; i++) {
-            fill.setColor(Look.COLORS[i]); if (locked) fill.setAlpha(90);
+            fill.setColor(Look.COLORS[i]); 
             Look.marker(cv, i, pad + (Game.STARTS[i][0] + .5f) * ts, pad + (Game.STARTS[i][1] + .5f) * ts, ts * .45f, fill);
         }
         fill.setAlpha(255);
-        if (locked) {
-            fill.setColor(0xFFF0F4FF);
-            cv.drawRoundRect(s * .36f, s * .44f, s * .64f, s * .68f, s * .04f, s * .04f, fill);
-            line.setColor(0xFFF0F4FF); line.setStrokeWidth(s * .04f); line.setStyle(Paint.Style.STROKE);
-            cv.drawArc(s * .4f, s * .28f, s * .6f, s * .56f, 180, 180, false, line);
+        if (locked) {   // premium look: gold rim, glass sheen, small lock badge
+            line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(s * .05f);
+            line.setShader(new android.graphics.LinearGradient(0, 0, s, s, new int[]{0xFFFFF1B0, 0xFFE0A526, 0xFFFFF1B0, 0xFFB97A10}, null, android.graphics.Shader.TileMode.CLAMP));
+            cv.drawRoundRect(3, 3, s - 3, s - 3, s * .12f, s * .12f, line);
+            line.setShader(null);
+            fill.setStyle(Paint.Style.FILL);
+            fill.setShader(new android.graphics.LinearGradient(0, 0, s, s, new int[]{0x00FFFFFF, 0x55FFFFFF, 0x00FFFFFF}, new float[]{.25f, .45f, .65f}, android.graphics.Shader.TileMode.CLAMP));
+            cv.drawRoundRect(3, 3, s - 3, s - 3, s * .12f, s * .12f, fill);
+            fill.setShader(null);
+            fill.setColor(0xFFE0A526); cv.drawCircle(s * .82f, s * .82f, s * .13f, fill);
+            android.graphics.drawable.Drawable d = getResources().getDrawable(R.drawable.ic_lock, null); d.setBounds((int) (s * .72f), (int) (s * .72f), (int) (s * .92f), (int) (s * .92f)); d.draw(cv);
         }
     }
 }

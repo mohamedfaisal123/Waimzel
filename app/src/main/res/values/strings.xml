@@ -1,29 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AFTERMOVE</string>
-    <string name="tagline">كل حركة ليها صدى بعد دورين</string>
-    <string name="vs_computer">العب ضد الكمبيوتر</string>
-    <string name="two_players">لاعبين على نفس الموبايل</string>
-    <string name="how_to_play">إزاي ألعب؟</string>
-    <string name="difficulty">مستوى الكمبيوتر</string>
-    <string name="easy">سهل</string>
-    <string name="normal">عادي</string>
-    <string name="pass_turn">تخطّي الدور</string>
-    <string name="menu">القايمة</string>
-    <string name="restart">من الأول</string>
-    <string name="you">أنت</string>
-    <string name="computer">الكمبيوتر</string>
-    <string name="player1">اللاعب ١</string>
-    <string name="player2">اللاعب ٢</string>
-    <string name="turn_of">الدور على %1$s</string>
-    <string name="thinking">%1$s بيفكّر…</string>
-    <string name="winner_is">%1$s كسب!</string>
-    <string name="draw">تعادل</string>
-    <string name="turn_limit_note">انتهى عدد الأدوار، والأكتر في الأهداف كسب</string>
-    <string name="play_again">العب تاني</string>
-    <string name="final_score">النتيجة %1$d - %2$d</string>
-    <string name="continue_match">كمّل المباراة اللي فاتت</string>
-    <string name="close">تمام</string>
-    <string name="rules_title">قوانين AFTERMOVE</string>
-    <string name="rules_body">• اللوحة ٧ في ٧، وفيها ٥ أهداف دهبية. أول واحد يجمع ٣ يكسب.\n• في دورك تختار حركة: اتجاه (فوق، تحت، يمين، شمال) ومسافة من ١ لـ ٣ مربعات، أو تتخطّى الدور.\n• حركتك بتتنفّذ فورًا، وكمان بيتعمل لها صدى: نفس الحركة بتتكرّر أوتوماتيك في بداية دورك بعد دورين.\n• لو الصدى اتصدم بخصمك، بيزقّه مربع واحد في نفس الاتجاه.\n• ممنوع الخروج برّه اللوحة، والحركة بتقف عند الحافة أو قدام الخصم.\n• الدوائر الشفافة على اللوحة بتورّيك الصدى الجاي لكل لاعب.\n• لو عدّى ٦٠ دور من غير فايز، الأكتر في الأهداف كسب.</string>
+    <string name="hub_name">Game Hub</string>
+    <string name="game_aftermove">AFTERMOVE</string>
+    <string name="game_inkwar">INK WAR</string>
+    <string name="how_to_play">How to play</string>
+    <string name="pass_turn">Skip turn</string>
+    <string name="menu">Menu</string>
+    <string name="restart">Restart</string>
+    <string name="start">Start</string>
+    <string name="player_n">Player %1$d</string>
+    <string name="winner_is">%1$s wins!</string>
+    <string name="draw">Draw</string>
+    <string name="play_again">Play again</string>
+    <string name="continue_match">Continue last match</string>
+    <string name="wall_length">Wall length</string>
+    <string name="draw_wall">Draw wall</string>
+    <string name="close">OK</string>
+    <string name="points_won">+%1$d points</string>
+    <string name="points_lost">-%1$d points</string>
+    <string name="points_cap">Daily points limit for computer wins reached</string>
+    <string name="coming_soon">Coming later</string>
+    <string name="template_cost">Unlock this board for %1$d points?</string>
+    <string name="template_need">You need %1$d points to unlock this board. You have %2$d.</string>
+    <string name="buy">Unlock</string>
+    <string name="points_info">Points (provisional rates):
++1 / +4 / +10 for beating an Easy / Medium / Hard computer alone
+Lose 1 / 2 points to a Medium / Hard computer (never below 0)
+Max %1$d points a day from the computer
+No points for matches between people on one phone
+Phone vs phone: +%4$d for a win (max %6$d a day), -%5$d for a loss
+A new board costs %2$d points (the first %3$d are free). A colour skin costs %7$d</string>
+    <string name="points_title">Points</string>
+    <string name="soon_body">This game is not built yet.</string>
+    <string name="seat_hint">Tap a seat to change it</string>
+    <string name="bt_host">Host</string>
+    <string name="bt_join">Join</string>
+    <string name="bt_title">Bluetooth</string>
+    <string name="bt_hint">Pair both phones in Bluetooth settings first. One phone taps Host, the other taps Join and picks it.</string>
+    <string name="bt_waiting">Waiting for the other phone…</string>
+    <string name="bt_failed">Could not connect</string>
+    <string name="bt_none">Bluetooth is not available or is off</string>
+    <string name="bt_settings">Bluetooth settings</string>
+    <string name="link_lost">Connection lost</string>
 </resources>

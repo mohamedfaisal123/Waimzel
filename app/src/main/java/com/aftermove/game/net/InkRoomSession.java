@@ -17,7 +17,7 @@ public final class InkRoomSession {
     private InkGame.State state;
     public boolean desync; public int resyncs;
     private final java.util.ArrayList<Integer> log = new java.util.ArrayList<>();
-    private int firstSeat;
+    private int firstSeat, template;
     private void requestResync() { if (!host) client.action("Q"); }
     private final boolean[] gone = new boolean[4];   // phone seats that left: the host plays them as a computer (level 2)
     private int levelOf(int seat) { return seat < humans ? 2 : cpuLevels[seat - humans]; }
@@ -31,13 +31,15 @@ public final class InkRoomSession {
     }
 
     /** Host: starts the match. cpuLevels has one entry (1 to 3) per computer seat. */
-    public static InkRoomSession host(RoomHub hub, int humans, int[] cpuLevels, long seed, Listener ev) {
+    public static InkRoomSession host(RoomHub hub, int humans, int[] cpuLevels, long seed, Listener ev) { return host(hub, humans, cpuLevels, seed, 0, ev); }
+
+    public static InkRoomSession host(RoomHub hub, int humans, int[] cpuLevels, long seed, int template, Listener ev) {
         int players = humans + cpuLevels.length;
         if (players < 2 || players > 4) throw new IllegalArgumentException("2 to 4 players");
         InkRoomSession s = new InkRoomSession(hub, null, humans, players, 0, cpuLevels, seed, ev);
-        s.state = InkGame.newGame(players); s.state.first = s.rng.nextInt(players); s.firstSeat = s.state.first;
+        s.template = template; s.state = InkGame.newGame(players, template); s.state.first = s.rng.nextInt(players); s.firstSeat = s.state.first;
         hub.setActionListener(s::onGuestAction); hub.setLeaveListener(s::seatLeft);
-        hub.start("ink", players + "," + humans + "," + s.state.first);
+        hub.start("ink", players + "," + humans + "," + s.state.first + "," + template);
         ev.onState(s.state, null);
         return s;
     }
@@ -47,7 +49,8 @@ public final class InkRoomSession {
         String[] a = param.split(",");
         int players = Integer.parseInt(a[0]), humans = Integer.parseInt(a[1]), first = Integer.parseInt(a[2]);
         InkRoomSession s = new InkRoomSession(null, client, humans, players, client.seat, new int[0], 0, ev);
-        s.state = InkGame.newGame(players); s.state.first = first; s.firstSeat = first;
+        s.template = a.length > 3 ? Integer.parseInt(a[3]) : 0;
+        s.state = InkGame.newGame(players, s.template); s.state.first = first; s.firstSeat = first;
         client.setActionListener(s::onBroadcast); client.setClosedListener(() -> { if (s.state.winner < 0) ev.onHostLeft(); });
         ev.onState(s.state, null);
         return s;
@@ -92,7 +95,7 @@ public final class InkRoomSession {
     private void onBroadcast(int seat, String payload) {
         if (payload.startsWith("R:")) {
             try {
-                InkGame.State s = InkGame.newGame(players); s.first = firstSeat;
+                InkGame.State s = InkGame.newGame(players, template); s.first = firstSeat;
                 String body = payload.substring(2);
                 if (!body.isEmpty()) for (String x : body.split(",")) InkGame.place(s, Integer.parseInt(x));
                 state = s; desync = false; resyncs++; ev.onState(state, null);

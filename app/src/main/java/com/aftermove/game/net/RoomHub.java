@@ -37,6 +37,9 @@ public final class RoomHub {
     private ActionListener actions;
     public void setEvents(Events e) { ev = e; }
     public void setActionListener(ActionListener a) { actions = a; }
+    public interface LeaveListener { void onLeave(int seat); }
+    private LeaveListener leave;
+    public void setLeaveListener(LeaveListener l) { leave = l; }
 
     public RoomHub(String hostName, int seatLimit, Events ev, Clock clock) {
         this.ev = ev; this.clock = clock; this.seatLimit = Math.max(2, Math.min(MAX_SEATS, seatLimit));
@@ -127,7 +130,7 @@ public final class RoomHub {
 
     private void leave(int seat) {
         links[seat] = null; names[seat] = null; micTarget[seat] = TO_NOBODY;
-        broadcastLobby(); ev.onGuestLeft(seat);
+        broadcastLobby(); ev.onGuestLeft(seat); if (leave != null) leave.onLeave(seat);
     }
 
     private void broadcastLobby() {

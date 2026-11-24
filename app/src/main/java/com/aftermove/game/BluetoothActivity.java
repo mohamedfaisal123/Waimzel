@@ -1,0 +1,119 @@
+package com.aftermove.game;
+
+import android.Manifest;
+import android.app.Activity;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import com.aftermove.game.net.BluetoothTransport;
+import java.util.Set;
+
+/**
+ * Host or join a two-phone AFTERMOVE match over Bluetooth Classic. UNVERIFIED ON REAL DEVICES: needs two paired phones to test.
+ * Asks for the BLUETOOTH_CONNECT permission on Android 12+. Connecting runs off the main thread.
+ */
+public class BluetoothActivity extends Activity {
+    private LinearLayout list;
+    private TextView status;
+    private boolean wantHost;
+    private volatile boolean busy;
+    private static final int REQ = 7;
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Look.apply(Points.skin(this));
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Look.BG);
+        root.setPadding(dp(16), dp(16), dp(16), dp(16)); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        TextView title = new TextView(this);
+        title.setText(R.string.bt_title); title.setTextColor(Look.GOLD); title.setTextSize(24); title.setGravity(Gravity.CENTER);
+        root.addView(title);
+        TextView hint = new TextView(this);
+        hint.setText(R.string.bt_hint); hint.setTextColor(0xFF8EA2BC); hint.setTextSize(14); hint.setPadding(0, dp(10), 0, dp(10));
+        root.addView(hint);
+        LinearLayout row = new LinearLayout(this);
+        row.addView(button(R.string.bt_host, v -> start(true)), new LinearLayout.LayoutParams(0, dp(64), 1f));
+        row.addView(button(R.string.bt_join, v -> start(false)), new LinearLayout.LayoutParams(0, dp(64), 1f));
+        root.addView(row);
+        root.addView(button(R.string.bt_settings, v -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))), new LinearLayout.LayoutParams(-1, dp(48)));
+        status = new TextView(this);
+        status.setTextColor(Look.GOLD); status.setTextSize(16); status.setPadding(0, dp(12), 0, dp(8));
+        root.addView(status);
+        list = new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
+        root.addView(list);
+        setContentView(root);
+    }
+
+    private Button button(int label, View.OnClickListener l) {
+        Button x = new Button(this);
+        x.setText(label); x.setAllCaps(false); x.setTextColor(0xFFF0F4FF); x.setBackgroundResource(R.drawable.btn_neon);
+        x.setOnClickListener(l);
+        return x;
+    }
+
+    private boolean hasPermission() {
+        return Build.VERSION.SDK_INT < 31 || checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void start(boolean host) {
+        if (busy) return;
+        wantHost = host;
+        BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+        if (a == null || !a.isEnabled()) { status.setText(R.string.bt_none); return; }
+        if (!hasPermission()) { requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, REQ); return; }
+        go(a);
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == REQ && res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) start(wantHost);
+        else status.setText(R.string.bt_none);
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")
+    private void go(final BluetoothAdapter a) {
+        list.removeAllViews();
+        if (wantHost) {
+            status.setText(R.string.bt_waiting); busy = true;
+            new Thread(() -> {
+                try { open(BluetoothTransport.accept(a, 60000), true); }
+                catch (java.io.IOException e) { runOnUiThread(() -> { busy = false; status.setText(R.string.bt_failed); }); }
+            }).start();
+        } else {
+            Set<BluetoothDevice> paired = a.getBondedDevices();
+            for (final BluetoothDevice d : paired) {
+                Button x = button(0, null);
+                x.setText(d.getName() == null ? d.getAddress() : d.getName());
+                x.setOnClickListener(v -> {
+                    if (busy) return;
+                    busy = true; status.setText(R.string.bt_waiting);
+                    new Thread(() -> {
+                        try { open(BluetoothTransport.connect(a, d), false); }
+                        catch (java.io.IOException e) { runOnUiThread(() -> { busy = false; status.setText(R.string.bt_failed); }); }
+                    }).start();
+                });
+                list.addView(x, new LinearLayout.LayoutParams(-1, dp(52)));
+            }
+        }
+    }
+
+    private void open(BluetoothTransport t, boolean host) {
+        runOnUiThread(() -> {
+            busy = false;
+            NetGameActivity.pendingTransport = t; NetGameActivity.pendingHost = host;
+            startActivity(new Intent(this, getIntent().getIntExtra("game", 0) == 1 ? NetInkActivity.class : NetGameActivity.class));
+            finish();
+        });
+    }
+}

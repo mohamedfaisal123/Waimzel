@@ -27,9 +27,9 @@ public class InkUiTest {
     /** Human places via the board's own touch mapping (tap a point on a tile edge), then taps the check button. */
     static void humanTurn(InkActivity a, java.util.Random r) {
         InkUi.Board b = a.boardForTest();
-        for (int tries = 0; tries < 200; tries++) {
+        for (int tries = 0; tries < 5000; tries++) {
             float x = r.nextFloat() * b.getWidth(), y = r.nextFloat() * b.getHeight();
-            int idx = b.runForTouch(x, y);
+            int idx = b.actionForTouch(x, y);
             if (idx >= 0 && InkGame.legal(a.stateForTest(), idx)) {
                 long t = android.os.SystemClock.uptimeMillis();
                 b.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_DOWN, x, y, 0));
@@ -87,7 +87,7 @@ public class InkUiTest {
     @Test public void wallsCannotBeDrawnOnUsedEdgesOrOutsideBoard() throws Exception {
         InkActivity a = ink(new int[]{0, 1, -1, -1});
         InkUi.Board b = a.boardForTest();
-        assertEquals(-1, b.runForTouch(-5, -5));
-        assertEquals("outer border edge is not a wall slot", -1, b.runForTouch(b.getWidth() / 2f, (b.getHeight() - b.getWidth()) / 2f + 1));
+        assertEquals(-1, b.actionForTouch(-5, -5));
+        assertEquals("outer border edge is not a wall slot", -1, b.actionForTouch(b.getWidth() / 2f, (b.getHeight() - b.getWidth()) / 2f + 1));
     }
 }

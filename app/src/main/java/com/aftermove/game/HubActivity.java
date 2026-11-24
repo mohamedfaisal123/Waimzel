@@ -11,7 +11,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 /** Home screen: all games. AFTERMOVE is playable; INK WAR and ten more slots are not available yet. */
-public class HubActivity extends Activity {
+public class HubActivity extends BaseActivity {
     private TextView points;
     private View continueBtn;
 
@@ -40,6 +40,12 @@ public class HubActivity extends Activity {
                     R.string.close, null, 0, null);
         });
         root.addView(points);
+        TextView gear = new TextView(this);
+        gear.setText("\u2699 " + getString(R.string.settings_title)); gear.setTextColor(0xFFF0F4FF); gear.setTextSize(16); gear.setGravity(Gravity.CENTER);
+        gear.setBackgroundResource(R.drawable.btn_neon); gear.setPadding(dp(12), dp(10), dp(12), dp(10));
+        gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(-1, -2); glp.bottomMargin = dp(10);
+        root.addView(gear, glp);
 
         TextView cont = new TextView(this);
         cont.setText(R.string.continue_match); cont.setTextColor(0xFFF0F4FF); cont.setTextSize(17);
@@ -61,7 +67,7 @@ public class HubActivity extends Activity {
             else if (i == 1) { t.setText(R.string.game_inkwar); t.setTextColor(Look.COLORS[1]); android.graphics.drawable.Drawable ic = getResources().getDrawable(R.drawable.ic_ink, null).mutate(); int sz = (int) (64 * getResources().getDisplayMetrics().density); ic.setBounds(0, 0, sz, sz); t.setCompoundDrawables(null, ic, null, null); }
             else { t.setText("?"); t.setTextColor(0xFF8EA2BC); t.setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.ic_lock, 0, 0); }
             t.setCompoundDrawablePadding(dp(6));
-            t.setSingleLine(true); t.setEllipsize(null);
+            t.setSingleLine(false); t.setMaxLines(2); t.setEllipsize(null);
             t.addOnLayoutChangeListener((v, l, tp, r, bt, ol, ot, or, ob) -> fit((TextView) v, r - l));
             t.setPadding(dp(8), dp(14), dp(8), dp(14));
             t.setOnClickListener(v -> open(slot));
@@ -83,11 +89,18 @@ public class HubActivity extends Activity {
     /** Shrinks a one-line title until it fits its tile, never below about 11sp-equivalent, leaving the user's font setting in place elsewhere. */
     private void fit(TextView t, int width) {
         int avail = width - t.getPaddingLeft() - t.getPaddingRight();
-        if (avail <= 0 || t.getText().length() == 0) return;
-        float px = t.getTextSize(), min = 11 * getResources().getDisplayMetrics().scaledDensity;
+        String txt = t.getText().toString();
+        if (avail <= 0 || txt.length() == 0) return;
+        float px = t.getTextSize(), min = 14 * getResources().getDisplayMetrics().scaledDensity;
         t.getPaint().setTextSize(px);
-        while (t.getPaint().measureText(t.getText().toString()) > avail && px > min) px -= 1;
+        while (px > min && !fits(t, txt, avail)) { px -= 1; t.getPaint().setTextSize(px); }
         if (px != t.getTextSize()) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px);
+    }
+
+    private boolean fits(TextView t, String txt, int avail) {
+        float longest = 0;
+        for (String w : txt.split("\\s+")) longest = Math.max(longest, t.getPaint().measureText(w));
+        return longest <= avail && t.getPaint().measureText(txt) <= avail * 1.8f;
     }
 
     private void open(int slot) {

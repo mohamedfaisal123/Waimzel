@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/bg"
+    android:paddingTop="12dp" android:paddingBottom="12dp"
+    android:paddingStart="12dp" android:paddingEnd="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layoutDirection="ltr">
+        <TextView android:id="@+id/card_p1"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:background="@drawable/card_cyan" android:padding="10dp"
+            android:gravity="center" android:textSize="17sp" android:textStyle="bold"
+            android:textColor="@color/cyan"/>
+        <View android:layout_width="10dp" android:layout_height="1dp"/>
+        <TextView android:id="@+id/card_p2"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:background="@drawable/card_red" android:padding="10dp"
+            android:gravity="center" android:textSize="17sp" android:textStyle="bold"
+            android:textColor="@color/red"/>
+    </LinearLayout>
+
+    <TextView android:id="@+id/status"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:paddingTop="10dp" android:paddingBottom="2dp"
+        android:textSize="16sp" android:textColor="@color/text"/>
+
+    <com.aftermove.game.GameView android:id="@+id/board"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layoutDirection="rtl">
+        <Button android:id="@+id/btn_pass" style="@style/NeonButton"
+            android:textSize="15sp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2"
+            android:text="@string/pass_turn"/>
+        <View android:layout_width="8dp" android:layout_height="1dp"/>
+        <Button android:id="@+id/btn_rules" style="@style/NeonButton"
+            android:textSize="15sp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="0.7"
+            android:text="؟"/>
+        <View android:layout_width="8dp" android:layout_height="1dp"/>
+        <Button android:id="@+id/btn_restart" style="@style/NeonButton"
+            android:textSize="15sp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.6"
+            android:text="@string/restart"/>
+        <View android:layout_width="8dp" android:layout_height="1dp"/>
+        <Button android:id="@+id/btn_menu" style="@style/NeonButton"
+            android:textSize="15sp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.4"
+            android:text="@string/menu"/>
+    </LinearLayout>
+</LinearLayout>

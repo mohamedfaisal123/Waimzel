@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * Local points ledger. PROVISIONAL numbers for the review build: the user has not approved them.
+ * Local points ledger. Provisional numbers for the review build, not final.
  * Points here are stored on the phone, so they can be edited by anyone with the app data. Real
  * ranking or any rewards with value need a server (not built).
  */

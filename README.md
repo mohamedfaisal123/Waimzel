@@ -1,25 +1,21 @@
-# AFTERMOVE (Android, Java + XML)
+# AFTERMOVE + INK WAR (Android, Java + XML)
 
-Two-runner puzzle duel on a tilted neon 7x7 board. Every move you make echoes: it repeats by itself at the start of your turn two turns later, and can shove your opponent.
+Status: partial review build v0.6. Never run on a real phone or emulator. Rules, screens and the Bluetooth protocol are tested on a JVM with software renders (35 tests).
 
-Status: playable prototype v0.1. Rules engine and screens are tested on a JVM (see Tests). It has not been run on a real phone or emulator yet.
+## What is in it
+- Game hub (AFTERMOVE, INK WAR, 10 locked placeholders). English and Arabic by phone language. Wordless 2D icon UI.
+- AFTERMOVE: 9x9 board, 2 to 4 runners, 10 board layouts, echo rule (a move repeats two own turns later), first to 4 beacons.
+- INK WAR: 7x7, 2 to 4 players. Each round everyone draws one wall (visible, in turn), then all runners auto-run 3 steps to the nearest star. First to 3. This differs from the original secret simultaneous concept.
+- Seats: any mix of people and computers (Easy, Medium, Hard) on one phone. Computer strength is measured by simulation only.
+- Local points (provisional, editable on the phone, no server): beat Easy/Medium/Hard alone +1/+4/+10 (30 a day), lose to Medium/Hard -1/-2, phone vs phone +5 (30 a day) / -3, boards 40 points (first 3 free), colour skins 60 (6 skins).
+- Bluetooth (RFCOMM): 2 phones only, host and join. Tested only with an in-memory fake link. Unverified on devices.
 
-## Rules (as implemented)
-- 7x7 board, 5 gold beacons at (1,1) (5,1) (1,5) (5,5) (3,3). Runner H (cyan) starts at (3,6), C (red) at (3,0). First to 3 beacons wins.
-- On your turn choose a direction (up, down, left, right) and a distance 1 to 3 whose end tile is on the board, or pass.
-- The move happens immediately. It also goes into your echo queue: it replays automatically at the start of your turn two turns later (slot 1 = next turn, slot 2 = the turn after). The dashed circles on the board show where each echo will land if nothing changes.
-- A slide stops at the board edge or in front of the other runner. An echo that stops against the other runner shoves them one tile in the same direction (if that tile is on the board). A normal move never shoves.
-- A beacon is collected when your own turn ends on it (so an echo that lands on a beacon counts at the end of that same turn).
-- Added rule, not in the original concept: after 60 turns in total the higher score wins, equal score is a draw.
-- Moves are limited to ones that end on the board (a small simplification versus the concept video).
+## Not built
+Online play, ads and ad rewards, Bluetooth for 3 to 4 phones or computer seats over Bluetooth, INK WAR board variants, 10 skins.
 
-## Project layout
-- `Engine.java`: all rules and the computer player (pure Java, no Android classes).
-- `GameView.java`: draws the tilted neon board, ghosts, animation and tap input.
-- `GameActivity.java` / `MenuActivity.java`: flow, HUD, dialogs. Layouts are in `res/layout/*.xml`, texts in `res/values/strings.xml` (Arabic).
-- `app/src/test`: JUnit tests. `tools/gen_trace.py` makes the Python reference trace they replay.
+## Layout
+`Game.java` AFTERMOVE rules and AI. `InkGame.java` INK WAR rules and AI. `BoardView`, `InkUi`, `HudView`, `LegendView`: drawing. `HubActivity`, `SetupActivity`, `GameActivity`, `InkActivity`: screens. `net/`: Transport, BluetoothTransport, FakeTransport, MatchLink, InkLink. `Points.java`: local points and shop. `Engine.java` is the old 7x7 engine kept only for the Python cross-check test.
+Design for online play was written separately and is not in this repo.
 
-## Build and run
-See RUN_AR.md (step by step, Arabic).
-
-Note: this GitHub copy has no `gradle-wrapper.jar`, `gradlew` or `gradlew.bat` (binary and executable files could not be uploaded through the web editor). Opening it in Android Studio without the wrapper has not been tested. Run `gradle wrapper --gradle-version 8.7` once with Gradle 8.7 installed, or use the complete source zip that was sent separately.
+## Build
+See RUN_AR.md. This GitHub copy has no `gradle-wrapper.jar`, `gradlew` or `gradlew.bat` (binary files could not be uploaded through the web editor). Run `gradle wrapper --gradle-version 8.7` once, or use the source zip sent separately.

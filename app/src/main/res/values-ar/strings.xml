@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">AFTERMOVE</string>
     <string name="hub_name">مجموعة الألعاب</string>
-    <string name="game_aftermove">AFTERMOVE</string>
+    <string name="game_aftermove">بعد الحركة</string>
     <string name="game_inkwar">حرب الحيط</string>
     <string name="how_to_play">إزاي ألعب؟</string>
     <string name="pass_turn">تخطّي الدور</string>
@@ -18,20 +18,14 @@
     <string name="build_wall">ابني حيطة</string>
     <string name="draw_wall">ارسم الجدار</string>
     <string name="close">تمام</string>
-    <string name="points_won">+%1$d نقطة</string>
-    <string name="points_lost">-%1$d نقطة</string>
+    <string name="points_won">كسبت %1$d نقطة</string>
+    <string name="points_lost">خسرت %1$d نقطة</string>
     <string name="points_cap">وصلت للحد اليومي لنقط الكسب من الكمبيوتر</string>
     <string name="coming_soon">قريبًا</string>
     <string name="template_cost">تفتح اللوحة دي بـ %1$d نقطة؟</string>
     <string name="template_need">محتاج %1$d نقطة عشان تفتح اللوحة دي. معاك %2$d.</string>
     <string name="buy">افتح</string>
-    <string name="points_info">النقط (أرقام مبدئية):
-+١ / +٤ / +١٠ لما تغلب كمبيوتر سهل / متوسط / صعب لوحدك
-بتخسر ١ / ٢ نقطة قدام كمبيوتر متوسط / صعب (مش أقل من صفر)
-أقصى %1$d نقطة في اليوم من الكمبيوتر
-مفيش نقط للعب بين ناس على نفس الموبايل
-موبايل ضد موبايل: +%4$d للفوز (أقصى %6$d في اليوم)، -%5$d للخسارة
-اللوحة الجديدة بـ %2$d نقطة (أول %3$d ببلاش). شكل ألوان جديد بـ %7$d</string>
+    <string name="points_info">النقط (أرقام مبدئية):\n+1 / +4 / +10 لما تغلب كمبيوتر سهل / متوسط / صعب لوحدك\nبتخسر 1 / 2 نقطة قدام كمبيوتر متوسط / صعب (مش أقل من صفر)\nأقصى %1$d نقطة في اليوم من الكمبيوتر\nمفيش نقط للعب بين ناس على نفس الموبايل\nموبايل ضد موبايل: +%4$d للفوز (أقصى %6$d في اليوم)، -%5$d للخسارة\nاللوحة الجديدة بـ %2$d نقطة (أول %3$d ببلاش). شكل ألوان جديد بـ %7$d</string>
     <string name="points_title">النقط</string>
     <string name="soon_body">اللعبة دي لسه ما اتبنتش.</string>
     <string name="seat_hint">دوس على المقعد عشان تغيّره</string>
@@ -48,8 +42,23 @@
     <string name="sound_btn">الصوت</string>
     <string name="send_btn">إرسال</string>
     <string name="room_title">الروم</string>
-    <string name="room_hint">شات وأزرار الصوت. الصوت الفعلي لسه مش متعمل.</string>
+    <string name="room_hint">شات وأزرار الصوت. شغّل المايك عشان تكلم لاعب أو الكل.</string>
     <string name="chat_hint">رسالة</string>
     <string name="room_cpu">لاعبو الكمبيوتر</string>
     <string name="room_start">ابدأ</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="language">اللغة</string>
+    <string name="player_name">اسمك</string>
+    <string name="ad_reward">شوف إعلان (تجريبي) واكسب %1$s نقطة</string>
+    <string name="ad_title">الإعلان مش متاح</string>
+    <string name="ad_body">مقدرناش نعرض إعلان دلوقتي. معتش اتضافت نقط.</string>
+    <string name="ad_limit">وصلت للحد اليومي للإعلانات</string>
+    <string name="ad_got">اتضاف %1$d نقطة</string>
+    <string name="ad_rule">مشاهدة إعلان بتديك %1$s نقطة، لحد %2$s في اليوم (إعلانات تجريبية من جوجل دلوقتي).</string>
+    <string name="boost_title">دعم الحيط</string>
+    <string name="boost_desc">كل لاعب بيبدأ كل مباراة حرب الحيط على الموبايل ده بحيطة زيادة، فعادل للكل. مش بيشتغل في البلوتوث أو الروم. المستوى الجاي بـ %1$d نقطة.</string>
+    <string name="boost_have">دعم الحيط %1$d من %2$d</string>
+    <string name="boost_buy">اشتري</string>
+    <string name="boost_max">الحد الأقصى</string>
+    <string name="points_balance">النقط: %1$d</string>
 </resources>

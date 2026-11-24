@@ -60,7 +60,7 @@ final class InkUi {
             layoutBoard();
             InkGame.Run w = InkGame.runs(bn()).get(idx);
             float gx = wallVx(w), gy = wallVy(w);
-            if (sharesVertex(idx)) { if (w.type == 0) gx -= .26f; else gy += .26f; }
+            if (sharesVertex(idx)) { if (w.type == 0) gx -= .2f; else gy += .2f; }
             return new float[]{ox + gx * ts, oy + gy * ts};
         }
         void setLen(int l) { len = l; preview = -1; invalidate(); }
@@ -99,7 +99,7 @@ final class InkUi {
         int actionForTouch(float x, float y) {
             layoutBoard();
             if (build) {
-                int best = -1; float bd = ts * .5f;
+                int best = -1; float bd = ts * .36f;
                 for (int i : legalWalls) { float[] d = wallDot(i); float dd = (float) Math.hypot(d[0] - x, d[1] - y); if (dd < bd) { bd = dd; best = i; } }
                 return best;
             }
@@ -112,6 +112,8 @@ final class InkUi {
             if (!selecting) return false;
             if (e.getAction() == MotionEvent.ACTION_DOWN || e.getAction() == MotionEvent.ACTION_MOVE || e.getAction() == MotionEvent.ACTION_UP) {
                 int idx = actionForTouch(e.getX(), e.getY());
+                boolean legalPick = idx >= 0 && InkGame.legal(state, idx);
+                if (!legalPick) return true;   // taps on tiles or spots that are not legal change nothing, the current selection stays
                 if (idx != preview) { preview = idx; invalidate(); if (listener != null) listener.onPreview(idx); }
                 return true;
             }
@@ -153,9 +155,9 @@ final class InkUi {
                 for (int i : legalWalls) {
                     float[] d = wallDot(i);
                     boolean sel = i == preview;
-                    fill.setStyle(Paint.Style.FILL); fill.setColor(0x99000000); cv.drawCircle(d[0], d[1], ts * (sel ? .24f : .165f), fill);
-                    fill.setColor(pc); cv.drawCircle(d[0], d[1], ts * (sel ? .19f : .125f), fill);
-                    line.setStyle(Paint.Style.STROKE); line.setPathEffect(null); line.setStrokeWidth(ts * .035f); line.setColor(0xFFF0F4FF);
+                    fill.setStyle(Paint.Style.FILL); fill.setColor(0x99000000); cv.drawCircle(d[0], d[1], ts * (sel ? .15f : .095f), fill);
+                    fill.setColor(pc); cv.drawCircle(d[0], d[1], ts * (sel ? .115f : .06f), fill);
+                    line.setStyle(Paint.Style.STROKE); line.setPathEffect(null); line.setStrokeWidth(ts * .022f); line.setColor(0xFFF0F4FF);
                     cv.drawCircle(d[0], d[1], ts * (sel ? .19f : .125f), line);
                 }
             }
@@ -212,8 +214,8 @@ final class InkUi {
                     float bh = h * (.1f + .06f * i);
                     cv.drawRect(l + h * .22f + i * h * .12f, h * .78f - bh, l + h * .22f + i * h * .12f + h * .08f, h * .78f, fill);
                 }
-                float px = l + h * .85f, step = Math.min(h * .2f, (cw - h * .95f) / InkGame.WALLS);
-                for (int i = 0; i < InkGame.WALLS; i++) {
+                float px = l + h * .85f, step = Math.min(h * .2f, (cw - h * .95f) / state.maxWalls);
+                for (int i = 0; i < state.maxWalls; i++) {
                     float x = px + i * step + step * .3f;
                     if (i < state.walls[p]) { fill.setColor(Look.COLORS[p]); cv.drawRoundRect(x, h * .3f, x + step * .45f, h * .72f, 3, 3, fill); }
                     else { line.setColor(0xFF4A5876); line.setAlpha(255); line.setStrokeWidth(2); cv.drawRoundRect(x, h * .3f, x + step * .45f, h * .72f, 3, 3, line); }

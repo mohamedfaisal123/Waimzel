@@ -36,6 +36,10 @@
             android:textColor="@color/text" android:buttonTint="@color/cyan"/>
     </RadioGroup>
 
+    <Button android:id="@+id/btn_continue" style="@style/NeonButton"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp" android:text="@string/continue_match"
+        android:visibility="gone"/>
     <Button android:id="@+id/btn_vs_computer" style="@style/NeonButton"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="@string/vs_computer"/>

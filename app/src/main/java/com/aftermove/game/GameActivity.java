@@ -1,8 +1,8 @@
 package com.aftermove.game;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,6 +16,8 @@ import java.util.Random;
 /** Owns one match: wires Engine, computer player and GameView together. */
 public class GameActivity extends Activity implements GameView.Listener {
     public static final String EXTRA_TWO_PLAYERS = "two_players";
+    public static final String EXTRA_RESUME = "resume";
+    static final String PREFS = "aftermove_saved";
     public static final String EXTRA_LEVEL = "level";       // 1 easy, 2 normal, 3 hard
 
     private static final int[] DEPTH = {0, 1, 3, 4};
@@ -48,7 +50,47 @@ public class GameActivity extends Activity implements GameView.Listener {
         findViewById(R.id.btn_restart).setOnClickListener(v -> newGame());
         findViewById(R.id.btn_menu).setOnClickListener(v -> finish());
         Engine.State saved = b == null ? null : Engine.State.fromArray(b.getIntArray(KEY_STATE));
-        if (saved != null && saved.winner < 0) resumeGame(saved, b.getBoolean(KEY_ECHO_DONE)); else newGame();
+        boolean echoDone = b != null && b.getBoolean(KEY_ECHO_DONE);
+        if (saved == null && getIntent().getBooleanExtra(EXTRA_RESUME, false)) {
+            SharedPreferences sp = getSharedPreferences(PREFS, MODE_PRIVATE);
+            saved = parse(sp.getString("state", null));
+            if (saved != null) {
+                echoDone = sp.getBoolean("echo", false);
+                twoPlayers = sp.getBoolean("two", false);
+                level = sp.getInt("level", 2);
+            }
+        }
+        if (saved != null && saved.winner < 0) resumeGame(saved, echoDone); else newGame();
+    }
+
+    static Engine.State parse(String csv) {
+        if (csv == null || csv.isEmpty()) return null;
+        try {
+            String[] p = csv.split(",");
+            int[] a = new int[p.length];
+            for (int i = 0; i < p.length; i++) a[i] = Integer.parseInt(p[i].trim());
+            Engine.State st = Engine.State.fromArray(a);
+            return st != null && st.winner < 0 ? st : null;
+        } catch (RuntimeException e) { return null; }
+    }
+
+    static boolean hasSaved(android.content.Context c) {
+        return parse(c.getSharedPreferences(PREFS, MODE_PRIVATE).getString("state", null)) != null;
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        SharedPreferences.Editor e = getSharedPreferences(PREFS, MODE_PRIVATE).edit();
+        if (state != null && state.winner < 0) {
+            int[] a = state.toArray();
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < a.length; i++) sb.append(i == 0 ? "" : ",").append(a[i]);
+            e.putString("state", sb.toString()).putBoolean("echo", echoFired)
+                    .putBoolean("two", twoPlayers).putInt("level", level);
+        } else {
+            e.remove("state");
+        }
+        e.apply();
     }
 
     private static final String KEY_STATE = "state", KEY_ECHO_DONE = "echo_done";
@@ -129,7 +171,7 @@ public class GameActivity extends Activity implements GameView.Listener {
         passBtn.setEnabled(false);
         final Engine.State snap = state.copy();
         new Thread(() -> {
-            final Engine.Move m = Engine.choose(snap, DEPTH[level], rng, NOISE[level]);
+            final Engine.Move m = Engine.chooseAfterEcho(snap, DEPTH[level], rng, NOISE[level]);
             main.postDelayed(() -> { if (id == gameId) applyMove(m); }, 450);
         }).start();
     }
@@ -160,12 +202,9 @@ public class GameActivity extends Activity implements GameView.Listener {
         if (state.winner == 2) msg = getString(R.string.draw) + "\n" + getString(R.string.turn_limit_note);
         else msg = getString(R.string.winner_is, name(state.winner));
         status.setText(msg.split("\n")[0]);
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setMessage(msg)
-                .setCancelable(false)
-                .setPositiveButton(R.string.play_again, (d, w) -> newGame())
-                .setNegativeButton(R.string.menu, (d, w) -> finish())
-                .show();
+        String body = state.winner == 2 ? getString(R.string.turn_limit_note)
+                : getString(R.string.final_score, state.score[0], state.score[1]);
+        Overlay.show(this, msg.split("\n")[0], body, R.string.play_again, this::newGame, R.string.menu, this::finish);
     }
 
     Engine.State stateForTest() { return state; }

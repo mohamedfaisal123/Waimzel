@@ -22,11 +22,11 @@ import java.util.List;
 
 /**
  * Room lobby for 2 to 4 phones: seat names, named text chat, mic target button and sound button.
- * The mic and sound buttons set who may hear whom (enforced by the host in RoomHub). No audio is captured or played yet.
+ * The mic and sound buttons set who may hear whom (enforced by the host in RoomHub). Audio capture and playback use AudioIo (not yet run on a device).
  * Host: pendingHostLinks holds the first guest link(s); more can be added with {@link #addGuestLink}. Guest: pendingGuest.
  * UNVERIFIED on real Bluetooth.
  */
-public class RoomActivity extends Activity implements RoomClient.Events, RoomHub.Events {
+public class RoomActivity extends BaseActivity implements RoomClient.Events, RoomHub.Events {
     static Transport pendingGuest; static String pendingName = "";
     static final List<Transport> pendingHostLinks = new ArrayList<>();
     static boolean pendingHost;
@@ -42,6 +42,26 @@ public class RoomActivity extends Activity implements RoomClient.Events, RoomHub
     private ImageButton micBtn, soundBtn; private TextView micTarget;
     private int micMode = RoomHub.TO_NOBODY; private boolean sound = true;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private com.aftermove.game.net.VoiceSession voice;
+    private static final int REQ_MIC = 41;
+
+    /** Starts capture and playback. Capture needs RECORD_AUDIO; without it the session still plays what others send. */
+    private synchronized void startVoice() {
+        if (voice != null) return;
+        try {
+            voice = new com.aftermove.game.net.VoiceSession(new AudioIo.Mic(), new AudioIo.Speaker(), f -> { if (host) hub.hostVoice(f); else client.sendVoice(f); });
+            voice.setSoundOn(sound); voice.setMicOn(micMode != RoomHub.TO_NOBODY);
+            voice.start();
+        } catch (RuntimeException e) { voice = null; }
+    }
+
+    private synchronized void stopVoice() { if (voice != null) { voice.stop(); voice = null; } }
+
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code != REQ_MIC) return;
+        if (res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) { stopVoice(); startVoice(); }
+        else { micMode = RoomHub.TO_NOBODY; if (host) hub.setMic(micMode); else client.setMic(micMode); refresh(); }
+    }
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
@@ -159,12 +179,17 @@ public class RoomActivity extends Activity implements RoomClient.Events, RoomHub
         int at = opts.indexOf(micMode);
         micMode = opts.get((at + 1) % opts.size());
         if (host) hub.setMic(micMode); else client.setMic(micMode);
+        if (micMode != RoomHub.TO_NOBODY && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+        } else if (micMode != RoomHub.TO_NOBODY) { startVoice(); }
+        if (voice != null) voice.setMicOn(micMode != RoomHub.TO_NOBODY);
         refresh();
     }
 
     private void toggleSound() {
         sound = !sound;
         if (host) hub.setSound(sound); else client.setSound(sound);
+        if (voice != null) voice.setSoundOn(sound);
         refresh();
     }
 
@@ -214,7 +239,7 @@ public class RoomActivity extends Activity implements RoomClient.Events, RoomHub
         RoomInkActivity.pendingSession = com.aftermove.game.net.InkRoomSession.guest(client, param, RoomInkActivity.listener());
         main.post(() -> startActivity(new Intent(this, RoomInkActivity.class)));
     }
-    @Override public void onVoice(int fromSeat, byte[] frame) { }   // no audio playback yet
+    @Override public void onVoice(int fromSeat, byte[] frame) { if (sound) { startVoice(); if (voice != null) voice.onFrame(frame); } }
     @Override public void onRejected() { main.post(this::finish); }
     @Override public void onClosed() { main.post(() -> { if (!isFinishing()) finish(); }); }
     // ---- host events
@@ -222,7 +247,7 @@ public class RoomActivity extends Activity implements RoomClient.Events, RoomHub
     @Override public void onGuestAction(int seat, String payload) { }
     @Override public void onGuestLeft(int seat) { }
 
-    @Override protected void onDestroy() { super.onDestroy(); if (live == this) live = null; if (client != null) client.close(); }
+    @Override protected void onDestroy() { super.onDestroy(); stopVoice(); if (live == this) live = null; if (client != null) client.close(); }
 
     // test hooks
     void cpuForTest(int k) { cpuSetting = k; } void startGameForTest() { startGame(); }

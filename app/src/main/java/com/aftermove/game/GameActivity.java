@@ -18,7 +18,7 @@ public class GameActivity extends Activity implements GameView.Listener {
     public static final String EXTRA_TWO_PLAYERS = "two_players";
     public static final String EXTRA_RESUME = "resume";
     static final String PREFS = "aftermove_saved";
-    public static final String EXTRA_LEVEL = "level";       // 1 easy, 2 normal, 3 hard
+    public static final String EXTRA_LEVEL = "level";       // 1 easy, 2 normal (3 exists in code but is not offered: not measurably stronger than 2)
 
     private static final int[] DEPTH = {0, 1, 3, 4};
     private static final double[] NOISE = {0, 14, 6, 0};

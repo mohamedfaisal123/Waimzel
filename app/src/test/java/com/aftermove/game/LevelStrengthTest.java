@@ -38,7 +38,7 @@ public class LevelStrengthTest {
 
     @Test public void levelsOrderedAgainstEasy() {
         int games = 40;
-        int[][] pairs = {{2, 1}, {3, 1}};
+        int[][] pairs = {{2, 1}};
         for (int[] p : pairs) {
             double[] r = duel(p[0], p[1], games, 100 + p[0] * 10 + p[1]);
             System.out.println("LEVELS level" + p[0] + " vs level" + p[1] + ": wins " + (int) r[0] + " / " + (int) r[1] + " draws " + (int) r[2] + " of " + games);

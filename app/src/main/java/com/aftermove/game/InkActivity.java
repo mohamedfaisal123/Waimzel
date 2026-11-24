@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Random;
 
 /** One INK WAR match on this phone, 2 to 4 seats (person or computer level). */
-public class InkActivity extends Activity implements InkUi.Listener {
+public class InkActivity extends BaseActivity implements InkUi.Listener {
     static final String EXTRA_SEATS = GameActivity.EXTRA_SEATS, EXTRA_TEMPLATE = GameActivity.EXTRA_TEMPLATE;
     private InkUi.Board board;
     private InkUi.Hud hud;
@@ -93,7 +93,7 @@ public class InkActivity extends Activity implements InkUi.Listener {
         for (int i = 0; i < n && i < act.size(); i++) types[i] = Math.max(0, seats[act.get(i)]);
         int tpl = getIntent().getIntExtra(EXTRA_TEMPLATE, 0);
         if (tpl < 0 || tpl >= InkGame.TEMPLATE_COUNT || !Points.isUnlocked(this, tpl)) tpl = 0;
-        state = InkGame.newGame(n, tpl);
+        state = InkGame.newGame(n, tpl, Points.BOOST_ENABLED ? Points.wallBoost(this) : 0);
         state.first = rng.nextInt(n);
         board.setState(state); hud.set(state, types);
         next();

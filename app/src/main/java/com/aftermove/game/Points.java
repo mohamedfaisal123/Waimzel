@@ -88,4 +88,8 @@ public final class Points {
     /** Test and review helper. */
     static void reset(Context c) { sp(c).edit().clear().apply(); }
     static void grant(Context c, int pts) { sp(c).edit().putInt("balance", balance(c) + pts).apply(); }
+
+    // ---- player name for rooms (typed by the user, stored on this phone)
+    public static String playerName(Context c) { return sp(c).getString("name", "Player"); }
+    public static void setPlayerName(Context c, String n) { sp(c).edit().putString("name", n == null ? "Player" : n).apply(); }
 }

@@ -1,16 +1,25 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
     <application android:icon="@drawable/ic_launcher" android:roundIcon="@drawable/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:allowBackup="false"
         android:theme="@style/AppTheme">
-        <activity android:name=".MenuActivity" android:exported="true"
+        <activity android:name=".HubActivity" android:exported="true"
             android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:name=".SetupActivity" android:exported="false" android:screenOrientation="portrait"/>
+        <activity android:name=".BluetoothActivity" android:exported="false" android:screenOrientation="portrait"/>
+        <activity android:name=".NetGameActivity" android:exported="false" android:screenOrientation="portrait"/>
+        <activity android:name=".NetInkActivity" android:exported="false" android:screenOrientation="portrait"/>
+        <activity android:name=".InkActivity" android:exported="false" android:screenOrientation="portrait"/>
         <activity android:name=".GameActivity" android:exported="false"
             android:screenOrientation="portrait"/>
     </application>

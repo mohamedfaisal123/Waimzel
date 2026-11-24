@@ -16,10 +16,32 @@ import java.util.Random;
 public final class InkGame {
     private InkGame() {}
     public static final int N = 7, WALLS = 6, MAX_TURNS = 120, DRAW = 9, TARGET = 1, MOVE_BASE = 1000;
-    public static final int[] CENTER = {3, 3};
-    /** 2 players: top-middle and bottom-middle. 3 or 4: corners. */
-    static final int[][] STARTS2 = {{3, 0}, {3, 6}};
-    static final int[][] STARTS4 = {{0, 0}, {6, 6}, {6, 0}, {0, 6}};
+    public static final int[] CENTER = {3, 3};            // centre of the default 7x7 board; use centre(n) for other templates
+    public static int centre(int n) { return n / 2; }
+    public static int maxTurns(int n) { return n <= 7 ? MAX_TURNS : 160; }   // provisional
+    /** Neutral fixed walls are stored with this owner+1 value (players are 1..4). */
+    public static final int NEUTRAL = 5;
+
+    /**
+     * INK board templates (PROVISIONAL reading of the user's "10 templates"): board size plus fixed neutral walls, rotated four ways so every seat sees the same board.
+     * Each fixed wall is a pair of adjacent tiles {c1,r1,c2,r2} on the base quarter. Rules (centre race, starts, move order) are the same on every template.
+     */
+    public static final int TEMPLATE_COUNT = 10;
+    static final int[] TPL_SIZE = {7, 5, 9, 7, 9, 5, 7, 9, 9, 7};
+    static final int[][][] TPL_WALLS = {
+        {}, {}, {},
+        {{2, 2, 3, 2}, {2, 2, 2, 3}},
+        {{3, 3, 4, 3}, {3, 3, 3, 4}, {1, 5, 2, 5}},
+        {{1, 1, 2, 1}},
+        {{1, 3, 2, 3}},
+        {{2, 2, 3, 2}, {2, 2, 2, 3}},
+        {{1, 4, 2, 4}, {3, 2, 3, 3}},
+        {{1, 1, 1, 2}},
+    };
+    public static int size(int template) { return TPL_SIZE[template]; }
+    static int[][] starts(int n, int players) {
+        return players == 2 ? new int[][]{{n / 2, 0}, {n / 2, n - 1}} : new int[][]{{0, 0}, {n - 1, n - 1}, {n - 1, 0}, {0, n - 1}};
+    }
     static final int[][] DIRS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
 
     /** A wall: 2 tile edges, horizontal (type 0) at row line r over columns c..c+1, or vertical (type 1) at column line c over rows r..r+1. */
@@ -28,11 +50,19 @@ public final class InkGame {
         Run(int type, int c, int r, int len) { this.type = type; this.c = c; this.r = r; this.len = len; }
     }
     public static final int WALL_LEN = 2;
-    public static final List<Run> RUNS = new ArrayList<>();
-    static {
-        for (int r = 1; r < N; r++) for (int c = 0; c + WALL_LEN <= N; c++) RUNS.add(new Run(0, c, r, WALL_LEN));
-        for (int c = 1; c < N; c++) for (int r = 0; r + WALL_LEN <= N; r++) RUNS.add(new Run(1, c, r, WALL_LEN));
+    private static final java.util.Map<Integer, List<Run>> RUN_CACHE = new java.util.HashMap<>();
+    /** All wall placements on an n x n board. Index in this list is the wall action. */
+    public static synchronized List<Run> runs(int n) {
+        List<Run> l = RUN_CACHE.get(n);
+        if (l == null) {
+            l = new ArrayList<>();
+            for (int r = 1; r < n; r++) for (int c = 0; c + WALL_LEN <= n; c++) l.add(new Run(0, c, r, WALL_LEN));
+            for (int c = 1; c < n; c++) for (int r = 0; r + WALL_LEN <= n; r++) l.add(new Run(1, c, r, WALL_LEN));
+            RUN_CACHE.put(n, l);
+        }
+        return l;
     }
+    public static final List<Run> RUNS = runs(N);
 
     public static final class Step {
         public int player, fromC, fromR, toC, toR;
@@ -41,7 +71,12 @@ public final class InkGame {
 
     public static final class State {
         public int players;
-        public final int[][] h = new int[N][N + 1], v = new int[N + 1][N];   // owner+1, 0 none
+        public final int n, template;
+        public final int[][] h, v;   // owner+1, NEUTRAL for fixed walls, 0 none
+        public State() { this(0); }
+        public State(int template) {
+            this.template = template; this.n = TPL_SIZE[template]; h = new int[n][n + 1]; v = new int[n + 1][n];
+        }
         public final int[][] pos = new int[4][];
         public final int[] score = new int[4];                 // unused (kept for the shared HUD/link code)
         public final int[] walls = new int[4];                 // walls left
@@ -50,10 +85,10 @@ public final class InkGame {
         public int lastWall = -1;
 
         public State copy() {
-            State s = new State();
+            State s = new State(template);
             s.players = players;
-            for (int i = 0; i < N; i++) s.h[i] = h[i].clone();
-            for (int i = 0; i <= N; i++) s.v[i] = v[i].clone();
+            for (int i = 0; i < n; i++) s.h[i] = h[i].clone();
+            for (int i = 0; i <= n; i++) s.v[i] = v[i].clone();
             for (int i = 0; i < players; i++) { s.pos[i] = pos[i].clone(); s.score[i] = score[i]; s.walls[i] = walls[i]; }
             for (int[] t : targets) s.targets.add(t.clone());
             s.round = round; s.first = first; s.placed = placed; s.winner = winner; s.lastWall = lastWall;
@@ -65,12 +100,23 @@ public final class InkGame {
 
     public static State newGame(int players) { return newGame(players, 0); }
 
-    public static State newGame(int players, int layout) {
-        State s = new State();
+    public static State newGame(int players, int template) {
+        State s = new State(template);
         s.players = players;
-        for (int i = 0; i < players; i++) { s.pos[i] = (players == 2 ? STARTS2[i] : STARTS4[i]).clone(); s.walls[i] = WALLS; }
-        s.targets.add(CENTER.clone());
+        int[][] st = starts(s.n, players);
+        for (int i = 0; i < players; i++) { s.pos[i] = st[i].clone(); s.walls[i] = WALLS; }
+        s.targets.add(new int[]{centre(s.n), centre(s.n)});
+        for (int[] w : TPL_WALLS[template]) {
+            int[] e = w.clone();
+            for (int k = 0; k < 4; k++) {
+                fixEdge(s, e[0], e[1], e[2], e[3]);
+                for (int t = 0; t < 2; t++) { int c = e[2 * t], r = e[2 * t + 1]; e[2 * t] = s.n - 1 - r; e[2 * t + 1] = c; }   // rotate 90 degrees
+            }
+        }
         return s;
+    }
+    private static void fixEdge(State s, int c1, int r1, int c2, int r2) {
+        if (c1 == c2) s.h[c1][Math.max(r1, r2)] = NEUTRAL; else s.v[Math.max(c1, c2)][r1] = NEUTRAL;
     }
 
     static boolean blocked(State s, int c1, int r1, int c2, int r2) {
@@ -83,19 +129,20 @@ public final class InkGame {
         return false;
     }
 
-    static boolean inside(int c, int r) { return c >= 0 && r >= 0 && c < N && r < N; }
+    static boolean inside(State s, int c, int r) { return c >= 0 && r >= 0 && c < s.n && r < s.n; }
 
     /** Walking distance to the centre, walls only (runners ignored). */
     static int[][] distMap(State s) {
-        int[][] d = new int[N][N];
+        int n = s.n, cc0 = centre(n);
+        int[][] d = new int[n][n];
         for (int[] row : d) java.util.Arrays.fill(row, -1);
         ArrayDeque<int[]> q = new ArrayDeque<>();
-        d[CENTER[0]][CENTER[1]] = 0; q.add(CENTER);
+        d[cc0][cc0] = 0; q.add(new int[]{cc0, cc0});
         while (!q.isEmpty()) {
             int[] p = q.poll();
             for (int[] dd : DIRS) {
                 int c = p[0] + dd[0], r = p[1] + dd[1];
-                if (!inside(c, r) || d[c][r] >= 0 || blocked(s, p[0], p[1], c, r)) continue;
+                if (!inside(s, c, r) || d[c][r] >= 0 || blocked(s, p[0], p[1], c, r)) continue;
                 d[c][r] = d[p[0]][p[1]] + 1; q.add(new int[]{c, r});
             }
         }
@@ -118,18 +165,18 @@ public final class InkGame {
             boolean sawRunner = false;
             while (true) {
                 int nc = cc + dd[0], nr = rr + dd[1];
-                if (!inside(nc, nr) || blocked(s, cc, rr, nc, nr)) {
+                if (!inside(s, nc, nr) || blocked(s, cc, rr, nc, nr)) {
                     if (sawRunner) {
                         for (int[] pd : DIRS) {
                             if (pd[0] * dd[0] + pd[1] * dd[1] != 0) continue;
                             int dc = cc + pd[0], dr = rr + pd[1];
-                            if (inside(dc, dr) && !blocked(s, cc, rr, dc, dr) && !occupied(s, dc, dr, p)) diags.add(dc * N + dr);
+                            if (inside(s, dc, dr) && !blocked(s, cc, rr, dc, dr) && !occupied(s, dc, dr, p)) diags.add(dc * s.n + dr);
                         }
                     }
                     break;
                 }
                 if (occupied(s, nc, nr, p)) { sawRunner = true; cc = nc; rr = nr; continue; }
-                (sawRunner ? jumps : steps).add(nc * N + nr);
+                (sawRunner ? jumps : steps).add(nc * s.n + nr);
                 break;
             }
         }
@@ -154,6 +201,7 @@ public final class InkGame {
     }
 
     static boolean wallLegal(State s, int idx) {
+        List<Run> RUNS = runs(s.n);
         if (idx < 0 || idx >= RUNS.size()) return false;
         if (s.walls[s.placer()] <= 0) return false;
         Run w = RUNS.get(idx);
@@ -177,7 +225,7 @@ public final class InkGame {
     public static List<Integer> legalActions(State s) {
         List<Integer> out = new ArrayList<>();
         for (int m : moves(s, s.placer())) out.add(MOVE_BASE + m);
-        for (int i = 0; i < RUNS.size(); i++) if (wallLegal(s, i)) out.add(i);
+        for (int i = 0; i < runs(s.n).size(); i++) if (wallLegal(s, i)) out.add(i);
         return out;
     }
 
@@ -188,15 +236,15 @@ public final class InkGame {
         s.lastWall = -1;
         if (a != -1 && legal(s, a)) {
             if (a >= MOVE_BASE) {
-                int c = (a - MOVE_BASE) / N, r = (a - MOVE_BASE) % N;
+                int c = (a - MOVE_BASE) / s.n, r = (a - MOVE_BASE) % s.n;
                 Step st = new Step(); st.player = who; st.fromC = s.pos[who][0]; st.fromR = s.pos[who][1]; st.toC = c; st.toR = r;
                 s.pos[who][0] = c; s.pos[who][1] = r;
-                if (c == CENTER[0] && r == CENTER[1]) { s.winner = who; st.got = true; }
+                if (c == centre(s.n) && r == centre(s.n)) { s.winner = who; st.got = true; }
                 steps.add(st);
-            } else { apply(s, RUNS.get(a), who); s.walls[who]--; s.lastWall = a; }
+            } else { apply(s, runs(s.n).get(a), who); s.walls[who]--; s.lastWall = a; }
         }
         s.placed++;
-        if (s.winner < 0 && s.placed >= MAX_TURNS) s.winner = closest(s);
+        if (s.winner < 0 && s.placed >= maxTurns(s.n)) s.winner = closest(s);
         return steps;
     }
 

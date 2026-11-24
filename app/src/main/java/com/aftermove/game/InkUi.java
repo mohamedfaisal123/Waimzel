@@ -20,7 +20,9 @@ final class InkUi {
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
         private float ts, ox, oy;
         private int len = InkGame.WALL_LEN, preview = -1;
-        private boolean selecting;
+        private boolean selecting, build;
+        private java.util.List<Integer> legalWalls = new ArrayList<>();
+        private Runnable buildListener;
         private int[][] shown;               // runner positions while animating
         private Listener listener;
         private final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -28,8 +30,39 @@ final class InkUi {
         Board(Context c) { super(c); }
         Board(Context c, android.util.AttributeSet a) { super(c, a); }
         void setListener(Listener l) { listener = l; }
-        void setState(InkGame.State s) { state = s; shown = null; preview = -1; invalidate(); }
-        void setSelecting(boolean b) { selecting = b; preview = -1; invalidate(); }
+        void setState(InkGame.State s) { state = s; shown = null; preview = -1; setBuild(false); invalidate(); }
+        void setSelecting(boolean b) { selecting = b; preview = -1; if (!b) setBuild(false); invalidate(); }
+        void setBuildListener(Runnable r) { buildListener = r; }
+        boolean isBuild() { return build; }
+        /** Build mode: legal wall spots show as dots in the mover's colour and a tap picks one. Move mode is the normal state. */
+        void setBuild(boolean b) {
+            if (b && (!selecting || state == null || state.winner >= 0 || state.walls[state.placer()] <= 0)) b = false;
+            boolean was = build; build = b; preview = -1; legalWalls.clear();
+            if (b) for (int i = 0; i < InkGame.runs(bn()).size(); i++) if (InkGame.legal(state, i)) legalWalls.add(i);
+            if (b && legalWalls.isEmpty()) build = false;
+            invalidate();
+            if (was != build && buildListener != null) buildListener.run();
+        }
+        float tileCentreX(int c) { layoutBoard(); return ox + (c + .5f) * ts; }
+        float tileCentreY(int r) { layoutBoard(); return oy + (r + .5f) * ts; }
+        int legalWallCount() { return legalWalls.size(); }
+        int firstLegalWall() { return legalWalls.get(0); }
+        void toggleBuild() { setBuild(!build); }
+        private boolean sharesVertex(int idx) {
+            InkGame.Run w = InkGame.runs(bn()).get(idx);
+            for (int j : legalWalls) { InkGame.Run o = InkGame.runs(bn()).get(j); if (o.type != w.type && wallVx(o) == wallVx(w) && wallVy(o) == wallVy(w)) return true; }
+            return false;
+        }
+        private static float wallVx(InkGame.Run w) { return w.type == 0 ? w.c + w.len / 2f : w.c; }
+        private static float wallVy(InkGame.Run w) { return w.type == 0 ? w.r : w.r + w.len / 2f; }
+        /** Pixel centre of a wall's dot (pixels, board coordinates); a dot shares its vertex with a crossing wall only when both are legal, then both slide along their own wall. */
+        float[] wallDot(int idx) {
+            layoutBoard();
+            InkGame.Run w = InkGame.runs(bn()).get(idx);
+            float gx = wallVx(w), gy = wallVy(w);
+            if (sharesVertex(idx)) { if (w.type == 0) gx -= .26f; else gy += .26f; }
+            return new float[]{ox + gx * ts, oy + gy * ts};
+        }
         void setLen(int l) { len = l; preview = -1; invalidate(); }
         int preview() { return preview; }
 
@@ -62,27 +95,17 @@ final class InkUi {
             ox = (getWidth() - ts * bn()) / 2f; oy = (getHeight() - ts * bn()) / 2f;
         }
 
-        /** Action for a touch point: near a grid line = wall, otherwise the tapped tile = move. -1 when nothing fits. */
+        /** Action for a touch point. Move mode: the tapped tile. Build mode: the nearest legal wall dot. -1 when nothing fits. */
         int actionForTouch(float x, float y) {
             layoutBoard();
-            float gx = (x - ox) / ts, gy = (y - oy) / ts;
-            if (gx < 0 || gy < 0 || gx > bn() || gy > bn()) return -1;
-            float fx = gx - Math.round(gx), fy = gy - Math.round(gy);
-            float near = Math.min(Math.abs(fx), Math.abs(fy));
-            if (near < .2f) {
-                int type, c, r;
-                if (Math.abs(fy) <= Math.abs(fx)) { type = 0; r = Math.round(gy); c = (int) Math.floor(gx); }
-                else { type = 1; c = Math.round(gx); r = (int) Math.floor(gy); }
-                if (type == 0) { if (r < 1 || r > bn() - 1) return -1; c = Math.max(0, Math.min(c, bn() - len)); }
-                else { if (c < 1 || c > bn() - 1) return -1; r = Math.max(0, Math.min(r, bn() - len)); }
-                for (int i = 0; i < InkGame.runs(bn()).size(); i++) {
-                    InkGame.Run w = InkGame.runs(bn()).get(i);
-                    if (w.type == type && w.c == c && w.r == r && w.len == len) return i;
-                }
-                return -1;
+            if (build) {
+                int best = -1; float bd = ts * .5f;
+                for (int i : legalWalls) { float[] d = wallDot(i); float dd = (float) Math.hypot(d[0] - x, d[1] - y); if (dd < bd) { bd = dd; best = i; } }
+                return best;
             }
-            int c = (int) Math.floor(gx), r = (int) Math.floor(gy);
-            return InkGame.MOVE_BASE + c * bn() + r;
+            float gx = (x - ox) / ts, gy = (y - oy) / ts;
+            if (gx < 0 || gy < 0 || gx >= bn() || gy >= bn()) return -1;
+            return InkGame.MOVE_BASE + (int) Math.floor(gx) * bn() + (int) Math.floor(gy);
         }
 
         @Override public boolean onTouchEvent(MotionEvent e) {
@@ -109,7 +132,7 @@ final class InkUi {
                 line.setStyle(Paint.Style.STROKE); line.setColor(Look.GOLD); line.setStrokeWidth(ts * .07f); line.setPathEffect(null);
                 cv.drawCircle(cx, cy, ts * .36f, line); cv.drawCircle(cx, cy, ts * .18f, line);
             }
-            if (selecting && state.winner < 0) {   // legal steps for whoever moves now
+            if (selecting && !build && state.winner < 0) {   // legal steps for whoever moves now
                 for (int m : InkGame.moves(state, state.placer())) {
                     fill.setColor((Look.COLORS[state.placer()] & 0x00FFFFFF) | 0x44000000);
                     cv.drawCircle(ox + (m / bn() + .5f) * ts, oy + (m % bn() + .5f) * ts, ts * .3f, fill);
@@ -124,6 +147,17 @@ final class InkUi {
             for (int c = 1; c < bn(); c++) for (int r = 0; r < bn(); r++) if (state.v[c][r] != 0) {
                 line.setColor(ownerColor(state.v[c][r]));
                 cv.drawLine(ox + c * ts, oy + r * ts + ts * .06f, ox + c * ts, oy + (r + 1) * ts - ts * .06f, line);
+            }
+            if (build) {
+                int pc = Look.COLORS[state.placer()];
+                for (int i : legalWalls) {
+                    float[] d = wallDot(i);
+                    boolean sel = i == preview;
+                    fill.setStyle(Paint.Style.FILL); fill.setColor(0x99000000); cv.drawCircle(d[0], d[1], ts * (sel ? .24f : .165f), fill);
+                    fill.setColor(pc); cv.drawCircle(d[0], d[1], ts * (sel ? .19f : .125f), fill);
+                    line.setStyle(Paint.Style.STROKE); line.setPathEffect(null); line.setStrokeWidth(ts * .035f); line.setColor(0xFFF0F4FF);
+                    cv.drawCircle(d[0], d[1], ts * (sel ? .19f : .125f), line);
+                }
             }
             if (preview >= InkGame.MOVE_BASE) {
                 int m = preview - InkGame.MOVE_BASE;

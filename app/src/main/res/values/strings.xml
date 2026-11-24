@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AFTERMOVE</string>
+    <string name="tagline">كل حركة ليها صدى بعد دورين</string>
+    <string name="vs_computer">العب ضد الكمبيوتر</string>
+    <string name="two_players">لاعبين على نفس الموبايل</string>
+    <string name="how_to_play">إزاي ألعب؟</string>
+    <string name="difficulty">مستوى الكمبيوتر</string>
+    <string name="easy">سهل</string>
+    <string name="normal">عادي</string>
+    <string name="hard">صعب</string>
+    <string name="pass_turn">تخطّي الدور</string>
+    <string name="menu">القايمة</string>
+    <string name="restart">من الأول</string>
+    <string name="you">أنت</string>
+    <string name="computer">الكمبيوتر</string>
+    <string name="player1">اللاعب ١</string>
+    <string name="player2">اللاعب ٢</string>
+    <string name="turn_of">الدور على %1$s</string>
+    <string name="thinking">%1$s بيفكّر…</string>
+    <string name="winner_is">%1$s كسب!</string>
+    <string name="draw">تعادل</string>
+    <string name="turn_limit_note">انتهى عدد الأدوار، والأكتر في الأهداف كسب</string>
+    <string name="play_again">العب تاني</string>
+    <string name="close">تمام</string>
+    <string name="rules_title">قوانين AFTERMOVE</string>
+    <string name="rules_body">• اللوحة ٧ في ٧، وفيها ٥ أهداف دهبية. أول واحد يجمع ٣ يكسب.\n• في دورك تختار حركة: اتجاه (فوق، تحت، يمين، شمال) ومسافة من ١ لـ ٣ مربعات، أو تتخطّى الدور.\n• حركتك بتتنفّذ فورًا، وكمان بيتعمل لها صدى: نفس الحركة بتتكرّر أوتوماتيك في بداية دورك بعد دورين.\n• لو الصدى اتصدم بخصمك، بيزقّه مربع واحد في نفس الاتجاه.\n• ممنوع الخروج برّه اللوحة، والحركة بتقف عند الحافة أو قدام الخصم.\n• الدوائر الشفافة على اللوحة بتورّيك الصدى الجاي لكل لاعب.\n• لو عدّى ٦٠ دور من غير فايز، الأكتر في الأهداف كسب.</string>
+</resources>

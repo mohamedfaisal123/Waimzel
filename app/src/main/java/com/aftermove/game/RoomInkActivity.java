@@ -25,6 +25,7 @@ public class RoomInkActivity extends Activity implements InkUi.Listener {
         return new InkRoomSession.Listener() {
             @Override public void onState(InkGame.State s, List<InkGame.Step> steps) { RoomInkActivity a = live; if (a != null) a.main.post(() -> a.onState(s, steps)); }
             @Override public void onRejected(String why) { }
+            @Override public void onHostLeft() { RoomInkActivity a = live; if (a != null) a.main.post(a::hostLeft); }
         };
     }
 
@@ -82,6 +83,11 @@ public class RoomInkActivity extends Activity implements InkUi.Listener {
         if (s.placer() == me && InkGame.legalActions(s).isEmpty()) session.local(-1);
         else if (session.computersTurn()) main.postDelayed(() -> { if (!isFinishing()) session.hostTick(); }, 500);
         else if (s.placer() < session.humans && s.placer() != me && false) { }
+    }
+
+    private void hostLeft() {
+        if (finished || isFinishing()) return; finished = true; board.setSelecting(false);
+        Overlay.show(this, getString(R.string.link_lost), "", R.string.menu, this::finish, 0, null);
     }
 
     private void result(InkGame.State s) {

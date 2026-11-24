@@ -13,7 +13,7 @@ public class MenuActivity extends Activity {
         final RadioGroup diff = findViewById(R.id.difficulty);
         findViewById(R.id.btn_vs_computer).setOnClickListener(v -> {
             int id = diff.getCheckedRadioButtonId();
-            int level = id == R.id.diff_easy ? 1 : (id == R.id.diff_hard ? 3 : 2);
+            int level = id == R.id.diff_easy ? 1 : 2;
             start(false, level);
         });
         findViewById(R.id.btn_two_players).setOnClickListener(v -> start(true, 0));

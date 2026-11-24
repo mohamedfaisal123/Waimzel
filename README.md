@@ -36,3 +36,4 @@ The game ships several ready templates, each with a few preplaced walls spread o
 - Wall boost (points): built but switched OFF (Points.BOOST_ENABLED = false) and hidden in Settings until a rule choice is made.
 - Voice (rooms): mu-law 8 kHz frames, AudioRecord/AudioTrack, RECORD_AUDIO permission requested when the mic is switched on. Tested with fake frames only.
 - Wall mode: dots smaller; taps on illegal tiles or spots change nothing.
+- Play settings: sound tick and vibration on each move (both on or off), default computer level (1 to 3) and default number of players (2 to 4) for new matches.

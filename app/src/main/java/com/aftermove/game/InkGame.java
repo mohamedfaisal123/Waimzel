@@ -11,7 +11,7 @@ import java.util.Random;
  * If the next tile holds another runner, jump over the runner(s) in a straight line to the first free tile; if that is blocked
  * (wall or board edge), step diagonally from the last runner's tile. Two runners never share a tile.
  * A wall may never cut any runner off from the centre. First runner on the centre wins. Pure Java.
- * Not specified by the user and chosen by me: wall length 2 tiles, budget {@link #WALLS} per player, turn limit {@link #MAX_TURNS}.
+ * Provisional defaults: wall length 2 tiles, budget {@link #WALLS} per player, turn limit {@link #MAX_TURNS}.
  */
 public final class InkGame {
     private InkGame() {}
@@ -23,7 +23,7 @@ public final class InkGame {
     public static final int NEUTRAL = 5;
 
     /**
-     * INK board templates (as relayed by Main from the user's latest message: several ready templates with a few preplaced walls spread over the board): 7x7 with sparse fixed neutral walls, rotated four ways so every seat sees the same board.
+     * INK board templates (several ready templates, each with a few preplaced walls spread over the board): 7x7 with sparse fixed neutral walls, rotated four ways so every seat sees the same board.
      * Each fixed wall is a pair of adjacent tiles {c1,r1,c2,r2} on the base quarter. Rules (centre race, starts, move order) are the same on every template.
      */
     public static final int TEMPLATE_COUNT = 10;
@@ -152,9 +152,9 @@ public final class InkGame {
     }
 
     /**
-     * Movement priority from the user's message 12875020 (read literally): 1) a plain step to a free neighbouring tile;
+     * Movement priority (read literally): 1) a plain step to a free neighbouring tile;
      * only if there is none, 2) a straight jump over the runner(s) in front; only if there is none, 3) a diagonal step
-     * from the last runner's tile. Confirmed by the user in Telegram 12923861 (jump only when no ordinary move exists).
+     * from the last runner's tile. Jump only when no ordinary move exists.
      */
     public static boolean STRICT_PRIORITY = true;
 
@@ -202,7 +202,7 @@ public final class InkGame {
         for (int i = 0; i < w.len; i++) { if (w.type == 0) s.h[w.c + i][w.r] = 0; else s.v[w.c][w.r + i] = 0; }
     }
 
-    /** Plus-shaped crossing (PROVISIONAL reading of the user's "interlocking places"): a wall may not cross another wall at its own middle point. */
+    /** Plus-shaped crossing (provisional reading of "no interlocking walls"): a wall may not cross another wall at its own middle point. */
     static boolean crossesAtMiddle(State s, Run w) {
         int m = w.len / 2;
         if (w.type == 0) { int c = w.c + m, r = w.r; return c >= 1 && c < s.n && s.v[c][r - 1] != 0 && s.v[c][r] != 0; }
@@ -258,7 +258,7 @@ public final class InkGame {
         return steps;
     }
 
-    /** Turn limit: nearest to the centre wins, equal distance is a draw. My assumption, the user gave no tie-break. */
+    /** Turn limit: nearest to the centre wins, equal distance is a draw. Provisional default; no tie-break was specified. */
     static int closest(State s) {
         int[][] d = distMap(s);
         int best = 999, bi = -1; boolean tie = false;

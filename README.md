@@ -33,6 +33,6 @@ The game ships several ready templates, each with a few preplaced walls spread o
 ## v0.17 additions
 - Settings screen (gear on the hub): language (Arabic, English, Chinese, German, Spanish, Italian, each written in its own language), player name, points (rewarded ad, wall boost, rules). Game names are translated. The app name is still the placeholder AFTERMOVE until a name is chosen.
 - Rewarded ad: Google Mobile Ads SDK 23.6.0 with Google's official TEST app id and TEST rewarded unit id only. Points (+10, max 5 a day) are added only when the SDK reports the reward. Before release: AdMob account, real app id (manifest APPLICATION_ID) and rewarded unit id (RewardedAds.TEST_UNIT_ID), and a consent (UMP) flow for regions that need it.
-- Wall boost (points): every player starts each local WALL WAR match with +1 (80 points) or +2 (160 points) more walls. Applies equally to all seats, not used in Bluetooth or room games.
+- Wall boost (points): built but switched OFF (Points.BOOST_ENABLED = false) and hidden in Settings until a rule choice is made.
 - Voice (rooms): mu-law 8 kHz frames, AudioRecord/AudioTrack, RECORD_AUDIO permission requested when the mic is switched on. Tested with fake frames only.
 - Wall mode: dots smaller; taps on illegal tiles or spots change nothing.

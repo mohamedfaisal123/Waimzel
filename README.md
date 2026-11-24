@@ -1,17 +1,17 @@
 # AFTERMOVE + INK WAR (Android, Java + XML)
 
-Status: partial review build v0.6. Never run on a real phone or emulator. Rules, screens and the Bluetooth protocol are tested on a JVM with software renders (35 tests).
+Status: partial review build v0.8. Never run on a real phone or emulator. Rules, screens and the Bluetooth protocol are tested on a JVM with software renders (46 tests).
 
 ## What is in it
 - Game hub (AFTERMOVE, INK WAR, 10 locked placeholders). English and Arabic by phone language. Wordless 2D icon UI.
 - AFTERMOVE: 9x9 board, 2 to 4 runners, 10 board layouts, echo rule (a move repeats two own turns later), first to 4 beacons.
-- INK WAR: 7x7, 2 to 4 players. Each round everyone draws one wall (visible, in turn), then all runners auto-run 3 steps to the nearest star. First to 3. This differs from the original secret simultaneous concept.
+- INK WAR (rules rewritten in v0.8 from the user's description): 7x7, 2 to 4 players, race to the centre tile. 2 players start top-middle and bottom-middle, 3 to 4 in corners. Each turn: one step up/down/left/right, or place one wall (2 tile edges) from a budget of 6 walls. Move priority, confirmed by the user (Telegram 12923861: jump only when no ordinary move exists): a plain step if any is possible; only if none, a straight jump over the runner(s) in front; only if none, a diagonal step. Two runners never share a tile. A wall may not cut anyone off from the centre. Wall length 2, budget 6 and the 120-turn limit (nearest to the centre wins) are my choices, not the user's.
 - Seats: any mix of people and computers (Easy, Medium, Hard) on one phone. Computer strength is measured by simulation only.
-- Local points (provisional, editable on the phone, no server): beat Easy/Medium/Hard alone +1/+4/+10 (30 a day), lose to Medium/Hard -1/-2, phone vs phone +5 (30 a day) / -3, boards 40 points (first 3 free), colour skins 60 (6 skins).
+- Local points (provisional, editable on the phone, no server): beat Easy/Medium/Hard alone +1/+4/+10 (30 a day), lose to Medium/Hard -1/-2, phone vs phone +5 (30 a day) / -3, boards 40 points (first 3 free), colour skins 60 (10 skins).
 - Bluetooth (RFCOMM): 2 phones only, host and join. Tested only with an in-memory fake link. Unverified on devices.
 
 ## Not built
-Online play, ads and ad rewards, Bluetooth for 3 to 4 phones or computer seats over Bluetooth, INK WAR board variants, 10 skins.
+Online play, ads and ad rewards, room screen (names, chat, mic-target and sound buttons; Bluetooth screen has a mic toggle for room mode) exists but no game starts from it and no audio is captured or played; the host-side lobby, name chat and voice routing logic exists in net/RoomHub and is tested with fake links only; real microphone audio is not built), Bluetooth for 3 to 4 phones or computer seats over Bluetooth, INK WAR board variants (10 layouts). All runners are balls told apart by colour.
 
 ## Layout
 `Game.java` AFTERMOVE rules and AI. `InkGame.java` INK WAR rules and AI. `BoardView`, `InkUi`, `HudView`, `LegendView`: drawing. `HubActivity`, `SetupActivity`, `GameActivity`, `InkActivity`: screens. `net/`: Transport, BluetoothTransport, FakeTransport, MatchLink, InkLink. `Points.java`: local points and shop. `Engine.java` is the old 7x7 engine kept only for the Python cross-check test.
@@ -19,3 +19,9 @@ Design for online play was written separately and is not in this repo.
 
 ## Build
 See RUN_AR.md. This GitHub copy has no `gradle-wrapper.jar`, `gradlew` or `gradlew.bat` (binary files could not be uploaded through the web editor). Run `gradle wrapper --gradle-version 8.7` once, or use the source zip sent separately.
+
+## Rooms (v0.12, UNVERIFIED on real devices)
+Bluetooth screen, "room mode" (mic icon): the host accepts up to 2 more phones into a lobby with names, text chat, a mic button (target: all or one player), and a sound button.
+The host picks the game (INK or AFTER), computer players (count and level, fills seats up to 4) and presses the check mark to start. Guests open the game automatically.
+The host is the referee: guests send moves, the host checks them and broadcasts, every phone compares a state hash (a mismatch is flagged, not repaired yet).
+Not done: real microphone audio, a phone leaving mid-game, online rooms. No points are awarded in room games. Wall budget, wall length and the 120-turn rule are provisional defaults.

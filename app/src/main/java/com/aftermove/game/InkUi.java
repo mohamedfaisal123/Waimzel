@@ -13,13 +13,13 @@ import java.util.List;
 final class InkUi {
     private InkUi() {}
 
-    interface Listener { void onPreview(int idx); }
+    interface Listener { void onPreview(int action); }
 
     static final class Board extends View {
         private InkGame.State state;
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
         private float ts, ox, oy;
-        private int len = 1, preview = -1;
+        private int len = InkGame.WALL_LEN, preview = -1;
         private boolean selecting;
         private int[][] shown;               // runner positions while animating
         private Listener listener;
@@ -59,29 +59,33 @@ final class InkUi {
             ox = (getWidth() - ts * InkGame.N) / 2f; oy = (getHeight() - ts * InkGame.N) / 2f;
         }
 
-        /** Wall run for a touch point: nearest tile edge, length = current len, kept inside the board. */
-        int runForTouch(float x, float y) {
+        /** Action for a touch point: near a grid line = wall, otherwise the tapped tile = move. -1 when nothing fits. */
+        int actionForTouch(float x, float y) {
             layoutBoard();
             float gx = (x - ox) / ts, gy = (y - oy) / ts;
             if (gx < 0 || gy < 0 || gx > InkGame.N || gy > InkGame.N) return -1;
             float fx = gx - Math.round(gx), fy = gy - Math.round(gy);
-            int type; int c, r;
-            if (Math.abs(fy) <= Math.abs(fx)) {         // near a horizontal grid line
-                type = 0; r = Math.round(gy); c = (int) Math.floor(gx);
-            } else { type = 1; c = Math.round(gx); r = (int) Math.floor(gy); }
-            if (type == 0) { if (r < 1 || r > InkGame.N - 1) return -1; c = Math.max(0, Math.min(c, InkGame.N - len)); }
-            else { if (c < 1 || c > InkGame.N - 1) return -1; r = Math.max(0, Math.min(r, InkGame.N - len)); }
-            for (int i = 0; i < InkGame.RUNS.size(); i++) {
-                InkGame.Run w = InkGame.RUNS.get(i);
-                if (w.type == type && w.c == c && w.r == r && w.len == len) return i;
+            float near = Math.min(Math.abs(fx), Math.abs(fy));
+            if (near < .2f) {
+                int type, c, r;
+                if (Math.abs(fy) <= Math.abs(fx)) { type = 0; r = Math.round(gy); c = (int) Math.floor(gx); }
+                else { type = 1; c = Math.round(gx); r = (int) Math.floor(gy); }
+                if (type == 0) { if (r < 1 || r > InkGame.N - 1) return -1; c = Math.max(0, Math.min(c, InkGame.N - len)); }
+                else { if (c < 1 || c > InkGame.N - 1) return -1; r = Math.max(0, Math.min(r, InkGame.N - len)); }
+                for (int i = 0; i < InkGame.RUNS.size(); i++) {
+                    InkGame.Run w = InkGame.RUNS.get(i);
+                    if (w.type == type && w.c == c && w.r == r && w.len == len) return i;
+                }
+                return -1;
             }
-            return -1;
+            int c = (int) Math.floor(gx), r = (int) Math.floor(gy);
+            return InkGame.MOVE_BASE + c * InkGame.N + r;
         }
 
         @Override public boolean onTouchEvent(MotionEvent e) {
             if (!selecting) return false;
             if (e.getAction() == MotionEvent.ACTION_DOWN || e.getAction() == MotionEvent.ACTION_MOVE || e.getAction() == MotionEvent.ACTION_UP) {
-                int idx = runForTouch(e.getX(), e.getY());
+                int idx = actionForTouch(e.getX(), e.getY());
                 if (idx != preview) { preview = idx; invalidate(); if (listener != null) listener.onPreview(idx); }
                 return true;
             }
@@ -96,9 +100,17 @@ final class InkUi {
                 float l = ox + c * ts, t = oy + r * ts;
                 cv.drawRoundRect(l + 1.5f, t + 1.5f, l + ts - 1.5f, t + ts - 1.5f, ts * .12f, ts * .12f, fill);
             }
-            for (int[] t : state.targets) {
-                fill.setColor(0x33FFC84A); cv.drawCircle(ox + (t[0] + .5f) * ts, oy + (t[1] + .5f) * ts, ts * .38f, fill);
-                fill.setColor(Look.GOLD); Look.star(cv, ox + (t[0] + .5f) * ts, oy + (t[1] + .5f) * ts, ts * .27f, fill);
+            {
+                float cx = ox + (InkGame.CENTER[0] + .5f) * ts, cy = oy + (InkGame.CENTER[1] + .5f) * ts;
+                fill.setColor(0x33FFC84A); cv.drawCircle(cx, cy, ts * .46f, fill);
+                line.setStyle(Paint.Style.STROKE); line.setColor(Look.GOLD); line.setStrokeWidth(ts * .07f); line.setPathEffect(null);
+                cv.drawCircle(cx, cy, ts * .36f, line); cv.drawCircle(cx, cy, ts * .18f, line);
+            }
+            if (selecting && state.winner < 0) {   // legal steps for whoever moves now
+                for (int m : InkGame.moves(state, state.placer())) {
+                    fill.setColor((Look.COLORS[state.placer()] & 0x00FFFFFF) | 0x44000000);
+                    cv.drawCircle(ox + (m / InkGame.N + .5f) * ts, oy + (m % InkGame.N + .5f) * ts, ts * .3f, fill);
+                }
             }
             line.setStyle(Paint.Style.STROKE); line.setStrokeCap(Paint.Cap.ROUND); line.setPathEffect(null);
             line.setStrokeWidth(ts * .12f);
@@ -110,9 +122,16 @@ final class InkUi {
                 line.setColor(Look.COLORS[state.v[c][r] - 1]);
                 cv.drawLine(ox + c * ts, oy + r * ts + ts * .06f, ox + c * ts, oy + (r + 1) * ts - ts * .06f, line);
             }
-            if (preview >= 0) {
+            if (preview >= InkGame.MOVE_BASE) {
+                int m = preview - InkGame.MOVE_BASE;
+                boolean ok = InkGame.legal(state, preview);
+                line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(ts * .07f);
+                line.setColor(ok ? Look.COLORS[state.placer()] : 0xFFFF465C);
+                cv.drawCircle(ox + (m / InkGame.N + .5f) * ts, oy + (m % InkGame.N + .5f) * ts, ts * .4f, line);
+            } else if (preview >= 0) {
                 InkGame.Run w = InkGame.RUNS.get(preview);
                 boolean ok = InkGame.legal(state, preview);
+                line.setStrokeWidth(ts * .12f);
                 line.setColor(ok ? Look.COLORS[state.placer()] : 0xFFFF465C);
                 line.setPathEffect(new DashPathEffect(new float[]{ts * .14f, ts * .1f}, 0));
                 if (w.type == 0) cv.drawLine(ox + w.c * ts, oy + w.r * ts, ox + (w.c + w.len) * ts, oy + w.r * ts, line);
@@ -123,7 +142,7 @@ final class InkUi {
                 int[] ps = shown != null && shown[p] != null ? shown[p] : state.pos[p];
                 float x = ox + (ps[0] + .5f) * ts + (p - (state.players - 1) / 2f) * ts * .06f, y = oy + (ps[1] + .5f) * ts;
                 fill.setColor(0x55000000); cv.drawCircle(x, y, ts * .34f, fill);
-                fill.setColor(Look.COLORS[p]); Look.marker(cv, p, x, y, ts * .27f, fill);
+                fill.setColor(Look.COLORS[p]); Look.marker(cv, p, x, y, ts * .3f, fill);
             }
         }
     }
@@ -156,17 +175,17 @@ final class InkUi {
                     float bh = h * (.1f + .06f * i);
                     cv.drawRect(l + h * .22f + i * h * .12f, h * .78f - bh, l + h * .22f + i * h * .12f + h * .08f, h * .78f, fill);
                 }
-                float px = l + h * .85f, step = Math.min(h * .3f, (cw - h * .95f) / InkGame.TARGET);
-                for (int i = 0; i < InkGame.TARGET; i++) {
-                    float x = px + i * step + step * .4f, y = h * .5f;
-                    if (i < state.score[p]) { fill.setColor(Look.GOLD); Look.star(cv, x, y, step * .42f, fill); }
-                    else { line.setColor(0xFF4A5876); line.setAlpha(255); line.setStrokeWidth(2); Look.star(cv, x, y, step * .42f, line); }
+                float px = l + h * .85f, step = Math.min(h * .2f, (cw - h * .95f) / InkGame.WALLS);
+                for (int i = 0; i < InkGame.WALLS; i++) {
+                    float x = px + i * step + step * .3f;
+                    if (i < state.walls[p]) { fill.setColor(Look.COLORS[p]); cv.drawRoundRect(x, h * .3f, x + step * .45f, h * .72f, 3, 3, fill); }
+                    else { line.setColor(0xFF4A5876); line.setAlpha(255); line.setStrokeWidth(2); cv.drawRoundRect(x, h * .3f, x + step * .45f, h * .72f, 3, 3, line); }
                 }
             }
         }
     }
 
-    /** Wordless how-to: draw a wall, runners run to the nearest star, three stars win. */
+    /** Wordless how-to: step one tile or place one wall; jump over runners; first on the centre wins. */
     static final class Legend extends View {
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
         Legend(Context c) { super(c); }
@@ -175,27 +194,23 @@ final class InkUi {
         }
         @Override protected void onDraw(Canvas cv) {
             float rh = getHeight() / 3f, u = rh * .3f, cx = getWidth() / 2f;
-            // row 1: one wall per player turn: tap line, pick length, confirm
-            line.setStyle(Paint.Style.STROKE); line.setStrokeCap(Paint.Cap.ROUND); line.setStrokeWidth(u * .45f);
-            for (int i = 0; i < 3; i++) {
-                line.setColor(Look.COLORS[i]);
-                float x = cx - u * 4.5f + i * u * 3.2f;
-                cv.drawLine(x, rh * .5f, x + u * (1 + i) * .9f, rh * .5f, line);
-            }
-            fill.setColor(0xFFF0F4FF); Look.arrow(cv, 3, cx + u * 6.2f, rh * .5f, u * .6f, fill);
-            // row 2: runners follow the shortest road to the nearest star, 3 steps per round
-            fill.setColor(Look.COLORS[0]); Look.marker(cv, 0, cx - u * 5, rh * 1.5f, u * .8f, fill);
-            fill.setColor(0xFFF0F4FF);
-            for (int i = 0; i < 3; i++) Look.arrow(cv, 3, cx - u * 3 + i * u * 1.8f, rh * 1.5f, u * .6f, fill);
-            fill.setColor(Look.GOLD); Look.star(cv, cx + u * 3.4f, rh * 1.5f, u * 1.0f, fill);
-            line.setColor(0xFFFF465C); line.setStrokeWidth(u * .45f);
-            cv.drawLine(cx - u * 0.3f, rh * 1.5f - u * 1.1f, cx - u * 0.3f, rh * 1.5f + u * 1.1f, line);
-            // row 3: three stars win
-            fill.setColor(Look.GOLD);
-            for (int i = 0; i < 3; i++) Look.star(cv, cx - u * 4.5f + i * u * 2.3f, rh * 2.5f, u * .9f, fill);
-            fill.setColor(0xFFF0F4FF); Look.arrow(cv, 3, cx + u * 3.2f, rh * 2.5f, u * .6f, fill);
-            fill.setColor(Look.GOLD); cv.drawCircle(cx + u * 5.3f, rh * 2.5f, u * 1.1f, fill);
-            fill.setColor(Look.BG); Look.star(cv, cx + u * 5.3f, rh * 2.5f, u * .8f, fill);
+            // row 1: one action per turn: a step OR a wall
+            fill.setColor(Look.COLORS[0]); cv.drawCircle(cx - u * 5, rh * .5f, u * .8f, fill);
+            fill.setColor(0xFFF0F4FF); Look.arrow(cv, 3, cx - u * 3, rh * .5f, u * .6f, fill);
+            fill.setColor(0x55FFFFFF); cv.drawCircle(cx - u * 1.2f, rh * .5f, u * .8f, fill);
+            line.setStyle(Paint.Style.STROKE); line.setStrokeCap(Paint.Cap.ROUND); line.setStrokeWidth(u * .45f); line.setColor(Look.COLORS[1]);
+            cv.drawLine(cx + u * 1.5f, rh * .5f - u, cx + u * 1.5f, rh * .5f + u, line);
+            cv.drawLine(cx + u * 3f, rh * .5f, cx + u * 6f, rh * .5f, line);
+            // row 2: a runner in front: jump over it
+            fill.setColor(Look.COLORS[0]); cv.drawCircle(cx - u * 5, rh * 1.5f, u * .8f, fill);
+            fill.setColor(Look.COLORS[1]); cv.drawCircle(cx - u * 2.6f, rh * 1.5f, u * .8f, fill);
+            fill.setColor(0xFFF0F4FF); Look.arrow(cv, 3, cx + u * .4f, rh * 1.5f, u * .6f, fill);
+            fill.setColor(0x55FFFFFF); cv.drawCircle(cx + u * 2.6f, rh * 1.5f, u * .8f, fill);
+            // row 3: first on the centre wins
+            fill.setColor(Look.COLORS[0]); cv.drawCircle(cx - u * 4, rh * 2.5f, u * .8f, fill);
+            fill.setColor(0xFFF0F4FF); Look.arrow(cv, 3, cx - u * 1.8f, rh * 2.5f, u * .6f, fill);
+            line.setColor(Look.GOLD); line.setStrokeWidth(u * .3f);
+            cv.drawCircle(cx + u * 1.5f, rh * 2.5f, u * 1.1f, line); cv.drawCircle(cx + u * 1.5f, rh * 2.5f, u * .55f, line);
         }
     }
 }

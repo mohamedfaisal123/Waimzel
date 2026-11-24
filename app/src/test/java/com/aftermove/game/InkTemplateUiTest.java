@@ -38,4 +38,18 @@ public class InkTemplateUiTest {
         InkActivity a = game(8);   // not owned
         assertNotNull(a);
     }
+
+    @Test public void inkTemplateStripShowsAllTenWithSelectedAndLockedStates() throws Exception {
+        Points.reset(RuntimeEnvironment.getApplication());
+        SetupActivity s = Robolectric.buildActivity(SetupActivity.class, new Intent(RuntimeEnvironment.getApplication(), SetupActivity.class).putExtra("game", 1)).setup().get();
+        UiTest.save(s.getWindow().getDecorView(), 1080, 2340, "ink_setup_with_templates_ar.png");
+        android.widget.LinearLayout row = new android.widget.LinearLayout(RuntimeEnvironment.getApplication());
+        row.setBackgroundColor(Look.BG); row.setPadding(8, 8, 8, 8);
+        for (int t = -1; t < InkGame.TEMPLATE_COUNT; t++) {
+            TemplateThumb th = new TemplateThumb(RuntimeEnvironment.getApplication(), t); th.ink = true;
+            th.locked = t >= InkGame.TEMPLATE_COUNT - 7 + 0 && t >= 3; th.selected = t == 1;
+            row.addView(th);
+        }
+        UiTest.save(row, 11 * 260, 260, "ink_template_strip.png");
+    }
 }

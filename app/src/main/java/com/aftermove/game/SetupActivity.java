@@ -65,7 +65,7 @@ public class SetupActivity extends Activity {
             strip.addView(th, lp);
         }
         hs.addView(strip);
-        if (!ink) root.addView(hs);
+        root.addView(hs);
 
         HorizontalScrollView ss = new HorizontalScrollView(this);
         LinearLayout sstrip = new LinearLayout(this);
@@ -132,6 +132,14 @@ public class SetupActivity extends Activity {
         }
     }
 
+    /** Chosen INK template; "random" picks one of the unlocked templates. */
+    private int inkTemplate() {
+        if (template >= 0) return template;
+        java.util.List<Integer> ok = new java.util.ArrayList<>();
+        for (int t = 0; t < InkGame.TEMPLATE_COUNT; t++) if (Points.isUnlocked(this, t)) ok.add(t);
+        return ok.get(new java.util.Random().nextInt(ok.size()));
+    }
+
     private void refresh() {
         for (SkinThumb st : skinThumbs) { if (st == null) continue; st.locked = !Points.isSkinOwned(this, st.index); st.selected = st.index == Points.skin(this); st.invalidate(); }
         for (SeatView sv : seats) if (sv != null) sv.invalidate();
@@ -172,7 +180,7 @@ public class SetupActivity extends Activity {
     private void start() {
         if (Overlay.isShowing(this)) return;
         int[] t = seatTypesForTest();
-        if (ink) { startActivity(new Intent(this, InkActivity.class).putExtra(InkActivity.EXTRA_SEATS, t).putExtra(InkActivity.EXTRA_TEMPLATE, Math.max(0, template))); return; }
+        if (ink) { startActivity(new Intent(this, InkActivity.class).putExtra(InkActivity.EXTRA_SEATS, t).putExtra(InkActivity.EXTRA_TEMPLATE, inkTemplate())); return; }
         startActivity(new Intent(this, GameActivity.class).putExtra(GameActivity.EXTRA_SEATS, t).putExtra(GameActivity.EXTRA_TEMPLATE, template));
     }
 }

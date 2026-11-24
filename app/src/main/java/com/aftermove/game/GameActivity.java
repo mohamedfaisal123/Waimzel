@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Random;
 
 /** One AFTERMOVE match, 2 to 4 runners. Each seat is a person on this phone or a computer level. */
-public class GameActivity extends Activity implements BoardView.Listener {
+public class GameActivity extends BaseActivity implements BoardView.Listener {
     public static final String EXTRA_SEATS = "seats";         // int[4]: -1 empty, 0 human, 1..3 computer level
     public static final String EXTRA_TEMPLATE = "template";   // -1 random among owned
     public static final String EXTRA_RESUME = "resume";

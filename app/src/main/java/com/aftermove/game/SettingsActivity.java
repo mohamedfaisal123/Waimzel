@@ -64,6 +64,12 @@ public class SettingsActivity extends BaseActivity {
         });
         root.addView(name);
 
+        root.addView(label(getString(R.string.set_play), 17, Look.GOLD));
+        root.addView(button(getString(R.string.set_sound) + ": " + getString(Feedback.sound(this) ? R.string.on : R.string.off), Feedback.sound(this), true, () -> { Feedback.setSound(this, !Feedback.sound(this)); rebuild(); }));
+        root.addView(button(getString(R.string.set_haptics) + ": " + getString(Feedback.haptics(this) ? R.string.on : R.string.off), Feedback.haptics(this), true, () -> { Feedback.setHaptics(this, !Feedback.haptics(this)); rebuild(); }));
+        root.addView(button(getString(R.string.set_level) + ": " + Feedback.level(this), false, true, () -> { Feedback.setLevel(this, Feedback.level(this) % 3 + 1); rebuild(); }));
+        root.addView(button(getString(R.string.set_players) + ": " + Feedback.players(this), false, true, () -> { Feedback.setPlayers(this, Feedback.players(this) % 3 + 2); rebuild(); }));
+
         root.addView(label(getString(R.string.points_balance, Points.balance(this)), 20, Look.GOLD));
         root.addView(button(getString(R.string.ad_reward, "\u2066+" + Points.AD_REWARD + "\u2069"), false, Points.adsLeft(this) > 0, this::watchAd));
         root.addView(label(getString(R.string.ad_rule, "\u2066+" + Points.AD_REWARD + "\u2069", String.valueOf(Points.AD_DAILY_MAX)), 13, 0xFF8EA2BC));

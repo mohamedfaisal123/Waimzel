@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AFTERMOVE</string>
+    <string name="hub_name">مجموعة الألعاب</string>
+    <string name="game_aftermove">AFTERMOVE</string>
+    <string name="game_inkwar">INK WAR</string>
+    <string name="how_to_play">إزاي ألعب؟</string>
+    <string name="pass_turn">تخطّي الدور</string>
+    <string name="menu">القايمة</string>
+    <string name="restart">من الأول</string>
+    <string name="start">ابدأ</string>
+    <string name="player_n">اللاعب %1$d</string>
+    <string name="winner_is">%1$s كسب!</string>
+    <string name="draw">تعادل</string>
+    <string name="play_again">العب تاني</string>
+    <string name="continue_match">كمّل المباراة اللي فاتت</string>
+    <string name="wall_length">طول الجدار</string>
+    <string name="draw_wall">ارسم الجدار</string>
+    <string name="close">تمام</string>
+    <string name="points_won">+%1$d نقطة</string>
+    <string name="points_lost">-%1$d نقطة</string>
+    <string name="points_cap">وصلت للحد اليومي لنقط الكسب من الكمبيوتر</string>
+    <string name="coming_soon">قريبًا</string>
+    <string name="template_cost">تفتح اللوحة دي بـ %1$d نقطة؟</string>
+    <string name="template_need">محتاج %1$d نقطة عشان تفتح اللوحة دي. معاك %2$d.</string>
+    <string name="buy">افتح</string>
+    <string name="points_info">النقط (أرقام مبدئية):
++١ / +٤ / +١٠ لما تغلب كمبيوتر سهل / متوسط / صعب لوحدك
+بتخسر ١ / ٢ نقطة قدام كمبيوتر متوسط / صعب (مش أقل من صفر)
+أقصى %1$d نقطة في اليوم من الكمبيوتر
+مفيش نقط للعب بين ناس على نفس الموبايل
+موبايل ضد موبايل: +%4$d للفوز (أقصى %6$d في اليوم)، -%5$d للخسارة
+اللوحة الجديدة بـ %2$d نقطة (أول %3$d ببلاش). شكل ألوان جديد بـ %7$d</string>
+    <string name="points_title">النقط</string>
+    <string name="soon_body">اللعبة دي لسه ما اتبنتش.</string>
+    <string name="seat_hint">دوس على المقعد عشان تغيّره</string>
+    <string name="bt_host">استضافة</string>
+    <string name="bt_join">انضمام</string>
+    <string name="bt_title">بلوتوث</string>
+    <string name="bt_hint">اعمل اقتران للموبايلين من إعدادات البلوتوث الأول. موبايل يضغط استضافة والتاني يضغط انضمام ويختاره.</string>
+    <string name="bt_waiting">بنستنى الموبايل التاني…</string>
+    <string name="bt_failed">مقدرناش نتصل</string>
+    <string name="bt_none">البلوتوث مش متاح أو مقفول</string>
+    <string name="bt_settings">إعدادات البلوتوث</string>
+    <string name="link_lost">انقطع الاتصال</string>
+</resources>

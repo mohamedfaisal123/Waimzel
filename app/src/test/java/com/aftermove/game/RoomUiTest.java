@@ -84,4 +84,22 @@ public class RoomUiTest {
         RoomInkActivity i = Robolectric.buildActivity(RoomInkActivity.class).setup().get();
         UiTest.save(i.getWindow().getDecorView(), 1080, 2340, "ui_room_ink_ar.png");
     }
+
+    @Test @Config(qualifiers = "ar-w411dp-h891dp-xxhdpi")
+    public void guestSeesHostLeftOverlayInArabic() throws Exception {
+        Points.reset(RuntimeEnvironment.getApplication());
+        FakeTransport[] a = FakeTransport.pair();
+        com.aftermove.game.net.RoomHub hub = new com.aftermove.game.net.RoomHub("H", 4, new InkRoomTest.Sink(), System::currentTimeMillis);
+        hub.addLink(a[0]);
+        com.aftermove.game.net.RoomClient c = new com.aftermove.game.net.RoomClient(a[1], "G", new InkRoomTest.Sink());
+        pump(a);
+        com.aftermove.game.net.InkRoomSession host = com.aftermove.game.net.InkRoomSession.host(hub, 2, new int[0], 3, RoomInkActivity.listener());
+        pump(a);
+        RoomInkActivity.pendingSession = com.aftermove.game.net.InkRoomSession.guest(c, "2,2," + host.state().first, RoomInkActivity.listener());
+        RoomInkActivity g = Robolectric.buildActivity(RoomInkActivity.class).setup().get();
+        a[0].close();
+        ShadowLooper.idleMainLooper();
+        assertTrue(Overlay.isShowing(g));
+        UiTest.save(g.getWindow().getDecorView(), 1080, 2340, "ui_room_host_left_ar.png");
+    }
 }

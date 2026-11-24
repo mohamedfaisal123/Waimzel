@@ -2,7 +2,6 @@ package com.aftermove.game;
 
 import static org.junit.Assert.*;
 
-import android.app.AlertDialog;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -21,7 +20,6 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
-import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowLooper;
 
 /** Layout on small and large screens, dialogs, and state surviving Activity recreation. */
@@ -93,9 +91,7 @@ public class ScreenSizesTest {
         assertTrue(g2.stateForTest().n >= 4);
         // rules dialog
         g2.findViewById(R.id.btn_rules).performClick();
-        AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
-        assertNotNull(d); assertTrue(d.isShowing());
-        save(d.getWindow().getDecorView(), g2.getResources().getDisplayMetrics(), "dialog_rules.png");
+        assertTrue("rules overlay", Overlay.isShowing(g2));
     }
 
     @Test public void savedStateRoundTripAndGarbage() {
@@ -118,9 +114,7 @@ public class ScreenSizesTest {
         }
         ShadowLooper.idleMainLooper(800, TimeUnit.MILLISECONDS);
         assertTrue(g.stateForTest().winner >= 0);
-        AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
-        assertNotNull("result dialog", d); assertTrue(d.isShowing());
-        save(d.getWindow().getDecorView(), g.getResources().getDisplayMetrics(), "dialog_result.png");
+        assertTrue("result overlay", Overlay.isShowing(g));
         System.out.println("TWO-PLAYER random match winner=" + g.stateForTest().winner + " turns=" + g.stateForTest().n + " score=" + Arrays.toString(g.stateForTest().score));
     }
 }

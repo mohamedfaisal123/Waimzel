@@ -31,9 +31,6 @@
         <RadioButton android:id="@+id/diff_normal" android:text="@string/normal" android:checked="true"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:textColor="@color/text" android:buttonTint="@color/cyan"/>
-        <RadioButton android:id="@+id/diff_hard" android:text="@string/hard"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="@color/text" android:buttonTint="@color/cyan"/>
     </RadioGroup>
 
     <Button android:id="@+id/btn_continue" style="@style/NeonButton"

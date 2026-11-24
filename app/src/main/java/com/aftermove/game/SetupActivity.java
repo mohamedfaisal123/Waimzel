@@ -57,7 +57,7 @@ public class SetupActivity extends Activity {
         LinearLayout strip = new LinearLayout(this);
         strip.setOrientation(LinearLayout.HORIZONTAL);
         for (int i = -1; i < Game.TEMPLATES.length; i++) {
-            final TemplateThumb th = new TemplateThumb(this, i);
+            final TemplateThumb th = new TemplateThumb(this, i); th.ink = ink;
             thumbs[i + 1] = th;
             th.setOnClickListener(v -> pick(th));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
@@ -172,7 +172,7 @@ public class SetupActivity extends Activity {
     private void start() {
         if (Overlay.isShowing(this)) return;
         int[] t = seatTypesForTest();
-        if (ink) { startActivity(new Intent(this, InkActivity.class).putExtra(InkActivity.EXTRA_SEATS, t)); return; }
+        if (ink) { startActivity(new Intent(this, InkActivity.class).putExtra(InkActivity.EXTRA_SEATS, t).putExtra(InkActivity.EXTRA_TEMPLATE, Math.max(0, template))); return; }
         startActivity(new Intent(this, GameActivity.class).putExtra(GameActivity.EXTRA_SEATS, t).putExtra(GameActivity.EXTRA_TEMPLATE, template));
     }
-                                             }
+}

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Random;
 
 /** INK WAR between two phones over Bluetooth. Host is seat 1. Unverified on real devices. */
-public class NetInkActivity extends Activity implements InkUi.Listener, InkLink.Events {
+public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkLink.Events {
     private InkUi.Board board; private InkUi.Hud hud; private InkLink link;
     private boolean host, finished, animating;
 

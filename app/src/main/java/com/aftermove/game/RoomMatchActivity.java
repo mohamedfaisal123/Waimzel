@@ -18,6 +18,7 @@ public class RoomMatchActivity extends Activity implements BoardView.Listener {
         return new MatchRoomSession.Listener() {
             @Override public void onState(Game.State s) { RoomMatchActivity a = live; if (a != null) a.main.post(() -> a.onState(s)); }
             @Override public void onRejected(String why) { }
+            @Override public void onHostLeft() { RoomMatchActivity a = live; if (a != null) a.main.post(a::hostLeft); }
         };
     }
 
@@ -43,6 +44,11 @@ public class RoomMatchActivity extends Activity implements BoardView.Listener {
         int me = session.mySeat;
         board.setSelectable(s.turn == me ? me : -1, s.turn == me ? Game.moves(s, me) : null);
         if (session.computersTurn()) main.postDelayed(() -> { if (!isFinishing()) session.hostTick(); }, 600);
+    }
+
+    private void hostLeft() {
+        if (finished || isFinishing()) return; finished = true; board.setSelectable(-1, null);
+        Overlay.show(this, getString(R.string.link_lost), "", R.string.menu, this::finish, 0, null);
     }
 
     private void result(Game.State s) {

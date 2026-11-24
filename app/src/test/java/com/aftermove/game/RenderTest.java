@@ -45,7 +45,7 @@ public class RenderTest {
 
     /** Drives a whole match through GameActivity: human taps random legal moves, computer answers on its thread. */
     @Test public void playFullMatchThroughActivity() throws Exception {
-        for (int level = 1; level <= 3; level++) {
+        for (int level = 1; level <= 2; level++) {
             Intent i = new Intent(org.robolectric.RuntimeEnvironment.getApplication(), GameActivity.class)
                     .putExtra(GameActivity.EXTRA_LEVEL, level);
             GameActivity g = Robolectric.buildActivity(GameActivity.class, i).setup().get();

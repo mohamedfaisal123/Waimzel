@@ -12,7 +12,7 @@ import com.aftermove.game.net.InkRoomSession;
 import java.util.List;
 
 /** INK WAR in a room, 2 to 4 phones plus host-run computers. UNVERIFIED on real Bluetooth. No points are awarded here. */
-public class RoomInkActivity extends Activity implements InkUi.Listener {
+public class RoomInkActivity extends BaseActivity implements InkUi.Listener {
     static InkRoomSession pendingSession; static String pendingParam;
     private static InkRoomSession.Listener pendingListener;
     private static RoomInkActivity live;

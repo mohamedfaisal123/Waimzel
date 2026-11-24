@@ -59,6 +59,10 @@ public class InkActivity extends Activity implements InkUi.Listener {
         ImageButton home = icon(R.drawable.ic_home, R.string.menu, row);
         ImageButton help = icon(R.drawable.ic_help, R.string.how_to_play, row);
         ImageButton restart = icon(R.drawable.ic_restart, R.string.restart, row);
+        final ImageButton wallBtn = icon(R.drawable.ic_wall, R.string.build_wall, row);
+        wallBtn.setOnClickListener(v -> { if (!busy && !Overlay.isShowing(this)) board.toggleBuild(); });
+        board.setBuildListener(() -> wallBtn.setAlpha(board.isBuild() ? 1f : .6f));
+        wallBtn.setAlpha(.6f);
         okBtn = icon(R.drawable.ic_check, R.string.draw_wall, row);
         root.addView(row, new LinearLayout.LayoutParams(-1, -2));
         setContentView(root);

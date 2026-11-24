@@ -43,4 +43,12 @@ A new board costs %2$d points (the first %3$d are free). A colour skin costs %7$
     <string name="bt_none">Bluetooth is not available or is off</string>
     <string name="bt_settings">Bluetooth settings</string>
     <string name="link_lost">Connection lost</string>
+    <string name="mic_btn">Microphone</string>
+    <string name="sound_btn">Sound</string>
+    <string name="send_btn">Send</string>
+    <string name="room_title">Room</string>
+    <string name="room_hint">Chat and voice controls. Voice audio is not built yet.</string>
+    <string name="chat_hint">Message</string>
+    <string name="room_cpu">Computer players</string>
+    <string name="room_start">Start</string>
 </resources>

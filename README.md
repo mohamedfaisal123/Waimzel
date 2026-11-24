@@ -26,3 +26,6 @@ The host picks the game (INK or AFTER), computer players (count and level, fills
 The host is the referee: guests send moves, the host checks them and broadcasts, every phone compares a state hash (a mismatch is flagged, not repaired yet).
 A phone that leaves mid-game is played on by the host as a level-2 computer. A phone whose state hash mismatches asks the host to replay the move log and repairs itself (tested with fake links only). If the host leaves, guests get a "connection lost" screen and return to the menu..
 Not done: real microphone audio, online rooms. No points are awarded in room games. Wall budget, wall length and the 120-turn rule are provisional defaults.
+
+## INK WAR board templates (v0.15, PROVISIONAL interpretation)
+The user asked for "10 different templates" unlocked with points. For INK this build reads that as 10 board templates: 5x5, 7x7 and 9x9 boards, some with fixed neutral walls placed symmetrically (rotated four ways). The rules are identical on every template (race to the centre, same start spots, step then jump then diagonal). Templates 0 to 2 are free, the rest cost points like AFTERMOVE templates. Turn limit is 120 (160 on 9x9, provisional). Room games use the host's template. In the setup screen the template row shows INK boards when INK is selected.

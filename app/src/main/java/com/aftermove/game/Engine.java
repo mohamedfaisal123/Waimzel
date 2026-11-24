@@ -228,14 +228,24 @@ public final class Engine {
         return best;
     }
 
-    /** Picks a move for s.turn. noise = 0 gives a deterministic choice (first best in move order). */
+    /** Picks a move for s.turn, where s is the state BEFORE this turn's echo fires. noise = 0 gives a deterministic choice. */
     public static Move choose(State s, int depth, Random rng, double noise) {
+        return choose(s, depth, rng, noise, false);
+    }
+
+    /** Same, for a state whose echo for this turn has already fired (as in the live game). */
+    public static Move chooseAfterEcho(State s, int depth, Random rng, double noise) {
+        return choose(s, depth, rng, noise, true);
+    }
+
+    private static Move choose(State s, int depth, Random rng, double noise, boolean echoFired) {
         int p = s.turn;
         Move best = null;
         double bv = -1e18;
         for (Move m : moves(s, p)) {
             State t = s.copy();
-            play(t, p, m);
+            if (!echoFired) startTurn(t);
+            endTurn(t, p, m);
             double v = -negamax(t, depth - 1, -1000000000, 1000000000);
             if (rng != null && noise > 0) v += rng.nextDouble() * noise;
             if (v > bv) { bv = v; best = m; }

@@ -8,7 +8,7 @@ import android.view.View;
 import com.aftermove.game.net.MatchRoomSession;
 
 /** AFTERMOVE in a room, 2 to 4 phones plus host-run computers. UNVERIFIED on real Bluetooth. No points awarded in rooms. */
-public class RoomMatchActivity extends Activity implements BoardView.Listener {
+public class RoomMatchActivity extends BaseActivity implements BoardView.Listener {
     static MatchRoomSession pendingSession;
     private static RoomMatchActivity live;
     private BoardView board; private HudView hud; private MatchRoomSession session; private boolean finished;

@@ -43,4 +43,12 @@
     <string name="bt_none">البلوتوث مش متاح أو مقفول</string>
     <string name="bt_settings">إعدادات البلوتوث</string>
     <string name="link_lost">انقطع الاتصال</string>
+    <string name="mic_btn">المايك</string>
+    <string name="sound_btn">الصوت</string>
+    <string name="send_btn">إرسال</string>
+    <string name="room_title">الروم</string>
+    <string name="room_hint">شات وأزرار الصوت. الصوت الفعلي لسه مش متعمل.</string>
+    <string name="chat_hint">رسالة</string>
+    <string name="room_cpu">لاعبو الكمبيوتر</string>
+    <string name="room_start">ابدأ</string>
 </resources>

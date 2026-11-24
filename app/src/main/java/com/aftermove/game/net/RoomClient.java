@@ -16,13 +16,15 @@ public final class RoomClient {
     private final Transport t; private Events ev; private ActionListener actions;
     public void setEvents(Events e) { ev = e; }
     public void setActionListener(ActionListener a) { actions = a; }
+    private Runnable closedListener;
+    public void setClosedListener(Runnable c) { closedListener = c; }
     public int seat = -1;
 
     public RoomClient(Transport t, String name, Events ev) {
         this.t = t; this.ev = ev;
         t.setListener(new Transport.Listener() {
             @Override public void onLine(String l) { handle(l); }
-            @Override public void onClosed() { RoomClient.this.ev.onClosed(); }
+            @Override public void onClosed() { RoomClient.this.ev.onClosed(); if (closedListener != null) closedListener.run(); }
         });
         t.send("J|" + name);
     }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AFTERMOVE</string>
+    <string name="app_name">Waimzel</string>
     <string name="hub_name">Game Hub</string>
     <string name="game_aftermove">AFTERMOVE</string>
     <string name="game_inkwar">WALL WAR</string>

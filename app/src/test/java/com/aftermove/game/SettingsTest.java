@@ -111,4 +111,23 @@ public class SettingsTest {
         b.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_DOWN, x, y, 0));
         b.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_UP, x, y, 0));
     }
+
+    @Test public void controlsPersistAndSetupFollowsDefaults() {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        assertTrue(Feedback.sound(c)); assertTrue(Feedback.haptics(c));
+        Feedback.setSound(c, false); Feedback.setHaptics(c, false);
+        assertFalse(Feedback.sound(c)); assertFalse(Feedback.haptics(c));
+        Feedback.move(c, null);   // does nothing when both are off
+        Feedback.setLevel(c, 3); Feedback.setPlayers(c, 4);
+        assertEquals(3, Feedback.level(c)); assertEquals(4, Feedback.players(c));
+        Feedback.setLevel(c, 9); Feedback.setPlayers(c, 1);
+        assertEquals(3, Feedback.level(c)); assertEquals(2, Feedback.players(c));
+        Feedback.setPlayers(c, 3);
+        SetupActivity a = Robolectric.buildActivity(SetupActivity.class).create().get();
+        a.recreate();
+        for (String code : new String[]{"ar", "en", "zh", "de", "es", "it"}) {
+            Lang.set(c, code);
+            Robolectric.buildActivity(SettingsActivity.class).create().get();
+        }
+    }
 }

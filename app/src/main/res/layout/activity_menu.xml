@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_horizontal"
+    android:padding="28dp" android:background="@color/bg">
+
+    <com.aftermove.game.MenuBackdrop
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:id="@+id/backdrop"/>
+
+    <TextView android:id="@+id/title"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/app_name" android:textSize="40sp" android:textStyle="bold"
+        android:textColor="@color/gold" android:letterSpacing="0.08"
+        android:layoutDirection="ltr"/>
+    <TextView
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/tagline" android:textSize="16sp" android:textColor="@color/muted"
+        android:layout_marginBottom="22dp" android:layout_marginTop="4dp"/>
+
+    <TextView
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/difficulty" android:textColor="@color/muted" android:textSize="14sp"/>
+    <RadioGroup android:id="@+id/difficulty"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center"
+        android:layout_marginBottom="14dp">
+        <RadioButton android:id="@+id/diff_easy" android:text="@string/easy"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/text" android:buttonTint="@color/cyan"/>
+        <RadioButton android:id="@+id/diff_normal" android:text="@string/normal" android:checked="true"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/text" android:buttonTint="@color/cyan"/>
+        <RadioButton android:id="@+id/diff_hard" android:text="@string/hard"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/text" android:buttonTint="@color/cyan"/>
+    </RadioGroup>
+
+    <Button android:id="@+id/btn_vs_computer" style="@style/NeonButton"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/vs_computer"/>
+    <Button android:id="@+id/btn_two_players" style="@style/NeonButton"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:text="@string/two_players"/>
+    <Button android:id="@+id/btn_rules" style="@style/NeonButton"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:text="@string/how_to_play"/>
+</LinearLayout>

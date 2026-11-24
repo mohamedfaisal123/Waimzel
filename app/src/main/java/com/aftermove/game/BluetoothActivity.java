@@ -22,7 +22,7 @@ import java.util.Set;
  * Host or join a two-phone AFTERMOVE match over Bluetooth Classic. UNVERIFIED ON REAL DEVICES: needs two paired phones to test.
  * Asks for the BLUETOOTH_CONNECT permission on Android 12+. Connecting runs off the main thread.
  */
-public class BluetoothActivity extends Activity {
+public class BluetoothActivity extends BaseActivity {
     private LinearLayout list;
     private TextView status;
     private boolean wantHost, roomMode;

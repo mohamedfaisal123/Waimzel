@@ -1,0 +1,43 @@
+package com.aftermove.game;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.HapticFeedbackConstants;
+import android.view.View;
+
+/** Move feedback (short tick and vibration) plus the saved controls for it and for new-match defaults. */
+public final class Feedback {
+    private Feedback() { }
+
+    private static SharedPreferences sp(Context c) { return c.getSharedPreferences("aftermove_settings", Context.MODE_PRIVATE); }
+
+    public static boolean sound(Context c) { return sp(c).getBoolean("sound", true); }
+    public static boolean haptics(Context c) { return sp(c).getBoolean("haptics", true); }
+    public static void setSound(Context c, boolean on) { sp(c).edit().putBoolean("sound", on).apply(); }
+    public static void setHaptics(Context c, boolean on) { sp(c).edit().putBoolean("haptics", on).apply(); }
+
+    /** Computer level used for new seats: 1 to 3. */
+    public static int level(Context c) { return Math.max(1, Math.min(3, sp(c).getInt("level", 2))); }
+    public static void setLevel(Context c, int v) { sp(c).edit().putInt("level", Math.max(1, Math.min(3, v))).apply(); }
+    /** Seats filled at the start of a new setup: 2 to 4. */
+    public static int players(Context c) { return Math.max(2, Math.min(4, sp(c).getInt("players", 2))); }
+    public static void setPlayers(Context c, int v) { sp(c).edit().putInt("players", Math.max(2, Math.min(4, v))).apply(); }
+
+    /** One short tick and vibration for a move, each only when switched on. */
+    public static void move(Context c, View v) {
+        if (haptics(c) && v != null) {
+            try { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); } catch (RuntimeException ignored) { }
+        }
+        if (sound(c)) {
+            try {
+                final ToneGenerator tg = new ToneGenerator(AudioManager.STREAM_MUSIC, 35);
+                tg.startTone(ToneGenerator.TONE_PROP_BEEP, 40);
+                new Handler(Looper.getMainLooper()).postDelayed(tg::release, 200);
+            } catch (RuntimeException ignored) { }
+        }
+    }
+}

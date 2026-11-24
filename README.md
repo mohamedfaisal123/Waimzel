@@ -29,3 +29,10 @@ Not done: real microphone audio, online rooms. No points are awarded in room gam
 
 ## WALL WAR board templates (v0.16)
 The game ships several ready templates, each with a few preplaced walls spread over the board. v0.16 has 10 templates, all 7x7: template 0 is empty, templates 1 to 9 have a few neutral walls placed symmetrically (rotated four ways so every seat sees the same board). The rules are identical on every template. Templates 0 to 2 are free, the rest cost points like AFTERMOVE templates. Turn limit is 120 (provisional). Room games use the host's template. The setup screen shows the WALL WAR boards in the template row when it is selected. Exact wall counts and shapes are a provisional choice and replaceable.
+
+## v0.17 additions
+- Settings screen (gear on the hub): language (Arabic, English, Chinese, German, Spanish, Italian, each written in its own language), player name, points (rewarded ad, wall boost, rules). Game names are translated. The app name is still the placeholder AFTERMOVE until a name is chosen.
+- Rewarded ad: Google Mobile Ads SDK 23.6.0 with Google's official TEST app id and TEST rewarded unit id only. Points (+10, max 5 a day) are added only when the SDK reports the reward. Before release: AdMob account, real app id (manifest APPLICATION_ID) and rewarded unit id (RewardedAds.TEST_UNIT_ID), and a consent (UMP) flow for regions that need it.
+- Wall boost (points): every player starts each local WALL WAR match with +1 (80 points) or +2 (160 points) more walls. Applies equally to all seats, not used in Bluetooth or room games.
+- Voice (rooms): mu-law 8 kHz frames, AudioRecord/AudioTrack, RECORD_AUDIO permission requested when the mic is switched on. Tested with fake frames only.
+- Wall mode: dots smaller; taps on illegal tiles or spots change nothing.

@@ -61,18 +61,18 @@ public class NetGameTest {
         for (int g = 0; g < 400 && host.linkForTest().state().winner < 0; g++) {
             InkGame.State s = host.linkForTest().state();
             NetInkActivity who = s.placer() == 0 ? host : guest;
-            java.util.List<Integer> l = InkGame.legalRuns(s);
-            who.linkForTest().place(r.nextInt(4) == 0 ? -1 : l.get(r.nextInt(l.size())));
+            java.util.List<Integer> l = InkGame.legalActions(s);
+            who.linkForTest().place(l.get(r.nextInt(l.size())));
             for (int i = 0; i < 5; i++) { p[0].pump(); p[1].pump(); }
-            assertEquals(host.linkForTest().state().round, guest.linkForTest().state().round);
+            assertEquals(host.linkForTest().state().placed, guest.linkForTest().state().placed);
             assertEquals(host.linkForTest().state().winner, guest.linkForTest().state().winner);
         }
         assertTrue(host.linkForTest().state().winner >= 0);
-        assertArrayEquals(host.linkForTest().state().score, guest.linkForTest().state().score);
+        assertArrayEquals(host.linkForTest().state().walls, guest.linkForTest().state().walls);
         // out of turn is rejected
         InkGame.State s0 = host.linkForTest().state();
-        int before = s0.round;
+        int before = s0.placed;
         host.linkForTest().place(-1); guest.linkForTest().place(-1);
-        assertEquals(before, host.linkForTest().state().round);
+        assertEquals(before, host.linkForTest().state().placed);
     }
 }

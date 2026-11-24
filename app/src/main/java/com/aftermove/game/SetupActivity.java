@@ -1,0 +1,178 @@
+package com.aftermove.game;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/** Pick 2 to 4 seats (person on this phone or computer level) and a board, then start. */
+public class SetupActivity extends Activity {
+    private final SeatView[] seats = new SeatView[4];
+    private final TemplateThumb[] thumbs = new TemplateThumb[Game.TEMPLATES.length + 1];
+    private int template = -1;
+    private boolean ink;
+    private final SkinThumb[] skinThumbs = new SkinThumb[Look.SKINS.length];
+    private TextView pointsView;
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Look.apply(Points.skin(this));
+        ink = getIntent().getIntExtra("game", 0) == 1;
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Look.BG);
+        root.setPadding(dp(16), dp(16), dp(16), dp(16));
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+
+        pointsView = new TextView(this);
+        pointsView.setTextColor(Look.GOLD); pointsView.setTextSize(18); pointsView.setGravity(Gravity.END);
+        pointsView.setOnClickListener(v -> showPointsInfo());
+        root.addView(pointsView);
+
+        int[] init = {0, 2, -1, -1};
+        for (int i = 0; i < 4; i++) {
+            final SeatView sv = new SeatView(this, i);
+            sv.type = init[i];
+            sv.setOnClickListener(v -> cycle(sv));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.topMargin = dp(8);
+            root.addView(sv, lp);
+            seats[i] = sv;
+        }
+
+        TextView hint = new TextView(this);
+        hint.setText(R.string.seat_hint); hint.setTextColor(0xFF8EA2BC); hint.setTextSize(13);
+        hint.setPadding(0, dp(6), 0, dp(10));
+        root.addView(hint);
+
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        LinearLayout strip = new LinearLayout(this);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        for (int i = -1; i < Game.TEMPLATES.length; i++) {
+            final TemplateThumb th = new TemplateThumb(this, i);
+            thumbs[i + 1] = th;
+            th.setOnClickListener(v -> pick(th));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.rightMargin = dp(8);
+            strip.addView(th, lp);
+        }
+        hs.addView(strip);
+        if (!ink) root.addView(hs);
+
+        HorizontalScrollView ss = new HorizontalScrollView(this);
+        LinearLayout sstrip = new LinearLayout(this);
+        for (int i = 0; i < Look.SKINS.length; i++) {
+            final SkinThumb st = new SkinThumb(this, i);
+            skinThumbs[i] = st;
+            st.setOnClickListener(v -> pickSkin(st));
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2);
+            sl.rightMargin = dp(8);
+            sstrip.addView(st, sl);
+        }
+        ss.addView(sstrip);
+        LinearLayout.LayoutParams ssl = new LinearLayout.LayoutParams(-1, -2);
+        ssl.topMargin = dp(10);
+        root.addView(ss, ssl);
+
+        View spacer = new View(this);
+        root.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
+
+        ImageButton go = new ImageButton(this);
+        go.setImageResource(R.drawable.ic_pass);
+        go.setContentDescription(getString(R.string.start));
+        go.setBackgroundResource(R.drawable.btn_neon);
+        go.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        go.setPadding(dp(14), dp(14), dp(14), dp(14));
+        go.setOnClickListener(v -> start());
+        LinearLayout goRow = new LinearLayout(this);
+        goRow.addView(go, new LinearLayout.LayoutParams(0, dp(64), 1f));
+        {
+            ImageButton bt = new ImageButton(this);
+            bt.setImageResource(R.drawable.ic_bluetooth);
+            bt.setContentDescription(getString(R.string.bt_title));
+            bt.setBackgroundResource(R.drawable.btn_neon);
+            bt.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            bt.setPadding(dp(14), dp(14), dp(14), dp(14));
+            bt.setOnClickListener(v -> { if (!Overlay.isShowing(this)) startActivity(new Intent(this, BluetoothActivity.class).putExtra("game", ink ? 1 : 0)); });
+            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(dp(72), dp(64));
+            bl.leftMargin = dp(8);
+            goRow.addView(bt, bl);
+        }
+        root.addView(goRow, new LinearLayout.LayoutParams(-1, dp(64)));
+        setContentView(root);
+        refresh();
+    }
+
+    @Override protected void onResume() { super.onResume(); refresh(); }
+
+    private void cycle(SeatView sv) {
+        int next = sv.type + 1;
+        if (next > 3) next = sv.seat < 2 ? 0 : -1;       // seats 1 and 2 are always in the game
+        if (sv.type == -1 && sv.seat < 2) next = 0;
+        sv.type = next;
+        sv.invalidate();
+    }
+
+    private void pickSkin(final SkinThumb st) {
+        if (Overlay.isShowing(this)) return;
+        if (Points.isSkinOwned(this, st.index)) { Points.selectSkin(this, st.index); refresh(); return; }
+        if (Points.balance(this) >= Points.SKIN_COST) {
+            Overlay.show(this, getString(R.string.points_title), getString(R.string.template_cost, Points.SKIN_COST),
+                    R.string.buy, () -> { Points.buySkin(this, st.index); Points.selectSkin(this, st.index); refresh(); }, R.string.close, null);
+        } else {
+            Overlay.show(this, getString(R.string.points_title), getString(R.string.template_need, Points.SKIN_COST, Points.balance(this)), R.string.close, null, 0, null);
+        }
+    }
+
+    private void refresh() {
+        for (SkinThumb st : skinThumbs) { if (st == null) continue; st.locked = !Points.isSkinOwned(this, st.index); st.selected = st.index == Points.skin(this); st.invalidate(); }
+        for (SeatView sv : seats) if (sv != null) sv.invalidate();
+        pointsView.setText("\u2605 " + Points.balance(this));
+        for (TemplateThumb th : thumbs) {
+            if (th == null) continue;
+            th.locked = th.index >= 0 && !Points.isUnlocked(this, th.index);
+            th.selected = th.index == template;
+            th.invalidate();
+        }
+    }
+
+    private void pick(final TemplateThumb th) {
+        if (th.index >= 0 && th.locked) {
+            if (Points.balance(this) >= Points.TEMPLATE_COST) {
+                Overlay.show(this, getString(R.string.points_title), getString(R.string.template_cost, Points.TEMPLATE_COST),
+                        R.string.buy, () -> { Points.buyTemplate(this, th.index); template = th.index; refresh(); },
+                        R.string.close, null);
+            } else {
+                Overlay.show(this, getString(R.string.points_title),
+                        getString(R.string.template_need, Points.TEMPLATE_COST, Points.balance(this)), R.string.close, null, 0, null);
+            }
+            return;
+        }
+        template = th.index;
+        refresh();
+    }
+
+    private void showPointsInfo() {
+        if (Overlay.isShowing(this)) return;
+        Overlay.show(this, getString(R.string.points_title),
+                Points.info(this),
+                R.string.close, null, 0, null);
+    }
+
+    int[] seatTypesForTest() { int[] a = new int[4]; for (int i = 0; i < 4; i++) a[i] = seats[i].type; return a; }
+
+    private void start() {
+        if (Overlay.isShowing(this)) return;
+        int[] t = seatTypesForTest();
+        if (ink) { startActivity(new Intent(this, InkActivity.class).putExtra(InkActivity.EXTRA_SEATS, t)); return; }
+        startActivity(new Intent(this, GameActivity.class).putExtra(GameActivity.EXTRA_SEATS, t).putExtra(GameActivity.EXTRA_TEMPLATE, template));
+    }
+                                             }

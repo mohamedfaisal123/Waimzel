@@ -27,10 +27,19 @@ public class HubActivity extends BaseActivity {
         root.setPadding(dp(16), dp(20), dp(16), dp(16));
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
 
+        android.widget.ImageView logo = new android.widget.ImageView(this);
+        logo.setImageResource(R.drawable.ic_launcher);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(76), dp(76));
+        llp.gravity = Gravity.CENTER_HORIZONTAL;
+        root.addView(logo, llp);
         TextView title = new TextView(this);
-        title.setText(R.string.hub_name); title.setTextColor(Look.GOLD); title.setTextSize(26); title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setText(R.string.app_name); title.setTextColor(Look.GOLD); title.setTextSize(28); title.setTypeface(null, android.graphics.Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
+        title.setPadding(0, dp(4), 0, 0);
         root.addView(title);
+        TextView sub = new TextView(this);
+        sub.setText(R.string.hub_name); sub.setTextColor(0xFF8EA2BC); sub.setTextSize(14); sub.setGravity(Gravity.CENTER);
+        root.addView(sub);
         points = new TextView(this);
         points.setTextColor(Look.GOLD); points.setTextSize(18); points.setGravity(Gravity.CENTER);
         points.setPadding(0, dp(4), 0, dp(12));
@@ -63,7 +72,7 @@ public class HubActivity extends BaseActivity {
             t.setGravity(Gravity.CENTER);
             t.setTextColor(0xFFF0F4FF); t.setTextSize(18); t.setTypeface(null, android.graphics.Typeface.BOLD);
             t.setBackgroundResource(R.drawable.card_cyan);
-            if (i == 0) { t.setText(R.string.game_aftermove); android.graphics.drawable.Drawable ic = getResources().getDrawable(R.drawable.ic_launcher, null).mutate(); int sz = (int) (64 * getResources().getDisplayMetrics().density); ic.setBounds(0, 0, sz, sz); t.setCompoundDrawables(null, ic, null, null); }
+            if (i == 0) { t.setText(R.string.game_aftermove); android.graphics.drawable.Drawable ic = getResources().getDrawable(R.drawable.ic_aftermove, null).mutate(); int sz = (int) (64 * getResources().getDisplayMetrics().density); ic.setBounds(0, 0, sz, sz); t.setCompoundDrawables(null, ic, null, null); }
             else if (i == 1) { t.setText(R.string.game_inkwar); t.setTextColor(Look.COLORS[1]); android.graphics.drawable.Drawable ic = getResources().getDrawable(R.drawable.ic_ink, null).mutate(); int sz = (int) (64 * getResources().getDisplayMetrics().density); ic.setBounds(0, 0, sz, sz); t.setCompoundDrawables(null, ic, null, null); }
             else { t.setText("?"); t.setTextColor(0xFF8EA2BC); t.setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.ic_lock, 0, 0); }
             t.setCompoundDrawablePadding(dp(6));

@@ -8,7 +8,7 @@ import com.aftermove.game.net.Transport;
 import java.util.Random;
 
 /** AFTERMOVE between two phones over a Transport (Bluetooth). Host is seat 1 (circle), guest is seat 2. Unverified on real devices. */
-public class NetGameActivity extends Activity implements BoardView.Listener, MatchLink.Events {
+public class NetGameActivity extends BaseActivity implements BoardView.Listener, MatchLink.Events {
     static Transport pendingTransport;          // handed over by BluetoothActivity (or a test)
     static boolean pendingHost;
 

@@ -51,7 +51,7 @@
     <string name="player_name">Il tuo nome</string>
     <string name="ad_reward">%1$s punti: guarda un annuncio (prova)</string>
     <string name="ad_title">Annuncio non disponibile</string>
-    <string name="ad_body">Ora non è stato possibile mostrare un annuncio. Nessun punto aggiunto.</string>
+    <string name="ad_body">Ora non è stato possibile mostrare un annuncio. Non è stato sbloccato nulla.</string>
     <string name="ad_limit">Limite giornaliero di annunci raggiunto</string>
     <string name="ad_got">+%1$d punti</string>
     <string name="ad_rule">Guardare un annuncio dà %1$s punti, fino a %2$s al giorno (per ora annunci di prova di Google).</string>
@@ -68,4 +68,8 @@
     <string name="set_players">Giocatori (nuove partite)</string>
     <string name="on">Sì</string>
     <string name="off">No</string>
+    <string name="unlock_title">Sblocca</string>
+    <string name="unlock_body">Guarda un annuncio per sbloccarlo per sempre.</string>
+    <string name="not_now">Non ora</string>
+    <string name="watch_ad">Guarda annuncio</string>
 </resources>

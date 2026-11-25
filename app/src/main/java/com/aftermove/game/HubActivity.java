@@ -11,8 +11,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 /** Home screen: all games. AFTERMOVE is playable; INK WAR and ten more slots are not available yet. */
-public class HubActivity extends BaseActivity {
-    private TextView points;
+public class HubActivity extends BaseActivity implements Ui.Themed {
     private View continueBtn;
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
@@ -20,45 +19,38 @@ public class HubActivity extends BaseActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Look.apply(Points.skin(this));
+        int cText = Ui.text(this), cMuted = Ui.muted(this);
         ScrollView sc = new ScrollView(this);
-        sc.setBackgroundColor(Look.BG);
+        sc.setBackgroundColor(Ui.bg(this));
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(16), dp(20), dp(16), dp(16));
+        root.setPadding(dp(16), dp(24), dp(16), dp(16));
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
 
         android.widget.ImageView logo = new android.widget.ImageView(this);
         logo.setImageResource(R.drawable.ic_logo_w);
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(76), dp(76));
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(96), dp(96));
         llp.gravity = Gravity.CENTER_HORIZONTAL;
         root.addView(logo, llp);
         TextView title = new TextView(this);
-        title.setText(R.string.app_name); title.setTextColor(Look.GOLD); title.setTextSize(28); title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setText(R.string.app_name); title.setTextColor(cText); title.setTextSize(32); title.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD));
         title.setGravity(Gravity.CENTER);
-        title.setPadding(0, dp(4), 0, 0);
         root.addView(title);
         TextView sub = new TextView(this);
-        sub.setText(R.string.hub_name); sub.setTextColor(0xFF8EA2BC); sub.setTextSize(14); sub.setGravity(Gravity.CENTER);
+        sub.setText(R.string.hub_name); sub.setTextColor(cMuted); sub.setTextSize(15); sub.setGravity(Gravity.CENTER);
+        sub.setPadding(0, 0, 0, dp(16));
         root.addView(sub);
-        points = new TextView(this);
-        points.setTextColor(Look.GOLD); points.setTextSize(18); points.setGravity(Gravity.CENTER);
-        points.setPadding(0, dp(4), 0, dp(12));
-        points.setOnClickListener(v -> {
-            if (!Overlay.isShowing(this)) Overlay.show(this, getString(R.string.points_title),
-                    Points.info(this),
-                    R.string.close, null, 0, null);
-        });
-        root.addView(points);
+
         TextView gear = new TextView(this);
-        gear.setText("\u2699 " + getString(R.string.settings_title)); gear.setTextColor(0xFFF0F4FF); gear.setTextSize(16); gear.setGravity(Gravity.CENTER);
-        gear.setBackgroundResource(R.drawable.btn_neon); gear.setPadding(dp(12), dp(10), dp(12), dp(10));
+        gear.setText("\u2699  " + getString(R.string.settings_title)); gear.setTextColor(cText); gear.setTextSize(16); gear.setGravity(Gravity.CENTER);
+        gear.setBackground(Ui.button(this, Ui.gold(this))); gear.setPadding(dp(12), dp(12), dp(12), dp(12));
         gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(-1, -2); glp.bottomMargin = dp(10);
         root.addView(gear, glp);
 
         TextView cont = new TextView(this);
-        cont.setText(R.string.continue_match); cont.setTextColor(0xFFF0F4FF); cont.setTextSize(17);
-        cont.setGravity(Gravity.CENTER); cont.setBackgroundResource(R.drawable.btn_neon); cont.setPadding(dp(12), dp(14), dp(12), dp(14));
+        cont.setText(R.string.continue_match); cont.setTextColor(cText); cont.setTextSize(17);
+        cont.setGravity(Gravity.CENTER); cont.setBackground(Ui.button(this, Ui.cyan(this))); cont.setPadding(dp(12), dp(14), dp(12), dp(14));
         cont.setOnClickListener(v -> startActivity(new Intent(this, GameActivity.class).putExtra(GameActivity.EXTRA_RESUME, true)));
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2); clp.bottomMargin = dp(12);
         root.addView(cont, clp);
@@ -66,15 +58,23 @@ public class HubActivity extends BaseActivity {
 
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(2);
+        int sz = dp(64);
         for (int i = 0; i < 12; i++) {
             final int slot = i;
             TextView t = new TextView(this);
             t.setGravity(Gravity.CENTER);
-            t.setTextColor(0xFFF0F4FF); t.setTextSize(18); t.setTypeface(null, android.graphics.Typeface.BOLD);
-            t.setBackgroundResource(R.drawable.card_cyan);
-            if (i == 0) { t.setText(R.string.game_aftermove); android.graphics.drawable.Drawable ic = getResources().getDrawable(R.drawable.ic_aftermove, null).mutate(); int sz = (int) (64 * getResources().getDisplayMetrics().density); ic.setBounds(0, 0, sz, sz); t.setCompoundDrawables(null, ic, null, null); }
-            else if (i == 1) { t.setText(R.string.game_inkwar); t.setTextColor(Look.COLORS[1]); android.graphics.drawable.Drawable ic = getResources().getDrawable(R.drawable.ic_ink, null).mutate(); int sz = (int) (64 * getResources().getDisplayMetrics().density); ic.setBounds(0, 0, sz, sz); t.setCompoundDrawables(null, ic, null, null); }
-            else { t.setText("?"); t.setTextColor(0xFF8EA2BC); t.setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.ic_lock, 0, 0); }
+            t.setTextColor(cText); t.setTextSize(18); t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD));
+            if (i == 0) {
+                t.setBackground(Ui.card(this, Ui.cyan(this))); t.setText(R.string.game_aftermove);
+                android.graphics.drawable.Drawable ic = getResources().getDrawable(R.drawable.ic_aftermove, null).mutate(); ic.setBounds(0, 0, sz, sz); t.setCompoundDrawables(null, ic, null, null);
+            } else if (i == 1) {
+                t.setBackground(Ui.card(this, Ui.coral(this))); t.setText(R.string.game_inkwar); t.setTextColor(Ui.coral(this));
+                android.graphics.drawable.Drawable ic = getResources().getDrawable(R.drawable.ic_ink, null).mutate(); ic.setBounds(0, 0, sz, sz); t.setCompoundDrawables(null, ic, null, null);
+            } else {
+                t.setBackground(Ui.shape(this, Ui.card(this), Ui.stroke(this), 2f, 24)); t.setText("?"); t.setTextColor(cMuted);
+                t.setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.ic_lock, 0, 0);
+                t.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(cMuted));
+            }
             t.setCompoundDrawablePadding(dp(6));
             t.setSingleLine(false); t.setMaxLines(2); t.setEllipsize(null);
             t.addOnLayoutChangeListener((v, l, tp, r, bt, ol, ot, or, ob) -> fit((TextView) v, r - l));
@@ -91,7 +91,6 @@ public class HubActivity extends BaseActivity {
 
     @Override protected void onResume() {
         super.onResume();
-        points.setText("\u2605 " + Points.balance(this));
         continueBtn.setVisibility(GameActivity.hasSaved(this) ? View.VISIBLE : View.GONE);
     }
 

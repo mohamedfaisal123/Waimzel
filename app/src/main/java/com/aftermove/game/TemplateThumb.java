@@ -65,21 +65,29 @@ public class TemplateThumb extends View {
         }
     }
 
+    /** Flat top view of the real board: same sandstone tiles, wooden rim, gold star plate, walls and seat colours as the game. */
     private void drawInk(Canvas cv, float s, float pad) {
         InkGame.State st = InkGame.newGame(4, index);
-        int n = st.n; float ts = (s - 2 * pad) / n;
-        fill.setStyle(Paint.Style.FILL);
+        int n = st.n; float rim = s * .035f, ts = (s - 2 * pad - 2 * rim) / n, o = pad + rim;
+        boolean skin0 = Points.skin(getContext()) == 0;
+        int a = skin0 ? 0xFFE9C894 : Look.TILE, b = skin0 ? 0xFFDDB57C : Look.TILE2;
+        fill.setStyle(Paint.Style.FILL); fill.setColor(0xFF5C3A1E);
+        cv.drawRoundRect(pad, pad, s - pad, s - pad, s * .03f, s * .03f, fill);
         for (int c = 0; c < n; c++) for (int r = 0; r < n; r++) {
-            fill.setColor(((c + r) & 1) == 0 ? Look.TILE : Look.TILE2);
-            cv.drawRect(pad + c * ts + .5f, pad + r * ts + .5f, pad + (c + 1) * ts - .5f, pad + (r + 1) * ts - .5f, fill);
+            fill.setColor(((c + r) & 1) == 0 ? a : b);
+            cv.drawRect(o + c * ts + .4f, o + r * ts + .4f, o + (c + 1) * ts - .4f, o + (r + 1) * ts - .4f, fill);
         }
         int m = InkGame.centre(n);
-        line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(ts * .14f); line.setColor(Look.GOLD);
-        cv.drawCircle(pad + (m + .5f) * ts, pad + (m + .5f) * ts, ts * .36f, line);
-        line.setColor(0xFF8EA2BC); line.setStrokeWidth(ts * .2f); line.setStrokeCap(Paint.Cap.ROUND);
-        for (int c = 0; c < n; c++) for (int r = 1; r < n; r++) if (st.h[c][r] != 0) cv.drawLine(pad + c * ts, pad + r * ts, pad + (c + 1) * ts, pad + r * ts, line);
-        for (int c = 1; c < n; c++) for (int r = 0; r < n; r++) if (st.v[c][r] != 0) cv.drawLine(pad + c * ts, pad + r * ts, pad + c * ts, pad + (r + 1) * ts, line);
-        fill.setStyle(Paint.Style.FILL);
-        for (int i = 0; i < 4; i++) { fill.setColor(Look.COLORS[i]); cv.drawCircle(pad + (st.pos[i][0] + .5f) * ts, pad + (st.pos[i][1] + .5f) * ts, ts * .38f, fill); }
+        fill.setColor(0xFFFFC93C); cv.drawCircle(o + (m + .5f) * ts, o + (m + .5f) * ts, ts * .36f, fill);
+        fill.setColor(0xFFE08A00); cv.drawCircle(o + (m + .5f) * ts, o + (m + .5f) * ts, ts * .16f, fill);
+        line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(2f, ts * .2f)); line.setStrokeCap(Paint.Cap.ROUND);
+        for (int c = 0; c < n; c++) for (int r = 1; r < n; r++) if (st.h[c][r] != 0) { line.setColor(st.h[c][r] == InkGame.NEUTRAL ? 0xFFB7C0D2 : Look.COLORS[st.h[c][r] - 1]); cv.drawLine(o + c * ts, o + r * ts, o + (c + 1) * ts, o + r * ts, line); }
+        for (int c = 1; c < n; c++) for (int r = 0; r < n; r++) if (st.v[c][r] != 0) { line.setColor(st.v[c][r] == InkGame.NEUTRAL ? 0xFFB7C0D2 : Look.COLORS[st.v[c][r] - 1]); cv.drawLine(o + c * ts, o + r * ts, o + c * ts, o + (r + 1) * ts, line); }
+        for (int i = 0; i < 4; i++) {
+            float x = o + (st.pos[i][0] + .5f) * ts, y = o + (st.pos[i][1] + .5f) * ts;
+            fill.setColor(0x66000000); cv.drawCircle(x, y + ts * .06f, ts * .4f, fill);
+            fill.setColor(0xFF3A2D8A); cv.drawCircle(x, y, ts * .38f, fill);
+            line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(ts * .16f); line.setColor(Look.COLORS[i]); cv.drawCircle(x, y, ts * .38f, line);
+        }
     }
 }

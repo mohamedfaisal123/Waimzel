@@ -340,11 +340,13 @@ final class InkUi {
                 float[] top = {px(u, vTop), py(vTop, 0) - wh * tn * g(vTop), px(u + o, vTop), py(vTop, 0) - wh * tn * g(vTop), px(u + o, vEnd), py(vEnd, 0) - wh * tn * g(vEnd), px(u, vEnd), py(vEnd, 0) - wh * tn * g(vEnd)};
                 poly(cv, 0xFFD9BC8A, top);
                 for (float v = vTop + 1; v < vEnd; v += 1.5f) cv.drawLine(px(u, v), py(v, 0), px(u, v), py(v, 0) - wh * tn * g(v), line);
+                cv.drawLine(px(u, vTop), py(vTop, 0) - wh * tn * g(vTop) * .5f, px(u, vEnd), py(vEnd, 0) - wh * tn * g(vEnd) * .5f, line);   // stone course, matching the top and front walls
             }
             // props on the floor all around the court (trees, bushes, lamps, barrels, flower beds, rocks), far to near, never on the playable tiles
             int c0p = (int) Math.ceil(uL), c1p = (int) Math.floor(uR);
             for (int r = vTop + 1; py(r, 0) < H + tn * .5f; r++) {
                 for (int c = c0p; c < c1p; c++) {
+                    if (r >= rn) continue;   // below the court is the front wall: nothing peeks out under it
                     if (c >= 0 && c < n && r >= 0 && r < rn) continue;
                     boolean nearBoard = c >= -1 && c <= n && r >= -1 && r <= rn;
                     int hsh = (c * 73856093) ^ (r * 19349663); hsh = (hsh ^ (hsh >>> 13)) & 0x7fffffff;
@@ -392,7 +394,7 @@ final class InkUi {
                     break;
                 }
                 case 6: {   // flower bed
-                    fill.setColor(0xFF2F7A3A); cv.drawOval(new RectF(x - sc * .42f, y - sc * .2f, x + sc * .42f, y + sc * .1f), fill);
+                    leafMass(cv, x, y - sc * .12f, sc * .3f, hsh * 13 + 1, getResources().getDisplayMetrics().density);
                     int[] fl = {0xFFFF6FA0, 0xFFFFE066, 0xFFFFFFFF, 0xFFB57BFF};
                     for (int q = 0; q < 6; q++) { fill.setColor(fl[(hsh + q) % 4]); cv.drawCircle(x + (q - 2.5f) * sc * .13f, y - sc * (.07f + ((q * 7 + hsh) % 3) * .05f), sc * .045f, fill); }
                     break;
@@ -404,12 +406,7 @@ final class InkUi {
                     break;
                 }
                 default: {   // bush
-                    float br = sc * .34f;
-                    fill.setColor(0x33000000); cv.drawOval(new RectF(x - br, y - br * .2f, x + br, y + br * .3f), fill);
-                    fill.setColor(0xFF2F7A3A); cv.drawCircle(x, y - br * .7f, br, fill);
-                    fill.setColor(0xFF4CA64A); cv.drawCircle(x - br * .2f, y - br * .85f, br * .75f, fill);
-                    fill.setColor(0xFF7CCB62); cv.drawCircle(x - br * .4f, y - br * 1.1f, br * .3f, fill);
-                    if (hsh % 2 == 0) { fill.setColor(0xFFFFE27A); cv.drawCircle(x + br * .3f, y - br * .8f, br * .1f, fill); }
+                    leafMass(cv, x, y - sc * .3f, sc * .36f, hsh * 17 + 3, getResources().getDisplayMetrics().density);
                 }
             }
         }

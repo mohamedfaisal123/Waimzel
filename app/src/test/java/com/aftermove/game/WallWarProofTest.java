@@ -75,25 +75,60 @@ public class WallWarProofTest {
         int frames = 0;
         for (int i = 0; i < 40 && !done[0]; i++) {
             org.robolectric.shadows.ShadowLooper.idleMainLooper(16, java.util.concurrent.TimeUnit.MILLISECONDS);
-            if (!done[0]) { frames++; int f = b.facingNow(0); org.junit.Assert.assertTrue("frame " + i + " faces the star side", f == InkAvatars.RIGHT || f == InkAvatars.FRONT); }
+            if (!done[0]) { frames++; int f = b.facingNow(0); org.junit.Assert.assertTrue("frame " + i + " faces the star side", f == InkAvatars.RIGHT || f == InkAvatars.FRONT || f == InkAvatars.FRONT_RIGHT); }
         }
         org.junit.Assert.assertTrue(frames > 3);
     }
-    /** Entry choices reach the room and the game unchanged: 3 computers at level Hard. */
-    @Test public void entryCountAndLevelReachTheGame() throws Exception {
+    /** The room mixes friends and computers: Play on the entry opens the room, and each seat is chosen there. */
+    @Test public void mixedFriendsAndComputersReachTheGame() throws Exception {
         app();
         WallWarEntryActivity e = Robolectric.buildActivity(WallWarEntryActivity.class).setup().get();
         android.view.View root = e.getWindow().getDecorView();
-        root.findViewWithTag("cpu_count2").performClick();
-        root.findViewWithTag("cpu_level2").performClick();
+        org.junit.Assert.assertNull(root.findViewWithTag("cpu_count2"));
         root.findViewWithTag("play").performClick();
         Intent lobby = org.robolectric.Shadows.shadowOf(e).getNextStartedActivity();
         org.junit.Assert.assertEquals(LobbyActivity.class.getName(), lobby.getComponent().getClassName());
-        org.junit.Assert.assertArrayEquals(new int[]{0, 3, 3, 3}, lobby.getIntArrayExtra(LobbyActivity.EXTRA_SEATS));
         LobbyActivity l = Robolectric.buildActivity(LobbyActivity.class, lobby).setup().get();
-        l.getWindow().getDecorView().findViewWithTag("start").performClick();
+        android.view.View lr = l.getWindow().getDecorView();
+        // default room: you and one computer. Seat 2: computer easy -> medium; seat 3: empty -> friend; seat 4: empty -> friend -> easy computer
+        lr.findViewWithTag("seat1").performClick();
+        lr.findViewWithTag("seat2").performClick();
+        lr.findViewWithTag("seat3").performClick(); lr.findViewWithTag("seat3").performClick();
+        org.junit.Assert.assertEquals("Friend 3", ((android.widget.TextView) lr.findViewWithTag("seat_label2")).getText().toString());
+        lr.findViewWithTag("start").performClick();
         Intent game = org.robolectric.Shadows.shadowOf(l).getNextStartedActivity();
         org.junit.Assert.assertEquals(InkActivity.class.getName(), game.getComponent().getClassName());
-        org.junit.Assert.assertArrayEquals(new int[]{0, 3, 3, 3}, game.getIntArrayExtra(InkActivity.EXTRA_SEATS));
+        org.junit.Assert.assertArrayEquals(new int[]{0, 2, 0, 1}, game.getIntArrayExtra(InkActivity.EXTRA_SEATS));
+    }
+    /** Fewer than two players cannot start. */
+    @Test public void needTwoPlayers() throws Exception {
+        app();
+        LobbyActivity l = Robolectric.buildActivity(LobbyActivity.class, new Intent(app(), LobbyActivity.class).putExtra(LobbyActivity.EXTRA_SEATS, new int[]{0, 3, -1, -1})).setup().get();
+        android.view.View lr = l.getWindow().getDecorView();
+        lr.findViewWithTag("seat1").performClick();   // computer hard -> empty
+        lr.findViewWithTag("start").performClick();
+        org.junit.Assert.assertNull(org.robolectric.Shadows.shadowOf(l).getNextStartedActivity());
+    }
+    /** The hero looks toward the star in 8 directions, and the left side reuses the right side's art mirrored. */
+    @Test public void eightDirections() {
+        org.junit.Assert.assertEquals(InkAvatars.RIGHT, InkAvatars.facing8(3, 0));
+        org.junit.Assert.assertEquals(InkAvatars.FRONT_RIGHT, InkAvatars.facing8(2, 2));
+        org.junit.Assert.assertEquals(InkAvatars.FRONT, InkAvatars.facing8(0, 3));
+        org.junit.Assert.assertEquals(InkAvatars.FRONT_LEFT, InkAvatars.facing8(-2, 2));
+        org.junit.Assert.assertEquals(InkAvatars.LEFT, InkAvatars.facing8(-3, 0));
+        org.junit.Assert.assertEquals(InkAvatars.BACK_LEFT, InkAvatars.facing8(-2, -2));
+        org.junit.Assert.assertEquals(InkAvatars.BACK, InkAvatars.facing8(0, -3));
+        org.junit.Assert.assertEquals(InkAvatars.BACK_RIGHT, InkAvatars.facing8(2, -2));
+        org.junit.Assert.assertTrue(InkAvatars.mirrored(InkAvatars.BACK_LEFT) && !InkAvatars.mirrored(InkAvatars.BACK_RIGHT));
+    }
+    /** Leaving a match asks first; the in-game back button is on screen. */
+    @Test public void backButtonAsksBeforeLeaving() {
+        InkActivity a = Robolectric.buildActivity(InkActivity.class, new Intent(app(), InkActivity.class)
+            .putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 1, -1, -1}).putExtra(InkActivity.EXTRA_TEMPLATE, 0)).setup().get();
+        android.view.View home = a.getWindow().getDecorView().findViewWithTag("home");
+        org.junit.Assert.assertNotNull(home);
+        home.performClick();
+        org.junit.Assert.assertTrue(Overlay.isShowing(a));
+        org.junit.Assert.assertFalse(a.isFinishing());
     }
 }

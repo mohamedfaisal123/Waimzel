@@ -7,6 +7,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.view.MotionEvent;
+import android.view.Gravity;
 import android.view.View;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +24,7 @@ final class InkUi {
 
     static final class Board extends View {
         private float ROW = .56f;   // how tall one tile looks (1 = a true square seen from above); grows to use the free height so the tiles look squarer
-        private static final float F = .84f, ROW0 = .56f, WALL_H = .52f, WALL_T = .17f, PAWN_H = 1.3f, THICK = .04f;
+        private static final float F = .9f, ROW0 = .8f, WALL_H = .52f, WALL_T = .17f, PAWN_H = 1.3f, THICK = .04f;
         private InkGame.State state;
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
@@ -53,8 +54,7 @@ final class InkUi {
         }
         private static int towardCentre(int c, int r, int cols, int rows) {
             int dx = InkGame.centreC(cols) - c, dy = InkGame.centreR(rows) - r;
-            if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? InkAvatars.RIGHT : InkAvatars.LEFT;
-            return dy >= 0 ? InkAvatars.FRONT : InkAvatars.BACK;
+            return InkAvatars.facing8(dx, dy);
         }
         void setSelecting(boolean b) { selecting = b; preview = -1; if (!b) setBuild(false); invalidate(); }
         void setBuildListener(Runnable r) { buildListener = r; }
@@ -88,7 +88,7 @@ final class InkUi {
             float tnW = w * .98f / n;
             // the width sets the tile size; the free height makes the tiles taller (squarer) instead of leaving the court short
             float rowFit = (hgt / tnW - hr - THICK - .15f) / gN;
-            ROW = Math.max(ROW0, Math.min(.92f, rowFit));
+            ROW = Math.max(ROW0, Math.min(1f, rowFit));
             float tnH = hgt / (hr + ROW * gN + THICK + .15f);
             tn = Math.min(tnW, tnH);
             K = ROW * tn;
@@ -623,7 +623,7 @@ final class InkUi {
             float lift = hopH * sc;
             cv.save();
             cv.rotate(lean[p], x, y);
-            if (fc == InkAvatars.LEFT) cv.scale(-1f, 1f, x, 0);
+            if (InkAvatars.mirrored(fc)) cv.scale(-1f, 1f, x, 0);
             cv.drawBitmap(b, null, new RectF(x - wid / 2f, y - hgt + sc * .06f - lift, x + wid / 2f, y + sc * .06f - lift), null);
             cv.restore();
         }
@@ -682,31 +682,22 @@ final class InkUi {
     }
 
     /** Wordless how-to: step one tile or place one wall; jump over runners; first on the centre wins. */
-    static final class Legend extends View {
-        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
-        Legend(Context c) { super(c); }
-        @Override protected void onMeasure(int w, int h) {
-            setMeasuredDimension(MeasureSpec.getSize(w), (int) (3 * 78 * getResources().getDisplayMetrics().density));
-        }
-        @Override protected void onDraw(Canvas cv) {
-            float rh = getHeight() / 3f, u = rh * .3f, cx = getWidth() / 2f;
-            // row 1: one action per turn: a step OR a wall
-            fill.setColor(Look.COLORS[0]); cv.drawCircle(cx - u * 5, rh * .5f, u * .8f, fill);
-            fill.setColor(0xFFF0F4FF); Look.arrow(cv, 3, cx - u * 3, rh * .5f, u * .6f, fill);
-            fill.setColor(0x55FFFFFF); cv.drawCircle(cx - u * 1.2f, rh * .5f, u * .8f, fill);
-            line.setStyle(Paint.Style.STROKE); line.setStrokeCap(Paint.Cap.ROUND); line.setStrokeWidth(u * .45f); line.setColor(Look.COLORS[1]);
-            cv.drawLine(cx + u * 1.5f, rh * .5f - u, cx + u * 1.5f, rh * .5f + u, line);
-            cv.drawLine(cx + u * 3f, rh * .5f, cx + u * 6f, rh * .5f, line);
-            // row 2: a runner in front: jump over it
-            fill.setColor(Look.COLORS[0]); cv.drawCircle(cx - u * 5, rh * 1.5f, u * .8f, fill);
-            fill.setColor(Look.COLORS[1]); cv.drawCircle(cx - u * 2.6f, rh * 1.5f, u * .8f, fill);
-            fill.setColor(0xFFF0F4FF); Look.arrow(cv, 3, cx + u * .4f, rh * 1.5f, u * .6f, fill);
-            fill.setColor(0x55FFFFFF); cv.drawCircle(cx + u * 2.6f, rh * 1.5f, u * .8f, fill);
-            // row 3: first on the centre wins
-            fill.setColor(Look.COLORS[0]); cv.drawCircle(cx - u * 4, rh * 2.5f, u * .8f, fill);
-            fill.setColor(0xFFF0F4FF); Look.arrow(cv, 3, cx - u * 1.8f, rh * 2.5f, u * .6f, fill);
-            line.setColor(Look.GOLD); line.setStrokeWidth(u * .3f);
-            cv.drawCircle(cx + u * 1.5f, rh * 2.5f, u * 1.1f, line); cv.drawCircle(cx + u * 1.5f, rh * 2.5f, u * .55f, line);
+    /** The help card: one icon and one plain sentence per control. */
+    static final class Legend extends android.widget.LinearLayout {
+        Legend(Context c) {
+            super(c); setOrientation(VERTICAL);
+            int[] ic = {R.drawable.ic_move, R.drawable.ic_wall, R.drawable.ic_check, R.drawable.ic_star};
+            int[] tx = {R.string.lg_move, R.string.lg_wall, R.string.lg_confirm, R.string.lg_win};
+            int[] cl = {0xFF4DA3FF, 0xFFFFB347, 0xFF5BD68C, 0xFFFFD84A};
+            for (int i = 0; i < 4; i++) {
+                android.widget.LinearLayout row = new android.widget.LinearLayout(c); row.setOrientation(HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL); row.setTag("lg" + i);
+                android.widget.ImageView iv = new android.widget.ImageView(c); iv.setImageResource(ic[i]); iv.setPadding(Wz.dp(c, 6), Wz.dp(c, 6), Wz.dp(c, 6), Wz.dp(c, 6));
+                iv.setBackground(Wz.button(c, cl[i], cl[i] & 0xFFBBBBBB, 0xFF202020, 12));
+                row.addView(iv, new LayoutParams(Wz.dp(c, 36), Wz.dp(c, 36)));
+                android.widget.TextView t = Wz.text(c, c.getString(tx[i]), 13, android.graphics.Color.WHITE); t.setShadowLayer(0, 0, 0, 0);
+                LayoutParams tl = new LayoutParams(0, -2, 1f); tl.leftMargin = Wz.dp(c, 10); row.addView(t, tl);
+                LayoutParams rl = new LayoutParams(-1, -2); rl.bottomMargin = Wz.dp(c, 6); addView(row, rl);
+            }
         }
     }
 }

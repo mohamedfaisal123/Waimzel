@@ -227,4 +227,19 @@
     <string name="ww_computer_n">كمبيوتر (%1$s)</string>
     <string name="ww_ready">الكل جاهز</string>
     <string name="ww_bt_hint">من اتنين لأربع تليفونات: واحد يفتح الغرفة والباقي ينضموا.</string>
+    <string name="ww_local_hint">اختار اللوحة وبعدين اضغط العب. في الشاشة اللي بعدها تختار عدد اللاعبين وكل مقعد صاحب ولا كمبيوتر.</string>
+    <string name="ww_lobby_hint">اضغط على أي مقعد عشان تضيف صاحب أو كمبيوتر. اضغط تاني عشان تغيّر.</string>
+    <string name="ww_seat_empty">اضغط للإضافة</string>
+    <string name="ww_seat_person">صاحب %1$d</string>
+    <string name="ww_need_two">ضيف لاعب واحد على الأقل</string>
+    <string name="ww_count_ready">%1$d لاعبين جاهزين</string>
+    <string name="lg_move">تحرّك: اتحرك خانة ناحية النجمة. لو قدامك لاعب اقفز من فوقه.</string>
+    <string name="lg_wall">حائط: حط حائط واحد يبطّئ الباقي. ممنوع تقفل الطريق على حد تمامًا.</string>
+    <string name="lg_confirm">تأكيد: اضغط على خانة أو مكان حائط عشان تشوفه، وبعدين اضغط تأكيد. في كل دور حركة واحدة أو حائط واحد.</string>
+    <string name="lg_win">الفوز: أول لاعب يوصل للنجمة اللي في النص.</string>
+    <string name="ww_leave_title">تخرج من المباراة؟</string>
+    <string name="ww_leave_body">المباراة هتضيع.</string>
+    <string name="ww_leave">اخرج</string>
+    <string name="ww_stay">كمّل</string>
+    <string name="ww_back">رجوع</string>
 </resources>

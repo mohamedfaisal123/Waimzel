@@ -54,12 +54,15 @@ final class Wz {
     }
 
     /** Round icon button with a small label under it. */
-    static LinearLayout iconButton(Context c, int iconRes, int label, int top, int bottom, String tag, Runnable r) {
+    static LinearLayout iconButton(Context c, int iconRes, int label, int top, int bottom, String tag, Runnable r) { return iconButton(c, iconRes, label, top, bottom, tag, r, 46); }
+
+    /** Icon button with its label underneath; sizeDp is the square icon plate. */
+    static LinearLayout iconButton(Context c, int iconRes, int label, int top, int bottom, String tag, Runnable r, int sizeDp) {
         LinearLayout col = new LinearLayout(c); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_HORIZONTAL);
         ImageView iv = new ImageView(c); iv.setImageResource(iconRes); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        iv.setPadding(dp(c, 9), dp(c, 9), dp(c, 9), dp(c, 12)); iv.setBackground(button(c, top, bottom, bottom & 0xFF7F7F7F | 0xFF202020, 16));
+        iv.setPadding(dp(c, sizeDp * 9 / 46), dp(c, sizeDp * 9 / 46), dp(c, sizeDp * 9 / 46), dp(c, sizeDp * 12 / 46)); iv.setBackground(button(c, top, bottom, bottom & 0xFF7F7F7F | 0xFF202020, 14));
         iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        col.addView(iv, new LinearLayout.LayoutParams(dp(c, 46), dp(c, 46)));
+        col.addView(iv, new LinearLayout.LayoutParams(dp(c, sizeDp), dp(c, sizeDp)));
         TextView t = text(c, c.getString(label), 9.5f, Color.WHITE); t.setGravity(Gravity.CENTER); t.setSingleLine(true);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.topMargin = dp(c, 2); col.addView(t, lp);
         col.setTag(tag); col.setContentDescription(c.getString(label)); col.setClickable(true);

@@ -227,4 +227,19 @@
     <string name="ww_computer_n">Computer (%1$s)</string>
     <string name="ww_ready">Everyone is ready</string>
     <string name="ww_bt_hint">Two to four phones: one hosts, the others join.</string>
+    <string name="ww_local_hint">Pick the board, then press Play. You choose how many players and which seats are friends or computers in the next screen.</string>
+    <string name="ww_lobby_hint">Tap a seat to add a friend or a computer. Tap again to change it.</string>
+    <string name="ww_seat_empty">Tap to add</string>
+    <string name="ww_seat_person">Friend %1$d</string>
+    <string name="ww_need_two">Add at least one more player</string>
+    <string name="ww_count_ready">%1$d players ready</string>
+    <string name="lg_move">Move: step one tile toward the star. If a runner is in front of you, jump over it.</string>
+    <string name="lg_wall">Wall: place one wall to slow the others down. You can never block anyone completely.</string>
+    <string name="lg_confirm">Confirm: tap a tile or a wall spot to preview it, then press Confirm. One move or one wall per turn.</string>
+    <string name="lg_win">Win: the first runner to reach the star in the centre.</string>
+    <string name="ww_leave_title">Leave this match?</string>
+    <string name="ww_leave_body">The match will be lost.</string>
+    <string name="ww_leave">Leave</string>
+    <string name="ww_stay">Stay</string>
+    <string name="ww_back">Back</string>
 </resources>

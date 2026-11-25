@@ -17,8 +17,8 @@ import android.widget.TextView;
  * Online rooms are not built yet; the Online chip says so instead of pretending.
  */
 public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
-    static final int CPU = 0, LOCAL = 1, BT = 2, ONLINE = 3;
-    private int mode = CPU, computers = 1, level = 2, players = 2, template = -1;
+    static final int LOCAL = 1, BT = 2, ONLINE = 3;
+    private int mode = LOCAL, template = -1;
     private final TextView[] modeChips = new TextView[4];
     private LinearLayout options, boardCard;
     private final TemplateThumb[] thumbs = new TemplateThumb[InkGame.TEMPLATE_COUNT + 1];
@@ -44,7 +44,6 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Look.apply(Points.skin(this));
-        level = Feedback.level(this);
         FrameLayout root = new FrameLayout(this); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); root.setBackgroundColor(0xFF1C1747);
         ImageView bg = new ImageView(this); bg.setImageBitmap(Wz.asset(this, "home/bg_blur.webp", 1280)); bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         bg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -83,9 +82,9 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
         col.addView(goal, cardLp());
         LinearLayout modeCard = card("");
         LinearLayout modes = new LinearLayout(this); modes.setOrientation(LinearLayout.HORIZONTAL);
-        String[] mn = {getString(R.string.ww_mode_cpu), getString(R.string.ww_mode_local), getString(R.string.ww_mode_bt), getString(R.string.ww_mode_online)};
-        String[] mt = {"mode_cpu", "mode_local", "mode_bt", "mode_online"};
-        for (int i = 0; i < 4; i++) {
+        String[] mn = {"", getString(R.string.ww_mode_local), getString(R.string.ww_mode_bt), getString(R.string.ww_mode_online)};
+        String[] mt = {"", "mode_local", "mode_bt", "mode_online"};
+        for (int i = 1; i < 4; i++) {
             final int m = i;
             modeChips[i] = chip(mn[i], i == mode, () -> setMode(m), mt[i]);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f); lp.setMargins(dp(2), 0, dp(2), 0);
@@ -120,17 +119,11 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
     private void setMode(int m) {
         if (m == ONLINE) { if (!Overlay.isShowing(this)) Overlay.show(this, getString(R.string.ww_mode_online), getString(R.string.ww_online_body), R.string.close, null, 0, null); return; }
         mode = m;
-        for (int i = 0; i < 4; i++) { TextView c = modeChips[i]; boolean on = i == m; c.setTextColor(on ? 0xFF3A2200 : Color.WHITE); c.setShadowLayer(on ? 0 : dp(1.5f), 0, dp(1.2f), 0xAA000000);
+        for (int i = 1; i < 4; i++) { TextView c = modeChips[i]; boolean on = i == m; c.setTextColor(on ? 0xFF3A2200 : Color.WHITE); c.setShadowLayer(on ? 0 : dp(1.5f), 0, dp(1.2f), 0xAA000000);
             c.setBackground(on ? Wz.button(this, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 14) : Wz.button(this, 0xFF5A47B8, 0xFF3B2B8A, 0xFF1E1450, 14)); c.setPadding(dp(10), dp(6), dp(10), dp(9)); }
         options.removeAllViews();
-        if (m == CPU) {
-            addPicker(getString(R.string.ww_computers), new String[]{"1", "2", "3"}, computers - 1, i -> { computers = i + 1; }, "cpu_count");
-            addPicker(getString(R.string.ww_level), new String[]{getString(R.string.ww_easy), getString(R.string.ww_medium), getString(R.string.ww_hard)}, level - 1, i -> { level = i + 1; }, "cpu_level");
-        } else if (m == LOCAL) {
-            addPicker(getString(R.string.ww_players), new String[]{"2", "3", "4"}, players - 2, i -> { players = i + 2; }, "players");
-        } else {
-            TextView t = Wz.text(this, getString(R.string.ww_bt_hint), 12, Color.WHITE); t.setShadowLayer(0, 0, 0, 0); options.addView(t, new LinearLayout.LayoutParams(-1, -2));
-        }
+        TextView t = Wz.text(this, getString(m == BT ? R.string.ww_bt_hint : R.string.ww_local_hint), 12, Color.WHITE); t.setShadowLayer(0, 0, 0, 0); t.setTag("mode_hint");
+        options.addView(t, new LinearLayout.LayoutParams(-1, -2));
         boardCard.setVisibility(m == BT ? View.GONE : View.VISIBLE);
         refreshBoards();
     }
@@ -172,14 +165,9 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
         for (int t = 0; t < InkGame.TEMPLATE_COUNT; t++) if (Points.isUnlocked(this, t)) ok.add(t);
         return ok.get(new java.util.Random().nextInt(ok.size()));
     }
-    int[] seatsForTest() {
-        if (mode == CPU) return new int[]{0, level, computers >= 2 ? level : -1, computers >= 3 ? level : -1};
-        return new int[]{0, 0, players > 2 ? 0 : -1, players > 3 ? 0 : -1};
-    }
-
     private void play() {
         if (Overlay.isShowing(this)) return;
         if (mode == BT) { startActivity(new Intent(this, BluetoothActivity.class).putExtra("game", 1)); return; }
-        startActivity(new Intent(this, LobbyActivity.class).putExtra(LobbyActivity.EXTRA_SEATS, seatsForTest()).putExtra(LobbyActivity.EXTRA_TEMPLATE, chosenTemplate()).putExtra(LobbyActivity.EXTRA_MODE, mode));
+        startActivity(new Intent(this, LobbyActivity.class).putExtra(LobbyActivity.EXTRA_TEMPLATE, chosenTemplate()).putExtra(LobbyActivity.EXTRA_MODE, mode));
     }
 }

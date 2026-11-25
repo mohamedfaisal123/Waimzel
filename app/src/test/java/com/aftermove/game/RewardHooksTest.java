@@ -53,7 +53,7 @@ public class RewardHooksTest {
         finishAm(a, 0, 4);                       // (20 + 4x2 + 12) = 40, x0.8
         assertEquals(32, Wallet.coins(app()));
         assertTrue(body(a), body(a).contains("+32 Coins"));
-        UiTest.save(a.getWindow().getDecorView(), 1080, 2340, "result_coins_aftermove.png");
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "result_coins_aftermove.png");
     }
     @Test public void aftermoveHardWinPaysFullAndLossPaysCompletion() throws Exception {
         GameActivity a = am(new int[]{0, 3, -1, -1});
@@ -92,7 +92,7 @@ public class RewardHooksTest {
         finishWw(a, 0);                          // (20 + 15) x0.8 = 28
         assertEquals(28, Wallet.coins(app()));
         assertTrue(body(a), body(a).contains("+28 Coins"));
-        UiTest.save(a.getWindow().getDecorView(), 1080, 2340, "result_coins_wallwar.png");
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "result_coins_wallwar.png");
     }
     @Test public void wallWarLossDrawTwiceAndHumanOnly() throws Exception {
         InkActivity a = ww(new int[]{0, 2, -1, -1});

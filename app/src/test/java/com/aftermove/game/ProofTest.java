@@ -18,16 +18,16 @@ public class ProofTest {
         android.content.Context app = RuntimeEnvironment.getApplication();
         Points.reset(app); Lang.set(app, "ar");
         HubActivity h = Robolectric.buildActivity(HubActivity.class).setup().get();
-        UiTest.save(h.getWindow().getDecorView(), 1080, 2340, "proof_ar_hub_" + tag + ".png");
+        UiTest.save(h.getWindow().getDecorView(), 2340, 1080, "proof_ar_hub_" + tag + ".png");
         SetupActivity su = Robolectric.buildActivity(SetupActivity.class, new Intent(app, SetupActivity.class).putExtra("game", 1)).setup().get();
-        UiTest.save(su.getWindow().getDecorView(), 1080, 2340, "proof_ar_setup_" + tag + ".png");
+        UiTest.save(su.getWindow().getDecorView(), 2340, 1080, "proof_ar_setup_" + tag + ".png");
         Overlay.show(su, su.getString(R.string.unlock_title), su.getString(R.string.unlock_body), R.string.watch_ad, null, R.string.not_now, null);
-        UiTest.save(su.getWindow().getDecorView(), 1080, 2340, "proof_ar_panel_" + tag + ".png");
+        UiTest.save(su.getWindow().getDecorView(), 2340, 1080, "proof_ar_panel_" + tag + ".png");
         Lang.set(app, "en");
         BluetoothActivity b = Robolectric.buildActivity(BluetoothActivity.class).setup().get();
-        UiTest.save(b.getWindow().getDecorView(), 1080, 2340, "proof_bt_" + tag + ".png");
+        UiTest.save(b.getWindow().getDecorView(), 2340, 1080, "proof_bt_" + tag + ".png");
         RoomActivity r = Robolectric.buildActivity(RoomActivity.class).setup().get();
-        UiTest.save(r.getWindow().getDecorView(), 1080, 2340, "proof_room_" + tag + ".png");
+        UiTest.save(r.getWindow().getDecorView(), 2340, 1080, "proof_room_" + tag + ".png");
         if (tag.equals("light")) {
             for (String n : new String[]{"bg", "fg"}) {
                 android.graphics.drawable.Drawable d = app.getDrawable(n.equals("bg") ? R.drawable.ic_launcher_bg : R.drawable.ic_launcher_fg);

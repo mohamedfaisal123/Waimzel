@@ -38,8 +38,8 @@ public class RoomUiTest {
         g2.cycleMicForTest(); g2.cycleMicForTest(); g2.toggleSoundForTest();   // mic -> all, sound off
         pump(a, b);
         ShadowLooper.idleMainLooper();
-        UiTest.save(g2.getWindow().getDecorView(), 1080, 2340, "ui_room.png");
-        UiTest.save(host.getWindow().getDecorView(), 1080, 2340, "ui_room_host.png");
+        UiTest.save(g2.getWindow().getDecorView(), 2340, 1080, "ui_room.png");
+        UiTest.save(host.getWindow().getDecorView(), 2340, 1080, "ui_room_host.png");
     }
 
     @Test public void roomStartsInkMatchOnAllPhonesAndPlaysToTheEnd() throws Exception {
@@ -61,7 +61,7 @@ public class RoomUiTest {
         RoomInkActivity hi = Robolectric.buildActivity(RoomInkActivity.class).setup().get();
         assertNotNull(hi.sessionForTest());
         assertEquals(4, hi.sessionForTest().players);
-        UiTest.save(hi.getWindow().getDecorView(), 1080, 2340, "ui_room_ink_host.png");
+        UiTest.save(hi.getWindow().getDecorView(), 2340, 1080, "ui_room_ink_host.png");
     }
 
     @Test @Config(qualifiers = "ar-w411dp-h891dp-xxhdpi")
@@ -73,16 +73,16 @@ public class RoomUiTest {
         RoomActivity.pendingHost = false; RoomActivity.pendingGuest = a[1]; RoomActivity.pendingName = "Sara";
         Robolectric.buildActivity(RoomActivity.class, new Intent(RuntimeEnvironment.getApplication(), RoomActivity.class)).setup().get();
         pump(a);
-        UiTest.save(host.getWindow().getDecorView(), 1080, 2340, "ui_room_ar.png");
+        UiTest.save(host.getWindow().getDecorView(), 2340, 1080, "ui_room_ar.png");
         com.aftermove.game.net.RoomHub hub = host.hubForTest();
         RoomMatchActivity.pendingSession = com.aftermove.game.net.MatchRoomSession.host(hub, 2, new int[]{2, 2}, 0, 9, RoomMatchActivity.listener());
         RoomMatchActivity m = Robolectric.buildActivity(RoomMatchActivity.class).setup().get();
         assertEquals(4, m.sessionForTest().players);
         for (int k = 0; k < 6; k++) { ShadowLooper.idleMainLooper(); org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(700)); }
-        UiTest.save(m.getWindow().getDecorView(), 1080, 2340, "ui_room_aftermove_ar.png");
+        UiTest.save(m.getWindow().getDecorView(), 2340, 1080, "ui_room_aftermove_ar.png");
         RoomInkActivity.pendingSession = com.aftermove.game.net.InkRoomSession.host(hub, 2, new int[]{2}, 9, RoomInkActivity.listener());
         RoomInkActivity i = Robolectric.buildActivity(RoomInkActivity.class).setup().get();
-        UiTest.save(i.getWindow().getDecorView(), 1080, 2340, "ui_room_ink_ar.png");
+        UiTest.save(i.getWindow().getDecorView(), 2340, 1080, "ui_room_ink_ar.png");
     }
 
     @Test @Config(qualifiers = "ar-w411dp-h891dp-xxhdpi")
@@ -100,6 +100,6 @@ public class RoomUiTest {
         a[0].close();
         ShadowLooper.idleMainLooper();
         assertTrue(Overlay.isShowing(g));
-        UiTest.save(g.getWindow().getDecorView(), 1080, 2340, "ui_room_host_left_ar.png");
+        UiTest.save(g.getWindow().getDecorView(), 2340, 1080, "ui_room_host_left_ar.png");
     }
 }

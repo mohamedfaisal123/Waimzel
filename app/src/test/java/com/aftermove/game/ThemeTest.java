@@ -22,20 +22,20 @@ public class ThemeTest {
         Points.reset(app()); Lang.set(app(), "en");
         assertEquals(dark, Ui.dark(app()));
         HubActivity h = Robolectric.buildActivity(HubActivity.class).setup().get();
-        UiTest.save(h.getWindow().getDecorView(), 1080, 2340, "theme_hub_" + tag + ".png");
+        UiTest.save(h.getWindow().getDecorView(), 2340, 1080, "theme_hub_" + tag + ".png");
         SettingsActivity s = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-        UiTest.save(s.getWindow().getDecorView(), 1080, 2340, "theme_settings_" + tag + ".png");
+        UiTest.save(s.getWindow().getDecorView(), 2340, 1080, "theme_settings_" + tag + ".png");
         SetupActivity su = Robolectric.buildActivity(SetupActivity.class, new Intent(app(), SetupActivity.class).putExtra("game", 1)).setup().get();
-        UiTest.save(su.getWindow().getDecorView(), 1080, 2340, "theme_setup_" + tag + ".png");
+        UiTest.save(su.getWindow().getDecorView(), 2340, 1080, "theme_setup_" + tag + ".png");
         for (int ms : new int[]{150, 450, 800, 1200, 2000}) {
             SplashView v = new SplashView(su, "Waimzel"); v.setTime(ms);
-            UiTest.save(v, 1080, 2340, "theme_splash_" + tag + "_" + ms + ".png");
+            UiTest.save(v, 2340, 1080, "theme_splash_" + tag + "_" + ms + ".png");
         }
         // locked board: panel in the menu theme
         TemplateThumb locked = null;
         android.view.View strip = su.findViewById(android.R.id.content);
         Overlay.show(su, "Unlock", su.getString(R.string.unlock_body), R.string.watch_ad, null, R.string.not_now, null);
-        UiTest.save(su.getWindow().getDecorView(), 1080, 2340, "theme_panel_" + tag + ".png");
+        UiTest.save(su.getWindow().getDecorView(), 2340, 1080, "theme_panel_" + tag + ".png");
     }
 
     @Test public void lightRenders() throws Exception { renders("light", false); }

@@ -54,18 +54,18 @@ public class InkUiTest {
             InkGame.State s = a.stateForTest();
             humanTurn(a, r);
             int idx = a.boardForTest().preview();
-            if (mid != null && ++moves == 2) { ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS); UiTest.save(a.getWindow().getDecorView(), 1080, 2340, mid); }
+            if (mid != null && ++moves == 2) { ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS); UiTest.save(a.getWindow().getDecorView(), 2340, 1080, mid); }
             a.submitForTest(idx);
         }
         assertTrue("stalled round=" + a.stateForTest().round + " placed=" + a.stateForTest().placed + " busy=" + a.isBusyForTest() + " placer=" + a.stateForTest().placer(), a.stateForTest().winner >= 0);
         ShadowLooper.idleMainLooper(4000, TimeUnit.MILLISECONDS);
         assertTrue(Overlay.isShowing(a));
-        if (end != null) UiTest.save(a.getWindow().getDecorView(), 1080, 2340, end);
+        if (end != null) UiTest.save(a.getWindow().getDecorView(), 2340, 1080, end);
     }
 
     @Test public void twoPlayerHumanVsComputerFullMatch() throws Exception {
         InkActivity a = ink(new int[]{0, 3, -1, -1});
-        UiTest.save(a.getWindow().getDecorView(), 1080, 2340, "ink_2p_start.png");
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "ink_2p_start.png");
         play(a, 1, "ink_2p_mid.png", "ink_result.png");
     }
 
@@ -79,9 +79,9 @@ public class InkUiTest {
         assertEquals(3, a.stateForTest().players);
         a.findViewById(android.R.id.content).getRootView();
         SetupActivity s = Robolectric.buildActivity(SetupActivity.class, new Intent(RuntimeEnvironment.getApplication(), SetupActivity.class).putExtra("game", 1)).setup().get();
-        UiTest.save(s.getWindow().getDecorView(), 1080, 2340, "ink_setup.png");
+        UiTest.save(s.getWindow().getDecorView(), 2340, 1080, "ink_setup.png");
         HubActivity h = Robolectric.buildActivity(HubActivity.class).setup().get();
-        UiTest.save(h.getWindow().getDecorView(), 1080, 2340, "ink_hub.png");
+        UiTest.save(h.getWindow().getDecorView(), 2340, 1080, "ink_hub.png");
         // legend
         a.findViewById(android.R.id.content);
     }
@@ -106,13 +106,13 @@ public class InkUiTest {
         for (int i = 0; i < InkGame.runs(7).size(); i++) if (InkGame.legal(s, i)) { legal++; float[] d = b.wallDot(i); assertEquals(i, b.actionForTouch(d[0], d[1])); }
         assertTrue(legal > 40);
         assertEquals(legal, b.legalWallCount());
-        UiTest.save(a.getWindow().getDecorView(), 1080, 2340, "wall_build_mode.png");
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "wall_build_mode.png");
         float[] d0 = b.wallDot(b.firstLegalWall());
         b.actionForTouch(d0[0], d0[1]);
         long t = android.os.SystemClock.uptimeMillis();
         b.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_DOWN, d0[0], d0[1], 0));
         assertEquals(b.firstLegalWall(), b.preview());
-        UiTest.save(a.getWindow().getDecorView(), 1080, 2340, "wall_build_selected.png");
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "wall_build_selected.png");
     }
 
     @Test public void buildModeExcludesOverlapsAndTrappingWalls() throws Exception {
@@ -187,11 +187,11 @@ public class InkUiTest {
         a.getWindow().getDecorView().findViewsWithText(out, a.getString(R.string.build_wall), android.view.View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
         assertEquals(1, out.size()); wallBtn = out.get(0);
         assertEquals(.6f, wallBtn.getAlpha(), .001f);
-        UiTest.save(a.getWindow().getDecorView(), 1080, 2340, "wall_move_mode_full.png");
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "wall_move_mode_full.png");
         wallBtn.performClick();
         assertTrue(b.isBuild());
         assertEquals(1f, wallBtn.getAlpha(), .001f);
-        UiTest.save(a.getWindow().getDecorView(), 1080, 2340, "wall_build_mode_full.png");
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "wall_build_mode_full.png");
         wallBtn.performClick();
         assertFalse(b.isBuild());
         assertEquals(.6f, wallBtn.getAlpha(), .001f);

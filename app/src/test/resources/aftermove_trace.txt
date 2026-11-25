@@ -1,0 +1,1835 @@
+GAME 0
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H L2
+S H=1,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L2 - R2 turn=C w=_
+MOVE C D1
+S H=1,3 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 L2 R2 D1 turn=H w=_
+MOVE H D1
+S H=1,1 C=5,1 sc=2,1 beacons=1,5;5,5 q=L2 D1 R2 D1 turn=C w=_
+MOVE C D2
+S H=1,1 C=6,3 sc=2,1 beacons=1,5;5,5 q=L2 D1 D1 D2 turn=H w=_
+MOVE H D3
+S H=0,4 C=6,3 sc=2,1 beacons=1,5;5,5 q=D1 D3 D1 D2 turn=C w=_
+MOVE C L1
+S H=0,4 C=5,4 sc=2,1 beacons=1,5;5,5 q=D1 D3 D2 L1 turn=H w=_
+MOVE H R1
+S H=1,5 C=5,4 sc=3,1 beacons=5,5 q=D3 R1 D2 L1 turn=C w=H
+END
+GAME 1
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H U2
+S H=3,1 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U2 - R2 turn=C w=_
+MOVE C D1
+S H=3,1 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 U2 R2 D1 turn=H w=_
+MOVE H L1
+S H=2,0 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U2 L1 R2 D1 turn=C w=_
+MOVE C L2
+S H=2,0 C=4,1 sc=1,1 beacons=1,1;1,5;5,5 q=U2 L1 D1 L2 turn=H w=_
+MOVE H D1
+S H=2,1 C=4,1 sc=1,1 beacons=1,1;1,5;5,5 q=L1 D1 D1 L2 turn=C w=_
+MOVE C D3
+S H=2,1 C=4,5 sc=1,1 beacons=1,1;1,5;5,5 q=L1 D1 L2 D3 turn=H w=_
+MOVE H -
+S H=1,1 C=4,5 sc=2,1 beacons=1,5;5,5 q=D1 - L2 D3 turn=C w=_
+MOVE C L1
+S H=1,1 C=1,5 sc=2,2 beacons=5,5 q=D1 - D3 L1 turn=H w=_
+MOVE H R3
+S H=4,2 C=1,5 sc=2,2 beacons=5,5 q=- R3 D3 L1 turn=C w=_
+MOVE C R3
+S H=4,2 C=4,6 sc=2,2 beacons=5,5 q=- R3 L1 R3 turn=H w=_
+MOVE H D2
+S H=4,4 C=4,6 sc=2,2 beacons=5,5 q=R3 D2 L1 R3 turn=C w=_
+MOVE C R2
+S H=4,4 C=5,6 sc=2,2 beacons=5,5 q=R3 D2 R3 R2 turn=H w=_
+MOVE H L2
+S H=4,4 C=5,6 sc=2,2 beacons=5,5 q=D2 L2 R3 R2 turn=C w=_
+MOVE C L1
+S H=4,4 C=5,6 sc=2,2 beacons=5,5 q=D2 L2 R2 L1 turn=H w=_
+MOVE H U2
+S H=4,4 C=5,6 sc=2,2 beacons=5,5 q=L2 U2 R2 L1 turn=C w=_
+MOVE C U2
+S H=4,4 C=6,4 sc=2,2 beacons=5,5 q=L2 U2 L1 U2 turn=H w=_
+MOVE H L2
+S H=0,4 C=6,4 sc=2,2 beacons=5,5 q=U2 L2 L1 U2 turn=C w=_
+MOVE C D1
+S H=0,4 C=5,5 sc=2,3 beacons=_ q=U2 L2 U2 D1 turn=H w=C
+END
+GAME 2
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H L2
+S H=1,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L2 - L2 turn=C w=_
+MOVE C D1
+S H=1,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 L2 L2 D1 turn=H w=_
+MOVE H D3
+S H=1,5 C=1,0 sc=2,1 beacons=5,1;5,5 q=L2 D3 L2 D1 turn=C w=_
+MOVE C R3
+S H=1,5 C=3,0 sc=2,1 beacons=5,1;5,5 q=L2 D3 D1 R3 turn=H w=_
+MOVE H R3
+S H=3,5 C=3,0 sc=2,1 beacons=5,1;5,5 q=D3 R3 D1 R3 turn=C w=_
+MOVE C R2
+S H=3,5 C=5,1 sc=2,2 beacons=5,5 q=D3 R3 R3 R2 turn=H w=_
+MOVE H L1
+S H=2,6 C=5,1 sc=2,2 beacons=5,5 q=R3 L1 R3 R2 turn=C w=_
+MOVE C L3
+S H=2,6 C=3,1 sc=2,2 beacons=5,5 q=R3 L1 R2 L3 turn=H w=_
+MOVE H R1
+S H=6,6 C=3,1 sc=2,2 beacons=5,5 q=L1 R1 R2 L3 turn=C w=_
+MOVE C R1
+S H=6,6 C=6,1 sc=2,2 beacons=5,5 q=L1 R1 L3 R1 turn=H w=_
+MOVE H U1
+S H=5,5 C=6,1 sc=3,2 beacons=_ q=R1 U1 L3 R1 turn=C w=H
+END
+GAME 3
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R1
+S H=3,3 C=4,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R1 turn=H w=_
+MOVE H R2
+S H=5,3 C=4,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - R1 turn=C w=_
+MOVE C R1
+S H=5,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 R1 R1 turn=H w=_
+MOVE H -
+S H=5,1 C=5,0 sc=2,0 beacons=1,1;1,5;5,5 q=R2 - R1 R1 turn=C w=_
+MOVE C D3
+S H=5,1 C=6,3 sc=2,0 beacons=1,1;1,5;5,5 q=R2 - R1 D3 turn=H w=_
+MOVE H L2
+S H=4,1 C=6,3 sc=2,0 beacons=1,1;1,5;5,5 q=- L2 R1 D3 turn=C w=_
+MOVE C D1
+S H=4,1 C=6,4 sc=2,0 beacons=1,1;1,5;5,5 q=- L2 D3 D1 turn=H w=_
+MOVE H L3
+S H=1,1 C=6,4 sc=3,0 beacons=1,5;5,5 q=L2 L3 D3 D1 turn=C w=H
+END
+GAME 4
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H U2
+S H=3,1 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U2 - L2 turn=C w=_
+MOVE C D1
+S H=3,1 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 U2 L2 D1 turn=H w=_
+MOVE H R1
+S H=4,0 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U2 R1 L2 D1 turn=C w=_
+MOVE C D3
+S H=4,0 C=0,4 sc=1,1 beacons=1,5;5,1;5,5 q=U2 R1 D1 D3 turn=H w=_
+MOVE H R1
+S H=5,0 C=0,4 sc=1,1 beacons=1,5;5,1;5,5 q=R1 R1 D1 D3 turn=C w=_
+MOVE C R1
+S H=5,0 C=1,5 sc=1,2 beacons=5,1;5,5 q=R1 R1 D3 R1 turn=H w=_
+MOVE H L1
+S H=5,0 C=1,5 sc=1,2 beacons=5,1;5,5 q=R1 L1 D3 R1 turn=C w=_
+MOVE C R1
+S H=5,0 C=2,6 sc=1,2 beacons=5,1;5,5 q=R1 L1 R1 R1 turn=H w=_
+MOVE H D2
+S H=6,2 C=2,6 sc=1,2 beacons=5,1;5,5 q=L1 D2 R1 R1 turn=C w=_
+MOVE C U3
+S H=6,2 C=3,3 sc=1,2 beacons=5,1;5,5 q=L1 D2 R1 U3 turn=H w=_
+MOVE H D3
+S H=5,5 C=3,3 sc=2,2 beacons=5,1 q=D2 D3 R1 U3 turn=C w=_
+MOVE C U3
+S H=5,5 C=4,0 sc=2,2 beacons=5,1 q=D2 D3 U3 U3 turn=H w=_
+MOVE H U3
+S H=5,3 C=4,0 sc=2,2 beacons=5,1 q=D3 U3 U3 U3 turn=C w=_
+MOVE C R1
+S H=5,3 C=5,0 sc=2,2 beacons=5,1 q=D3 U3 U3 R1 turn=H w=_
+MOVE H L3
+S H=2,6 C=5,0 sc=2,2 beacons=5,1 q=U3 L3 U3 R1 turn=C w=_
+MOVE C D1
+S H=2,6 C=5,1 sc=2,3 beacons=_ q=U3 L3 R1 D1 turn=H w=C
+END
+GAME 5
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H R2
+S H=5,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - L2 turn=C w=_
+MOVE C D1
+S H=5,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 R2 L2 D1 turn=H w=_
+MOVE H D1
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=R2 D1 L2 D1 turn=C w=_
+MOVE C R1
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=R2 D1 D1 R1 turn=H w=_
+MOVE H D3
+S H=6,4 C=1,1 sc=2,1 beacons=1,5;5,5 q=D1 D3 D1 R1 turn=C w=_
+MOVE C D2
+S H=6,4 C=1,4 sc=2,1 beacons=1,5;5,5 q=D1 D3 R1 D2 turn=H w=_
+MOVE H L1
+S H=5,5 C=1,4 sc=3,1 beacons=1,5 q=D3 L1 R1 D2 turn=C w=H
+END
+GAME 6
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H U2
+S H=3,1 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U2 - R2 turn=C w=_
+MOVE C D1
+S H=3,1 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 U2 R2 D1 turn=H w=_
+MOVE H D1
+S H=3,1 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U2 D1 R2 D1 turn=C w=_
+MOVE C L3
+S H=3,1 C=4,1 sc=1,1 beacons=1,1;1,5;5,5 q=U2 D1 D1 L3 turn=H w=_
+MOVE H L2
+S H=1,0 C=4,1 sc=1,1 beacons=1,1;1,5;5,5 q=D1 L2 D1 L3 turn=C w=_
+MOVE C D3
+S H=1,0 C=4,5 sc=1,1 beacons=1,1;1,5;5,5 q=D1 L2 L3 D3 turn=H w=_
+MOVE H -
+S H=1,1 C=4,5 sc=2,1 beacons=1,5;5,5 q=L2 - L3 D3 turn=C w=_
+MOVE C -
+S H=1,1 C=1,5 sc=2,2 beacons=5,5 q=L2 - D3 - turn=H w=_
+MOVE H D3
+S H=0,4 C=1,5 sc=2,2 beacons=5,5 q=- D3 D3 - turn=C w=_
+MOVE C R2
+S H=0,4 C=3,6 sc=2,2 beacons=5,5 q=- D3 - R2 turn=H w=_
+MOVE H R3
+S H=3,4 C=3,6 sc=2,2 beacons=5,5 q=D3 R3 - R2 turn=C w=_
+MOVE C R1
+S H=3,4 C=4,6 sc=2,2 beacons=5,5 q=D3 R3 R2 R1 turn=H w=_
+MOVE H -
+S H=3,6 C=4,6 sc=2,2 beacons=5,5 q=R3 - R2 R1 turn=C w=_
+MOVE C L1
+S H=3,6 C=5,6 sc=2,2 beacons=5,5 q=R3 - R1 L1 turn=H w=_
+MOVE H U1
+S H=4,5 C=6,6 sc=2,2 beacons=5,5 q=- U1 R1 L1 turn=C w=_
+MOVE C U1
+S H=4,5 C=6,5 sc=2,2 beacons=5,5 q=- U1 L1 U1 turn=H w=_
+MOVE H R2
+S H=5,5 C=6,5 sc=3,2 beacons=_ q=U1 R2 L1 U1 turn=C w=H
+END
+GAME 7
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R1
+S H=3,3 C=4,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R1 turn=H w=_
+MOVE H U2
+S H=3,1 C=4,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U2 - R1 turn=C w=_
+MOVE C L3
+S H=3,1 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U2 R1 L3 turn=H w=_
+MOVE H R1
+S H=4,0 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U2 R1 R1 L3 turn=C w=_
+MOVE C L1
+S H=4,0 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U2 R1 L3 L1 turn=H w=_
+MOVE H D1
+S H=4,1 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=R1 D1 L3 L1 turn=C w=_
+MOVE C D1
+S H=4,1 C=0,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=R1 D1 L1 D1 turn=H w=_
+MOVE H -
+S H=5,1 C=0,1 sc=2,0 beacons=1,1;1,5;5,5 q=D1 - L1 D1 turn=C w=_
+MOVE C D2
+S H=5,1 C=0,3 sc=2,0 beacons=1,1;1,5;5,5 q=D1 - D1 D2 turn=H w=_
+MOVE H D3
+S H=5,5 C=0,3 sc=3,0 beacons=1,1;1,5 q=- D3 D1 D2 turn=C w=H
+END
+GAME 8
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H R2
+S H=5,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - D1 turn=C w=_
+MOVE C L2
+S H=5,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 R2 D1 L2 turn=H w=_
+MOVE H L2
+S H=3,0 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=R2 L2 D1 L2 turn=C w=_
+MOVE C D3
+S H=3,0 C=1,5 sc=1,2 beacons=5,1;5,5 q=R2 L2 L2 D3 turn=H w=_
+MOVE H D1
+S H=5,1 C=1,5 sc=2,2 beacons=5,5 q=L2 D1 L2 D3 turn=C w=_
+MOVE C U3
+S H=5,1 C=0,2 sc=2,2 beacons=5,5 q=L2 D1 D3 U3 turn=H w=_
+MOVE H D3
+S H=3,4 C=0,2 sc=2,2 beacons=5,5 q=D1 D3 D3 U3 turn=C w=_
+MOVE C R3
+S H=3,4 C=3,5 sc=2,2 beacons=5,5 q=D1 D3 U3 R3 turn=H w=_
+MOVE H R2
+S H=5,4 C=3,6 sc=2,2 beacons=5,5 q=D3 R2 U3 R3 turn=C w=_
+MOVE C U1
+S H=5,4 C=3,2 sc=2,2 beacons=5,5 q=D3 R2 R3 U1 turn=H w=_
+MOVE H L2
+S H=3,6 C=3,2 sc=2,2 beacons=5,5 q=R2 L2 R3 U1 turn=C w=_
+MOVE C D3
+S H=3,6 C=6,5 sc=2,2 beacons=5,5 q=R2 L2 U1 D3 turn=H w=_
+MOVE H U1
+S H=5,5 C=6,5 sc=3,2 beacons=_ q=L2 U1 U1 D3 turn=C w=H
+END
+GAME 9
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R3
+S H=3,3 C=6,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R3 turn=H w=_
+MOVE H U1
+S H=3,2 C=6,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U1 - R3 turn=C w=_
+MOVE C D2
+S H=3,2 C=6,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U1 R3 D2 turn=H w=_
+MOVE H L2
+S H=1,0 C=6,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U1 L2 R3 D2 turn=C w=_
+MOVE C L1
+S H=1,0 C=5,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U1 L2 D2 L1 turn=H w=_
+MOVE H D1
+S H=1,1 C=5,2 sc=2,0 beacons=1,5;5,1;5,5 q=L2 D1 D2 L1 turn=C w=_
+MOVE C D1
+S H=1,1 C=5,5 sc=2,1 beacons=1,5;5,1 q=L2 D1 L1 D1 turn=H w=_
+MOVE H R3
+S H=3,1 C=5,5 sc=2,1 beacons=1,5;5,1 q=D1 R3 L1 D1 turn=C w=_
+MOVE C L3
+S H=3,1 C=1,5 sc=2,2 beacons=5,1 q=D1 R3 D1 L3 turn=H w=_
+MOVE H R2
+S H=5,2 C=1,5 sc=2,2 beacons=5,1 q=R3 R2 D1 L3 turn=C w=_
+MOVE C R3
+S H=5,2 C=4,6 sc=2,2 beacons=5,1 q=R3 R2 L3 R3 turn=H w=_
+MOVE H U2
+S H=6,0 C=4,6 sc=2,2 beacons=5,1 q=R2 U2 L3 R3 turn=C w=_
+MOVE C U2
+S H=6,0 C=1,4 sc=2,2 beacons=5,1 q=R2 U2 R3 U2 turn=H w=_
+MOVE H L1
+S H=5,0 C=1,4 sc=2,2 beacons=5,1 q=U2 L1 R3 U2 turn=C w=_
+MOVE C U3
+S H=5,0 C=4,1 sc=2,2 beacons=5,1 q=U2 L1 U2 U3 turn=H w=_
+MOVE H D1
+S H=5,1 C=4,1 sc=3,2 beacons=_ q=L1 D1 U2 U3 turn=C w=H
+END
+GAME 10
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H D2
+S H=3,5 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D2 - R2 turn=C w=_
+MOVE C D1
+S H=3,5 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 D2 R2 D1 turn=H w=_
+MOVE H L2
+S H=1,2 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=D2 L2 R2 D1 turn=C w=_
+MOVE C L2
+S H=1,2 C=4,1 sc=1,1 beacons=1,1;1,5;5,5 q=D2 L2 D1 L2 turn=H w=_
+MOVE H D1
+S H=1,5 C=4,1 sc=2,1 beacons=1,1;5,5 q=L2 D1 D1 L2 turn=C w=_
+MOVE C D3
+S H=1,5 C=4,5 sc=2,1 beacons=1,1;5,5 q=L2 D1 L2 D3 turn=H w=_
+MOVE H U2
+S H=0,3 C=4,5 sc=2,1 beacons=1,1;5,5 q=D1 U2 L2 D3 turn=C w=_
+MOVE C R2
+S H=0,3 C=4,5 sc=2,1 beacons=1,1;5,5 q=D1 U2 D3 R2 turn=H w=_
+MOVE H U3
+S H=0,1 C=4,5 sc=2,1 beacons=1,1;5,5 q=U2 U3 D3 R2 turn=C w=_
+MOVE C R1
+S H=0,1 C=5,6 sc=2,1 beacons=1,1;5,5 q=U2 U3 R2 R1 turn=H w=_
+MOVE H D1
+S H=0,1 C=5,6 sc=2,1 beacons=1,1;5,5 q=U3 D1 R2 R1 turn=C w=_
+MOVE C U1
+S H=0,1 C=6,5 sc=2,1 beacons=1,1;5,5 q=U3 D1 R1 U1 turn=H w=_
+MOVE H D1
+S H=0,1 C=6,5 sc=2,1 beacons=1,1;5,5 q=D1 D1 R1 U1 turn=C w=_
+MOVE C L1
+S H=0,1 C=5,5 sc=2,2 beacons=1,1 q=D1 D1 U1 L1 turn=H w=_
+MOVE H U1
+S H=0,1 C=5,5 sc=2,2 beacons=1,1 q=D1 U1 U1 L1 turn=C w=_
+MOVE C L3
+S H=0,1 C=2,4 sc=2,2 beacons=1,1 q=D1 U1 L1 L3 turn=H w=_
+MOVE H R1
+S H=1,2 C=2,4 sc=2,2 beacons=1,1 q=U1 R1 L1 L3 turn=C w=_
+MOVE C L1
+S H=1,2 C=0,4 sc=2,2 beacons=1,1 q=U1 R1 L3 L1 turn=H w=_
+MOVE H -
+S H=1,1 C=0,4 sc=3,2 beacons=_ q=R1 - L3 L1 turn=C w=H
+END
+GAME 11
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H R2
+S H=5,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - R2 turn=C w=_
+MOVE C D3
+S H=5,3 C=5,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 R2 D3 turn=H w=_
+MOVE H D2
+S H=5,5 C=5,1 sc=2,0 beacons=1,1;1,5;5,1 q=R2 D2 R2 D3 turn=C w=_
+MOVE C L1
+S H=5,5 C=5,1 sc=2,1 beacons=1,1;1,5 q=R2 D2 D3 L1 turn=H w=_
+MOVE H L3
+S H=3,5 C=5,1 sc=2,1 beacons=1,1;1,5 q=D2 L3 D3 L1 turn=C w=_
+MOVE C L3
+S H=3,5 C=2,4 sc=2,1 beacons=1,1;1,5 q=D2 L3 L1 L3 turn=H w=_
+MOVE H U1
+S H=3,5 C=2,4 sc=2,1 beacons=1,1;1,5 q=L3 U1 L1 L3 turn=C w=_
+MOVE C D1
+S H=3,5 C=1,5 sc=2,2 beacons=1,1 q=L3 U1 L3 D1 turn=H w=_
+MOVE H L3
+S H=1,5 C=0,5 sc=2,2 beacons=1,1 q=U1 L3 L3 D1 turn=C w=_
+MOVE C U3
+S H=1,5 C=0,2 sc=2,2 beacons=1,1 q=U1 L3 D1 U3 turn=H w=_
+MOVE H U3
+S H=1,1 C=0,2 sc=3,2 beacons=_ q=L3 U3 D1 U3 turn=C w=H
+END
+GAME 12
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H L2
+S H=1,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L2 - L2 turn=C w=_
+MOVE C D1
+S H=1,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 L2 L2 D1 turn=H w=_
+MOVE H D3
+S H=1,5 C=1,0 sc=2,1 beacons=5,1;5,5 q=L2 D3 L2 D1 turn=C w=_
+MOVE C R3
+S H=1,5 C=3,0 sc=2,1 beacons=5,1;5,5 q=L2 D3 D1 R3 turn=H w=_
+MOVE H R2
+S H=2,5 C=3,0 sc=2,1 beacons=5,1;5,5 q=D3 R2 D1 R3 turn=C w=_
+MOVE C R2
+S H=2,5 C=5,1 sc=2,2 beacons=5,5 q=D3 R2 R3 R2 turn=H w=_
+MOVE H R3
+S H=5,6 C=5,1 sc=2,2 beacons=5,5 q=R2 R3 R3 R2 turn=C w=_
+MOVE C D2
+S H=5,6 C=6,3 sc=2,2 beacons=5,5 q=R2 R3 R2 D2 turn=H w=_
+MOVE H U1
+S H=6,5 C=6,3 sc=2,2 beacons=5,5 q=R3 U1 R2 D2 turn=C w=_
+MOVE C D2
+S H=6,5 C=6,4 sc=2,2 beacons=5,5 q=R3 U1 D2 D2 turn=H w=_
+MOVE H L1
+S H=5,5 C=6,4 sc=3,2 beacons=_ q=U1 L1 D2 D2 turn=C w=H
+END
+GAME 13
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H U2
+S H=3,1 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U2 - L2 turn=C w=_
+MOVE C D1
+S H=3,1 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 U2 L2 D1 turn=H w=_
+MOVE H R2
+S H=5,0 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U2 R2 L2 D1 turn=C w=_
+MOVE C D3
+S H=5,0 C=0,4 sc=1,1 beacons=1,5;5,1;5,5 q=U2 R2 D1 D3 turn=H w=_
+MOVE H D1
+S H=5,1 C=0,4 sc=2,1 beacons=1,5;5,5 q=R2 D1 D1 D3 turn=C w=_
+MOVE C R1
+S H=5,1 C=1,5 sc=2,2 beacons=5,5 q=R2 D1 D3 R1 turn=H w=_
+MOVE H D2
+S H=6,3 C=1,5 sc=2,2 beacons=5,5 q=D1 D2 D3 R1 turn=C w=_
+MOVE C R3
+S H=6,3 C=4,6 sc=2,2 beacons=5,5 q=D1 D2 R1 R3 turn=H w=_
+MOVE H L1
+S H=5,4 C=4,6 sc=2,2 beacons=5,5 q=D2 L1 R1 R3 turn=C w=_
+MOVE C U1
+S H=5,4 C=5,5 sc=2,3 beacons=_ q=D2 L1 R3 U1 turn=H w=C
+END
+GAME 14
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H L2
+S H=1,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L2 - D1 turn=C w=_
+MOVE C R2
+S H=1,3 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 L2 D1 R2 turn=H w=_
+MOVE H D1
+S H=1,1 C=5,1 sc=2,1 beacons=1,5;5,5 q=L2 D1 D1 R2 turn=C w=_
+MOVE C D3
+S H=1,1 C=5,5 sc=2,2 beacons=1,5 q=L2 D1 R2 D3 turn=H w=_
+MOVE H R1
+S H=1,1 C=5,5 sc=2,2 beacons=1,5 q=D1 R1 R2 D3 turn=C w=_
+MOVE C U1
+S H=1,1 C=6,4 sc=2,2 beacons=1,5 q=D1 R1 D3 U1 turn=H w=_
+MOVE H D3
+S H=1,5 C=6,4 sc=3,2 beacons=_ q=R1 D3 D3 U1 turn=C w=H
+END
+GAME 15
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H L3
+S H=0,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L3 - R2 turn=C w=_
+MOVE C D1
+S H=0,3 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 L3 R2 D1 turn=H w=_
+MOVE H U3
+S H=0,0 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=L3 U3 R2 D1 turn=C w=_
+MOVE C L3
+S H=0,0 C=3,1 sc=1,1 beacons=1,1;1,5;5,5 q=L3 U3 D1 L3 turn=H w=_
+MOVE H R1
+S H=1,0 C=3,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 R1 D1 L3 turn=C w=_
+MOVE C D3
+S H=1,0 C=3,5 sc=1,1 beacons=1,1;1,5;5,5 q=U3 R1 L3 D3 turn=H w=_
+MOVE H D1
+S H=1,1 C=3,5 sc=2,1 beacons=1,5;5,5 q=R1 D1 L3 D3 turn=C w=_
+MOVE C R1
+S H=1,1 C=1,5 sc=2,2 beacons=5,5 q=R1 D1 D3 R1 turn=H w=_
+MOVE H D3
+S H=2,4 C=1,5 sc=2,2 beacons=5,5 q=D1 D3 D3 R1 turn=C w=_
+MOVE C R3
+S H=2,4 C=4,6 sc=2,2 beacons=5,5 q=D1 D3 R1 R3 turn=H w=_
+MOVE H R3
+S H=5,5 C=4,6 sc=3,2 beacons=_ q=D3 R3 R1 R3 turn=C w=H
+END
+GAME 16
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H R2
+S H=5,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - L2 turn=C w=_
+MOVE C D1
+S H=5,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 R2 L2 D1 turn=H w=_
+MOVE H D1
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=R2 D1 L2 D1 turn=C w=_
+MOVE C D3
+S H=5,1 C=0,4 sc=2,1 beacons=1,5;5,5 q=R2 D1 D1 D3 turn=H w=_
+MOVE H D3
+S H=6,4 C=0,4 sc=2,1 beacons=1,5;5,5 q=D1 D3 D1 D3 turn=C w=_
+MOVE C R2
+S H=6,4 C=2,5 sc=2,1 beacons=1,5;5,5 q=D1 D3 D3 R2 turn=H w=_
+MOVE H L1
+S H=5,5 C=2,5 sc=3,1 beacons=1,5 q=D3 L1 D3 R2 turn=C w=H
+END
+GAME 17
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H L2
+S H=1,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L2 - L2 turn=C w=_
+MOVE C D3
+S H=1,3 C=1,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L2 L2 D3 turn=H w=_
+MOVE H D2
+S H=1,5 C=1,1 sc=2,0 beacons=1,1;5,1;5,5 q=L2 D2 L2 D3 turn=C w=_
+MOVE C R1
+S H=1,5 C=1,1 sc=2,1 beacons=5,1;5,5 q=L2 D2 D3 R1 turn=H w=_
+MOVE H R3
+S H=3,5 C=1,1 sc=2,1 beacons=5,1;5,5 q=D2 R3 D3 R1 turn=C w=_
+MOVE C R3
+S H=3,5 C=4,4 sc=2,1 beacons=5,1;5,5 q=D2 R3 R1 R3 turn=H w=_
+MOVE H U3
+S H=3,3 C=4,4 sc=2,1 beacons=5,1;5,5 q=R3 U3 R1 R3 turn=C w=_
+MOVE C U3
+S H=3,3 C=5,1 sc=2,2 beacons=5,5 q=R3 U3 R3 U3 turn=H w=_
+MOVE H D3
+S H=6,6 C=5,1 sc=2,2 beacons=5,5 q=U3 D3 R3 U3 turn=C w=_
+MOVE C D2
+S H=6,6 C=6,3 sc=2,2 beacons=5,5 q=U3 D3 U3 D2 turn=H w=_
+MOVE H L1
+S H=5,4 C=6,2 sc=2,2 beacons=5,5 q=D3 L1 U3 D2 turn=C w=_
+MOVE C D2
+S H=5,4 C=6,2 sc=2,2 beacons=5,5 q=D3 L1 D2 D2 turn=H w=_
+MOVE H U1
+S H=5,5 C=6,2 sc=3,2 beacons=_ q=L1 U1 D2 D2 turn=C w=H
+END
+GAME 18
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H U2
+S H=3,1 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U2 - L2 turn=C w=_
+MOVE C D1
+S H=3,1 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 U2 L2 D1 turn=H w=_
+MOVE H R2
+S H=5,0 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U2 R2 L2 D1 turn=C w=_
+MOVE C R3
+S H=5,0 C=3,1 sc=1,1 beacons=1,5;5,1;5,5 q=U2 R2 D1 R3 turn=H w=_
+MOVE H D1
+S H=5,1 C=3,1 sc=2,1 beacons=1,5;5,5 q=R2 D1 D1 R3 turn=C w=_
+MOVE C D2
+S H=5,1 C=3,4 sc=2,1 beacons=1,5;5,5 q=R2 D1 R3 D2 turn=H w=_
+MOVE H L1
+S H=5,1 C=3,4 sc=2,1 beacons=1,5;5,5 q=D1 L1 R3 D2 turn=C w=_
+MOVE C L1
+S H=5,1 C=5,4 sc=2,1 beacons=1,5;5,5 q=D1 L1 D2 L1 turn=H w=_
+MOVE H D3
+S H=5,3 C=5,4 sc=2,1 beacons=1,5;5,5 q=L1 D3 D2 L1 turn=C w=_
+MOVE C U1
+S H=5,3 C=5,5 sc=2,2 beacons=1,5 q=L1 D3 L1 U1 turn=H w=_
+MOVE H D2
+S H=4,5 C=5,5 sc=2,2 beacons=1,5 q=D3 D2 L1 U1 turn=C w=_
+MOVE C L3
+S H=3,5 C=4,5 sc=2,2 beacons=1,5 q=D3 D2 U1 L3 turn=H w=_
+MOVE H U1
+S H=3,5 C=4,5 sc=2,2 beacons=1,5 q=D2 U1 U1 L3 turn=C w=_
+MOVE C L3
+S H=3,5 C=1,4 sc=2,2 beacons=1,5 q=D2 U1 L3 L3 turn=H w=_
+MOVE H L2
+S H=1,6 C=1,4 sc=2,2 beacons=1,5 q=U1 L2 L3 L3 turn=C w=_
+MOVE C D1
+S H=1,6 C=0,5 sc=2,2 beacons=1,5 q=U1 L2 L3 D1 turn=H w=_
+MOVE H -
+S H=1,5 C=0,5 sc=3,2 beacons=_ q=L2 - L3 D1 turn=C w=H
+END
+GAME 19
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H R2
+S H=5,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - L2 turn=C w=_
+MOVE C D1
+S H=5,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 R2 L2 D1 turn=H w=_
+MOVE H D1
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=R2 D1 L2 D1 turn=C w=_
+MOVE C D3
+S H=5,1 C=0,4 sc=2,1 beacons=1,5;5,5 q=R2 D1 D1 D3 turn=H w=_
+MOVE H D3
+S H=6,4 C=0,4 sc=2,1 beacons=1,5;5,5 q=D1 D3 D1 D3 turn=C w=_
+MOVE C U3
+S H=6,4 C=0,2 sc=2,1 beacons=1,5;5,5 q=D1 D3 D3 U3 turn=H w=_
+MOVE H L1
+S H=5,5 C=0,2 sc=3,1 beacons=1,5 q=D3 L1 D3 U3 turn=C w=H
+END
+GAME 20
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H R2
+S H=5,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - D1 turn=C w=_
+MOVE C L2
+S H=5,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 R2 D1 L2 turn=H w=_
+MOVE H D1
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=R2 D1 D1 L2 turn=C w=_
+MOVE C D3
+S H=5,1 C=1,5 sc=2,2 beacons=5,5 q=R2 D1 L2 D3 turn=H w=_
+MOVE H L1
+S H=5,1 C=1,5 sc=2,2 beacons=5,5 q=D1 L1 L2 D3 turn=C w=_
+MOVE C L1
+S H=5,1 C=0,5 sc=2,2 beacons=5,5 q=D1 L1 D3 L1 turn=H w=_
+MOVE H R1
+S H=6,2 C=0,5 sc=2,2 beacons=5,5 q=L1 R1 D3 L1 turn=C w=_
+MOVE C -
+S H=6,2 C=0,6 sc=2,2 beacons=5,5 q=L1 R1 L1 - turn=H w=_
+MOVE H D3
+S H=5,5 C=0,6 sc=3,2 beacons=_ q=R1 D3 L1 - turn=C w=H
+END
+GAME 21
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H R2
+S H=5,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - R2 turn=C w=_
+MOVE C D1
+S H=5,3 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 R2 R2 D1 turn=H w=_
+MOVE H D3
+S H=5,5 C=5,0 sc=2,1 beacons=1,1;1,5 q=R2 D3 R2 D1 turn=C w=_
+MOVE C L3
+S H=5,5 C=3,0 sc=2,1 beacons=1,1;1,5 q=R2 D3 D1 L3 turn=H w=_
+MOVE H L3
+S H=3,5 C=3,0 sc=2,1 beacons=1,1;1,5 q=D3 L3 D1 L3 turn=C w=_
+MOVE C L2
+S H=3,5 C=1,1 sc=2,2 beacons=1,5 q=D3 L3 L3 L2 turn=H w=_
+MOVE H L2
+S H=1,6 C=1,1 sc=2,2 beacons=1,5 q=L3 L2 L3 L2 turn=C w=_
+MOVE C D3
+S H=1,6 C=0,4 sc=2,2 beacons=1,5 q=L3 L2 L2 D3 turn=H w=_
+MOVE H U3
+S H=0,5 C=0,4 sc=2,2 beacons=1,5 q=L2 U3 L2 D3 turn=C w=_
+MOVE C D1
+S H=0,5 C=0,4 sc=2,2 beacons=1,5 q=L2 U3 D3 D1 turn=H w=_
+MOVE H R1
+S H=1,5 C=0,4 sc=3,2 beacons=_ q=U3 R1 D3 D1 turn=C w=H
+END
+GAME 22
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H R2
+S H=5,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - L2 turn=C w=_
+MOVE C D1
+S H=5,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 R2 L2 D1 turn=H w=_
+MOVE H D1
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=R2 D1 L2 D1 turn=C w=_
+MOVE C D3
+S H=5,1 C=0,4 sc=2,1 beacons=1,5;5,5 q=R2 D1 D1 D3 turn=H w=_
+MOVE H D2
+S H=6,3 C=0,4 sc=2,1 beacons=1,5;5,5 q=D1 D2 D1 D3 turn=C w=_
+MOVE C R1
+S H=6,3 C=1,5 sc=2,2 beacons=5,5 q=D1 D2 D3 R1 turn=H w=_
+MOVE H L1
+S H=5,4 C=1,5 sc=2,2 beacons=5,5 q=D2 L1 D3 R1 turn=C w=_
+MOVE C U1
+S H=5,4 C=1,5 sc=2,2 beacons=5,5 q=D2 L1 R1 U1 turn=H w=_
+MOVE H U1
+S H=5,5 C=1,5 sc=3,2 beacons=_ q=L1 U1 R1 U1 turn=C w=H
+END
+GAME 23
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H D1
+S H=3,4 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D1 - D1 turn=C w=_
+MOVE C L2
+S H=3,4 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 D1 D1 L2 turn=H w=_
+MOVE H R2
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=D1 R2 D1 L2 turn=C w=_
+MOVE C R2
+S H=5,1 C=3,2 sc=2,1 beacons=1,5;5,5 q=D1 R2 L2 R2 turn=H w=_
+MOVE H D3
+S H=5,5 C=3,2 sc=3,1 beacons=1,5 q=R2 D3 L2 R2 turn=C w=H
+END
+GAME 24
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H R2
+S H=5,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - R2 turn=C w=_
+MOVE C D1
+S H=5,3 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 R2 R2 D1 turn=H w=_
+MOVE H D3
+S H=5,5 C=5,0 sc=2,1 beacons=1,1;1,5 q=R2 D3 R2 D1 turn=C w=_
+MOVE C D1
+S H=5,5 C=6,1 sc=2,1 beacons=1,1;1,5 q=R2 D3 D1 D1 turn=H w=_
+MOVE H L3
+S H=3,5 C=6,1 sc=2,1 beacons=1,1;1,5 q=D3 L3 D1 D1 turn=C w=_
+MOVE C L3
+S H=3,5 C=3,2 sc=2,1 beacons=1,1;1,5 q=D3 L3 D1 L3 turn=H w=_
+MOVE H L2
+S H=1,6 C=3,2 sc=2,1 beacons=1,1;1,5 q=L3 L2 D1 L3 turn=C w=_
+MOVE C U2
+S H=1,6 C=3,1 sc=2,1 beacons=1,1;1,5 q=L3 L2 L3 U2 turn=H w=_
+MOVE H U2
+S H=0,4 C=3,1 sc=2,1 beacons=1,1;1,5 q=L2 U2 L3 U2 turn=C w=_
+MOVE C R1
+S H=0,4 C=1,1 sc=2,2 beacons=1,5 q=L2 U2 U2 R1 turn=H w=_
+MOVE H D1
+S H=0,5 C=1,1 sc=2,2 beacons=1,5 q=U2 D1 U2 R1 turn=C w=_
+MOVE C D3
+S H=0,5 C=1,3 sc=2,2 beacons=1,5 q=U2 D1 R1 D3 turn=H w=_
+MOVE H D1
+S H=0,4 C=1,3 sc=2,2 beacons=1,5 q=D1 D1 R1 D3 turn=C w=_
+MOVE C L1
+S H=0,4 C=1,3 sc=2,2 beacons=1,5 q=D1 D1 D3 L1 turn=H w=_
+MOVE H R1
+S H=1,5 C=1,3 sc=3,2 beacons=_ q=D1 R1 D3 L1 turn=C w=H
+END
+GAME 25
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H U3
+S H=3,0 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U3 - R2 turn=C w=_
+MOVE C D1
+S H=3,0 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 U3 R2 D1 turn=H w=_
+MOVE H L3
+S H=0,0 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 L3 R2 D1 turn=C w=_
+MOVE C D3
+S H=0,0 C=6,4 sc=1,1 beacons=1,1;1,5;5,5 q=U3 L3 D1 D3 turn=H w=_
+MOVE H D1
+S H=0,1 C=6,4 sc=1,1 beacons=1,1;1,5;5,5 q=L3 D1 D1 D3 turn=C w=_
+MOVE C L1
+S H=0,1 C=5,5 sc=1,2 beacons=1,1;1,5 q=L3 D1 D3 L1 turn=H w=_
+MOVE H R1
+S H=1,1 C=5,5 sc=2,2 beacons=1,5 q=D1 R1 D3 L1 turn=C w=_
+MOVE C R1
+S H=1,1 C=6,6 sc=2,2 beacons=1,5 q=D1 R1 L1 R1 turn=H w=_
+MOVE H D3
+S H=1,5 C=6,6 sc=3,2 beacons=_ q=R1 D3 L1 R1 turn=C w=H
+END
+GAME 26
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H D1
+S H=3,4 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D1 - D1 turn=C w=_
+MOVE C R2
+S H=3,4 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 D1 D1 R2 turn=H w=_
+MOVE H L2
+S H=1,1 C=5,1 sc=2,1 beacons=1,5;5,5 q=D1 L2 D1 R2 turn=C w=_
+MOVE C D2
+S H=1,1 C=5,4 sc=2,1 beacons=1,5;5,5 q=D1 L2 R2 D2 turn=H w=_
+MOVE H D3
+S H=1,5 C=5,4 sc=3,1 beacons=5,5 q=L2 D3 R2 D2 turn=C w=H
+END
+GAME 27
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H U2
+S H=3,1 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U2 - R2 turn=C w=_
+MOVE C D1
+S H=3,1 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 U2 R2 D1 turn=H w=_
+MOVE H L2
+S H=1,0 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U2 L2 R2 D1 turn=C w=_
+MOVE C L3
+S H=1,0 C=3,1 sc=1,1 beacons=1,1;1,5;5,5 q=U2 L2 D1 L3 turn=H w=_
+MOVE H D1
+S H=1,1 C=3,1 sc=2,1 beacons=1,5;5,5 q=L2 D1 D1 L3 turn=C w=_
+MOVE C D3
+S H=1,1 C=3,5 sc=2,1 beacons=1,5;5,5 q=L2 D1 L3 D3 turn=H w=_
+MOVE H D2
+S H=0,3 C=3,5 sc=2,1 beacons=1,5;5,5 q=D1 D2 L3 D3 turn=C w=_
+MOVE C R1
+S H=0,3 C=1,5 sc=2,2 beacons=5,5 q=D1 D2 D3 R1 turn=H w=_
+MOVE H R3
+S H=3,4 C=1,5 sc=2,2 beacons=5,5 q=D2 R3 D3 R1 turn=C w=_
+MOVE C R3
+S H=3,4 C=4,6 sc=2,2 beacons=5,5 q=D2 R3 R1 R3 turn=H w=_
+MOVE H U1
+S H=3,5 C=4,6 sc=2,2 beacons=5,5 q=R3 U1 R1 R3 turn=C w=_
+MOVE C U1
+S H=3,5 C=5,5 sc=2,3 beacons=_ q=R3 U1 R3 U1 turn=H w=C
+END
+GAME 28
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H L2
+S H=1,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L2 - L2 turn=C w=_
+MOVE C D1
+S H=1,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 L2 L2 D1 turn=H w=_
+MOVE H D3
+S H=1,5 C=1,0 sc=2,1 beacons=5,1;5,5 q=L2 D3 L2 D1 turn=C w=_
+MOVE C R2
+S H=1,5 C=2,0 sc=2,1 beacons=5,1;5,5 q=L2 D3 D1 R2 turn=H w=_
+MOVE H R2
+S H=2,5 C=2,0 sc=2,1 beacons=5,1;5,5 q=D3 R2 D1 R2 turn=C w=_
+MOVE C R3
+S H=2,5 C=5,1 sc=2,2 beacons=5,5 q=D3 R2 R2 R3 turn=H w=_
+MOVE H R3
+S H=5,6 C=5,1 sc=2,2 beacons=5,5 q=R2 R3 R2 R3 turn=C w=_
+MOVE C D2
+S H=5,6 C=6,3 sc=2,2 beacons=5,5 q=R2 R3 R3 D2 turn=H w=_
+MOVE H L1
+S H=5,6 C=6,3 sc=2,2 beacons=5,5 q=R3 L1 R3 D2 turn=C w=_
+MOVE C D2
+S H=5,6 C=6,5 sc=2,2 beacons=5,5 q=R3 L1 D2 D2 turn=H w=_
+MOVE H L1
+S H=5,6 C=6,5 sc=2,2 beacons=5,5 q=L1 L1 D2 D2 turn=C w=_
+MOVE C U2
+S H=5,6 C=6,4 sc=2,2 beacons=5,5 q=L1 L1 D2 U2 turn=H w=_
+MOVE H R1
+S H=5,6 C=6,4 sc=2,2 beacons=5,5 q=L1 R1 D2 U2 turn=C w=_
+MOVE C D2
+S H=5,6 C=6,6 sc=2,2 beacons=5,5 q=L1 R1 U2 D2 turn=H w=_
+MOVE H U1
+S H=4,5 C=6,6 sc=2,2 beacons=5,5 q=R1 U1 U2 D2 turn=C w=_
+MOVE C L1
+S H=4,5 C=5,4 sc=2,2 beacons=5,5 q=R1 U1 D2 L1 turn=H w=_
+MOVE H U3
+S H=5,5 C=5,4 sc=3,2 beacons=_ q=U1 U3 D2 L1 turn=C w=H
+END
+GAME 29
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H R2
+S H=5,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - L2 turn=C w=_
+MOVE C D1
+S H=5,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 R2 L2 D1 turn=H w=_
+MOVE H D1
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=R2 D1 L2 D1 turn=C w=_
+MOVE C D3
+S H=5,1 C=0,4 sc=2,1 beacons=1,5;5,5 q=R2 D1 D1 D3 turn=H w=_
+MOVE H L1
+S H=5,1 C=0,4 sc=2,1 beacons=1,5;5,5 q=D1 L1 D1 D3 turn=C w=_
+MOVE C D1
+S H=5,1 C=0,6 sc=2,1 beacons=1,5;5,5 q=D1 L1 D3 D1 turn=H w=_
+MOVE H R1
+S H=6,2 C=0,6 sc=2,1 beacons=1,5;5,5 q=L1 R1 D3 D1 turn=C w=_
+MOVE C R3
+S H=6,2 C=3,6 sc=2,1 beacons=1,5;5,5 q=L1 R1 D1 R3 turn=H w=_
+MOVE H D3
+S H=5,5 C=3,6 sc=3,1 beacons=1,5 q=R1 D3 D1 R3 turn=C w=H
+END
+GAME 30
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H D2
+S H=3,5 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D2 - R2 turn=C w=_
+MOVE C D1
+S H=3,5 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 D2 R2 D1 turn=H w=_
+MOVE H L2
+S H=1,2 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=D2 L2 R2 D1 turn=C w=_
+MOVE C L3
+S H=1,2 C=3,1 sc=1,1 beacons=1,1;1,5;5,5 q=D2 L2 D1 L3 turn=H w=_
+MOVE H D1
+S H=1,5 C=3,1 sc=2,1 beacons=1,1;5,5 q=L2 D1 D1 L3 turn=C w=_
+MOVE C L2
+S H=1,5 C=1,2 sc=2,1 beacons=1,1;5,5 q=L2 D1 L3 L2 turn=H w=_
+MOVE H R3
+S H=3,5 C=1,2 sc=2,1 beacons=1,1;5,5 q=D1 R3 L3 L2 turn=C w=_
+MOVE C L1
+S H=3,5 C=0,2 sc=2,1 beacons=1,1;5,5 q=D1 R3 L2 L1 turn=H w=_
+MOVE H R3
+S H=6,6 C=0,2 sc=2,1 beacons=1,1;5,5 q=R3 R3 L2 L1 turn=C w=_
+MOVE C U1
+S H=6,6 C=0,1 sc=2,1 beacons=1,1;5,5 q=R3 R3 L1 U1 turn=H w=_
+MOVE H U1
+S H=6,5 C=0,1 sc=2,1 beacons=1,1;5,5 q=R3 U1 L1 U1 turn=C w=_
+MOVE C R1
+S H=6,5 C=1,1 sc=2,2 beacons=5,5 q=R3 U1 U1 R1 turn=H w=_
+MOVE H L1
+S H=5,5 C=1,1 sc=3,2 beacons=_ q=U1 L1 U1 R1 turn=C w=H
+END
+GAME 31
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H L2
+S H=1,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L2 - L2 turn=C w=_
+MOVE C D1
+S H=1,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 L2 L2 D1 turn=H w=_
+MOVE H D3
+S H=1,5 C=1,0 sc=2,1 beacons=5,1;5,5 q=L2 D3 L2 D1 turn=C w=_
+MOVE C R2
+S H=1,5 C=2,0 sc=2,1 beacons=5,1;5,5 q=L2 D3 D1 R2 turn=H w=_
+MOVE H R3
+S H=3,5 C=2,0 sc=2,1 beacons=5,1;5,5 q=D3 R3 D1 R2 turn=C w=_
+MOVE C R3
+S H=3,5 C=5,1 sc=2,2 beacons=5,5 q=D3 R3 R2 R3 turn=H w=_
+MOVE H R2
+S H=5,6 C=5,1 sc=2,2 beacons=5,5 q=R3 R2 R2 R3 turn=C w=_
+MOVE C D3
+S H=5,6 C=6,4 sc=2,2 beacons=5,5 q=R3 R2 R3 D3 turn=H w=_
+MOVE H U1
+S H=6,5 C=6,4 sc=2,2 beacons=5,5 q=R2 U1 R3 D3 turn=C w=_
+MOVE C U1
+S H=6,5 C=6,3 sc=2,2 beacons=5,5 q=R2 U1 D3 U1 turn=H w=_
+MOVE H L1
+S H=5,5 C=6,3 sc=3,2 beacons=_ q=U1 L1 D3 U1 turn=C w=H
+END
+GAME 32
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H D1
+S H=3,4 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D1 - D1 turn=C w=_
+MOVE C L2
+S H=3,4 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 D1 D1 L2 turn=H w=_
+MOVE H R2
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=D1 R2 D1 L2 turn=C w=_
+MOVE C R2
+S H=5,1 C=3,2 sc=2,1 beacons=1,5;5,5 q=D1 R2 L2 R2 turn=H w=_
+MOVE H D3
+S H=5,5 C=3,2 sc=3,1 beacons=1,5 q=R2 D3 L2 R2 turn=C w=H
+END
+GAME 33
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H L3
+S H=0,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L3 - L2 turn=C w=_
+MOVE C D1
+S H=0,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 L3 L2 D1 turn=H w=_
+MOVE H D3
+S H=0,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=L3 D3 L2 D1 turn=C w=_
+MOVE C R3
+S H=0,3 C=3,1 sc=1,1 beacons=1,5;5,1;5,5 q=L3 D3 D1 R3 turn=H w=_
+MOVE H D3
+S H=0,6 C=3,1 sc=1,1 beacons=1,5;5,1;5,5 q=D3 D3 D1 R3 turn=C w=_
+MOVE C D3
+S H=0,6 C=3,5 sc=1,1 beacons=1,5;5,1;5,5 q=D3 D3 R3 D3 turn=H w=_
+MOVE H R2
+S H=2,6 C=3,5 sc=1,1 beacons=1,5;5,1;5,5 q=D3 R2 R3 D3 turn=C w=_
+MOVE C L1
+S H=2,6 C=5,5 sc=1,2 beacons=1,5;5,1 q=D3 R2 D3 L1 turn=H w=_
+MOVE H U1
+S H=2,5 C=5,5 sc=1,2 beacons=1,5;5,1 q=R2 U1 D3 L1 turn=C w=_
+MOVE C U3
+S H=2,5 C=5,3 sc=1,2 beacons=1,5;5,1 q=R2 U1 L1 U3 turn=H w=_
+MOVE H L2
+S H=2,5 C=5,3 sc=1,2 beacons=1,5;5,1 q=U1 L2 L1 U3 turn=C w=_
+MOVE C U2
+S H=2,5 C=4,1 sc=1,2 beacons=1,5;5,1 q=U1 L2 U3 U2 turn=H w=_
+MOVE H D1
+S H=2,5 C=4,1 sc=1,2 beacons=1,5;5,1 q=L2 D1 U3 U2 turn=C w=_
+MOVE C -
+S H=2,5 C=4,0 sc=1,2 beacons=1,5;5,1 q=L2 D1 U2 - turn=H w=_
+MOVE H R1
+S H=1,5 C=4,0 sc=2,2 beacons=5,1 q=D1 R1 U2 - turn=C w=_
+MOVE C R1
+S H=1,5 C=5,0 sc=2,2 beacons=5,1 q=D1 R1 - R1 turn=H w=_
+MOVE H R3
+S H=4,6 C=5,0 sc=2,2 beacons=5,1 q=R1 R3 - R1 turn=C w=_
+MOVE C D1
+S H=4,6 C=5,1 sc=2,3 beacons=_ q=R1 R3 R1 D1 turn=H w=C
+END
+GAME 34
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H U2
+S H=3,1 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U2 - L2 turn=C w=_
+MOVE C D1
+S H=3,1 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 U2 L2 D1 turn=H w=_
+MOVE H R1
+S H=4,0 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U2 R1 L2 D1 turn=C w=_
+MOVE C R3
+S H=4,0 C=3,1 sc=1,1 beacons=1,5;5,1;5,5 q=U2 R1 D1 R3 turn=H w=_
+MOVE H D1
+S H=4,1 C=3,1 sc=1,1 beacons=1,5;5,1;5,5 q=R1 D1 D1 R3 turn=C w=_
+MOVE C D3
+S H=4,1 C=3,5 sc=1,1 beacons=1,5;5,1;5,5 q=R1 D1 R3 D3 turn=H w=_
+MOVE H -
+S H=5,1 C=3,5 sc=2,1 beacons=1,5;5,5 q=D1 - R3 D3 turn=C w=_
+MOVE C L1
+S H=5,1 C=5,5 sc=2,2 beacons=1,5 q=D1 - D3 L1 turn=H w=_
+MOVE H L3
+S H=2,2 C=5,5 sc=2,2 beacons=1,5 q=- L3 D3 L1 turn=C w=_
+MOVE C L3
+S H=2,2 C=2,6 sc=2,2 beacons=1,5 q=- L3 L1 L3 turn=H w=_
+MOVE H -
+S H=2,2 C=2,6 sc=2,2 beacons=1,5 q=L3 - L1 L3 turn=C w=_
+MOVE C U1
+S H=2,2 C=1,5 sc=2,3 beacons=_ q=L3 - L3 U1 turn=H w=C
+END
+GAME 35
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H L2
+S H=1,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L2 - R2 turn=C w=_
+MOVE C D1
+S H=1,3 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 L2 R2 D1 turn=H w=_
+MOVE H D1
+S H=1,1 C=5,1 sc=2,1 beacons=1,5;5,5 q=L2 D1 R2 D1 turn=C w=_
+MOVE C L1
+S H=1,1 C=5,1 sc=2,1 beacons=1,5;5,5 q=L2 D1 D1 L1 turn=H w=_
+MOVE H D3
+S H=0,4 C=5,1 sc=2,1 beacons=1,5;5,5 q=D1 D3 D1 L1 turn=C w=_
+MOVE C -
+S H=0,4 C=5,2 sc=2,1 beacons=1,5;5,5 q=D1 D3 L1 - turn=H w=_
+MOVE H U3
+S H=0,2 C=5,2 sc=2,1 beacons=1,5;5,5 q=D3 U3 L1 - turn=C w=_
+MOVE C D2
+S H=0,2 C=4,4 sc=2,1 beacons=1,5;5,5 q=D3 U3 - D2 turn=H w=_
+MOVE H R1
+S H=1,5 C=4,4 sc=3,1 beacons=5,5 q=U3 R1 - D2 turn=C w=H
+END
+GAME 36
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H R2
+S H=5,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - L2 turn=C w=_
+MOVE C D1
+S H=5,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 R2 L2 D1 turn=H w=_
+MOVE H D1
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=R2 D1 L2 D1 turn=C w=_
+MOVE C D3
+S H=5,1 C=0,4 sc=2,1 beacons=1,5;5,5 q=R2 D1 D1 D3 turn=H w=_
+MOVE H D2
+S H=6,3 C=0,4 sc=2,1 beacons=1,5;5,5 q=D1 D2 D1 D3 turn=C w=_
+MOVE C R1
+S H=6,3 C=1,5 sc=2,2 beacons=5,5 q=D1 D2 D3 R1 turn=H w=_
+MOVE H L1
+S H=5,4 C=1,5 sc=2,2 beacons=5,5 q=D2 L1 D3 R1 turn=C w=_
+MOVE C R3
+S H=5,4 C=4,6 sc=2,2 beacons=5,5 q=D2 L1 R1 R3 turn=H w=_
+MOVE H U1
+S H=5,5 C=4,6 sc=3,2 beacons=_ q=L1 U1 R1 R3 turn=C w=H
+END
+GAME 37
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H D2
+S H=3,5 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D2 - R2 turn=C w=_
+MOVE C D1
+S H=3,5 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 D2 R2 D1 turn=H w=_
+MOVE H L2
+S H=1,2 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=D2 L2 R2 D1 turn=C w=_
+MOVE C D3
+S H=1,2 C=6,4 sc=1,1 beacons=1,1;1,5;5,5 q=D2 L2 D1 D3 turn=H w=_
+MOVE H D1
+S H=1,5 C=6,4 sc=2,1 beacons=1,1;5,5 q=L2 D1 D1 D3 turn=C w=_
+MOVE C L1
+S H=1,5 C=5,5 sc=2,2 beacons=1,1 q=L2 D1 D3 L1 turn=H w=_
+MOVE H U2
+S H=0,3 C=5,5 sc=2,2 beacons=1,1 q=D1 U2 D3 L1 turn=C w=_
+MOVE C L3
+S H=0,3 C=2,6 sc=2,2 beacons=1,1 q=D1 U2 L1 L3 turn=H w=_
+MOVE H R1
+S H=1,4 C=2,6 sc=2,2 beacons=1,1 q=U2 R1 L1 L3 turn=C w=_
+MOVE C U2
+S H=1,4 C=1,5 sc=2,2 beacons=1,1 q=U2 R1 L3 U2 turn=H w=_
+MOVE H U1
+S H=1,1 C=1,5 sc=3,2 beacons=_ q=R1 U1 L3 U2 turn=C w=H
+END
+GAME 38
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H D1
+S H=3,4 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D1 - D1 turn=C w=_
+MOVE C L2
+S H=3,4 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 D1 D1 L2 turn=H w=_
+MOVE H R2
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=D1 R2 D1 L2 turn=C w=_
+MOVE C D3
+S H=5,1 C=1,5 sc=2,2 beacons=5,5 q=D1 R2 L2 D3 turn=H w=_
+MOVE H L2
+S H=3,2 C=1,5 sc=2,2 beacons=5,5 q=R2 L2 L2 D3 turn=C w=_
+MOVE C -
+S H=3,2 C=0,5 sc=2,2 beacons=5,5 q=R2 L2 D3 - turn=H w=_
+MOVE H D3
+S H=5,5 C=0,5 sc=3,2 beacons=_ q=L2 D3 D3 - turn=C w=H
+END
+GAME 39
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H D2
+S H=3,5 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D2 - D1 turn=C w=_
+MOVE C R2
+S H=3,5 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 D2 D1 R2 turn=H w=_
+MOVE H L1
+S H=2,2 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=D2 L1 D1 R2 turn=C w=_
+MOVE C D3
+S H=2,2 C=5,5 sc=1,2 beacons=1,1;1,5 q=D2 L1 R2 D3 turn=H w=_
+MOVE H D2
+S H=2,6 C=5,5 sc=1,2 beacons=1,1;1,5 q=L1 D2 R2 D3 turn=C w=_
+MOVE C L2
+S H=2,6 C=4,5 sc=1,2 beacons=1,1;1,5 q=L1 D2 D3 L2 turn=H w=_
+MOVE H U1
+S H=1,5 C=4,5 sc=2,2 beacons=1,1 q=D2 U1 D3 L2 turn=C w=_
+MOVE C U2
+S H=1,5 C=4,4 sc=2,2 beacons=1,1 q=D2 U1 L2 U2 turn=H w=_
+MOVE H U3
+S H=1,3 C=4,4 sc=2,2 beacons=1,1 q=U1 U3 L2 U2 turn=C w=_
+MOVE C U3
+S H=1,3 C=2,1 sc=2,2 beacons=1,1 q=U1 U3 U2 U3 turn=H w=_
+MOVE H U1
+S H=1,1 C=2,1 sc=3,2 beacons=_ q=U3 U1 U2 U3 turn=C w=H
+END
+GAME 40
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L3
+S H=3,3 C=0,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L3 turn=H w=_
+MOVE H D1
+S H=3,4 C=0,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D1 - L3 turn=C w=_
+MOVE C D3
+S H=3,4 C=0,3 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D1 L3 D3 turn=H w=_
+MOVE H R2
+S H=5,1 C=0,3 sc=2,0 beacons=1,1;1,5;5,5 q=D1 R2 L3 D3 turn=C w=_
+MOVE C U1
+S H=5,1 C=0,2 sc=2,0 beacons=1,1;1,5;5,5 q=D1 R2 D3 U1 turn=H w=_
+MOVE H D3
+S H=5,5 C=0,2 sc=3,0 beacons=1,1;1,5 q=R2 D3 D3 U1 turn=C w=H
+END
+GAME 41
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H R2
+S H=5,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - D1 turn=C w=_
+MOVE C L2
+S H=5,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 R2 D1 L2 turn=H w=_
+MOVE H D1
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=R2 D1 D1 L2 turn=C w=_
+MOVE C R2
+S H=5,1 C=3,2 sc=2,1 beacons=1,5;5,5 q=R2 D1 L2 R2 turn=H w=_
+MOVE H L1
+S H=5,1 C=3,2 sc=2,1 beacons=1,5;5,5 q=D1 L1 L2 R2 turn=C w=_
+MOVE C L2
+S H=5,1 C=0,2 sc=2,1 beacons=1,5;5,5 q=D1 L1 R2 L2 turn=H w=_
+MOVE H D3
+S H=5,5 C=0,2 sc=3,1 beacons=1,5 q=L1 D3 R2 L2 turn=C w=H
+END
+GAME 42
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H L2
+S H=1,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L2 - R2 turn=C w=_
+MOVE C D1
+S H=1,3 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 L2 R2 D1 turn=H w=_
+MOVE H D1
+S H=1,1 C=5,1 sc=2,1 beacons=1,5;5,5 q=L2 D1 R2 D1 turn=C w=_
+MOVE C D2
+S H=1,1 C=6,3 sc=2,1 beacons=1,5;5,5 q=L2 D1 D1 D2 turn=H w=_
+MOVE H D3
+S H=0,4 C=6,3 sc=2,1 beacons=1,5;5,5 q=D1 D3 D1 D2 turn=C w=_
+MOVE C D1
+S H=0,4 C=6,5 sc=2,1 beacons=1,5;5,5 q=D1 D3 D2 D1 turn=H w=_
+MOVE H R1
+S H=1,5 C=6,5 sc=3,1 beacons=5,5 q=D3 R1 D2 D1 turn=C w=H
+END
+GAME 43
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H L3
+S H=0,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L3 - D1 turn=C w=_
+MOVE C R2
+S H=0,3 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 L3 D1 R2 turn=H w=_
+MOVE H D1
+S H=0,1 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=L3 D1 D1 R2 turn=C w=_
+MOVE C D3
+S H=0,1 C=5,5 sc=1,2 beacons=1,1;1,5 q=L3 D1 R2 D3 turn=H w=_
+MOVE H R1
+S H=1,1 C=5,5 sc=2,2 beacons=1,5 q=D1 R1 R2 D3 turn=C w=_
+MOVE C R1
+S H=1,1 C=6,5 sc=2,2 beacons=1,5 q=D1 R1 D3 R1 turn=H w=_
+MOVE H D3
+S H=1,5 C=6,5 sc=3,2 beacons=_ q=R1 D3 D3 R1 turn=C w=H
+END
+GAME 44
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H D1
+S H=3,4 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D1 - D1 turn=C w=_
+MOVE C R2
+S H=3,4 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 D1 D1 R2 turn=H w=_
+MOVE H L2
+S H=1,1 C=5,1 sc=2,1 beacons=1,5;5,5 q=D1 L2 D1 R2 turn=C w=_
+MOVE C D3
+S H=1,1 C=5,5 sc=2,2 beacons=1,5 q=D1 L2 R2 D3 turn=H w=_
+MOVE H D3
+S H=1,5 C=5,5 sc=3,2 beacons=_ q=L2 D3 R2 D3 turn=C w=H
+END
+GAME 45
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L3
+S H=3,3 C=0,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L3 turn=H w=_
+MOVE H D2
+S H=3,5 C=0,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D2 - L3 turn=C w=_
+MOVE C D1
+S H=3,5 C=0,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D2 L3 D1 turn=H w=_
+MOVE H R2
+S H=5,2 C=0,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=D2 R2 L3 D1 turn=C w=_
+MOVE C R1
+S H=5,2 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=D2 R2 D1 R1 turn=H w=_
+MOVE H D1
+S H=5,5 C=1,1 sc=2,1 beacons=1,5;5,1 q=R2 D1 D1 R1 turn=C w=_
+MOVE C D3
+S H=5,5 C=1,5 sc=2,2 beacons=5,1 q=R2 D1 R1 D3 turn=H w=_
+MOVE H U3
+S H=6,2 C=1,5 sc=2,2 beacons=5,1 q=D1 U3 R1 D3 turn=C w=_
+MOVE C R2
+S H=6,2 C=4,5 sc=2,2 beacons=5,1 q=D1 U3 D3 R2 turn=H w=_
+MOVE H U2
+S H=6,1 C=4,5 sc=2,2 beacons=5,1 q=U3 U2 D3 R2 turn=C w=_
+MOVE C U3
+S H=6,1 C=4,3 sc=2,2 beacons=5,1 q=U3 U2 R2 U3 turn=H w=_
+MOVE H D1
+S H=6,1 C=4,3 sc=2,2 beacons=5,1 q=U2 D1 R2 U3 turn=C w=_
+MOVE C L1
+S H=6,1 C=5,3 sc=2,2 beacons=5,1 q=U2 D1 U3 L1 turn=H w=_
+MOVE H U1
+S H=6,0 C=5,3 sc=2,2 beacons=5,1 q=D1 U1 U3 L1 turn=C w=_
+MOVE C D1
+S H=6,0 C=5,1 sc=2,3 beacons=_ q=D1 U1 L1 D1 turn=H w=C
+END
+GAME 46
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R3
+S H=3,3 C=6,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R3 turn=H w=_
+MOVE H D2
+S H=3,5 C=6,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D2 - R3 turn=C w=_
+MOVE C D2
+S H=3,5 C=6,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D2 R3 D2 turn=H w=_
+MOVE H R3
+S H=5,2 C=6,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=D2 R3 R3 D2 turn=C w=_
+MOVE C U1
+S H=5,2 C=6,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=D2 R3 D2 U1 turn=H w=_
+MOVE H D1
+S H=5,5 C=6,1 sc=2,0 beacons=1,1;1,5;5,1 q=R3 D1 D2 U1 turn=C w=_
+MOVE C L1
+S H=5,5 C=5,3 sc=2,0 beacons=1,1;1,5;5,1 q=R3 D1 U1 L1 turn=H w=_
+MOVE H L3
+S H=3,5 C=5,3 sc=2,0 beacons=1,1;1,5;5,1 q=D1 L3 U1 L1 turn=C w=_
+MOVE C U1
+S H=3,5 C=5,1 sc=2,1 beacons=1,1;1,5 q=D1 L3 L1 U1 turn=H w=_
+MOVE H U1
+S H=3,5 C=5,1 sc=2,1 beacons=1,1;1,5 q=L3 U1 L1 U1 turn=C w=_
+MOVE C D3
+S H=3,5 C=4,4 sc=2,1 beacons=1,1;1,5 q=L3 U1 U1 D3 turn=H w=_
+MOVE H R1
+S H=1,5 C=4,4 sc=3,1 beacons=1,1 q=U1 R1 U1 D3 turn=C w=H
+END
+GAME 47
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H L2
+S H=1,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L2 - D1 turn=C w=_
+MOVE C R2
+S H=1,3 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 L2 D1 R2 turn=H w=_
+MOVE H D1
+S H=1,1 C=5,1 sc=2,1 beacons=1,5;5,5 q=L2 D1 D1 R2 turn=C w=_
+MOVE C L2
+S H=1,1 C=3,2 sc=2,1 beacons=1,5;5,5 q=L2 D1 R2 L2 turn=H w=_
+MOVE H R1
+S H=1,1 C=3,2 sc=2,1 beacons=1,5;5,5 q=D1 R1 R2 L2 turn=C w=_
+MOVE C U1
+S H=1,1 C=5,1 sc=2,1 beacons=1,5;5,5 q=D1 R1 L2 U1 turn=H w=_
+MOVE H D3
+S H=1,5 C=5,1 sc=3,1 beacons=5,5 q=R1 D3 L2 U1 turn=C w=H
+END
+GAME 48
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L1
+S H=3,3 C=2,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L1 turn=H w=_
+MOVE H U2
+S H=3,1 C=2,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U2 - L1 turn=C w=_
+MOVE C L1
+S H=3,1 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U2 L1 L1 turn=H w=_
+MOVE H R2
+S H=5,0 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U2 R2 L1 L1 turn=C w=_
+MOVE C -
+S H=5,0 C=0,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U2 R2 L1 - turn=H w=_
+MOVE H D1
+S H=5,1 C=0,0 sc=2,0 beacons=1,1;1,5;5,5 q=R2 D1 L1 - turn=C w=_
+MOVE C R2
+S H=5,1 C=2,0 sc=2,0 beacons=1,1;1,5;5,5 q=R2 D1 - R2 turn=H w=_
+MOVE H D2
+S H=6,3 C=2,0 sc=2,0 beacons=1,1;1,5;5,5 q=D1 D2 - R2 turn=C w=_
+MOVE C L1
+S H=6,3 C=1,0 sc=2,0 beacons=1,1;1,5;5,5 q=D1 D2 R2 L1 turn=H w=_
+MOVE H D1
+S H=6,5 C=1,0 sc=2,0 beacons=1,1;1,5;5,5 q=D2 D1 R2 L1 turn=C w=_
+MOVE C -
+S H=6,5 C=3,0 sc=2,0 beacons=1,1;1,5;5,5 q=D2 D1 L1 - turn=H w=_
+MOVE H U1
+S H=6,5 C=3,0 sc=2,0 beacons=1,1;1,5;5,5 q=D1 U1 L1 - turn=C w=_
+MOVE C L1
+S H=6,5 C=1,0 sc=2,0 beacons=1,1;1,5;5,5 q=D1 U1 - L1 turn=H w=_
+MOVE H L1
+S H=5,6 C=1,0 sc=2,0 beacons=1,1;1,5;5,5 q=U1 L1 - L1 turn=C w=_
+MOVE C D1
+S H=5,6 C=1,1 sc=2,1 beacons=1,5;5,5 q=U1 L1 L1 D1 turn=H w=_
+MOVE H -
+S H=5,5 C=1,1 sc=3,1 beacons=1,5 q=L1 - L1 D1 turn=C w=H
+END
+GAME 49
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H D2
+S H=3,5 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D2 - R2 turn=C w=_
+MOVE C D1
+S H=3,5 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 D2 R2 D1 turn=H w=_
+MOVE H U1
+S H=3,1 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=D2 U1 R2 D1 turn=C w=_
+MOVE C D3
+S H=3,1 C=6,4 sc=1,1 beacons=1,1;1,5;5,5 q=D2 U1 D1 D3 turn=H w=_
+MOVE H L2
+S H=1,3 C=6,4 sc=1,1 beacons=1,1;1,5;5,5 q=U1 L2 D1 D3 turn=C w=_
+MOVE C L1
+S H=1,3 C=5,5 sc=1,2 beacons=1,1;1,5 q=U1 L2 D3 L1 turn=H w=_
+MOVE H D3
+S H=1,5 C=5,5 sc=2,2 beacons=1,1 q=L2 D3 D3 L1 turn=C w=_
+MOVE C U3
+S H=1,5 C=5,3 sc=2,2 beacons=1,1 q=L2 D3 L1 U3 turn=H w=_
+MOVE H U3
+S H=0,2 C=5,3 sc=2,2 beacons=1,1 q=D3 U3 L1 U3 turn=C w=_
+MOVE C U2
+S H=0,2 C=4,1 sc=2,2 beacons=1,1 q=D3 U3 U3 U2 turn=H w=_
+MOVE H U2
+S H=0,3 C=4,1 sc=2,2 beacons=1,1 q=U3 U2 U3 U2 turn=C w=_
+MOVE C L3
+S H=0,3 C=1,0 sc=2,2 beacons=1,1 q=U3 U2 U2 L3 turn=H w=_
+MOVE H D3
+S H=0,3 C=1,0 sc=2,2 beacons=1,1 q=U2 D3 U2 L3 turn=C w=_
+MOVE C D1
+S H=0,3 C=1,1 sc=2,3 beacons=_ q=U2 D3 L3 D1 turn=H w=C
+END
+GAME 50
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H D1
+S H=3,4 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D1 - L2 turn=C w=_
+MOVE C D1
+S H=3,4 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 D1 L2 D1 turn=H w=_
+MOVE H R2
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=D1 R2 L2 D1 turn=C w=_
+MOVE C R2
+S H=5,1 C=2,1 sc=2,1 beacons=1,5;5,5 q=D1 R2 D1 R2 turn=H w=_
+MOVE H D3
+S H=5,5 C=2,1 sc=3,1 beacons=1,5 q=R2 D3 D1 R2 turn=C w=H
+END
+GAME 51
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L1
+S H=3,3 C=2,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L1 turn=H w=_
+MOVE H R2
+S H=5,3 C=2,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - L1 turn=C w=_
+MOVE C D1
+S H=5,3 C=2,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 L1 D1 turn=H w=_
+MOVE H D1
+S H=5,1 C=2,1 sc=2,0 beacons=1,1;1,5;5,5 q=R2 D1 L1 D1 turn=C w=_
+MOVE C -
+S H=5,1 C=1,1 sc=2,1 beacons=1,5;5,5 q=R2 D1 D1 - turn=H w=_
+MOVE H D3
+S H=6,4 C=1,1 sc=2,1 beacons=1,5;5,5 q=D1 D3 D1 - turn=C w=_
+MOVE C D3
+S H=6,4 C=1,5 sc=2,2 beacons=5,5 q=D1 D3 - D3 turn=H w=_
+MOVE H L1
+S H=5,5 C=1,5 sc=3,2 beacons=_ q=D3 L1 - D3 turn=C w=H
+END
+GAME 52
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H D2
+S H=3,5 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D2 - R2 turn=C w=_
+MOVE C D1
+S H=3,5 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 D2 R2 D1 turn=H w=_
+MOVE H U1
+S H=3,1 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=D2 U1 R2 D1 turn=C w=_
+MOVE C L2
+S H=3,1 C=4,1 sc=1,1 beacons=1,1;1,5;5,5 q=D2 U1 D1 L2 turn=H w=_
+MOVE H L2
+S H=1,3 C=4,1 sc=1,1 beacons=1,1;1,5;5,5 q=U1 L2 D1 L2 turn=C w=_
+MOVE C L3
+S H=1,3 C=1,2 sc=1,1 beacons=1,1;1,5;5,5 q=U1 L2 L2 L3 turn=H w=_
+MOVE H D2
+S H=1,5 C=1,1 sc=2,1 beacons=1,1;5,5 q=L2 D2 L2 L3 turn=C w=_
+MOVE C R1
+S H=1,5 C=1,1 sc=2,2 beacons=5,5 q=L2 D2 L3 R1 turn=H w=_
+MOVE H R3
+S H=3,5 C=1,1 sc=2,2 beacons=5,5 q=D2 R3 L3 R1 turn=C w=_
+MOVE C R3
+S H=3,5 C=3,1 sc=2,2 beacons=5,5 q=D2 R3 R1 R3 turn=H w=_
+MOVE H R2
+S H=5,6 C=3,1 sc=2,2 beacons=5,5 q=R3 R2 R1 R3 turn=C w=_
+MOVE C D3
+S H=5,6 C=4,4 sc=2,2 beacons=5,5 q=R3 R2 R3 D3 turn=H w=_
+MOVE H R1
+S H=6,6 C=4,4 sc=2,2 beacons=5,5 q=R2 R1 R3 D3 turn=C w=_
+MOVE C D1
+S H=6,6 C=6,5 sc=2,2 beacons=5,5 q=R2 R1 D3 D1 turn=H w=_
+MOVE H L3
+S H=3,6 C=6,5 sc=2,2 beacons=5,5 q=R1 L3 D3 D1 turn=C w=_
+MOVE C L3
+S H=3,6 C=4,6 sc=2,2 beacons=5,5 q=R1 L3 D1 L3 turn=H w=_
+MOVE H U3
+S H=3,3 C=5,6 sc=2,2 beacons=5,5 q=L3 U3 D1 L3 turn=C w=_
+MOVE C U1
+S H=3,3 C=5,5 sc=2,3 beacons=_ q=L3 U3 L3 U1 turn=H w=C
+END
+GAME 53
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H D1
+S H=3,4 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D1 - D1 turn=C w=_
+MOVE C R2
+S H=3,4 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 D1 D1 R2 turn=H w=_
+MOVE H L2
+S H=1,1 C=5,1 sc=2,1 beacons=1,5;5,5 q=D1 L2 D1 R2 turn=C w=_
+MOVE C D1
+S H=1,1 C=5,3 sc=2,1 beacons=1,5;5,5 q=D1 L2 R2 D1 turn=H w=_
+MOVE H D3
+S H=1,5 C=5,3 sc=3,1 beacons=5,5 q=L2 D3 R2 D1 turn=C w=H
+END
+GAME 54
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H D2
+S H=3,5 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D2 - R2 turn=C w=_
+MOVE C D1
+S H=3,5 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 D2 R2 D1 turn=H w=_
+MOVE H L3
+S H=0,2 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=D2 L3 R2 D1 turn=C w=_
+MOVE C D3
+S H=0,2 C=6,4 sc=1,1 beacons=1,1;1,5;5,5 q=D2 L3 D1 D3 turn=H w=_
+MOVE H U2
+S H=0,2 C=6,4 sc=1,1 beacons=1,1;1,5;5,5 q=L3 U2 D1 D3 turn=C w=_
+MOVE C L1
+S H=0,2 C=5,5 sc=1,2 beacons=1,1;1,5 q=L3 U2 D3 L1 turn=H w=_
+MOVE H D3
+S H=0,5 C=5,5 sc=1,2 beacons=1,1;1,5 q=U2 D3 D3 L1 turn=C w=_
+MOVE C L2
+S H=0,5 C=3,6 sc=1,2 beacons=1,1;1,5 q=U2 D3 L1 L2 turn=H w=_
+MOVE H D1
+S H=0,4 C=3,6 sc=1,2 beacons=1,1;1,5 q=D3 D1 L1 L2 turn=C w=_
+MOVE C -
+S H=0,4 C=2,6 sc=1,2 beacons=1,1;1,5 q=D3 D1 L2 - turn=H w=_
+MOVE H U1
+S H=0,5 C=2,6 sc=1,2 beacons=1,1;1,5 q=D1 U1 L2 - turn=C w=_
+MOVE C R1
+S H=0,5 C=1,6 sc=1,2 beacons=1,1;1,5 q=D1 U1 - R1 turn=H w=_
+MOVE H D1
+S H=0,6 C=1,6 sc=1,2 beacons=1,1;1,5 q=U1 D1 - R1 turn=C w=_
+MOVE C U1
+S H=0,6 C=1,5 sc=1,3 beacons=1,1 q=U1 D1 R1 U1 turn=H w=C
+END
+GAME 55
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H U2
+S H=3,1 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 U2 - R2 turn=C w=_
+MOVE C D1
+S H=3,1 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 U2 R2 D1 turn=H w=_
+MOVE H L2
+S H=1,0 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U2 L2 R2 D1 turn=C w=_
+MOVE C D3
+S H=1,0 C=6,4 sc=1,1 beacons=1,1;1,5;5,5 q=U2 L2 D1 D3 turn=H w=_
+MOVE H D1
+S H=1,1 C=6,4 sc=2,1 beacons=1,5;5,5 q=L2 D1 D1 D3 turn=C w=_
+MOVE C L1
+S H=1,1 C=5,5 sc=2,2 beacons=1,5 q=L2 D1 D3 L1 turn=H w=_
+MOVE H D3
+S H=0,4 C=5,5 sc=2,2 beacons=1,5 q=D1 D3 D3 L1 turn=C w=_
+MOVE C L3
+S H=0,4 C=2,6 sc=2,2 beacons=1,5 q=D1 D3 L1 L3 turn=H w=_
+MOVE H R1
+S H=1,5 C=2,6 sc=3,2 beacons=_ q=D3 R1 L1 L3 turn=C w=H
+END
+GAME 56
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C D1
+S H=3,3 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - D1 turn=H w=_
+MOVE H D1
+S H=3,4 C=3,1 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 D1 - D1 turn=C w=_
+MOVE C R2
+S H=3,4 C=5,1 sc=1,1 beacons=1,1;1,5;5,5 q=U3 D1 D1 R2 turn=H w=_
+MOVE H L2
+S H=1,1 C=5,1 sc=2,1 beacons=1,5;5,5 q=D1 L2 D1 R2 turn=C w=_
+MOVE C D1
+S H=1,1 C=5,3 sc=2,1 beacons=1,5;5,5 q=D1 L2 R2 D1 turn=H w=_
+MOVE H R2
+S H=3,2 C=5,3 sc=2,1 beacons=1,5;5,5 q=L2 R2 R2 D1 turn=C w=_
+MOVE C D3
+S H=3,2 C=6,6 sc=2,1 beacons=1,5;5,5 q=L2 R2 D1 D3 turn=H w=_
+MOVE H D3
+S H=1,5 C=6,6 sc=3,1 beacons=5,5 q=R2 D3 D1 D3 turn=C w=H
+END
+GAME 57
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H R3
+S H=6,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R3 - L2 turn=C w=_
+MOVE C D1
+S H=6,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 R3 L2 D1 turn=H w=_
+MOVE H D1
+S H=6,1 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=R3 D1 L2 D1 turn=C w=_
+MOVE C D3
+S H=6,1 C=0,4 sc=1,1 beacons=1,5;5,1;5,5 q=R3 D1 D1 D3 turn=H w=_
+MOVE H L1
+S H=5,1 C=0,4 sc=2,1 beacons=1,5;5,5 q=D1 L1 D1 D3 turn=C w=_
+MOVE C R1
+S H=5,1 C=1,5 sc=2,2 beacons=5,5 q=D1 L1 D3 R1 turn=H w=_
+MOVE H D3
+S H=5,5 C=1,5 sc=3,2 beacons=_ q=L1 D3 D3 R1 turn=C w=H
+END
+GAME 58
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C L2
+S H=3,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - L2 turn=H w=_
+MOVE H L2
+S H=1,3 C=1,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 L2 - L2 turn=C w=_
+MOVE C D1
+S H=1,3 C=1,1 sc=1,1 beacons=1,5;5,1;5,5 q=U3 L2 L2 D1 turn=H w=_
+MOVE H D3
+S H=1,5 C=1,0 sc=2,1 beacons=5,1;5,5 q=L2 D3 L2 D1 turn=C w=_
+MOVE C R3
+S H=1,5 C=3,0 sc=2,1 beacons=5,1;5,5 q=L2 D3 D1 R3 turn=H w=_
+MOVE H R2
+S H=2,5 C=3,0 sc=2,1 beacons=5,1;5,5 q=D3 R2 D1 R3 turn=C w=_
+MOVE C R2
+S H=2,5 C=5,1 sc=2,2 beacons=5,5 q=D3 R2 R3 R2 turn=H w=_
+MOVE H R3
+S H=5,6 C=5,1 sc=2,2 beacons=5,5 q=R2 R3 R3 R2 turn=C w=_
+MOVE C D3
+S H=5,6 C=6,4 sc=2,2 beacons=5,5 q=R2 R3 R2 D3 turn=H w=_
+MOVE H U1
+S H=6,5 C=6,4 sc=2,2 beacons=5,5 q=R3 U1 R2 D3 turn=C w=_
+MOVE C L3
+S H=6,5 C=3,4 sc=2,2 beacons=5,5 q=R3 U1 D3 L3 turn=H w=_
+MOVE H L1
+S H=5,5 C=3,4 sc=3,2 beacons=_ q=U1 L1 D3 L3 turn=C w=H
+END
+GAME 59
+S H=3,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- - - - turn=H w=_
+MOVE H U3
+S H=3,3 C=3,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - - turn=C w=_
+MOVE C R2
+S H=3,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=- U3 - R2 turn=H w=_
+MOVE H R2
+S H=5,3 C=5,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 - R2 turn=C w=_
+MOVE C D3
+S H=5,3 C=5,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U3 R2 R2 D3 turn=H w=_
+MOVE H D2
+S H=5,5 C=5,1 sc=2,0 beacons=1,1;1,5;5,1 q=R2 D2 R2 D3 turn=C w=_
+MOVE C L1
+S H=5,5 C=5,1 sc=2,1 beacons=1,1;1,5 q=R2 D2 D3 L1 turn=H w=_
+MOVE H L2
+S H=4,5 C=5,1 sc=2,1 beacons=1,1;1,5 q=D2 L2 D3 L1 turn=C w=_
+MOVE C L3
+S H=4,5 C=2,4 sc=2,1 beacons=1,1;1,5 q=D2 L2 L1 L3 turn=H w=_
+MOVE H U3
+S H=4,3 C=2,4 sc=2,1 beacons=1,1;1,5 q=L2 U3 L1 L3 turn=C w=_
+MOVE C U3
+S H=4,3 C=1,1 sc=2,2 beacons=1,5 q=L2 U3 L3 U3 turn=H w=_
+MOVE H L2
+S H=0,3 C=1,1 sc=2,2 beacons=1,5 q=U3 L2 L3 U3 turn=C w=_
+MOVE C R2
+S H=0,3 C=2,1 sc=2,2 beacons=1,5 q=U3 L2 U3 R2 turn=H w=_
+MOVE H D3
+S H=0,3 C=2,1 sc=2,2 beacons=1,5 q=L2 D3 U3 R2 turn=C w=_
+MOVE C L2
+S H=0,3 C=0,0 sc=2,2 beacons=1,5 q=L2 D3 R2 L2 turn=H w=_
+MOVE H U1
+S H=0,2 C=0,0 sc=2,2 beacons=1,5 q=D3 U1 R2 L2 turn=C w=_
+MOVE C R3
+S H=0,2 C=5,0 sc=2,2 beacons=1,5 q=D3 U1 L2 R3 turn=H w=_
+MOVE H D3
+S H=0,6 C=5,0 sc=2,2 beacons=1,5 q=U1 D3 L2 R3 turn=C w=_
+MOVE C R1
+S H=0,6 C=4,0 sc=2,2 beacons=1,5 q=U1 D3 R3 R1 turn=H w=_
+MOVE H R1
+S H=1,5 C=4,0 sc=3,2 beacons=_ q=D3 R1 R3 R1 turn=C w=H
+END
+AI
+S H=0,3 C=3,6 sc=0,1 beacons=1,1;1,5;5,1;5,5 q=R1 U3 U2 D2 turn=H w=_
+CHOOSE 1 U2
+S H=0,3 C=3,6 sc=0,1 beacons=1,1;1,5;5,1;5,5 q=R1 U3 U2 D2 turn=H w=_
+CHOOSE 2 U2
+S H=0,3 C=3,6 sc=0,1 beacons=1,1;1,5;5,1;5,5 q=R1 U3 U2 D2 turn=H w=_
+CHOOSE 3 D2
+S H=3,5 C=2,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- U1 - L1 turn=H w=_
+CHOOSE 1 U2
+S H=3,5 C=2,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- U1 - L1 turn=H w=_
+CHOOSE 2 U2
+S H=3,5 C=2,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- U1 - L1 turn=H w=_
+CHOOSE 3 L2
+S H=6,6 C=3,6 sc=0,1 beacons=1,1;1,5;3,3;5,5 q=U3 D3 L3 D2 turn=C w=_
+CHOOSE 1 U1
+S H=6,6 C=3,6 sc=0,1 beacons=1,1;1,5;3,3;5,5 q=U3 D3 L3 D2 turn=C w=_
+CHOOSE 2 U1
+S H=6,6 C=3,6 sc=0,1 beacons=1,1;1,5;3,3;5,5 q=U3 D3 L3 D2 turn=C w=_
+CHOOSE 3 U3
+S H=3,1 C=3,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=D1 R1 L2 L1 turn=C w=_
+CHOOSE 1 U1
+S H=3,1 C=3,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=D1 R1 L2 L1 turn=C w=_
+CHOOSE 2 U1
+S H=3,1 C=3,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=D1 R1 L2 L1 turn=C w=_
+CHOOSE 3 U1
+S H=2,6 C=1,3 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=R2 L3 - D3 turn=H w=_
+CHOOSE 1 U1
+S H=2,6 C=1,3 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=R2 L3 - D3 turn=H w=_
+CHOOSE 2 U1
+S H=2,6 C=1,3 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=R2 L3 - D3 turn=H w=_
+CHOOSE 3 U2
+S H=6,5 C=4,1 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=R1 U1 D1 R1 turn=C w=_
+CHOOSE 1 U1
+S H=6,5 C=4,1 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=R1 U1 D1 R1 turn=C w=_
+CHOOSE 2 U1
+S H=6,5 C=4,1 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=R1 U1 D1 R1 turn=C w=_
+CHOOSE 3 D3
+S H=1,1 C=4,4 sc=2,0 beacons=1,5;5,1;5,5 q=U2 D1 R3 L2 turn=C w=_
+CHOOSE 1 U3
+S H=1,1 C=4,4 sc=2,0 beacons=1,5;5,1;5,5 q=U2 D1 R3 L2 turn=C w=_
+CHOOSE 2 U3
+S H=1,1 C=4,4 sc=2,0 beacons=1,5;5,1;5,5 q=U2 D1 R3 L2 turn=C w=_
+CHOOSE 3 D1
+S H=3,0 C=4,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U2 R3 R1 L3 turn=H w=_
+CHOOSE 1 L2
+S H=3,0 C=4,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U2 R3 R1 L3 turn=H w=_
+CHOOSE 2 L2
+S H=3,0 C=4,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=U2 R3 R1 L3 turn=H w=_
+CHOOSE 3 D1
+S H=0,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- L3 - - turn=C w=_
+CHOOSE 1 D3
+S H=0,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- L3 - - turn=C w=_
+CHOOSE 2 D3
+S H=0,6 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=- L3 - - turn=C w=_
+CHOOSE 3 D3
+S H=5,6 C=2,2 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=L1 R3 U2 L1 turn=H w=_
+CHOOSE 1 U1
+S H=5,6 C=2,2 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=L1 R3 U2 L1 turn=H w=_
+CHOOSE 2 U1
+S H=5,6 C=2,2 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=L1 R3 U2 L1 turn=H w=_
+CHOOSE 3 U1
+S H=4,6 C=3,3 sc=0,1 beacons=1,1;1,5;5,1;5,5 q=- R1 - D3 turn=C w=_
+CHOOSE 1 U2
+S H=4,6 C=3,3 sc=0,1 beacons=1,1;1,5;5,1;5,5 q=- R1 - D3 turn=C w=_
+CHOOSE 2 U2
+S H=4,6 C=3,3 sc=0,1 beacons=1,1;1,5;5,1;5,5 q=- R1 - D3 turn=C w=_
+CHOOSE 3 U1
+S H=5,4 C=0,2 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=R2 U2 L3 D2 turn=H w=_
+CHOOSE 1 U3
+S H=5,4 C=0,2 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=R2 U2 L3 D2 turn=H w=_
+CHOOSE 2 U3
+S H=5,4 C=0,2 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=R2 U2 L3 D2 turn=H w=_
+CHOOSE 3 U1
+S H=3,2 C=5,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=U1 D2 D1 U1 turn=C w=_
+CHOOSE 1 -
+S H=3,2 C=5,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=U1 D2 D1 U1 turn=C w=_
+CHOOSE 2 -
+S H=3,2 C=5,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=U1 D2 D1 U1 turn=C w=_
+CHOOSE 3 -
+S H=2,4 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=U2 L1 D2 U2 turn=H w=_
+CHOOSE 1 U1
+S H=2,4 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=U2 L1 D2 U2 turn=H w=_
+CHOOSE 2 R1
+S H=2,4 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=U2 L1 D2 U2 turn=H w=_
+CHOOSE 3 -
+S H=6,6 C=1,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=R2 R1 - L2 turn=C w=_
+CHOOSE 1 D1
+S H=6,6 C=1,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=R2 R1 - L2 turn=C w=_
+CHOOSE 2 D1
+S H=6,6 C=1,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=R2 R1 - L2 turn=C w=_
+CHOOSE 3 D1
+S H=4,5 C=6,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=D3 R1 - - turn=H w=_
+CHOOSE 1 U1
+S H=4,5 C=6,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=D3 R1 - - turn=H w=_
+CHOOSE 2 U1
+S H=4,5 C=6,0 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=D3 R1 - - turn=H w=_
+CHOOSE 3 U2
+S H=0,3 C=0,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=D3 L3 L3 D2 turn=C w=_
+CHOOSE 1 U1
+S H=0,3 C=0,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=D3 L3 L3 D2 turn=C w=_
+CHOOSE 2 U1
+S H=0,3 C=0,2 sc=1,0 beacons=1,1;1,5;5,1;5,5 q=D3 L3 L3 D2 turn=C w=_
+CHOOSE 3 R1
+S H=0,4 C=0,1 sc=0,1 beacons=1,5;3,3;5,1;5,5 q=R1 U2 D1 - turn=H w=_
+CHOOSE 1 D1
+S H=0,4 C=0,1 sc=0,1 beacons=1,5;3,3;5,1;5,5 q=R1 U2 D1 - turn=H w=_
+CHOOSE 2 D1
+S H=0,4 C=0,1 sc=0,1 beacons=1,5;3,3;5,1;5,5 q=R1 U2 D1 - turn=H w=_
+CHOOSE 3 D1
+S H=0,2 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=U1 U3 R1 L1 turn=C w=_
+CHOOSE 1 D1
+S H=0,2 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=U1 U3 R1 L1 turn=C w=_
+CHOOSE 2 D1
+S H=0,2 C=3,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=U1 U3 R1 L1 turn=C w=_
+CHOOSE 3 -
+S H=4,4 C=6,6 sc=0,1 beacons=1,1;1,5;5,1;5,5 q=U3 D1 L1 R1 turn=H w=_
+CHOOSE 1 L3
+S H=4,4 C=6,6 sc=0,1 beacons=1,1;1,5;5,1;5,5 q=U3 D1 L1 R1 turn=H w=_
+CHOOSE 2 L3
+S H=4,4 C=6,6 sc=0,1 beacons=1,1;1,5;5,1;5,5 q=U3 D1 L1 R1 turn=H w=_
+CHOOSE 3 L3
+S H=0,4 C=4,2 sc=1,0 beacons=1,1;3,3;5,1;5,5 q=D2 U2 R1 D2 turn=H w=_
+CHOOSE 1 U3
+S H=0,4 C=4,2 sc=1,0 beacons=1,1;3,3;5,1;5,5 q=D2 U2 R1 D2 turn=H w=_
+CHOOSE 2 U3
+S H=0,4 C=4,2 sc=1,0 beacons=1,1;3,3;5,1;5,5 q=D2 U2 R1 D2 turn=H w=_
+CHOOSE 3 U1
+S H=0,4 C=2,2 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=U2 L1 D2 R2 turn=H w=_
+CHOOSE 1 U1
+S H=0,4 C=2,2 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=U2 L1 D2 R2 turn=H w=_
+CHOOSE 2 U1
+S H=0,4 C=2,2 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=U2 L1 D2 R2 turn=H w=_
+CHOOSE 3 U1
+S H=0,5 C=1,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=L3 U1 - L2 turn=C w=_
+CHOOSE 1 D1
+S H=0,5 C=1,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=L3 U1 - L2 turn=C w=_
+CHOOSE 2 D1
+S H=0,5 C=1,0 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=L3 U1 - L2 turn=C w=_
+CHOOSE 3 D1
+S H=2,4 C=1,3 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=L1 U2 L2 D3 turn=C w=_
+CHOOSE 1 R3
+S H=2,4 C=1,3 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=L1 U2 L2 D3 turn=C w=_
+CHOOSE 2 R3
+S H=2,4 C=1,3 sc=0,0 beacons=1,1;1,5;3,3;5,1;5,5 q=L1 U2 L2 D3 turn=C w=_
+CHOOSE 3 R3
+S H=3,1 C=1,6 sc=1,0 beacons=1,1;3,3;5,1;5,5 q=R2 U3 R1 - turn=H w=_
+CHOOSE 1 -
+S H=3,1 C=1,6 sc=1,0 beacons=1,1;3,3;5,1;5,5 q=R2 U3 R1 - turn=H w=_
+CHOOSE 2 -
+S H=3,1 C=1,6 sc=1,0 beacons=1,1;3,3;5,1;5,5 q=R2 U3 R1 - turn=H w=_
+CHOOSE 3 -

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#070B16</color>
+    <color name="panel">#CC0A1220</color>
+    <color name="cyan">#3CE1FF</color>
+    <color name="red">#FF465C</color>
+    <color name="gold">#FFC84A</color>
+    <color name="text">#F0F4FF</color>
+    <color name="muted">#8EA2BC</color>
+    <color name="menu_bg">#FFFFFF</color>
+    <color name="menu_text">#16171B</color>
+</resources>

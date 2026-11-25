@@ -1,0 +1,85 @@
+package com.aftermove.game;
+
+import android.app.Activity;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import com.google.android.gms.ads.AdListener;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.FullScreenContentCallback;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+
+/**
+ * Banner and interstitial ads. The three real unit ids are stored here, but while TEST_MODE is true every request uses Google's test units,
+ * so no real ad is requested. Switch TEST_MODE off only after consent handling (EEA/UK) and a device test are done.
+ */
+final class Ads {
+    private Ads() {}
+    static final boolean TEST_MODE = true;
+    static final String REAL_BANNER = "ca-app-pub-8121197483692953/6468730957";
+    static final String REAL_INTERSTITIAL = "ca-app-pub-8121197483692953/6385096782";
+    static final String REAL_REWARDED = "ca-app-pub-8121197483692953/6704660985";
+    private static final String TEST_BANNER = "ca-app-pub-3940256099942544/6300978111";
+    private static final String TEST_INTERSTITIAL = "ca-app-pub-3940256099942544/1033173712";
+    private static final String TEST_REWARDED = "ca-app-pub-3940256099942544/5224354917";
+
+    static String bannerId() { return TEST_MODE ? TEST_BANNER : REAL_BANNER; }
+    static String interstitialId() { return TEST_MODE ? TEST_INTERSTITIAL : REAL_INTERSTITIAL; }
+    static String rewardedId() { return TEST_MODE ? TEST_REWARDED : REAL_REWARDED; }
+
+    private static boolean inited;
+    static void init(Activity a) { if (!inited) { MobileAds.initialize(a.getApplicationContext(), s -> { }); inited = true; } }
+
+    /** Replaceable in tests. */
+    interface InterstitialProvider { void show(Activity a, Runnable done); }
+    static InterstitialProvider interstitial = (a, done) -> {
+        init(a);
+        InterstitialAd.load(a, interstitialId(), new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
+            @Override public void onAdLoaded(InterstitialAd ad) {
+                ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+                    @Override public void onAdDismissedFullScreenContent() { done.run(); }
+                    @Override public void onAdFailedToShowFullScreenContent(com.google.android.gms.ads.AdError e) { done.run(); }
+                });
+                ad.show(a);
+            }
+            @Override public void onAdFailedToLoad(LoadAdError e) { done.run(); }
+        });
+    };
+
+    /** Called when the player taps Play again or Menu on a result screen. Shows an interstitial only when the frequency rules allow, then continues. */
+    static void afterMatch(Activity a, Runnable next) {
+        long now = System.currentTimeMillis();
+        if (!AdPolicy.interstitialDue(a, now)) { next.run(); return; }
+        AdPolicy.noteInterstitialShown(a, now);
+        interstitial.show(a, next);
+    }
+
+    /** Menu screens only: puts a banner in its own strip under the content (never over it). The strip stays hidden until an ad has loaded. */
+    static void attachBanner(Activity a) {
+        init(a);
+        final FrameLayout content = a.findViewById(android.R.id.content);
+        if (content.getChildCount() == 0) return;
+        View child = content.getChildAt(0);
+        content.removeViewAt(0);
+        LinearLayout col = new LinearLayout(a);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(child, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        final AdView ad = new AdView(a);
+        ad.setAdSize(AdSize.BANNER);
+        ad.setAdUnitId(bannerId());
+        ad.setVisibility(View.GONE);
+        ad.setAdListener(new AdListener() { @Override public void onAdLoaded() { ad.setVisibility(View.VISIBLE); } });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        col.addView(ad, lp);
+        content.addView(col, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        ad.loadAd(new AdRequest.Builder().build());
+    }
+}

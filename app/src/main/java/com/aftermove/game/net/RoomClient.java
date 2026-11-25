@@ -1,0 +1,60 @@
+package com.aftermove.game.net;
+
+/** Guest side of a room: talks only to the host. See {@link RoomHub} for the lines. */
+public final class RoomClient {
+    public interface Events {
+        void onSeat(int seat);
+        void onLobby(String[] names);
+        void onChat(int seat, String text);
+        void onAction(int seat, String payload);
+        void onGameStart(String game, String param);
+        void onVoice(int fromSeat, byte[] frame);
+        void onRejected();
+        void onClosed();
+    }
+    public interface ActionListener { void onAction(int seat, String payload); }
+    private final Transport t; private Events ev; private ActionListener actions;
+    public void setEvents(Events e) { ev = e; }
+    public void setActionListener(ActionListener a) { actions = a; }
+    private Runnable closedListener;
+    public void setClosedListener(Runnable c) { closedListener = c; }
+    public int seat = -1;
+
+    public RoomClient(Transport t, String name, Events ev) {
+        this.t = t; this.ev = ev;
+        t.setListener(new Transport.Listener() {
+            @Override public void onLine(String l) { handle(l); }
+            @Override public void onClosed() { RoomClient.this.ev.onClosed(); if (closedListener != null) closedListener.run(); }
+        });
+        t.send("J|" + name);
+    }
+    public void say(String text) { t.send("C|" + text); }
+    public void setMic(int target) { t.send("V|" + target); }
+    public void setSound(boolean on) { t.send("S|" + (on ? 1 : 0)); }
+    public void sendVoice(byte[] frame) { t.send("F|" + java.util.Base64.getEncoder().encodeToString(frame)); }
+    public void action(String payload) { t.send("A|" + payload); }
+    public void close() { t.close(); }
+
+    private void handle(String line) {
+        try {
+            String[] p = line.split("\\|", 3);
+            switch (p[0]) {
+                case "W": seat = Integer.parseInt(p[1]); ev.onSeat(seat); break;
+                case "L": {
+                    String body = line.substring(2);
+                    String[] parts = body.split(";");
+                    String[] names = new String[parts.length - 0];
+                    int n = 0;
+                    for (String s : parts) { if (s.isEmpty()) continue; int c = s.indexOf(':'); int i = Integer.parseInt(s.substring(0, c)); String nm = s.substring(c + 1); names[i] = nm.isEmpty() ? null : nm; n++; }
+                    ev.onLobby(names); break;
+                }
+                case "T": ev.onChat(Integer.parseInt(p[1]), p.length > 2 ? p[2] : ""); break;
+                case "B": { int s = Integer.parseInt(p[1]); String pl = p.length > 2 ? p[2] : ""; ev.onAction(s, pl); if (actions != null) actions.onAction(s, pl); break; }
+                case "G": ev.onGameStart(p[1], p.length > 2 ? p[2] : ""); break;
+                case "F": ev.onVoice(Integer.parseInt(p[1]), java.util.Base64.getDecoder().decode(p[2])); break;
+                case "X": ev.onRejected(); break;
+                default: break;
+            }
+        } catch (RuntimeException e) { /* ignore malformed line */ }
+    }
+}

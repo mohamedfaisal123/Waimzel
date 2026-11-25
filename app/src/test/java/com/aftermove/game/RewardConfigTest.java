@@ -73,4 +73,10 @@ public class RewardConfigTest {
         assertEquals(45, c.matchCoins("casezero", f("complete", 1, "forgerwin", 1), 0));
         assertEquals(43, c.matchCoins("casezero", f("complete", 1, "teamsolve", 1, "rightvote", 1), 0));
     }
+    @Test public void courtRoleAndVoteCountPerCaseAndStopAtTheUsualMax() throws Exception {
+        RewardConfig c = cfg();
+        assertEquals(20 + 5 + 5, c.matchCoins("court404", f("complete", 1, "role", 1, "rightvote", 1), 0));
+        assertEquals(20 + 10 + 5, c.matchCoins("court404", f("complete", 1, "win", 1, "role", 1), 0));
+        assertEquals(40, c.matchCoins("court404", f("complete", 1, "win", 1, "role", 2, "rightvote", 2), 0));
+    }
 }

@@ -132,7 +132,7 @@ public class Court404Activity extends BaseActivity {
                 paid = true;
                 java.util.Map<String, Integer> f = new java.util.HashMap<>();
                 if (o[0] == 1) f.put("win", 1);
-                if (!roleRounds.isEmpty()) f.put("role", 1);   // once per match as the spec says "once per case", no per-round multiplier
+                if (!roleRounds.isEmpty()) f.put("role", roleRounds.size());   // one case = one round (game text: every round has one accused and one charge), counted once per case
                 int right = 0; for (java.util.Map.Entry<Integer, Integer> m : myVotes.entrySet()) if (m.getValue() == e.verdictOfRound(m.getKey())) right++;
                 if (right > 0) f.put("rightvote", right);
                 earned = PartyRewards.pay(this, "court404", matchKey, f);

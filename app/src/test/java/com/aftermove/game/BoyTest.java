@@ -127,19 +127,36 @@ public class BoyTest {
         assertEquals(Outfits.DEFAULT, Outfits.current(app));
         assertTrue(Outfits.owned(app, 1) && Outfits.owned(app, 2) && Outfits.owned(app, 6));
         assertFalse(Outfits.owned(app, 0) || Outfits.owned(app, 3) || Outfits.owned(app, 4) || Outfits.owned(app, 5));
-        assertFalse(Outfits.purchasable());
+        assertTrue(Outfits.purchasable());
         WardrobeActivity w = Robolectric.buildActivity(WardrobeActivity.class).setup().get();
         View root = w.getWindow().getDecorView();
         root.findViewWithTag("outfit2").performClick();
         assertEquals(2, Outfits.current(app));
-        root.findViewWithTag("outfit3").performClick();           // locked: nothing changes, nothing is deducted
+        Wallet.reset(app);
+        assertEquals("500 Coins", ((android.widget.TextView) root.findViewWithTag("state3")).getText().toString());
+        root.findViewWithTag("outfit3").performClick();           // first tap only asks to confirm
+        assertEquals("Tap again to buy: 500 Coins", ((android.widget.TextView) root.findViewWithTag("state3")).getText().toString());
+        root.findViewWithTag("outfit3").performClick();           // second tap with no Coins: refused, nothing deducted
+        assertFalse(Outfits.owned(app, 3));
         assertEquals(2, Outfits.current(app));
         assertEquals(0, Wallet.coins(app));
         assertEquals("Wearing", ((android.widget.TextView) root.findViewWithTag("state2")).getText().toString());
-        assertEquals("Locked - price not set", ((android.widget.TextView) root.findViewWithTag("state3")).getText().toString());
+        assertTrue(Wallet.addCoins(app, "test-fund", 1300));
+        root.findViewWithTag("outfit3").performClick(); root.findViewWithTag("outfit3").performClick();
+        assertTrue(Outfits.owned(app, 3));
+        assertEquals(3, Outfits.current(app));
+        assertEquals(800, Wallet.coins(app));
+        assertFalse(Outfits.buy(app, 3));                          // a repeat never charges again
+        assertEquals(800, Wallet.coins(app));
+        root.findViewWithTag("outfit5").performClick(); root.findViewWithTag("outfit5").performClick();
+        assertEquals(100, Wallet.coins(app));                      // 700 Coins outfit
+        root.findViewWithTag("outfit0").performClick(); root.findViewWithTag("outfit0").performClick();
+        assertFalse(Outfits.owned(app, 0));                        // 100 Coins is not enough for 700
+        assertEquals(100, Wallet.coins(app));
         UiTest.save(root, 2340, 1080, "wardrobe.png");
         HubActivity a = Robolectric.buildActivity(HubActivity.class).setup().get();
-        assertEquals(2, boy(a).outfit());
+        assertEquals(Outfits.current(app), boy(a).outfit());
+        assertEquals(5, Outfits.current(app));
         // the 6 outfits drawn by the real BoyView
         List<Bitmap> looks = new ArrayList<>();
         for (int id = 1; id <= 6; id++) { boy(a).setOutfit(id); looks.add(shot(boy(a), 300, 440)); }

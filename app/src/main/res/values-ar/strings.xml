@@ -200,4 +200,7 @@
     <string name="diamonds_earned">+%1$d ألماس</string>
     <string name="ad_unavailable">مفيش إعلان متاح دلوقتي</string>
     <string name="ads_test_note">إعلانات تجريبية بس. مفيش فلوس حقيقية.</string>
+    <string name="price_coins">%1$d عملة</string>
+    <string name="buy_confirm">اضغط تاني للشراء: %1$d عملة</string>
+    <string name="not_enough_coins">العملات مش كفاية</string>
 </resources>

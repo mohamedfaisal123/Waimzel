@@ -200,4 +200,7 @@
     <string name="diamonds_earned">+%1$d Diamonds</string>
     <string name="ad_unavailable">No ad available right now</string>
     <string name="ads_test_note">Test ads only. No real money is used.</string>
+    <string name="price_coins">%1$d Coins</string>
+    <string name="buy_confirm">Tap again to buy: %1$d Coins</string>
+    <string name="not_enough_coins">Not enough Coins</string>
 </resources>

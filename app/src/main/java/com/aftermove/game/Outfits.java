@@ -12,7 +12,19 @@ final class Outfits {
     static final int DEFAULT = 1;
     private static final boolean[] STARTER = {false, true, true, false, false, false, true};
     private Outfits() {}
-    static boolean owned(Context c, int id) { return id >= 0 && id <= COUNT && STARTER[id]; }
+    /** Virtual Coins prices, inside the spec's suggested 500-900 range for Basic Character Skin. Plain recolours 500, the two with extra pieces 700. */
+    private static final int[] PRICE = {700, 0, 0, 500, 500, 700, 0};
+    static int price(int id) { return id >= 0 && id <= COUNT ? PRICE[id] : 0; }
+    private static String bought(Context c) { return c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).getString("bought", ""); }
+    static boolean owned(Context c, int id) { return id >= 0 && id <= COUNT && (STARTER[id] || (","+bought(c)+",").contains(","+id+",")); }
+    /** Buys a locked outfit once with Coins (tx id makes a repeat free of charge). Returns true only when the purchase went through now. */
+    static boolean buy(Context c, int id) {
+        if (id < 0 || id > COUNT || owned(c, id) || PRICE[id] <= 0) return false;
+        if (!Wallet.spendCoins(c, "outfit:" + id, PRICE[id])) return false;
+        String b = bought(c);
+        c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).edit().putString("bought", b.isEmpty() ? String.valueOf(id) : b + "," + id).commit();
+        return true;
+    }
     static int current(Context c) {
         int o = c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).getInt("current", DEFAULT);
         return owned(c, o) ? o : DEFAULT;
@@ -23,5 +35,5 @@ final class Outfits {
         c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).edit().putInt("current", id).apply();
         return true;
     }
-    static boolean purchasable() { return false; }
+    static boolean purchasable() { return true; }
 }

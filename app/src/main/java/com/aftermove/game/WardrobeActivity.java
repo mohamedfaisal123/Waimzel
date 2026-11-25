@@ -17,6 +17,7 @@ import java.io.InputStream;
 public class WardrobeActivity extends BaseActivity {
     static final int[] ORDER = {1, 2, 6, 0, 3, 4, 5};
     private LinearLayout row;
+    private int pending = -1;
 
     private int dp(float v) { return Ui.dp(this, v); }
 
@@ -76,10 +77,18 @@ public class WardrobeActivity extends BaseActivity {
             card.addView(n, new LinearLayout.LayoutParams(-1, -2));
             TextView st = new TextView(this); st.setTextSize(12); st.setGravity(Gravity.CENTER); st.setTag("state" + id);
             st.setTextColor(id == cur ? 0xFFFFC84A : owned ? 0xFF7CE0A0 : 0xFFB0B0C0);
-            st.setText(id == cur ? R.string.wearing : owned ? R.string.wear : R.string.price_not_set);
+            if (id == cur) st.setText(R.string.wearing); else if (owned) st.setText(R.string.wear);
+            else if (id == pending) st.setText(getString(R.string.buy_confirm, Outfits.price(id)));
+            else st.setText(getString(R.string.price_coins, Outfits.price(id)));
             card.addView(st, new LinearLayout.LayoutParams(-1, -2));
             final int fid = id;
-            card.setOnClickListener(v -> { if (Outfits.wear(this, fid)) build(); });
+            card.setOnClickListener(v -> {
+                if (Outfits.owned(this, fid)) { pending = -1; if (Outfits.wear(this, fid)) build(); return; }
+                if (pending != fid) { pending = fid; build(); return; }
+                pending = -1;
+                if (Outfits.buy(this, fid)) { Outfits.wear(this, fid); build(); }
+                else { build(); android.widget.Toast.makeText(this, R.string.not_enough_coins, android.widget.Toast.LENGTH_SHORT).show(); }
+            });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(138), -1); lp.setMargins(dp(8), dp(4), dp(8), dp(4));
             row.addView(card, lp);
         }

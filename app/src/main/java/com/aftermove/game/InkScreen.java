@@ -30,7 +30,7 @@ final class InkScreen {
         board = new InkUi.Board(a); board.setListener(l);
         root.addView(board, new FrameLayout.LayoutParams(-1, -1));
         hud = new InkUi.Hud(a);
-        FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP); hp.setMargins(Wz.dp(a, 8), Wz.dp(a, 4), Wz.dp(a, 74), 0);
+        FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(Wz.dp(a, 104), -2, Gravity.TOP | Gravity.START); hp.setMargins(Wz.dp(a, 8), Wz.dp(a, 6), 0, 0);
         root.addView(hud, hp); hudLp = hp;
         LinearLayout panel = new LinearLayout(a); panel.setOrientation(LinearLayout.VERTICAL); panel.setGravity(Gravity.CENTER_HORIZONTAL);
         panel.setBackground(Wz.panel(a, 0x881C1747, 0x44FFFFFF, 18)); panel.setPadding(Wz.dp(a, 4), Wz.dp(a, 4), Wz.dp(a, 4), Wz.dp(a, 2));
@@ -52,7 +52,7 @@ final class InkScreen {
     void applyBars(int[] b) {
         board.setBarInsets(b[0], b[1], b[2], b[3]);
         int d = Wz.dp(a, 8);
-        if (hudLp != null) { hudLp.setMargins(d + b[0], Wz.dp(a, 4) + b[1], d + b[2] + Wz.dp(a, 66), 0); hud.setLayoutParams(hudLp); }
+        if (hudLp != null) { hudLp.setMargins(d + b[0], Wz.dp(a, 6) + b[1], 0, 0); hud.setLayoutParams(hudLp); }
         if (panelLp != null) { panelLp.setMargins(0, 0, d + b[2], d + b[3]); panelLp.gravity = Gravity.END | Gravity.BOTTOM; panelView.setLayoutParams(panelLp); }
     }
     private LinearLayout panelView;

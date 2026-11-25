@@ -31,7 +31,7 @@ final class InkUi {
         private java.util.List<Integer> legalWalls = new ArrayList<>();
         private Runnable buildListener;
         private float[][] shown;               // runner positions (tile units) while animating
-        private float[] hop = new float[4];
+        private float[] hop = new float[4], lean = new float[4];
         private final int[] face = new int[4];
         private int faceKey = -1;
         private int[] outfits = {1, 2, 6, 3};
@@ -79,14 +79,16 @@ final class InkUi {
         private void layoutBoard() {
             int n = bn(); gN = G(n); K = ROW * 1f;
             float hr = PAWN_H * g(.5f);
-            float inset = 46 * getResources().getDisplayMetrics().density + barT;
-            float w = getWidth() - barL - barR, hgt = getHeight() - inset - barB;
+            float dpx = getResources().getDisplayMetrics().density;
+            float inset = 6 * dpx + barT;
+            float res = Math.min(112 * dpx, getWidth() * .14f);   // the seats column on the left and the tools on the right: reserved equally so the board stays centred
+            float w = getWidth() - barL - barR - 2 * res, hgt = getHeight() - inset - barB;
             float tnW = w * .96f / n;
             float tnH = hgt / (hr + ROW * gN + THICK + .15f);
             tn = Math.min(tnW, tnH);
             K = ROW * tn;
             float total = hr * tn + K * gN + THICK * tn;
-            cx = barL + w / 2f; y0 = inset + (hgt - total) / 2f + hr * tn;
+            cx = barL + res + w / 2f; y0 = inset + (hgt - total) / 2f + hr * tn;
             laid = true;
         }
         float[] tileCentre(int c, int r) { layoutBoard(); return new float[]{px(c + .5f, r + .5f), py(r + .5f, 0)}; }
@@ -117,19 +119,20 @@ final class InkUi {
             shown = new float[4][];
             for (int i = 0; i < state.players; i++) shown[i] = new float[]{-9, -9};
             for (InkGame.Step s : steps) if (shown[s.player][0] == -9) { shown[s.player][0] = s.fromC; shown[s.player][1] = s.fromR; }
-            final int FR = 12;
+            final int FR = 14;
             final int[] k = {0, 0};
             h.post(new Runnable() { public void run() {
-                if (k[0] >= steps.size()) { shown = null; hop = new float[4]; invalidate(); done.run(); return; }
+                if (k[0] >= steps.size()) { shown = null; hop = new float[4]; lean = new float[4]; invalidate(); done.run(); return; }
                 InkGame.Step s = steps.get(k[0]);
                 int dx = s.toC - s.fromC, dy = s.toR - s.fromR;
                 if (k[1] == 0) face[s.player] = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? InkAvatars.RIGHT : InkAvatars.LEFT) : (dy > 0 ? InkAvatars.FRONT : InkAvatars.BACK);
                 k[1]++;
                 float f = k[1] / (float) FR, dist = (float) Math.hypot(dx, dy);
                 shown[s.player][0] = s.fromC + dx * f; shown[s.player][1] = s.fromR + dy * f;
-                hop[s.player] = (float) Math.sin(Math.PI * f) * .28f * Math.min(2f, Math.max(1f, dist));
+                hop[s.player] = (float) Math.abs(Math.sin(2 * Math.PI * f * Math.min(2f, Math.max(1f, dist)))) * .13f;   // two strides per tile
+                lean[s.player] = (float) Math.sin(2 * Math.PI * f * Math.min(2f, Math.max(1f, dist)) * .5f * 2f) * 6f;
                 invalidate();
-                if (k[1] >= FR) { k[1] = 0; k[0]++; hop[s.player] = 0; shown[s.player][0] = s.toC; shown[s.player][1] = s.toR; }
+                if (k[1] >= FR) { k[1] = 0; k[0]++; hop[s.player] = 0; lean[s.player] = 0; shown[s.player][0] = s.toC; shown[s.player][1] = s.toR; }
                 h.postDelayed(this, 16);
             }});
         }
@@ -253,7 +256,33 @@ final class InkUi {
             for (int k = 0; k < 26; k++) {
                 float bx = (k % 2 == 0 ? 0 : W) + (k % 2 == 0 ? 1 : -1) * ((k * 37) % 70) * dp * .35f, by = H * .18f + ((k * 53) % 330) * dp * .9f;
                 if (by > H) by -= H * .5f;
-                fill.setColor(greens[k % 3]); cv.drawCircle(bx, by, (14 + (k * 7) % 16) * dp, fill);
+                float br = (14 + (k * 7) % 16) * dp;
+                fill.setColor(0x33000000); cv.drawOval(new RectF(bx - br, by + br * .55f, bx + br, by + br * 1.05f), fill);   // ground shadow
+                fill.setColor(greens[(k + 1) % 3] & 0xFF9FB09F | 0xFF000000); cv.drawCircle(bx, by, br, fill);
+                fill.setColor(greens[k % 3]); cv.drawCircle(bx - br * .12f, by - br * .1f, br * .88f, fill);
+                fill.setColor(0xFF7CCB62); cv.drawCircle(bx - br * .32f, by - br * .38f, br * .36f, fill);   // sunlit leaf cluster
+                fill.setColor(0xFF2A6A33); cv.drawCircle(bx + br * .35f, by + br * .3f, br * .3f, fill);     // shaded leaf cluster
+                if (k % 3 == 0) { fill.setColor(0xFFFFE27A); cv.drawCircle(bx + br * .1f, by - br * .15f, br * .09f, fill); cv.drawCircle(bx - br * .4f, by + br * .2f, br * .08f, fill); }
+            }
+            // trees with trunks and crowns behind the left and right walls, flower beds along the lower edges
+            for (int side = 0; side < 2; side++) {
+                float tx = side == 0 ? 20 * dp : W - 20 * dp;
+                for (int k = 0; k < 3; k++) {
+                    float ty = H * (.30f + .27f * k), tr = (22 + 4 * ((k + side) % 2)) * dp;
+                    fill.setColor(0x33000000); cv.drawOval(new RectF(tx - tr * .9f, ty + tr * 1.15f, tx + tr * .9f, ty + tr * 1.5f), fill);
+                    fill.setColor(0xFF6B4423); cv.drawRect(tx - tr * .14f, ty + tr * .3f, tx + tr * .14f, ty + tr * 1.35f, fill);
+                    fill.setColor(0xFF2F7A3A); cv.drawCircle(tx, ty, tr, fill);
+                    fill.setColor(0xFF3E9448); cv.drawCircle(tx - tr * .15f, ty - tr * .12f, tr * .82f, fill);
+                    fill.setColor(0xFF6FBF5B); cv.drawCircle(tx - tr * .35f, ty - tr * .4f, tr * .38f, fill);
+                    fill.setColor(0xFFF2557A); for (int q = 0; q < 4; q++) cv.drawCircle(tx + (q - 1.5f) * tr * .32f, ty + ((q * 7) % 3 - 1) * tr * .3f, tr * .07f, fill);
+                }
+            }
+            for (int k = 0; k < 40; k++) {
+                float bx = (k * 61 % 100) / 100f * W, by = H - (6 + (k * 29) % 22) * dp;
+                if (bx > W * .22f && bx < W * .78f) continue;
+                int[] fl = {0xFFFF6FA0, 0xFFFFE066, 0xFFFFFFFF, 0xFFB57BFF};
+                fill.setColor(0xFF2F7A3A); cv.drawCircle(bx, by, 7 * dp, fill);
+                fill.setColor(fl[k % 4]); cv.drawCircle(bx - 2 * dp, by - 3 * dp, 2.4f * dp, fill); cv.drawCircle(bx + 3 * dp, by - 1 * dp, 2.2f * dp, fill);
             }
             for (int r = vTop; py(r, 0) < H + tn; r++) {
                 int c0 = (int) Math.ceil(uL), c1 = (int) Math.floor(uR);
@@ -271,6 +300,22 @@ final class InkUi {
             fill.setColor(0xFFD9BC8A); quad(cv, uL - .4f, vTop - .45f, uR + .4f, vTop, wh, fill);
             line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(1f, tn * .02f)); line.setColor(0x55000000);
             for (float u = uL; u < uR; u += 1.5f) cv.drawLine(px(u, vTop), py(vTop, 0), px(u, vTop), py(vTop, 0) - wh * tn * g(vTop), line);
+            // merlons (battlement blocks) on the far parapet top, and a stone pillar at each far corner
+            for (float u = uL + .3f; u < uR - .6f; u += 1.5f) {
+                float zb = wh, zt = wh + .16f;
+                float[] mf = {px(u, vTop), py(vTop, zb), px(u + .8f, vTop), py(vTop, zb), px(u + .8f, vTop), py(vTop, zt), px(u, vTop), py(vTop, zt)};
+                poly(cv, 0xFFBE9A66, mf);
+                float[] mt = {px(u, vTop), py(vTop, zt), px(u + .8f, vTop), py(vTop, zt), px(u + .8f, vTop - .25f), py(vTop - .25f, zt), px(u, vTop - .25f), py(vTop - .25f, zt)};
+                poly(cv, 0xFFE6CC9C, mt);
+            }
+            for (int side = 0; side < 2; side++) {
+                float u = side == 0 ? uL - .45f : uR - .05f, pz = wh + .55f;
+                float[] pf = {px(u, vTop), py(vTop, 0), px(u + .5f, vTop), py(vTop, 0), px(u + .5f, vTop), py(vTop, pz), px(u, vTop), py(vTop, pz)};
+                poly(cv, 0xFF9C7745, pf);
+                float[] pt = {px(u, vTop), py(vTop, pz), px(u + .5f, vTop), py(vTop, pz), px(u + .5f, vTop - .3f), py(vTop - .3f, pz), px(u, vTop - .3f), py(vTop - .3f, pz)};
+                poly(cv, 0xFFE9D3A4, pt);
+                fill.setColor(0xFFE8B84A); cv.drawCircle(px(u + .25f, vTop - .15f), py(vTop - .15f, pz) - tn * g(vTop) * .1f, tn * g(vTop) * .1f, fill);   // gold finial
+            }
             // side parapets (inner faces seen from the camera) with a lighter top
             for (int side = 0; side < 2; side++) {
                 float u = side == 0 ? uL : uR, o = side == 0 ? -.3f : .3f;
@@ -364,7 +409,8 @@ final class InkUi {
             float x = px(u, v), y = py(v, 0);
             // shadow and seat ring on the ground
             fill.setStyle(Paint.Style.FILL); fill.setColor(0x55000000);
-            cv.drawOval(new RectF(x - sc * .34f, y - sc * .12f, x + sc * .34f, y + sc * .12f), fill);
+            float shr = 1f - Math.min(.3f, hopH * 1.2f);
+            cv.drawOval(new RectF(x - sc * .34f * shr, y - sc * .12f * shr, x + sc * .34f * shr, y + sc * .12f * shr), fill);
             boolean active = state.placer() == p && state.winner < 0;
             line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(2f, sc * (active ? .075f : .05f))); line.setColor(Look.COLORS[p]);
             cv.drawOval(new RectF(x - sc * .42f, y - sc * .15f, x + sc * .42f, y + sc * .15f), line);
@@ -374,6 +420,7 @@ final class InkUi {
             float hgt = PAWN_H * sc, wid = hgt * b.getWidth() / b.getHeight();
             float lift = hopH * sc;
             cv.save();
+            cv.rotate(lean[p], x, y);
             if (fc == InkAvatars.LEFT) cv.scale(-1f, 1f, x, 0);
             cv.drawBitmap(b, null, new RectF(x - wid / 2f, y - hgt + sc * .06f - lift, x + wid / 2f, y + sc * .06f - lift), null);
             cv.restore();
@@ -388,41 +435,45 @@ final class InkUi {
         Hud(Context c) { super(c); outfits = InkAvatars.outfits(c, 4); }
         Hud(Context c, android.util.AttributeSet a) { super(c, a); outfits = InkAvatars.outfits(c, 4); }
         void set(InkGame.State s, int[] t) { state = s; types = t; invalidate(); }
+        private final Paint txt = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float cardH() { return 38 * getResources().getDisplayMetrics().density; }
+        private float gapH() { return 4 * getResources().getDisplayMetrics().density; }
         @Override protected void onMeasure(int w, int h) {
-            setMeasuredDimension(MeasureSpec.getSize(w), (int) (54 * getResources().getDisplayMetrics().density));
+            int n = state == null ? 4 : state.players;
+            setMeasuredDimension(MeasureSpec.getSize(w), (int) (n * cardH() + (n - 1) * gapH()));
         }
         @Override protected void onDraw(Canvas cv) {
             if (state == null) return;
             int n = state.players;
-            float gap = getWidth() * .015f, cw = (getWidth() - gap * (n - 1)) / n, h = getHeight();
+            float ch = cardH(), gp = gapH(), w = getWidth(), dp = getResources().getDisplayMetrics().density;
+            txt.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); txt.setTextAlign(Paint.Align.LEFT); txt.setColor(0xFFFFFFFF); txt.setTextSize(ch * .42f);
             for (int p = 0; p < n; p++) {
-                float l = p * (cw + gap);
+                float t = p * (ch + gp), cy = t + ch / 2f;
                 boolean active = state.placer() == p && state.winner < 0;
-                fill.setStyle(Paint.Style.FILL); fill.setColor(active ? 0xF02A1F6B : 0xCC1C1747);
-                cv.drawRoundRect(l, 2, l + cw, h - 2, h * .3f, h * .3f, fill);
+                fill.setStyle(Paint.Style.FILL); fill.setColor(active ? 0xF02A1F6B : 0xB01C1747);
+                cv.drawRoundRect(0, t, w, t + ch, ch * .3f, ch * .3f, fill);
                 line.setStyle(Paint.Style.STROKE); line.setColor(Look.COLORS[p]);
-                line.setStrokeWidth(active ? h * .075f : h * .03f); line.setAlpha(active ? 255 : 140);
-                cv.drawRoundRect(l, 2, l + cw, h - 2, h * .3f, h * .3f, line);
-                // avatar: head and shoulders of the seat's hero, in a ring of the seat colour
-                float r = h * .38f, ax = l + h * .5f, ay = h * .5f;
-                fill.setColor(0xFF3A2D8A); cv.drawCircle(ax, ay, r, fill);
+                line.setStrokeWidth(active ? ch * .075f : ch * .03f); line.setAlpha(active ? 255 : 140);
+                cv.drawRoundRect(0, t, w, t + ch, ch * .3f, ch * .3f, line);
+                float r = ch * .38f, ax = ch * .5f;
+                fill.setColor(0xFF3A2D8A); cv.drawCircle(ax, cy, r, fill);
                 Bitmap b = InkAvatars.sprite(getContext(), outfits[p], InkAvatars.FRONT);
                 if (b != null) {
-                    cv.save(); android.graphics.Path clip = new android.graphics.Path(); clip.addCircle(ax, ay, r, android.graphics.Path.Direction.CW); cv.clipPath(clip);
+                    cv.save(); android.graphics.Path clip = new android.graphics.Path(); clip.addCircle(ax, cy, r, android.graphics.Path.Direction.CW); cv.clipPath(clip);
                     float sw = r * 2.5f, sh = sw * b.getHeight() / b.getWidth();
-                    cv.drawBitmap(b, null, new RectF(ax - sw / 2f, ay - r * 1.05f, ax + sw / 2f, ay - r * 1.05f + sh), null);
+                    cv.drawBitmap(b, null, new RectF(ax - sw / 2f, cy - r * 1.05f, ax + sw / 2f, cy - r * 1.05f + sh), null);
                     cv.restore();
                 }
-                line.setStrokeWidth(h * .06f); line.setAlpha(255); cv.drawCircle(ax, ay, r, line);
+                line.setStrokeWidth(ch * .06f); line.setAlpha(255); cv.drawCircle(ax, cy, r, line);
+                // wall count: one small wall plank and the number left
+                float wx = ch * 1.05f;
+                fill.setColor(0xFFB9783E); cv.drawRoundRect(wx, cy - ch * .2f, wx + ch * .16f, cy + ch * .2f, 3, 3, fill);
+                fill.setColor(Look.COLORS[p]); cv.drawRoundRect(wx, cy - ch * .2f, wx + ch * .16f, cy - ch * .06f, 3, 3, fill);
+                cv.drawText(String.valueOf(state.walls[p]), wx + ch * .3f, cy + ch * .15f, txt);
                 for (int i = 0; i < types[p]; i++) {   // computer level bars
                     fill.setColor(Look.COLORS[p]);
-                    cv.drawRect(l + h * .12f + i * h * .1f, h - 5 - h * (.1f + .05f * i), l + h * .12f + i * h * .1f + h * .07f, h - 5, fill);
-                }
-                float px = l + h * 1.0f, step = Math.min(h * .2f, (cw - h * 1.05f) / state.maxWalls);
-                for (int i = 0; i < state.maxWalls; i++) {
-                    float x = px + i * step + step * .1f;
-                    if (i < state.walls[p]) { fill.setColor(0xFFB9783E); cv.drawRoundRect(x, h * .28f, x + step * .62f, h * .74f, 3, 3, fill); fill.setColor(Look.COLORS[p]); cv.drawRoundRect(x, h * .28f, x + step * .62f, h * .42f, 3, 3, fill); }
-                    else { line.setColor(0xFF6A5DB0); line.setAlpha(255); line.setStrokeWidth(2); cv.drawRoundRect(x, h * .28f, x + step * .62f, h * .74f, 3, 3, line); }
+                    float bx = w - ch * .1f - (5 - i) * ch * .09f;
+                    cv.drawRect(bx, t + ch - 4 * dp - ch * (.08f + .04f * i), bx + ch * .06f, t + ch - 4 * dp, fill);
                 }
             }
         }

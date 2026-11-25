@@ -27,7 +27,7 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
     private int dp(float v) { return Wz.dp(this, v); }
 
     private TextView chip(String label, boolean on, Runnable r, String tag) {
-        TextView t = Wz.text(this, label, 12, on ? 0xFF3A2200 : Color.WHITE); t.setGravity(Gravity.CENTER); t.setSingleLine(true);
+        TextView t = Wz.text(this, label, 12, on ? 0xFF3A2200 : Color.WHITE); t.setGravity(Gravity.CENTER); t.setSingleLine(true); t.setIncludeFontPadding(false);
         t.setBackground(on ? Wz.button(this, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 14) : Wz.button(this, 0xFF5A47B8, 0xFF3B2B8A, 0xFF1E1450, 14));
         if (on) t.setShadowLayer(0, 0, 0, 0);
         t.setPadding(dp(10), dp(6), dp(10), dp(9)); t.setTag(tag); t.setClickable(true); t.setOnClickListener(v -> r.run());

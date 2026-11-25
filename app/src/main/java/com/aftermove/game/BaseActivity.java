@@ -34,7 +34,7 @@ public class BaseActivity extends Activity {
     protected boolean padForSystemBars() { return true; }
     private View bannerCol;
     /** The ad banner sits at the bottom of the screen, so the navigation bar inset goes on the column that holds it. */
-    void bannerColumn(View col) { bannerCol = col; }
+    void bannerColumn(View col) { bannerCol = col; col.setBackgroundColor(0xFF14122A); }
     View contentForTest() { return content; }
     /** Called after insets change. */
     protected void onBarsChanged() { }
@@ -45,10 +45,20 @@ public class BaseActivity extends Activity {
         content = v;
         basePad = new int[]{v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), v.getPaddingBottom()};
         FrameLayout shell = new FrameLayout(this);
-        shell.addView(v, new FrameLayout.LayoutParams(-1, -1));
+        // The scene (background colour and full-screen background picture) fills the whole screen, under the bars.
+        // Only the controls on top are padded clear of the bars.
+        FrameLayout scene = new FrameLayout(this);
+        if (v.getBackground() != null) { scene.setBackground(v.getBackground()); v.setBackground(null); }
+        if (v instanceof FrameLayout && ((ViewGroup) v).getChildCount() > 0 && ((ViewGroup) v).getChildAt(0) instanceof android.widget.ImageView) {
+            View bg = ((ViewGroup) v).getChildAt(0);
+            ViewGroup.LayoutParams blp = bg.getLayoutParams();
+            if (blp != null && blp.width == -1 && blp.height == -1) { ((ViewGroup) v).removeViewAt(0); scene.addView(bg, new FrameLayout.LayoutParams(-1, -1)); }
+        }
+        scene.addView(v, new FrameLayout.LayoutParams(-1, -1));
+        shell.addView(scene, new FrameLayout.LayoutParams(-1, -1));
         top = new BarScrim(this, true);
         bottom = new BarScrim(this, false);
-        top.setSource(v); bottom.setSource(v);
+        top.setSource(scene); bottom.setSource(scene);
         shell.addView(top, new FrameLayout.LayoutParams(-1, 0));
         shell.addView(bottom, new FrameLayout.LayoutParams(-1, 0, android.view.Gravity.BOTTOM));
         shell.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -69,8 +79,11 @@ public class BaseActivity extends Activity {
         }
         bars[0] = l; bars[1] = t; bars[2] = r; bars[3] = b;
         if (content != null && padForSystemBars())
-            content.setPadding(basePad[0] + l, basePad[1] + t, basePad[2] + r, basePad[3] + (bannerCol != null ? 0 : b));
-        if (bannerCol != null) bannerCol.setPadding(0, 0, 0, b);
+            content.setPadding(basePad[0] + l, basePad[1] + t, basePad[2] + r, basePad[3] + b);
+        if (bannerCol instanceof ViewGroup && ((ViewGroup) bannerCol).getChildCount() > 1) {
+            View ad = ((ViewGroup) bannerCol).getChildAt(1);
+            ViewGroup.MarginLayoutParams mp = (ViewGroup.MarginLayoutParams) ad.getLayoutParams(); mp.bottomMargin = b; ad.setLayoutParams(mp);
+        }
         if (top != null) { top.getLayoutParams().height = t; top.requestLayout(); }
         if (bottom != null) { bottom.getLayoutParams().height = b; bottom.requestLayout(); }
         onBarsChanged();

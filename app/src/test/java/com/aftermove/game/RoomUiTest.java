@@ -73,6 +73,39 @@ public class RoomUiTest {
         UiTest.save(hi.getWindow().getDecorView(), 2340, 1080, "ui_room_ink_host.png");
     }
 
+    @Test public void outfitsTravelAndChatShowsMessages() throws Exception {
+        Points.reset(RuntimeEnvironment.getApplication());
+        Outfits.wear(RuntimeEnvironment.getApplication(), Outfits.DEFAULT);
+        FakeTransport[] a = FakeTransport.pair(), b = FakeTransport.pair(), c = FakeTransport.pair();
+        RoomActivity.pendingHost = true; RoomActivity.pendingHostLinks.clear(); RoomActivity.pendingHostLinks.add(a[0]);
+        RoomActivity host = Robolectric.buildActivity(RoomActivity.class, new Intent(RuntimeEnvironment.getApplication(), RoomActivity.class)).setup().get();
+        RoomActivity.pendingHost = false; RoomActivity.pendingGuest = a[1]; RoomActivity.pendingName = "Sara";
+        RoomActivity g1 = Robolectric.buildActivity(RoomActivity.class, new Intent(RuntimeEnvironment.getApplication(), RoomActivity.class)).setup().get();
+        // two raw clients with their own outfits: 4 (valid) and 99 (out of range -> default)
+        host.addGuestLink(b[0]);
+        com.aftermove.game.net.RoomClient r1 = new com.aftermove.game.net.RoomClient(b[1], "Omar", 4, new com.aftermove.game.net.RoomClient.Events() {
+            public void onSeat(int s) { } public void onLobby(String[] n) { } public void onChat(int s, String t) { } public void onAction(int s, String p) { }
+            public void onGameStart(String g, String p) { } public void onVoice(int s, byte[] f) { } public void onRejected() { } public void onClosed() { } });
+        host.addGuestLink(c[0]);
+        final int[][] seen = {null};
+        com.aftermove.game.net.RoomClient r2 = new com.aftermove.game.net.RoomClient(c[1], "Lina", 99, new com.aftermove.game.net.RoomClient.Events() {
+            public void onSeat(int s) { } public void onLobby(String[] n) { } public void onChat(int s, String t) { } public void onAction(int s, String p) { }
+            public void onGameStart(String g, String p) { } public void onVoice(int s, byte[] f) { } public void onRejected() { } public void onClosed() { }
+            public void onGuestOutfits(int[] o) { seen[0] = o; } });
+        pump(a, b, c);
+        assertArrayEquals(new int[]{1, 1, 4, 1}, host.hubForTest().outfits());   // host default, Sara default, Omar 4, Lina 99 -> 1
+        assertNotNull(seen[0]); assertEquals(4, seen[0][2]); assertEquals(1, seen[0][3]);
+        // sample messages must be visible
+        host.sendChatForTest("Ready when you are"); pump(a, b, c);
+        g1.sendChatForTest("One sec, joining voice"); pump(a, b, c);
+        host.toggleReadyForTest(); g1.toggleReadyForTest(); pump(a, b, c); ShadowLooper.idleMainLooper();
+        UiTest.save(host.getWindow().getDecorView(), 2340, 1080, "ui_room_outfits_host.png");
+        UiTest.save(g1.getWindow().getDecorView(), 2340, 1080, "ui_room_outfits_guest.png");
+        // a leaver resets its seat outfit
+        b[1].close(); pump(a, b, c); ShadowLooper.idleMainLooper();
+        assertEquals(1, host.hubForTest().outfits()[2]);
+    }
+
     @Test public void readyResetsWhenSomeoneLeavesAndGuestCannotStart() throws Exception {
         Points.reset(RuntimeEnvironment.getApplication());
         FakeTransport[] a = FakeTransport.pair();

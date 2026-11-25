@@ -34,9 +34,14 @@ public final class RoomHub {
     private final boolean[] soundOn = {true, true, true, true};
     private final long[] lastChat = new long[MAX_SEATS];
     private final boolean[] ready = new boolean[MAX_SEATS];
+    private final int[] outfit = {1, 1, 1, 1};   // cosmetic claim sent by each phone, range-checked only (not proof of ownership)
+    public static final int OUTFIT_MAX = 6;
     private boolean started;
     public int rejectedGuests;
     private ActionListener actions;
+    public void setHostOutfit(int o) { outfit[0] = cleanOutfit(o); broadcastLobby(); }
+    static int cleanOutfit(int o) { return o >= 0 && o <= OUTFIT_MAX ? o : 1; }
+    public int[] outfits() { int[] a = new int[seatLimit]; for (int i = 0; i < seatLimit; i++) a[i] = outfit[i]; return a; }
     public void setEvents(Events e) { ev = e; }
     public void setActionListener(ActionListener a) { actions = a; }
     public interface LeaveListener { void onLeave(int seat); }
@@ -77,7 +82,10 @@ public final class RoomHub {
                 int free = -1;
                 for (int i = 1; i < seatLimit; i++) if (links[i] == null) { free = i; break; }
                 if (free < 0) { rejectedGuests++; t.send("X"); t.close(); return; }
-                seat[0] = free; links[free] = t; names[free] = cleanName(p.length > 1 ? p[1] : "", free);
+                seat[0] = free; links[free] = t; String[] jp = (p.length > 1 ? p[1] : "").split("\\|", 2);
+                names[free] = cleanName(jp[0], free);
+                int oc = 1; try { if (jp.length > 1) oc = Integer.parseInt(jp[1].trim()); } catch (NumberFormatException e) { oc = 1; }
+                outfit[free] = cleanOutfit(oc);
                 micTarget[free] = TO_NOBODY; soundOn[free] = true; ready[free] = false;
                 t.send("W|" + free);
                 broadcastLobby(); broadcastReady();
@@ -137,13 +145,13 @@ public final class RoomHub {
     }
 
     private void leave(int seat) {
-        links[seat] = null; names[seat] = null; micTarget[seat] = TO_NOBODY; ready[seat] = false;
+        links[seat] = null; names[seat] = null; outfit[seat] = 1; micTarget[seat] = TO_NOBODY; ready[seat] = false;
         broadcastLobby(); broadcastReady(); ev.onGuestLeft(seat); if (leave != null) leave.onLeave(seat);
     }
 
     private void broadcastLobby() {
         StringBuilder sb = new StringBuilder("L|");
-        for (int i = 0; i < seatLimit; i++) { String n = i == 0 || links[i] != null ? names[i] : null; sb.append(i).append(':').append(n == null ? "" : n).append(';'); }
+        for (int i = 0; i < seatLimit; i++) { String n = i == 0 || links[i] != null ? names[i] : null; sb.append(i).append(':').append(n == null ? "" : outfit[i] + ":" + n).append(';'); }
         sendAll(sb.toString());
         ev.onLobby(names());
     }

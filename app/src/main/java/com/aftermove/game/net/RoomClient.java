@@ -12,6 +12,7 @@ public final class RoomClient {
         void onRejected();
         void onClosed();
         default void onGuestReady(boolean[] ready) { }
+        default void onGuestOutfits(int[] outfits) { }
     }
     public interface ActionListener { void onAction(int seat, String payload); }
     private final Transport t; private Events ev; private ActionListener actions;
@@ -21,13 +22,14 @@ public final class RoomClient {
     public void setClosedListener(Runnable c) { closedListener = c; }
     public int seat = -1;
 
-    public RoomClient(Transport t, String name, Events ev) {
+    public RoomClient(Transport t, String name, Events ev) { this(t, name, 1, ev); }
+    public RoomClient(Transport t, String name, int outfit, Events ev) {
         this.t = t; this.ev = ev;
         t.setListener(new Transport.Listener() {
             @Override public void onLine(String l) { handle(l); }
             @Override public void onClosed() { RoomClient.this.ev.onClosed(); if (closedListener != null) closedListener.run(); }
         });
-        t.send("J|" + name);
+        t.send("J|" + name.replace("|", "") + "|" + outfit);
     }
     public void say(String text) { t.send("C|" + text); }
     public void setMic(int target) { t.send("V|" + target); }
@@ -45,10 +47,13 @@ public final class RoomClient {
                 case "L": {
                     String body = line.substring(2);
                     String[] parts = body.split(";");
-                    String[] names = new String[parts.length - 0];
+                    String[] names = new String[parts.length - 0]; int[] outs = new int[parts.length]; java.util.Arrays.fill(outs, 1);
                     int n = 0;
-                    for (String s : parts) { if (s.isEmpty()) continue; int c = s.indexOf(':'); int i = Integer.parseInt(s.substring(0, c)); String nm = s.substring(c + 1); names[i] = nm.isEmpty() ? null : nm; n++; }
-                    ev.onLobby(names); break;
+                    for (String s : parts) { if (s.isEmpty()) continue; int c = s.indexOf(':'); int i = Integer.parseInt(s.substring(0, c)); String nm = s.substring(c + 1);
+                        int c2 = nm.indexOf(':');
+                        if (c2 >= 0) { try { outs[i] = RoomHub.cleanOutfit(Integer.parseInt(nm.substring(0, c2))); } catch (NumberFormatException e) { outs[i] = 1; } nm = nm.substring(c2 + 1); }
+                        names[i] = nm.isEmpty() ? null : nm; n++; }
+                    ev.onLobby(names); ev.onGuestOutfits(outs); break;
                 }
                 case "T": ev.onChat(Integer.parseInt(p[1]), p.length > 2 ? p[2] : ""); break;
                 case "B": { int s = Integer.parseInt(p[1]); String pl = p.length > 2 ? p[2] : ""; ev.onAction(s, pl); if (actions != null) actions.onAction(s, pl); break; }

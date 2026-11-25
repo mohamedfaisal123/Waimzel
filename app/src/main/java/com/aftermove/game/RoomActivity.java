@@ -37,7 +37,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
     private int cpuSetting;   // 0 none, then (count,level) combos
     private ImageButton cpuBtn; private TextView cpuLabel;
     private static final int[][] CPU = {{0, 0}, {1, 1}, {1, 2}, {1, 3}, {2, 2}, {2, 3}, {3, 3}};
-    private boolean[] readyState = new boolean[4]; private boolean myReady; private Button readyBtn; private ImageButton goBtn;
+    private int[] outfitState = {1, 1, 1, 1}; private boolean[] readyState = new boolean[4]; private boolean myReady; private Button readyBtn; private ImageButton goBtn;
     private int mySeat; private String[] names = new String[4];
     private LinearLayout seatsBox, chatBox; private ScrollView chatScroll; private EditText input;
     private ImageButton micBtn, soundBtn; private TextView micTarget;
@@ -70,17 +70,21 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
         super.onCreate(b);
         Look.apply(Points.skin(this));
         LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Ui.bg(this));
+        root.setOrientation(LinearLayout.HORIZONTAL); root.setBackgroundColor(Ui.bg(this));
+        final LinearLayout left = new LinearLayout(this); left.setOrientation(LinearLayout.VERTICAL);
+        final LinearLayout right = new LinearLayout(this); right.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams lpL = new LinearLayout.LayoutParams(0, -1, 1f); lpL.rightMargin = dp(8);
+        root.addView(left, lpL); root.addView(right, new LinearLayout.LayoutParams(0, -1, 1f));
         root.setPadding(dp(12), dp(12), dp(12), dp(12)); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         seatsBox = new LinearLayout(this); seatsBox.setOrientation(LinearLayout.VERTICAL);
-        root.addView(seatsBox, new LinearLayout.LayoutParams(-1, -2));
+        left.addView(seatsBox, new LinearLayout.LayoutParams(-1, 0, 1f));
         TextView hint = new TextView(this); hint.setText(R.string.room_hint); hint.setTextColor(Ui.muted(this)); hint.setTextSize(12);
-        hint.setPadding(dp(4), dp(6), dp(4), dp(6)); hint.setSingleLine(false); root.addView(hint, new LinearLayout.LayoutParams(-1, -2));
+        hint.setPadding(dp(4), dp(6), dp(4), dp(6)); hint.setSingleLine(false); right.addView(hint, new LinearLayout.LayoutParams(-1, -2));
         chatScroll = new ScrollView(this);
         chatBox = new LinearLayout(this); chatBox.setOrientation(LinearLayout.VERTICAL); chatBox.setPadding(dp(8), dp(8), dp(8), dp(8));
         chatBox.setBackground(Ui.card(this, Ui.stroke(this)));
         chatScroll.addView(chatBox);
-        root.addView(chatScroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+        right.addView(chatScroll, new LinearLayout.LayoutParams(-1, 0, 1f));
         LinearLayout inRow = new LinearLayout(this); inRow.setGravity(Gravity.CENTER_VERTICAL);
         input = new EditText(this); input.setTextColor(Ui.text(this)); input.setHintTextColor(Ui.muted(this));
         input.setSingleLine(true); input.setTextSize(16); input.setHintTextColor(Ui.muted(this)); input.setPadding(dp(8), 0, dp(8), 0); input.setGravity(Gravity.CENTER_VERTICAL);
@@ -97,7 +101,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
         inRow.addView(inBox, new LinearLayout.LayoutParams(0, dp(52), 1f));
         ImageButton send = icon(R.drawable.ic_send, R.string.send_btn, inRow);
         send.setOnClickListener(v -> sendChat());
-        root.addView(inRow, new LinearLayout.LayoutParams(-1, -2));
+        right.addView(inRow, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER);
         ImageButton home = icon(R.drawable.ic_home, R.string.menu, row); home.setOnClickListener(v -> finish());
         micBtn = icon(R.drawable.ic_mic, R.string.mic_btn, row); micBtn.setOnClickListener(v -> cycleMic());
@@ -119,8 +123,8 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
             go.setOnClickListener(v -> startGame());
         }
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2); rp.topMargin = dp(8);
-        root.addView(row, rp);
-        if (pendingHost) { LinearLayout.LayoutParams rp2 = new LinearLayout.LayoutParams(-1, -2); rp2.topMargin = dp(8); root.addView(row2, rp2); }
+        left.addView(row, rp);
+        if (pendingHost) { LinearLayout.LayoutParams rp2 = new LinearLayout.LayoutParams(-1, -2); rp2.topMargin = dp(8); left.addView(row2, rp2); }
         setContentView(root);
 
         live = this;
@@ -129,11 +133,11 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
             hub = new RoomHub(Points.playerName(this), 4, this, System::currentTimeMillis);
             for (Transport t : pendingHostLinks) hub.addLink(t);
             pendingHostLinks.clear(); mySeat = 0;
-            names = hub.names(); liveHub = hub; liveClient = null;
+            hub.setHostOutfit(Outfits.current(this)); names = hub.names(); liveHub = hub; liveClient = null;
         } else {
             Transport t = pendingGuest; pendingGuest = null;
             if (t == null) { finish(); return; }
-            client = new RoomClient(t, pendingName, this); liveClient = client; liveHub = null;
+            client = new RoomClient(t, pendingName, Outfits.current(this), this); liveClient = client; liveHub = null;
         }
         refresh();
     }
@@ -205,18 +209,18 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
     }
 
     private void refresh() {
+        if (host && hub != null) outfitState = java.util.Arrays.copyOf(hub.outfits(), 4);
         seatsBox.removeAllViews();
         for (int i = 0; i < 4; i++) {
             LinearLayout r = new LinearLayout(this); r.setGravity(Gravity.CENTER_VERTICAL); r.setPadding(dp(10), dp(4), dp(10), dp(4));
-            View ball = new View(this);
-            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-            g.setShape(android.graphics.drawable.GradientDrawable.OVAL); g.setColor(names[i] != null ? Look.COLORS[i] : Ui.stroke(this));
-            ball.setBackground(g);
-            r.addView(ball, new LinearLayout.LayoutParams(dp(22), dp(22)));
+            android.widget.ImageView ball = new android.widget.ImageView(this); ball.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            if (names[i] != null) ball.setImageBitmap(InkAvatars.sprite(this, outfitState[i], InkAvatars.FRONT));
+            else { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setShape(android.graphics.drawable.GradientDrawable.OVAL); g.setColor(Ui.stroke(this)); ball.setBackground(g); }
+            r.addView(ball, new LinearLayout.LayoutParams(dp(44), dp(44)));
             TextView n = new TextView(this); n.setText(names[i] == null ? "-" : names[i] + (i == mySeat ? "  \u2605" : "") + (readyState[i] ? "  \u2714 " + getString(R.string.ww_is_ready) : "  \u2026"));
             n.setTextColor(names[i] == null ? Ui.muted(this) : Ui.text(this)); n.setTextSize(16); n.setPadding(dp(10), 0, 0, 0);
             r.addView(n);
-            seatsBox.addView(r);
+            seatsBox.addView(r, new LinearLayout.LayoutParams(-1, 0, 1f));
         }
         if (readyBtn != null) { readyBtn.setText(myReady ? R.string.room_unready : R.string.room_ready); readyBtn.setAlpha(myReady ? 1f : .8f); }
         if (goBtn != null) goBtn.setAlpha(hub != null && hub.allReady() ? 1f : .4f);
@@ -238,6 +242,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
     // ---- guest events (called on any thread)
     @Override public void onSeat(int seat) { main.post(() -> { mySeat = seat; refresh(); }); }
     @Override public void onLobby(String[] n) { main.post(() -> { names = java.util.Arrays.copyOf(n, 4); refresh(); }); }
+    @Override public void onGuestOutfits(int[] o) { main.post(() -> { outfitState = java.util.Arrays.copyOf(o, 4); refresh(); }); }
     @Override public void onGuestReady(boolean[] r) { main.post(() -> { readyState = java.util.Arrays.copyOf(r, 4); if (client != null && mySeat < 4) myReady = readyState[mySeat]; refresh(); }); }
     @Override public void onChat(int seat, String text) { main.post(() -> addChat(seat, text)); }
     @Override public void onAction(int seat, String payload) { }

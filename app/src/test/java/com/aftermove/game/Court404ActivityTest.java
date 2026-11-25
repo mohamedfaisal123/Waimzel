@@ -37,14 +37,16 @@ public class Court404ActivityTest {
     }
 
     @Test public void humanPlaysWholeCourtToAResult() throws Exception {
+        boolean saved = false;
         for (int n : new int[]{3, 5, 8}) {
             Court404Activity a = open(n);
             int guard = 0;
             while (!a.e.isOver() && guard++ < 400) {
+                if (n == 5 && tag(a, "card0") != null && tag(a, "card1") != null && !saved) { saved = true; assertNotNull(tag(a, "end")); UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "court404_cards.png"); }
                 // act on whatever my seat can do this moment, then let time pass
                 for (String t : new String[]{"card0", "t0", "v1", "b_none", "continue"}) { View v = tag(a, t); if (v != null) { v.performClick(); break; } }
                 ShadowLooper.idleMainLooper(4000, TimeUnit.MILLISECONDS);
-                if (n == 5 && guard == 6) UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "court404_play.png");
+                if (n == 5 && guard == 14) UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "court404_play.png");
             }
             assertTrue("players " + n, a.e.isOver());
             assertNotNull(tag(a, "new"));

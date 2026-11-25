@@ -130,4 +130,8 @@
     <string name="cz_truth">الترتيب الصحيح:</string>
     <string name="cz_clue_shown">عرض دليله</string>
     <string name="cz_ready">جاهز</string>
+    <string name="rr_point">نقطة!</string>
+    <string name="rr_hold">امسك الشنطة: %1$d ث</string>
+    <string name="rr_use_hint">اضغط هنا عشان تستخدم السلاح</string>
+    <string name="rr_move_hint">اسحب هنا عشان تتحرك</string>
 </resources>

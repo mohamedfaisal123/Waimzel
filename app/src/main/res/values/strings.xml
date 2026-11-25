@@ -130,4 +130,8 @@
     <string name="cz_truth">True order:</string>
     <string name="cz_clue_shown">Clue shown</string>
     <string name="cz_ready">Ready</string>
+    <string name="rr_point">Point!</string>
+    <string name="rr_hold">Hold the bag: %1$ds</string>
+    <string name="rr_use_hint">Tap here to use your weapon</string>
+    <string name="rr_move_hint">Drag here to move</string>
 </resources>

@@ -26,7 +26,9 @@ public class BoyView extends View {
     private static final boolean[] MIRROR = {false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true};
 
     static final float STEP_DEG = 22.5f;
-    private final Map<String, Bitmap> cache = new HashMap<>();
+    private final Map<String, Bitmap> cache = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Matrix drawMatrix = new Matrix();
+    private int preloadToken;
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final Handler h = new Handler(Looper.getMainLooper());
     private float angle;                // degrees, 0 = front
@@ -37,19 +39,26 @@ public class BoyView extends View {
     private int outfit;                 // 0 = original red hoodie, 1..6 = starting outfits
 
     public int outfit() { return outfit; }
-    public void setOutfit(int o) { if (o == outfit) return; outfit = o; cache.clear(); invalidate(); }
+    public void setOutfit(int o) { if (o == outfit) return; outfit = o; cache.clear(); preload(); invalidate(); }
+    /** Decodes every turn view once, off the UI thread, so dragging never decodes or allocates a bitmap. */
+    private void preload() {
+        final int token = ++preloadToken, o = outfit;
+        new Thread(() -> { for (String n : VIEWS) { if (token != preloadToken) return; bmp(n); } postInvalidate(); }).start();
+    }
 
     public BoyView(Context c) {
         super(c);
+        preload();
         setContentDescription("Hero character. Drag sideways to turn him.");
     }
 
     private Bitmap bmp(String n) {
-        Bitmap b = cache.get(n);
+        final int o = outfit; final String key = o + n;
+        Bitmap b = cache.get(key);
         if (b == null) {
-            try (InputStream in = getContext().getAssets().open("boy/" + (outfit > 0 ? "o" + outfit + "/" : "") + n + ".webp")) { b = BitmapFactory.decodeStream(in); }
+            try (InputStream in = getContext().getAssets().open("boy/" + (o > 0 ? "o" + o + "/" : "") + n + ".webp")) { b = BitmapFactory.decodeStream(in); }
             catch (Exception e) { return null; }
-            cache.put(n, b);
+            cache.put(key, b);
         }
         return b;
     }
@@ -124,14 +133,14 @@ public class BoyView extends View {
         if (frameOverride != null) { drawFrame(c, frameOverride, false, 255); return; }
         float pos = norm(angle) / STEP_DEG; int i0 = ((int) Math.floor(pos)) % 16, i1 = (i0 + 1) % 16; float f = pos - (float) Math.floor(pos);
         drawFrame(c, VIEWS[i0], MIRROR[i0], 255);
-        float t = Math.max(0f, Math.min(1f, (f - 0.44f) / 0.12f)); t = t * t * (3f - 2f * t);   // only blend around the middle, avoids ghosting
+        float t = Math.max(0f, Math.min(1f, (f - 0.47f) / 0.06f)); t = t * t * (3f - 2f * t);   // only blend around the middle, avoids ghosting
         if (t > 0.02f) drawFrame(c, VIEWS[i1], MIRROR[i1], (int) (255 * t));
     }
     private void drawFrame(Canvas c, String name, boolean mirrored, int alpha) {
         Bitmap b = bmp(name);
         if (b == null) return;
         float s = Math.min(getWidth() / (float) b.getWidth(), getHeight() / (float) b.getHeight());
-        Matrix m = new Matrix();
+        Matrix m = drawMatrix; m.reset();
         m.postScale(mirrored ? -s : s, s);
         m.postTranslate((getWidth() - b.getWidth() * s) / 2f + (mirrored ? b.getWidth() * s : 0), getHeight() - b.getHeight() * s);
         paint.setAlpha(alpha);

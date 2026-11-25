@@ -103,8 +103,11 @@ public class SettingsTest {
         b.setBuild(true);
         float[] d = b.wallDot(b.firstLegalWall());
         tap(b, d[0], d[1]); int pick = b.preview(); assertEquals(b.firstLegalWall(), pick);
-        { float[] q = b.tileCentre(3, 3); tap(b, q[0], q[1]); }
+        // a finger well outside the board (beyond the 44dp wall target) changes nothing; one near a wall spot snaps to the nearest legal one
+        tap(b, 5, 5);
         assertEquals(pick, b.preview());
+        { float[] q = b.tileCentre(3, 3); tap(b, q[0], q[1]); }
+        assertTrue(b.preview() >= 0 && b.preview() < InkGame.MOVE_BASE);
     }
 
     private static int[] types(InkActivity a) { return new int[]{0, 1, 0, 0}; }

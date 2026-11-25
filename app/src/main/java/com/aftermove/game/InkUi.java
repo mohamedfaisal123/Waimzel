@@ -22,7 +22,7 @@ final class InkUi {
     interface Listener { void onPreview(int action); }
 
     static final class Board extends View {
-        private static final float F = .70f, ROW = .64f, WALL_H = .52f, WALL_T = .17f, PAWN_H = 1.5f, THICK = .04f;
+        private static final float F = .84f, ROW = .56f, WALL_H = .52f, WALL_T = .17f, PAWN_H = 1.3f, THICK = .04f;
         private InkGame.State state;
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
@@ -237,40 +237,62 @@ final class InkUi {
             cv.drawOval(new RectF(px(u, v) - w, py(v, 0) - hh, px(u, v) + w, py(v, 0) + hh), p);
         }
 
+        /** The whole screen is one walled stone courtyard: sandstone floor to the edges, low parapet walls on the far and side edges, foliage outside. The playable tiles are the lighter ones in the middle. */
+        private void drawArena(Canvas cv, int n) {
+            float W = getWidth(), H = getHeight(), dp = getResources().getDisplayMetrics().density;
+            float A = (W / 2f - 14 * dp) / tn, uL = n / 2f - A, uR = n / 2f + A, wh = .3f;
+            float yH = H * .17f;
+            float aq = (1 - F) / (2f * n), dq = (yH - y0) / K, disc = Math.max(0f, F * F + 4f * aq * dq);
+            int vTop = (int) Math.ceil((-F + (float) Math.sqrt(disc)) / (2f * aq));
+            fill.setStyle(Paint.Style.FILL);
+            // foliage behind everything, outside the walls (corners, far side)
+            int[] greens = {0xFF2F7A3A, 0xFF3E9448, 0xFF58B04F};
+            for (int k = 0; k < 26; k++) {
+                float bx = (k % 2 == 0 ? 0 : W) + (k % 2 == 0 ? 1 : -1) * ((k * 37) % 70) * dp * .35f, by = H * .18f + ((k * 53) % 330) * dp * .9f;
+                if (by > H) by -= H * .5f;
+                fill.setColor(greens[k % 3]); cv.drawCircle(bx, by, (14 + (k * 7) % 16) * dp, fill);
+            }
+            for (int r = vTop; py(r, 0) < H + tn; r++) {
+                int c0 = (int) Math.ceil(uL), c1 = (int) Math.floor(uR);
+                for (int c = c0; c < c1; c++) {
+                    if (c >= 0 && c < n && r >= 0 && r < n) continue;
+                    boolean a = ((c + r) & 1) == 0;
+                    fill.setColor(a ? 0xFFC4A173 : 0xFFB9966A);
+                    quad(cv, c - .004f, r - .004f, c + 1.004f, r + 1.004f, 0, fill);
+                }
+            }
+            fill.setColor(0x22000000); quad(cv, uL, vTop, uR, vTop + 1.2f, 0, fill);
+            // far parapet: front face, top face and block joints
+            float[] ff = {px(uL, vTop), py(vTop, 0), px(uR, vTop), py(vTop, 0), px(uR, vTop), py(vTop, 0) - wh * tn * g(vTop), px(uL, vTop), py(vTop, 0) - wh * tn * g(vTop)};
+            poly(cv, 0xFFA98457, ff);
+            fill.setColor(0xFFD9BC8A); quad(cv, uL - .4f, vTop - .45f, uR + .4f, vTop, wh, fill);
+            line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(1f, tn * .02f)); line.setColor(0x55000000);
+            for (float u = uL; u < uR; u += 1.5f) cv.drawLine(px(u, vTop), py(vTop, 0), px(u, vTop), py(vTop, 0) - wh * tn * g(vTop), line);
+            // side parapets (inner faces seen from the camera) with a lighter top
+            for (int side = 0; side < 2; side++) {
+                float u = side == 0 ? uL : uR, o = side == 0 ? -.3f : .3f;
+                int vb = (int) Math.ceil(vTop + 40);
+                float vEnd = vTop; while (py(vEnd, 0) < H + tn) vEnd++;
+                float[] sf = {px(u, vTop), py(vTop, 0), px(u, vEnd), py(vEnd, 0), px(u, vEnd), py(vEnd, 0) - wh * tn * g(vEnd), px(u, vTop), py(vTop, 0) - wh * tn * g(vTop)};
+                poly(cv, side == 0 ? 0xFF94703F : 0xFF8A6838, sf);
+                float[] top = {px(u, vTop), py(vTop, 0) - wh * tn * g(vTop), px(u + o, vTop), py(vTop, 0) - wh * tn * g(vTop), px(u + o, vEnd), py(vEnd, 0) - wh * tn * g(vEnd), px(u, vEnd), py(vEnd, 0) - wh * tn * g(vEnd)};
+                poly(cv, 0xFFD9BC8A, top);
+                for (float v = vTop + 1; v < vEnd; v += 1.5f) cv.drawLine(px(u, v), py(v, 0), px(u, v), py(v, 0) - wh * tn * g(v), line);
+            }
+            fill.setColor(0xFFB48C55); quad(cv, 0, 0, n, n, 0, fill);
+        }
+
         @Override protected void onDraw(Canvas cv) {
             if (state == null) return;
             layoutBoard();
             int n = bn();
             boolean skin0 = Points.skin(getContext()) == 0;
             int tileA = skin0 ? 0xFFE9C894 : mix(Look.TILE, 0xFFFFFFFF, .42f), tileB = skin0 ? 0xFFDDB57C : mix(Look.TILE2, 0xFFFFFFFF, .34f);
-            {   // one continuous plaza floor to the screen edges; the playable area is marked on it, not raised
-                float W = getWidth(), H = getHeight(), yH = H * .2f;
-                float aq = (1 - F) / (2f * n), dq = (yH - y0) / K, disc = Math.max(0f, F * F + 4f * aq * dq);
-                int vTop = (int) Math.floor((-F + (float) Math.sqrt(disc)) / (2f * aq));
-                int cOut = (int) Math.ceil(W / (tn * F) / 2f) + 2;
-                fill.setStyle(Paint.Style.FILL); fill.setColor(0xFF7A6A8E); cv.drawRect(0, yH, W, H, fill);
-                int cMin = n / 2 - cOut, cMax = n / 2 + cOut + 1;
-                for (int r = vTop; py(r, 0) < H + tn; r++) for (int c = cMin; c < cMax; c++) {
-                    boolean inside = c >= 0 && c < n && r >= 0 && r < n;
-                    if (inside) continue;
-                    fill.setColor(((c + r) & 1) == 0 ? 0xFF8C7A9E : 0xFF7F6E92);
-                    quad(cv, c - .004f, r - .004f, c + 1.004f, r + 1.004f, 0, fill);
-                }
-                android.graphics.LinearGradient lg = new android.graphics.LinearGradient(0, yH, 0, yH + H * .22f, 0xFF2E2750, 0x002E2750, android.graphics.Shader.TileMode.CLAMP);
-                fill.setShader(lg); cv.drawRect(0, yH - 2, W, yH + H * .22f, fill); fill.setShader(null);
-            }
-            fill.setColor(0xFFB48C55); quad(cv, 0, 0, n, n, 0, fill);
+            drawArena(cv, n);
             for (int c = 0; c < n; c++) for (int r = 0; r < n; r++) {
                 fill.setStyle(Paint.Style.FILL); fill.setColor(((c + r) & 1) == 0 ? tileA : tileB);
                 float gp = .02f; quad(cv, c + gp, r + gp, c + 1 - gp, r + 1 - gp, 0, fill);
                 fill.setColor(0x22FFFFFF); quad(cv, c + gp, r + gp, c + 1 - gp, r + gp + .12f, 0, fill);   // soft light on the far edge of each tile
-            }
-            {   // ground marking of the playable area
-                line.setStyle(Paint.Style.STROKE); line.setStrokeJoin(Paint.Join.ROUND);
-                float[] cn = {px(0, 0), py(0, 0), px(n, 0), py(0, 0), px(n, n), py(n, 0), px(0, n), py(n, 0)};
-                path.reset(); path.moveTo(cn[0], cn[1]); path.lineTo(cn[2], cn[3]); path.lineTo(cn[4], cn[5]); path.lineTo(cn[6], cn[7]); path.close();
-                line.setColor(0x66000000); line.setStrokeWidth(Math.max(4f, tn * .12f)); cv.drawPath(path, line);
-                line.setColor(0xFFFFC93C); line.setStrokeWidth(Math.max(2.5f, tn * .06f)); cv.drawPath(path, line);
             }
             {   // centre goal: gold plate with a star
                 int ce = InkGame.centre(n);

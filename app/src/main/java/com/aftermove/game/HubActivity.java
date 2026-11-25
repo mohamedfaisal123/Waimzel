@@ -84,10 +84,11 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         menu.addView(wave, ml); menu.addView(dance, ml); menu.addView(spin, ml);
         TextView emotes = action(getString(R.string.boy_emotes), 0xFF3A3F55, () -> menu.setVisibility(menu.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE), "emotes");
         TextView wardrobe = action(getString(R.string.wardrobe), 0xFFC27A1A, () -> startActivity(new Intent(this, WardrobeActivity.class)), "wardrobe");
+        TextView rewardsBtn = action(getString(R.string.rewards), 0xFF2A9D5C, () -> startActivity(new Intent(this, RewardsActivity.class)), "rewards");
         LinearLayout btns = new LinearLayout(this);
         btns.setOrientation(LinearLayout.HORIZONTAL); btns.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(0, -2, 1f); bl.setMargins(dp(2), 0, dp(2), dp(4));
-        btns.addView(emotes, bl); btns.addView(wardrobe, bl);
+        btns.addView(emotes, bl); btns.addView(wardrobe, bl); btns.addView(rewardsBtn, bl);
         left.addView(btns, new LinearLayout.LayoutParams(-1, -2));
         boy.setOutfit(Outfits.current(this));
         FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(dp(120), -2, Gravity.BOTTOM | Gravity.START); mlp.setMargins(dp(10), 0, 0, dp(52));

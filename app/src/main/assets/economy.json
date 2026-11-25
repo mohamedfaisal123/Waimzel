@@ -173,13 +173,11 @@
     },
     {
      "fact": "role",
-     "each": 5,
-     "count": true
+     "each": 5
     },
     {
      "fact": "rightvote",
-     "each": 5,
-     "count": true
+     "each": 5
     }
    ]
   },

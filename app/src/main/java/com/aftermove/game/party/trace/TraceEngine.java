@@ -33,6 +33,8 @@ public final class TraceEngine implements PartyEngine {
     private boolean[] locker;
     private int[] keyCell = new int[KEY_PARTS];
     private boolean[] keyTaken = new boolean[KEY_PARTS];
+    private int[] keysBy;   // key parts taken by each seat this match (UI/reward stat, not saved)
+    public int keysBy(int seat) { return keysBy != null && seat >= 0 && seat < keysBy.length ? keysBy[seat] : 0; }
     private int gateCell, gateOpen;
     private int blackoutStart, blackoutEnd;   // blackoutEnd > timeMs means active window when timeMs >= blackoutStart
     private int[] shiftEdge, shiftTimer;
@@ -53,7 +55,7 @@ public final class TraceEngine implements PartyEngine {
         this.human = new boolean[players];
         for (int i = 0; i < players; i++) this.human[i] = (human != null && i < human.length && human[i]) || i == 0;
         rng = seed * 0x9E3779B97F4A7C15L + 0x1234567L;
-        timeMs = 0; over = false; escapedCount = 0;
+        timeMs = 0; over = false; escapedCount = 0; keysBy = new int[players];
         prints.clear(); sounds.clear();
         role = new int[players]; cell = new int[players]; cd = new int[players]; run = new int[players]; hidden = new int[players];
         state = new int[players]; decoys = new int[players]; flash = new int[players]; battery = new int[players]; goal = new int[players];
@@ -313,7 +315,7 @@ public final class TraceEngine implements PartyEngine {
                 if (role[i] == ROLE_HUNTER && cell[i] == n && timeMs >= HUNTER_RELEASE_MS) { state[seat] = ST_CAUGHT; hidden[seat] = 0; }
             if (state[seat] == ST_ACTIVE) {
                 for (int k = 0; k < KEY_PARTS; k++) if (!keyTaken[k] && keyCell[k] == n) {
-                    keyTaken[k] = true;
+                    keyTaken[k] = true; if (keysBy != null && seat < keysBy.length) keysBy[seat]++;
                     if (keysCollected() == KEY_PARTS) gateOpen = 1;
                 }
                 if (gateOpen == 1 && n == gateCell) { state[seat] = ST_ESCAPED; escapedCount++; }

@@ -52,6 +52,7 @@ public final class Wallet {
 
     /** Pays a finished match once. matchId must be unique per match, so a repeat pays nothing. Returns Coins added. */
     public static int awardMatch(Context c, String matchId, String game, java.util.Map<String, Integer> facts, int level) {
+        if (facts.containsKey("complete")) sp(c).edit().putLong("match_day", today(c)).commit();   // a completed match unlocks today's login bonus
         int n = RewardConfig.get(c).matchCoins(game, facts, level);
         return n > 0 && addCoins(c, "match:" + matchId, n) ? n : 0;
     }
@@ -73,6 +74,18 @@ public final class Wallet {
         int r = RewardConfig.get(c).diamondAdReward();
         if (diamondAdsLeft(c) <= 0 || !addDiamonds(c, adTxId, r)) return 0;
         markUsed(c, "dad");
+        return r;
+    }
+
+    // ---- daily login: available after the first completed match of the day, once per day
+    public static boolean dailyLoginReady(Context c) { SharedPreferences s = sp(c); return s.getLong("match_day", -1) == today(c) && s.getLong("login_day", -1) != today(c); }
+    public static boolean dailyLoginClaimed(Context c) { return sp(c).getLong("login_day", -1) == today(c); }
+    /** Returns Coins added (0 when not ready or already claimed today). */
+    public static int claimDailyLogin(Context c) {
+        if (!dailyLoginReady(c)) return 0;
+        int r = RewardConfig.get(c).dailyLogin();
+        if (!addCoins(c, "login:" + today(c), r)) return 0;
+        sp(c).edit().putLong("login_day", today(c)).commit();
         return r;
     }
 

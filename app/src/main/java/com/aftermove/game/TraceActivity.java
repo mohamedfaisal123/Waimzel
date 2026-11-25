@@ -80,7 +80,8 @@ public class TraceActivity extends BaseActivity {
             if (e.isOver() && !paid) {
                 paid = true;
                 Map<String, Integer> f = new HashMap<>();
-                if (e.status(0) == TraceEngine.ST_ESCAPED) { f.put("escape", 1); f.put("key", e.keysCollected_()); }
+                if (e.status(0) == TraceEngine.ST_ESCAPED) f.put("escape", 1);
+                { if (e.keysBy(0) > 0) f.put("key", e.keysBy(0)); }
                 earned = PartyRewards.pay(getContext(), "trace", matchKey, f);
             }
             invalidate();

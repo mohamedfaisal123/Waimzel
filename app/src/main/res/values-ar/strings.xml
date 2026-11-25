@@ -190,4 +190,14 @@
     <string name="tr_decoy">طُعم %1$d</string>
     <string name="tr_escaped">هربت!</string>
     <string name="tr_caught">اتمسكت!</string>
+    <string name="rewards">المكافآت</string>
+    <string name="balance_line">عملات %1$d   ألماس %2$d</string>
+    <string name="login_claim">تسجيل الدخول اليومي: خد %1$d عملة</string>
+    <string name="login_locked">تسجيل الدخول اليومي (%1$d عملة): خلّص مباراة النهاردة عشان يفتح</string>
+    <string name="login_claimed">خدت مكافأة النهاردة</string>
+    <string name="ad_coins">شوف إعلان تجريبي: +%1$d عملة (باقي %2$d من %3$d النهاردة)</string>
+    <string name="ad_diamond">شوف إعلان تجريبي: +%1$d ألماسة (باقي %2$d من %3$d النهاردة)</string>
+    <string name="diamonds_earned">+%1$d ألماس</string>
+    <string name="ad_unavailable">مفيش إعلان متاح دلوقتي</string>
+    <string name="ads_test_note">إعلانات تجريبية بس. مفيش فلوس حقيقية.</string>
 </resources>

@@ -129,7 +129,7 @@ public class BombTagActivity extends BaseActivity {
                 paid = true;
                 java.util.Map<String, Integer> f = new java.util.HashMap<>();
                 int o = e.outcome()[0];
-                f.put(o == 1 ? "first" : o == 2 ? "second" : "other", 1);   // assumption: no placing in the engine, win = first, draw = second
+                if (o == 1) f.put("first", 1);   // only a real win is paid as first place; the engine has no 2nd/other placing, so those pay nothing extra
                 earned = PartyRewards.pay(getContext(), "bombtag", matchKey, f);
             }
             invalidate();

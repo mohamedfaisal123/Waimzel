@@ -72,7 +72,7 @@ public class InkTemplateUiTest {
         InkGame.State s = a.stateForTest();
         InkUi.Board b = a.boardForTest();
         b.setBuild(true);
-        int total = InkGame.runs(7).size(), legal = 0;
+        int total = InkGame.runs(11, 7).size(), legal = 0;
         for (int i = 0; i < total; i++) if (InkGame.legal(s, i)) legal++;
         assertEquals(legal, b.legalWallCount());
         assertTrue("fixed walls remove some spots", legal < total);

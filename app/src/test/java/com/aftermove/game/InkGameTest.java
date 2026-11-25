@@ -25,21 +25,23 @@ public class InkGameTest {
 
     @Test public void startsMatchTheUserRules() {
         InkGame.State s2 = InkGame.newGame(2);
-        assertArrayEquals(new int[]{3, 0}, s2.pos[0]);
-        assertArrayEquals(new int[]{3, 6}, s2.pos[1]);
+        assertArrayEquals(new int[]{0, 3}, s2.pos[0]);
+        assertArrayEquals(new int[]{10, 3}, s2.pos[1]);
         InkGame.State s4 = InkGame.newGame(4);
         java.util.Set<String> corners = new java.util.HashSet<>();
         for (int i = 0; i < 4; i++) corners.add(s4.pos[i][0] + "," + s4.pos[i][1]);
-        assertEquals(new java.util.HashSet<>(java.util.Arrays.asList("0,0", "6,0", "0,6", "6,6")), corners);
+        assertEquals(new java.util.HashSet<>(java.util.Arrays.asList("0,0", "10,0", "0,6", "10,6")), corners);
         InkGame.State s3 = InkGame.newGame(3);
-        for (int i = 0; i < 3; i++) assertTrue((s3.pos[i][0] == 0 || s3.pos[i][0] == 6) && (s3.pos[i][1] == 0 || s3.pos[i][1] == 6));
-        assertEquals(3, InkGame.CENTER[0]); assertEquals(3, InkGame.CENTER[1]);
+        for (int i = 0; i < 3; i++) assertTrue((s3.pos[i][0] == 0 || s3.pos[i][0] == 10) && (s3.pos[i][1] == 0 || s3.pos[i][1] == 6));
+        assertEquals(5, InkGame.CENTER[0]); assertEquals(3, InkGame.CENTER[1]);
+        assertEquals(10, InkGame.wallsFor(2)); assertEquals(8, InkGame.wallsFor(3)); assertEquals(6, InkGame.wallsFor(4));
+        assertEquals(10, InkGame.newGame(2).walls[0]); assertEquals(8, InkGame.newGame(3).walls[2]); assertEquals(6, InkGame.newGame(4).walls[3]);
     }
 
     @Test public void oneStepAndWallBudget() {
         InkGame.State s = empty(2);
         List<Integer> m = InkGame.moves(s, 0);
-        assertTrue(m.contains(3 * 7 + 1) && m.contains(2 * 7 + 0) && m.contains(4 * 7 + 0));
+        assertTrue(m.contains(1 * 7 + 3) && m.contains(0 * 7 + 2) && m.contains(0 * 7 + 4));
         assertEquals(3, m.size());
         int w0 = s.walls[0];
         int wall = -1;
@@ -120,8 +122,8 @@ public class InkGameTest {
 
     @Test public void firstOnCentreWins() {
         InkGame.State s = empty(2);
-        s.pos[0] = new int[]{3, 2}; s.first = 0;
-        InkGame.place(s, InkGame.MOVE_BASE + 3 * 7 + 3);
+        s.pos[0] = new int[]{5, 2}; s.first = 0;
+        InkGame.place(s, InkGame.MOVE_BASE + 5 * 7 + 3);
         assertEquals(0, s.winner);
     }
 

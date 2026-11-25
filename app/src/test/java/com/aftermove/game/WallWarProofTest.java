@@ -40,8 +40,8 @@ public class WallWarProofTest {
         InkActivity a = Robolectric.buildActivity(InkActivity.class, new Intent(app(), InkActivity.class)
             .putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 0, 0, 0}).putExtra(InkActivity.EXTRA_TEMPLATE, 0)).setup().get();
         InkGame.State s = a.stateForTest();
-        int ce = InkGame.centre(s.n);
-        int[][] spots = {{ce - 1, ce}, {ce + 1, ce}, {ce, ce - 2}, {ce - 3, ce + 3}};
+        int ce = InkGame.centreC(s.cols), cr = InkGame.centreR(s.rows);
+        int[][] spots = {{ce - 1, cr}, {ce + 1, cr}, {ce, cr - 2}, {ce - 3, cr + 3}};
         for (int p = 0; p < 4 && p < s.players; p++) { s.pos[p][0] = spots[p][0]; s.pos[p][1] = spots[p][1]; }
         a.boardForTest().setState(s);
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "ww_facing.png");
@@ -53,8 +53,8 @@ public class WallWarProofTest {
         InkUi.Board b = a.boardForTest(); InkGame.State s = a.stateForTest();
         float d = a.getResources().getDisplayMetrics().density;
         java.util.List<Integer> mv = InkGame.moves(s, s.placer());
-        int far = mv.get(0); for (int m : mv) if (m % s.n < far % s.n) far = m;
-        float[] q = b.tileCentre(far / s.n, far % s.n);
+        int far = mv.get(0); for (int m : mv) if (m % s.rows < far % s.rows) far = m;
+        float[] q = b.tileCentre(far / s.rows, far % s.rows);
         org.junit.Assert.assertEquals(InkGame.MOVE_BASE + far, b.actionForTouch(q[0] + 12 * d, q[1] - 8 * d));
         b.setBuild(true);
         int w = b.firstLegalWall(); float[] dot = b.wallDot(w);
@@ -66,10 +66,10 @@ public class WallWarProofTest {
         InkActivity a = Robolectric.buildActivity(InkActivity.class, new Intent(app(), InkActivity.class)
             .putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 0, -1, -1}).putExtra(InkActivity.EXTRA_TEMPLATE, 0)).setup().get();
         InkUi.Board b = a.boardForTest(); InkGame.State s = a.stateForTest();
-        int ce = InkGame.centre(s.n);
-        s.pos[0][0] = ce - 2; s.pos[0][1] = ce; b.setState(s);
+        int ce = InkGame.centreC(s.cols), cr = InkGame.centreR(s.rows);
+        s.pos[0][0] = ce - 2; s.pos[0][1] = cr; b.setState(s);
         org.junit.Assert.assertEquals(InkAvatars.RIGHT, b.facingNow(0));
-        InkGame.Step st = new InkGame.Step(); st.player = 0; st.fromC = ce - 2; st.fromR = ce; st.toC = ce - 2; st.toR = ce - 3;   // walk away along the column
+        InkGame.Step st = new InkGame.Step(); st.player = 0; st.fromC = ce - 2; st.fromR = cr; st.toC = ce - 2; st.toR = cr - 3;   // walk away along the column
         final boolean[] done = {false};
         b.play(java.util.Collections.singletonList(st), () -> done[0] = true);
         int frames = 0;

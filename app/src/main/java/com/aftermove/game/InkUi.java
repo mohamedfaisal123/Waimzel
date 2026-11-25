@@ -47,11 +47,11 @@ final class InkUi {
         void setState(InkGame.State s) {
             boolean fresh = s != null && (faceKey != s.players * 100 + s.template || (s.round == 0 && s.placed == 0));
             state = s; shown = null; preview = -1; setBuild(false);
-            if (fresh && s != null) { faceKey = s.players * 100 + s.template; for (int p = 0; p < s.players; p++) face[p] = towardCentre(s.pos[p][0], s.pos[p][1], s.n); }
+            if (fresh && s != null) { faceKey = s.players * 100 + s.template; for (int p = 0; p < s.players; p++) face[p] = towardCentre(s.pos[p][0], s.pos[p][1], s.cols, s.rows); }
             invalidate();
         }
-        private static int towardCentre(int c, int r, int n) {
-            int ce = InkGame.centre(n), dx = ce - c, dy = ce - r;
+        private static int towardCentre(int c, int r, int cols, int rows) {
+            int dx = InkGame.centreC(cols) - c, dy = InkGame.centreR(rows) - r;
             if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? InkAvatars.RIGHT : InkAvatars.LEFT;
             return dy >= 0 ? InkAvatars.FRONT : InkAvatars.BACK;
         }
@@ -62,22 +62,22 @@ final class InkUi {
         void setBuild(boolean b) {
             if (b && (!selecting || state == null || state.winner >= 0 || state.walls[state.placer()] <= 0)) b = false;
             boolean was = build; build = b; preview = -1; legalWalls.clear();
-            if (b) for (int i = 0; i < InkGame.runs(bn()).size(); i++) if (InkGame.legal(state, i)) legalWalls.add(i);
+            if (b) for (int i = 0; i < InkGame.runs(bc(), br()).size(); i++) if (InkGame.legal(state, i)) legalWalls.add(i);
             if (b && legalWalls.isEmpty()) build = false;
             invalidate();
             if (was != build && buildListener != null) buildListener.run();
         }
 
         // ---- projection: ground (u across, v down the board, tile units) to screen. Far rows are narrower and shorter.
-        private float g(float v) { return F + (1 - F) * v / bn(); }
-        private float G(float v) { return F * v + (1 - F) * v * v / (2f * bn()); }
-        private float px(float u, float v) { return cx + (u - bn() / 2f) * tn * g(v); }
+        private float g(float v) { return F + (1 - F) * v / br(); }
+        private float G(float v) { return F * v + (1 - F) * v * v / (2f * br()); }
+        private float px(float u, float v) { return cx + (u - bc() / 2f) * tn * g(v); }
         private float py(float v, float z) { return y0 + K * G(v) - z * tn * g(v); }
         private float barL, barT, barR, barB;
         /** System bar insets in px: the ground keeps drawing under the bars, only the playable board stays clear of them. */
         void setBarInsets(int l, int t, int r, int b) { barL = l; barT = t; barR = r; barB = b; invalidate(); }
         private void layoutBoard() {
-            int n = bn(); gN = G(n); K = ROW * 1f;
+            int n = bc(); gN = G(br()); K = ROW * 1f;
             float hr = PAWN_H * g(.5f);
             float dpx = getResources().getDisplayMetrics().density;
             float inset = 6 * dpx + barT;
@@ -96,8 +96,8 @@ final class InkUi {
         int firstLegalWall() { return legalWalls.get(0); }
         void toggleBuild() { setBuild(!build); }
         private boolean sharesVertex(int idx) {
-            InkGame.Run w = InkGame.runs(bn()).get(idx);
-            for (int j : legalWalls) { InkGame.Run o = InkGame.runs(bn()).get(j); if (o.type != w.type && wallVx(o) == wallVx(w) && wallVy(o) == wallVy(w)) return true; }
+            InkGame.Run w = InkGame.runs(bc(), br()).get(idx);
+            for (int j : legalWalls) { InkGame.Run o = InkGame.runs(bc(), br()).get(j); if (o.type != w.type && wallVx(o) == wallVx(w) && wallVy(o) == wallVy(w)) return true; }
             return false;
         }
         private static float wallVx(InkGame.Run w) { return w.type == 0 ? w.c + w.len / 2f : w.c; }
@@ -105,7 +105,7 @@ final class InkUi {
         /** Pixel centre of a wall's dot on the ground; a dot shares its vertex with a crossing wall only when both are legal, then both slide along their own wall. */
         float[] wallDot(int idx) {
             layoutBoard();
-            InkGame.Run w = InkGame.runs(bn()).get(idx);
+            InkGame.Run w = InkGame.runs(bc(), br()).get(idx);
             float gx = wallVx(w), gy = wallVy(w);
             if (sharesVertex(idx)) { if (w.type == 0) gx -= .2f; else gy += .2f; }
             return new float[]{px(gx, gy), py(gy, 0)};
@@ -139,7 +139,8 @@ final class InkUi {
 
         @Override protected void onMeasure(int w, int hh) { setMeasuredDimension(MeasureSpec.getSize(w), MeasureSpec.getSize(hh)); }
 
-        private int bn() { return state == null ? InkGame.N : state.n; }
+        private int bc() { return state == null ? InkGame.COLS : state.cols; }
+        private int br() { return state == null ? InkGame.ROWS : state.rows; }
         private int ownerColor(int o) { return o == InkGame.NEUTRAL ? 0xFFB7C0D2 : Look.COLORS[o - 1]; }
 
         /** Action for a touch point. Move mode: the tapped tile. Build mode: the nearest legal wall dot. -1 when nothing fits. */
@@ -148,7 +149,7 @@ final class InkUi {
             if (build) {
                 int best = -1; float bd = 1e9f, minTouch = 44 * getResources().getDisplayMetrics().density;
                 for (int i : legalWalls) {
-                    float[] d = wallDot(i); InkGame.Run w = InkGame.runs(bn()).get(i);
+                    float[] d = wallDot(i); InkGame.Run w = InkGame.runs(bc(), br()).get(i);
                     float thr = minTouch;   // the nearest dot wins within a large finger radius, so neighbouring targets never overlap
                     float dd = (float) Math.hypot(d[0] - x, d[1] - y);
                     if (dd < thr && dd < bd) { bd = dd; best = i; }
@@ -157,8 +158,8 @@ final class InkUi {
             }
             float[] uv = groundAt(x, y);
             if (uv == null) return -1;
-            int n = bn();
-            if (uv[0] < 0 || uv[1] < 0 || uv[0] >= n || uv[1] >= n) return -1;
+            int n = br();
+            if (uv[0] < 0 || uv[1] < 0 || uv[0] >= bc() || uv[1] >= n) return -1;
             int ex = InkGame.MOVE_BASE + (int) Math.floor(uv[0]) * n + (int) Math.floor(uv[1]);
             if (selecting && state != null && state.winner < 0) {   // snap to the nearest legal step when the finger lands close (far tiles are small)
                 float minTouch = 40 * getResources().getDisplayMetrics().density, bd = 1e9f; int best = -1;
@@ -173,10 +174,10 @@ final class InkUi {
         }
         private float[] groundAt(float x, float y) {
             float d = y - y0; if (d < 0) return null;
-            int n = bn();
+            int n = br();
             float a = (1 - F) / (2f * n), b = F, c = -d / K;
             float v = (float) ((-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a));
-            float u = bn() / 2f + (x - cx) / (tn * g(v));
+            float u = bc() / 2f + (x - cx) / (tn * g(v));
             return new float[]{u, v};
         }
 
@@ -217,14 +218,14 @@ final class InkUi {
                 // a = u0, b = u1, line stored in wv
                 float v = wv, u0 = a - e, u1 = b + e;
                 if (alpha < 255) { front = (alpha << 24) | (front & 0xFFFFFF); side = (alpha << 24) | (side & 0xFFFFFF); top = (alpha << 24) | (top & 0xFFFFFF); }
-                if (endA && (u0 + u1) / 2f > bn() / 2f) poly(cv, side, new float[]{px(u0, v - t), py(v - t, 0), px(u0, v + t), py(v + t, 0), px(u0, v + t), py(v + t, hz), px(u0, v - t), py(v - t, hz)});
-                if (endB && (u0 + u1) / 2f < bn() / 2f) poly(cv, side, new float[]{px(u1, v - t), py(v - t, 0), px(u1, v + t), py(v + t, 0), px(u1, v + t), py(v + t, hz), px(u1, v - t), py(v - t, hz)});
+                if (endA && (u0 + u1) / 2f > bc() / 2f) poly(cv, side, new float[]{px(u0, v - t), py(v - t, 0), px(u0, v + t), py(v + t, 0), px(u0, v + t), py(v + t, hz), px(u0, v - t), py(v - t, hz)});
+                if (endB && (u0 + u1) / 2f < bc() / 2f) poly(cv, side, new float[]{px(u1, v - t), py(v - t, 0), px(u1, v + t), py(v + t, 0), px(u1, v + t), py(v + t, hz), px(u1, v - t), py(v - t, hz)});
                 poly(cv, front, new float[]{px(u0, v + t), py(v + t, 0), px(u1, v + t), py(v + t, 0), px(u1, v + t), py(v + t, hz), px(u0, v + t), py(v + t, hz)});
                 poly(cv, top, new float[]{px(u0, v - t), py(v - t, hz), px(u1, v - t), py(v - t, hz), px(u1, v + t), py(v + t, hz), px(u0, v + t), py(v + t, hz)});
             } else {
                 float u = wv, v0 = a - e, v1 = b + e;
                 if (alpha < 255) { front = (alpha << 24) | (front & 0xFFFFFF); side = (alpha << 24) | (side & 0xFFFFFF); top = (alpha << 24) | (top & 0xFFFFFF); }
-                boolean right = u < bn() / 2f;      // the side facing the middle of the screen is the visible one
+                boolean right = u < bc() / 2f;      // the side facing the middle of the screen is the visible one
                 float us = right ? u + t : u - t;
                 poly(cv, side, new float[]{px(us, v0), py(v0, 0), px(us, v1), py(v1, 0), px(us, v1), py(v1, hz), px(us, v0), py(v0, hz)});
                 if (endB) poly(cv, front, new float[]{px(u - t, v1), py(v1, 0), px(u + t, v1), py(v1, 0), px(u + t, v1), py(v1, hz), px(u - t, v1), py(v1, hz)});
@@ -244,11 +245,11 @@ final class InkUi {
         }
 
         /** The whole screen is one walled stone courtyard: sandstone floor to the edges, low parapet walls on the far and side edges, foliage outside. The playable tiles are the lighter ones in the middle. */
-        private void drawArena(Canvas cv, int n) {
+        private void drawArena(Canvas cv, int n, int rn) {
             float W = getWidth(), H = getHeight(), dp = getResources().getDisplayMetrics().density;
             float A = (W / 2f - 14 * dp) / tn, uL = n / 2f - A, uR = n / 2f + A, wh = .3f;
             float yH = H * .17f;
-            float aq = (1 - F) / (2f * n), dq = (yH - y0) / K, disc = Math.max(0f, F * F + 4f * aq * dq);
+            float aq = (1 - F) / (2f * rn), dq = (yH - y0) / K, disc = Math.max(0f, F * F + 4f * aq * dq);
             int vTop = (int) Math.ceil((-F + (float) Math.sqrt(disc)) / (2f * aq));
             fill.setStyle(Paint.Style.FILL);
             // foliage behind everything, outside the walls (corners, far side)
@@ -287,7 +288,7 @@ final class InkUi {
             for (int r = vTop; py(r, 0) < H + tn; r++) {
                 int c0 = (int) Math.ceil(uL), c1 = (int) Math.floor(uR);
                 for (int c = c0; c < c1; c++) {
-                    if (c >= 0 && c < n && r >= 0 && r < n) continue;
+                    if (c >= 0 && c < n && r >= 0 && r < rn) continue;
                     boolean a = ((c + r) & 1) == 0;
                     fill.setColor(a ? 0xFFC4A173 : 0xFFB9966A);
                     quad(cv, c - .004f, r - .004f, c + 1.004f, r + 1.004f, 0, fill);
@@ -327,45 +328,115 @@ final class InkUi {
                 poly(cv, 0xFFD9BC8A, top);
                 for (float v = vTop + 1; v < vEnd; v += 1.5f) cv.drawLine(px(u, v), py(v, 0), px(u, v), py(v, 0) - wh * tn * g(v), line);
             }
-            fill.setColor(0xFFB48C55); quad(cv, 0, 0, n, n, 0, fill);
+            // props on the floor all around the court (trees, bushes, lamps, barrels, flower beds, rocks), far to near, never on the playable tiles
+            int c0p = (int) Math.ceil(uL), c1p = (int) Math.floor(uR);
+            for (int r = vTop + 1; py(r, 0) < H + tn * .5f; r++) {
+                for (int c = c0p; c < c1p; c++) {
+                    if (c >= 0 && c < n && r >= 0 && r < rn) continue;
+                    boolean nearBoard = c >= -1 && c <= n && r >= -1 && r <= rn;
+                    int hsh = (c * 73856093) ^ (r * 19349663); hsh = (hsh ^ (hsh >>> 13)) & 0x7fffffff;
+                    int kind = hsh % 9;
+                    boolean tall = kind == 0 || kind == 1 || kind == 2 || kind == 3;
+                    if (nearBoard && (tall && (r >= rn - 0 && c >= 0 && c < n))) kind = 8;   // keep tall things off the row right under the board
+                    if (nearBoard && r == -1 && c >= 0 && c < n) kind = hsh % 2 == 0 ? 8 : 6;
+                    drawProp(cv, kind, c + .5f, r + .5f, hsh);
+                }
+            }
+            fill.setColor(0xFFB48C55); quad(cv, 0, 0, n, rn, 0, fill);
+        }
+
+        private void drawProp(Canvas cv, int kind, float u, float v, int hsh) {
+            float sc = tn * g(v), x = px(u, v), y = py(v, 0);
+            fill.setStyle(Paint.Style.FILL);
+            switch (kind) {
+                case 0: case 1: case 2: {   // tree with trunk and layered crown
+                    float tr = sc * (.5f + (hsh % 3) * .05f);
+                    fill.setColor(0x33000000); cv.drawOval(new RectF(x - tr * .8f, y - tr * .12f, x + tr * .8f, y + tr * .26f), fill);
+                    fill.setColor(0xFF6B4423); cv.drawRect(x - tr * .13f, y - tr * 1.0f, x + tr * .13f, y, fill);
+                    fill.setColor(0xFF2F7A3A); cv.drawCircle(x, y - tr * 1.35f, tr * .95f, fill);
+                    fill.setColor(0xFF3E9448); cv.drawCircle(x - tr * .12f, y - tr * 1.45f, tr * .78f, fill);
+                    fill.setColor(0xFF6FBF5B); cv.drawCircle(x - tr * .32f, y - tr * 1.72f, tr * .34f, fill);
+                    if (kind == 1) { fill.setColor(0xFFF2557A); for (int q = 0; q < 4; q++) cv.drawCircle(x + (q - 1.5f) * tr * .3f, y - tr * (1.2f + ((q * 5) % 3) * .15f), tr * .07f, fill); }
+                    break;
+                }
+                case 3: {   // lamp post with a warm glow
+                    fill.setColor(0x33000000); cv.drawOval(new RectF(x - sc * .22f, y - sc * .05f, x + sc * .22f, y + sc * .1f), fill);
+                    fill.setColor(0xFF4A3A2A); cv.drawRect(x - sc * .04f, y - sc * 1.15f, x + sc * .04f, y, fill);
+                    fill.setColor(0x44FFD86B); cv.drawCircle(x, y - sc * 1.22f, sc * .3f, fill);
+                    fill.setColor(0xFFFFE08A); cv.drawCircle(x, y - sc * 1.22f, sc * .13f, fill);
+                    break;
+                }
+                case 4: {   // barrel
+                    fill.setColor(0x33000000); cv.drawOval(new RectF(x - sc * .28f, y - sc * .06f, x + sc * .28f, y + sc * .1f), fill);
+                    fill.setColor(0xFF8F5A2B); cv.drawRoundRect(new RectF(x - sc * .22f, y - sc * .55f, x + sc * .22f, y), sc * .08f, sc * .08f, fill);
+                    fill.setColor(0xFF5E3A1A); cv.drawRect(x - sc * .22f, y - sc * .4f, x + sc * .22f, y - sc * .35f, fill); cv.drawRect(x - sc * .22f, y - sc * .2f, x + sc * .22f, y - sc * .15f, fill);
+                    break;
+                }
+                case 5: {   // crate
+                    fill.setColor(0x33000000); cv.drawOval(new RectF(x - sc * .3f, y - sc * .05f, x + sc * .3f, y + sc * .1f), fill);
+                    fill.setColor(0xFFB9783E); cv.drawRect(x - sc * .22f, y - sc * .44f, x + sc * .22f, y, fill);
+                    fill.setColor(0xFF8F5A2B); cv.drawRect(x - sc * .22f, y - sc * .44f, x + sc * .22f, y - sc * .38f, fill); cv.drawRect(x - sc * .02f, y - sc * .44f, x + sc * .02f, y, fill);
+                    break;
+                }
+                case 6: {   // flower bed
+                    fill.setColor(0xFF2F7A3A); cv.drawOval(new RectF(x - sc * .42f, y - sc * .2f, x + sc * .42f, y + sc * .1f), fill);
+                    int[] fl = {0xFFFF6FA0, 0xFFFFE066, 0xFFFFFFFF, 0xFFB57BFF};
+                    for (int q = 0; q < 6; q++) { fill.setColor(fl[(hsh + q) % 4]); cv.drawCircle(x + (q - 2.5f) * sc * .13f, y - sc * (.07f + ((q * 7 + hsh) % 3) * .05f), sc * .045f, fill); }
+                    break;
+                }
+                case 7: {   // rock
+                    fill.setColor(0x33000000); cv.drawOval(new RectF(x - sc * .3f, y - sc * .05f, x + sc * .3f, y + sc * .1f), fill);
+                    fill.setColor(0xFF9AA0A8); cv.drawOval(new RectF(x - sc * .26f, y - sc * .3f, x + sc * .26f, y + sc * .02f), fill);
+                    fill.setColor(0xFFC4C9CF); cv.drawOval(new RectF(x - sc * .18f, y - sc * .28f, x + sc * .05f, y - sc * .14f), fill);
+                    break;
+                }
+                default: {   // bush
+                    float br = sc * .34f;
+                    fill.setColor(0x33000000); cv.drawOval(new RectF(x - br, y - br * .2f, x + br, y + br * .3f), fill);
+                    fill.setColor(0xFF2F7A3A); cv.drawCircle(x, y - br * .7f, br, fill);
+                    fill.setColor(0xFF4CA64A); cv.drawCircle(x - br * .2f, y - br * .85f, br * .75f, fill);
+                    fill.setColor(0xFF7CCB62); cv.drawCircle(x - br * .4f, y - br * 1.1f, br * .3f, fill);
+                    if (hsh % 2 == 0) { fill.setColor(0xFFFFE27A); cv.drawCircle(x + br * .3f, y - br * .8f, br * .1f, fill); }
+                }
+            }
         }
 
         @Override protected void onDraw(Canvas cv) {
             if (state == null) return;
             layoutBoard();
-            int n = bn();
+            int n = bc(), rn = br();
             boolean skin0 = Points.skin(getContext()) == 0;
             int tileA = skin0 ? 0xFFE9C894 : mix(Look.TILE, 0xFFFFFFFF, .42f), tileB = skin0 ? 0xFFDDB57C : mix(Look.TILE2, 0xFFFFFFFF, .34f);
-            drawArena(cv, n);
-            for (int c = 0; c < n; c++) for (int r = 0; r < n; r++) {
+            drawArena(cv, n, rn);
+            for (int c = 0; c < n; c++) for (int r = 0; r < rn; r++) {
                 fill.setStyle(Paint.Style.FILL); fill.setColor(((c + r) & 1) == 0 ? tileA : tileB);
                 float gp = .02f; quad(cv, c + gp, r + gp, c + 1 - gp, r + 1 - gp, 0, fill);
                 fill.setColor(0x22FFFFFF); quad(cv, c + gp, r + gp, c + 1 - gp, r + gp + .12f, 0, fill);   // soft light on the far edge of each tile
             }
             {   // centre goal: gold plate with a star
-                int ce = InkGame.centre(n);
-                fill.setColor(0x66FFC84A); ellipse(cv, ce + .5f, ce + .5f, .5f, fill);
-                fill.setColor(0xFFFFC93C); ellipse(cv, ce + .5f, ce + .5f, .36f, fill);
-                fill.setColor(0xFFFFE9A0); ellipse(cv, ce + .5f, ce + .5f, .27f, fill);
+                int ce = InkGame.centreC(n), cr = InkGame.centreR(rn);
+                fill.setColor(0x66FFC84A); ellipse(cv, ce + .5f, cr + .5f, .5f, fill);
+                fill.setColor(0xFFFFC93C); ellipse(cv, ce + .5f, cr + .5f, .36f, fill);
+                fill.setColor(0xFFFFE9A0); ellipse(cv, ce + .5f, cr + .5f, .27f, fill);
                 path.reset();
-                float w0 = tn * g(ce + .5f) * .24f, cxs = px(ce + .5f, ce + .5f), cys = py(ce + .5f, 0);
+                float w0 = tn * g(cr + .5f) * .24f, cxs = px(ce + .5f, cr + .5f), cys = py(cr + .5f, 0);
                 for (int i = 0; i < 10; i++) { double a = -Math.PI / 2 + i * Math.PI / 5; float rr = (i % 2 == 0) ? w0 : w0 * .45f; float xx = cxs + (float) Math.cos(a) * rr, yy = cys + (float) Math.sin(a) * rr * ROW * 1.15f; if (i == 0) path.moveTo(xx, yy); else path.lineTo(xx, yy); }
                 path.close(); fill.setColor(0xFFE08A00); cv.drawPath(path, fill);
             }
             if (selecting && !build && state.winner < 0) {   // legal steps for whoever moves now
                 int pc = Look.COLORS[state.placer()];
-                for (int m : InkGame.moves(state, state.placer())) { fill.setColor((pc & 0x00FFFFFF) | 0x77000000); ellipse(cv, m / n + .5f, m % n + .5f, .34f, fill); }
+                for (int m : InkGame.moves(state, state.placer())) { fill.setColor((pc & 0x00FFFFFF) | 0x77000000); ellipse(cv, m / rn + .5f, m % rn + .5f, .34f, fill); }
             }
             if (preview >= InkGame.MOVE_BASE) {
                 int m = preview - InkGame.MOVE_BASE; boolean ok = InkGame.legal(state, preview);
                 line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(2f, tn * .06f)); line.setColor(ok ? 0xFFFFFFFF : 0xFFFF465C);
-                float w = tn * g(m % n + .5f) * .46f, hh = w * ROW * 1.15f;
-                cv.drawOval(new RectF(px(m / n + .5f, m % n + .5f) - w, py(m % n + .5f, 0) - hh, px(m / n + .5f, m % n + .5f) + w, py(m % n + .5f, 0) + hh), line);
+                float w = tn * g(m % rn + .5f) * .46f, hh = w * ROW * 1.15f;
+                cv.drawOval(new RectF(px(m / rn + .5f, m % rn + .5f) - w, py(m % rn + .5f, 0) - hh, px(m / rn + .5f, m % rn + .5f) + w, py(m % rn + .5f, 0) + hh), line);
             }
             // depth-sorted scene: wall units and runners, far to near
             List<float[]> items = new ArrayList<>();   // {key, kind(0 wall unit,1 pawn), a, b, c, d}
-            for (int c = 0; c < n; c++) for (int r = 1; r < n; r++) if (state.h[c][r] != 0) items.add(new float[]{r, 0, 0, c, r, state.h[c][r]});
-            for (int c = 1; c < n; c++) for (int r = 0; r < n; r++) if (state.v[c][r] != 0) items.add(new float[]{r + .5f, 0, 1, c, r, state.v[c][r]});
+            for (int c = 0; c < n; c++) for (int r = 1; r < rn; r++) if (state.h[c][r] != 0) items.add(new float[]{r, 0, 0, c, r, state.h[c][r]});
+            for (int c = 1; c < n; c++) for (int r = 0; r < rn; r++) if (state.v[c][r] != 0) items.add(new float[]{r + .5f, 0, 1, c, r, state.v[c][r]});
             for (int p = 0; p < state.players; p++) {
                 float[] ps = shown != null && shown[p] != null && shown[p][0] != -9 ? shown[p] : new float[]{state.pos[p][0], state.pos[p][1]};
                 items.add(new float[]{ps[1] + .5f + .01f, 1, p, ps[0], ps[1], hop[p]});
@@ -383,25 +454,25 @@ final class InkUi {
                 for (int i : legalWalls) {
                     float[] d = wallDot(i);
                     boolean sel = i == preview;
-                    fill.setStyle(Paint.Style.FILL); fill.setColor(sel ? 0xAA000000 : 0x66000000); float sc = tn * g(wallVy(InkGame.runs(n).get(i))), dp = getResources().getDisplayMetrics().density; cv.drawCircle(d[0], d[1], Math.max(sc * (sel ? .15f : .1f), dp * (sel ? 11 : 8)), fill);
+                    fill.setStyle(Paint.Style.FILL); fill.setColor(sel ? 0xAA000000 : 0x66000000); float sc = tn * g(wallVy(InkGame.runs(bc(), br()).get(i))), dp = getResources().getDisplayMetrics().density; cv.drawCircle(d[0], d[1], Math.max(sc * (sel ? .15f : .1f), dp * (sel ? 11 : 8)), fill);
                     fill.setColor(sel ? pc : ((pc & 0x00FFFFFF) | 0xCC000000)); cv.drawCircle(d[0], d[1], Math.max(sc * (sel ? .115f : .075f), dp * (sel ? 8 : 5.5f)), fill);
                     line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(tn * .02f); line.setColor(sel ? 0xFFFFFFFF : 0xAAFFFFFF); cv.drawCircle(d[0], d[1], Math.max(sc * (sel ? .19f : .125f), dp * (sel ? 13 : 10)), line);
                 }
             }
             if (preview >= 0 && preview < InkGame.MOVE_BASE) {
-                InkGame.Run w = InkGame.runs(n).get(preview);
+                InkGame.Run w = InkGame.runs(bc(), br()).get(preview);
                 wallRun(cv, w.type, w.c, w.r, w.len, state.placer() + 1, 190);
             }
         }
         /** A wall unit is the end of its wall when the next unit of the same owner in that direction is absent. */
         private boolean isRunEnd(boolean horiz, int c, int r, int dir) {
-            int n = bn();
+            int n = bc(), rn = br();
             if (horiz) { int c2 = c + dir; return c2 < 0 || c2 >= n || state.h[c2][r] != state.h[c][r]; }
-            int r2 = r + dir; return r2 < 0 || r2 >= n || state.v[c][r2] != state.v[c][r];
+            int r2 = r + dir; return r2 < 0 || r2 >= rn || state.v[c][r2] != state.v[c][r];
         }
 
         /** The way a piece looks when it stands (or hops) at this spot: always toward the goal star. */
-        int facingAt(float tc, float tr) { return towardCentre(Math.round(tc), Math.round(tr), bn()); }
+        int facingAt(float tc, float tr) { return towardCentre(Math.round(tc), Math.round(tr), bc(), br()); }
         /** Facing of seat p right now, using the animated spot while it hops. */
         int facingNow(int p) { float[] ps = shown != null && shown[p] != null && shown[p][0] != -9 ? shown[p] : new float[]{state.pos[p][0], state.pos[p][1]}; return facingAt(ps[0], ps[1]); }
         private void drawPawn(Canvas cv, int p, float tc, float tr, float hopH) {

@@ -77,9 +77,9 @@ public class SettingsTest {
         assertEquals(2, Points.wallBoost(app()));
         assertEquals(1000 - 80 - 160, Points.balance(app()));
         InkGame.State s = InkGame.newGame(3, 0, 2);
-        for (int i = 0; i < 3; i++) assertEquals(InkGame.WALLS + 2, s.walls[i]);
-        assertEquals(InkGame.WALLS + 2, s.copy().maxWalls);
-        assertEquals(InkGame.WALLS, InkGame.newGame(3, 0).walls[0]);
+        for (int i = 0; i < 3; i++) assertEquals(InkGame.wallsFor(3) + 2, s.walls[i]);
+        assertEquals(InkGame.wallsFor(3) + 2, s.copy().maxWalls);
+        assertEquals(InkGame.wallsFor(3), InkGame.newGame(3, 0).walls[0]);
     }
 
     @Test public void tapsOnNonLegalCellsKeepTheCurrentSelection() throws Exception {
@@ -90,7 +90,7 @@ public class SettingsTest {
         int me = s.placer();
         if (types(a)[me] != 0) { org.robolectric.shadows.ShadowLooper.idleMainLooper(3, java.util.concurrent.TimeUnit.SECONDS); s = a.stateForTest(); }
         java.util.List<Integer> mv = InkGame.moves(s, s.placer());
-        int legalM = mv.get(0), n = s.n;
+        int legalM = mv.get(0), n = s.rows;
         { float[] q = b.tileCentre(legalM / n, legalM % n); tap(b, q[0], q[1]); }
         assertEquals(InkGame.MOVE_BASE + legalM, b.preview());
         // far corner tile that is not a legal step

@@ -31,7 +31,7 @@ public class InkUiTest {
         int idx = acts.get(r.nextInt(acts.size()));
         float x, y;
         if (idx >= InkGame.MOVE_BASE) {
-            int n = a.stateForTest().n, m = idx - InkGame.MOVE_BASE;
+            int n = a.stateForTest().rows, m = idx - InkGame.MOVE_BASE;
             float[] tc = b.tileCentre(m / n, m % n); x = tc[0]; y = tc[1];
         } else {
             b.setBuild(true);
@@ -91,8 +91,8 @@ public class InkUiTest {
         InkUi.Board b = a.boardForTest();
         assertFalse(b.isBuild());
         assertEquals(-1, b.actionForTouch(-5, -5));
-        float[] c33 = b.tileCentre(3, 3); int tapped = b.actionForTouch(c33[0], c33[1]);
-        assertEquals(InkGame.MOVE_BASE + 3 * 7 + 3, tapped);
+        float[] c33 = b.tileCentre(5, 3); int tapped = b.actionForTouch(c33[0], c33[1]);
+        assertEquals(InkGame.MOVE_BASE + 5 * 7 + 3, tapped);
     }
 
     @Test public void buildModeOffersExactlyTheLegalWallsAndTapsPickThem() throws Exception {
@@ -103,7 +103,7 @@ public class InkUiTest {
         b.setBuild(true);
         assertTrue(b.isBuild());
         int legal = 0;
-        for (int i = 0; i < InkGame.runs(7).size(); i++) if (InkGame.legal(s, i)) { legal++; float[] d = b.wallDot(i); assertEquals(i, b.actionForTouch(d[0], d[1])); }
+        for (int i = 0; i < InkGame.runs(11, 7).size(); i++) if (InkGame.legal(s, i)) { legal++; float[] d = b.wallDot(i); assertEquals(i, b.actionForTouch(d[0], d[1])); }
         assertTrue(legal > 40);
         assertEquals(legal, b.legalWallCount());
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "wall_build_mode.png");
@@ -119,7 +119,7 @@ public class InkUiTest {
         InkGame.State s = InkGame.newGame(2, 0);
         // a wall in the way: the same edges cannot be used again
         int top = -1;
-        for (int i = 0; i < InkGame.runs(7).size(); i++) { InkGame.Run w = InkGame.runs(7).get(i); if (w.type == 0 && w.r == 1 && w.c == 2) top = i; }
+        for (int i = 0; i < InkGame.runs(11, 7).size(); i++) { InkGame.Run w = InkGame.runs(11, 7).get(i); if (w.type == 0 && w.r == 1 && w.c == 2) top = i; }
         assertTrue(InkGame.legal(s, top));
         s.placed = 0; s.first = 0;
         InkGame.place(s, top);
@@ -129,7 +129,7 @@ public class InkUiTest {
         // trapping: wall off runner 0 (start 3,0) completely, one side at a time
         InkGame.State t = InkGame.newGame(2, 0);
         int trapping = 0, legal = 0;
-        for (int i = 0; i < InkGame.runs(7).size(); i++) {
+        for (int i = 0; i < InkGame.runs(11, 7).size(); i++) {
             if (InkGame.legal(t, i)) legal++; else trapping++;
         }
         assertTrue(legal > 0);
@@ -144,7 +144,7 @@ public class InkUiTest {
     }
 
     private static int run(int type, int c, int r) {
-        java.util.List<InkGame.Run> l = InkGame.runs(7);
+        java.util.List<InkGame.Run> l = InkGame.runs(11, 7);
         for (int i = 0; i < l.size(); i++) { InkGame.Run w = l.get(i); if (w.type == type && w.c == c && w.r == r) return i; }
         throw new AssertionError();
     }
@@ -163,20 +163,19 @@ public class InkUiTest {
         assertFalse("plus crossing at the middle point (3,3)", InkGame.legal(s, run(1, 3, 2)));
         assertTrue("vertical wall touching only at an end", InkGame.legal(s, run(1, 3, 3)));
         assertTrue("vertical wall away from it", InkGame.legal(s, run(1, 5, 2)));
-        // trapping: runner at (3,0) sealed left and right by fixed edges, only the tile below is open
+        // trapping: left runner at (0,3) sealed above and below by fixed edges, only the tile to its right is open
         InkGame.State t = InkGame.newGame(2, 0);
         t.first = 0; t.placed = 0;
-        t.v[3][0] = InkGame.NEUTRAL; t.v[4][0] = InkGame.NEUTRAL;
-        assertFalse("would seal the runner in (covers column 3, line 1)", InkGame.legal(t, run(0, 2, 1)));
-        assertFalse("would seal the runner in (covers column 3, line 1)", InkGame.legal(t, run(0, 3, 1)));
-        assertTrue("one column away, runner still can step down", InkGame.legal(t, run(0, 0, 1)));
-        assertTrue("a wall elsewhere", InkGame.legal(t, run(0, 0, 4)));
-        // trapping the other runner: bottom runner (3,6) sealed on both sides
+        t.h[0][3] = InkGame.NEUTRAL; t.h[0][4] = InkGame.NEUTRAL;
+        assertFalse("would seal the runner in", InkGame.legal(t, run(1, 1, 2)));
+        assertFalse("would seal the runner in", InkGame.legal(t, run(1, 1, 3)));
+        assertTrue("a wall elsewhere", InkGame.legal(t, run(0, 4, 5)));
+        // trapping the other runner: right runner at (10,3) sealed above and below
         InkGame.State u = InkGame.newGame(2, 0);
         u.first = 0; u.placed = 0;
-        u.v[3][6] = InkGame.NEUTRAL; u.v[4][6] = InkGame.NEUTRAL;
-        assertFalse(InkGame.legal(u, run(0, 3, 6)));
-        assertTrue(InkGame.legal(u, run(0, 0, 6)));
+        u.h[10][3] = InkGame.NEUTRAL; u.h[10][4] = InkGame.NEUTRAL;
+        assertFalse(InkGame.legal(u, run(1, 10, 2)));
+        assertTrue(InkGame.legal(u, run(0, 4, 5)));
     }
 
     @Test public void wallButtonLitStateAndDimStateFollowBuildMode() throws Exception {

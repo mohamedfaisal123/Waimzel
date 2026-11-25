@@ -31,6 +31,9 @@ public final class InkRoomSession {
     }
 
     /** Host: starts the match. cpuLevels has one entry (1 to 3) per computer seat. */
+    /** Board tag sent with the start line, so a phone with a different board size (older build) is told instead of silently drifting out of sync. */
+    public static final String BOARD = InkGame.COLS + "x" + InkGame.ROWS;
+
     public static InkRoomSession host(RoomHub hub, int humans, int[] cpuLevels, long seed, Listener ev) { return host(hub, humans, cpuLevels, seed, 0, ev); }
 
     public static InkRoomSession host(RoomHub hub, int humans, int[] cpuLevels, long seed, int template, Listener ev) {
@@ -39,7 +42,7 @@ public final class InkRoomSession {
         InkRoomSession s = new InkRoomSession(hub, null, humans, players, 0, cpuLevels, seed, ev);
         s.template = template; s.state = InkGame.newGame(players, template); s.state.first = s.rng.nextInt(players); s.firstSeat = s.state.first;
         hub.setActionListener(s::onGuestAction); hub.setLeaveListener(s::seatLeft);
-        hub.start("ink", players + "," + humans + "," + s.state.first + "," + template);
+        hub.start("ink", players + "," + humans + "," + s.state.first + "," + template + "," + BOARD);
         ev.onState(s.state, null);
         return s;
     }
@@ -53,6 +56,7 @@ public final class InkRoomSession {
         s.state = InkGame.newGame(players, s.template); s.state.first = first; s.firstSeat = first;
         client.setActionListener(s::onBroadcast); client.setClosedListener(() -> { if (s.state.winner < 0) ev.onHostLeft(); });
         ev.onState(s.state, null);
+        if (a.length < 5 || !BOARD.equals(a[4])) ev.onRejected("the host uses a different board size, update the app");
         return s;
     }
 

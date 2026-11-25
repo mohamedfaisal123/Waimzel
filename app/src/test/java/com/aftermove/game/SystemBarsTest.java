@@ -68,7 +68,7 @@ public class SystemBarsTest {
         bars(a, 72, 144);
         assertEquals(72, a.bars[1]); assertEquals(144, a.bars[3]);
         // the arena still fills the screen; the playable tiles are inside the bars
-        float[] first = a.boardForTest().tileCentre(0, 0), last = a.boardForTest().tileCentre(a.stateForTest().n - 1, a.stateForTest().n - 1);
+        float[] first = a.boardForTest().tileCentre(0, 0), last = a.boardForTest().tileCentre(a.stateForTest().cols - 1, a.stateForTest().rows - 1);
         assertTrue("board clear of the status bar", Math.min(first[1], last[1]) > 72);
         assertTrue("board clear of the nav bar", Math.max(first[1], last[1]) < H - 144);
         save(a, true, "bars_game_buttons.png");

@@ -155,10 +155,11 @@ final class InkUi {
                 for (int i : legalWalls) {
                     float[] d = wallDot(i);
                     boolean sel = i == preview;
-                    fill.setStyle(Paint.Style.FILL); fill.setColor(0x99000000); cv.drawCircle(d[0], d[1], ts * (sel ? .15f : .095f), fill);
-                    fill.setColor(pc); cv.drawCircle(d[0], d[1], ts * (sel ? .115f : .06f), fill);
-                    line.setStyle(Paint.Style.STROKE); line.setPathEffect(null); line.setStrokeWidth(ts * .022f); line.setColor(0xFFF0F4FF);
-                    cv.drawCircle(d[0], d[1], ts * (sel ? .19f : .125f), line);
+                    // idle dots are small and 60% opaque; the dot under the finger stays full strength
+                    fill.setStyle(Paint.Style.FILL); fill.setColor(sel ? 0x99000000 : 0x5C000000); cv.drawCircle(d[0], d[1], ts * (sel ? .15f : .065f), fill);
+                    fill.setColor(sel ? pc : ((pc & 0x00FFFFFF) | 0x99000000)); cv.drawCircle(d[0], d[1], ts * (sel ? .115f : .04f), fill);
+                    line.setStyle(Paint.Style.STROKE); line.setPathEffect(null); line.setStrokeWidth(ts * .018f); line.setColor(sel ? 0xFFF0F4FF : 0x99F0F4FF);
+                    cv.drawCircle(d[0], d[1], ts * (sel ? .19f : .085f), line);
                 }
             }
             if (preview >= InkGame.MOVE_BASE) {

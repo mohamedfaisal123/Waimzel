@@ -51,7 +51,7 @@
     <string name="player_name">Dein Name</string>
     <string name="ad_reward">%1$s Punkte: Anzeige ansehen (Test)</string>
     <string name="ad_title">Anzeige nicht verfügbar</string>
-    <string name="ad_body">Gerade konnte keine Anzeige gezeigt werden. Es wurden keine Punkte gutgeschrieben.</string>
+    <string name="ad_body">Gerade konnte keine Anzeige gezeigt werden. Nichts wurde freigeschaltet.</string>
     <string name="ad_limit">Tageslimit für Anzeigen erreicht</string>
     <string name="ad_got">+%1$d Punkte</string>
     <string name="ad_rule">Eine Anzeige bringt %1$s Punkte, bis zu %2$s pro Tag (vorerst Google-Testanzeigen).</string>
@@ -68,4 +68,8 @@
     <string name="set_players">Spieler (neue Spiele)</string>
     <string name="on">An</string>
     <string name="off">Aus</string>
+    <string name="unlock_title">Freischalten</string>
+    <string name="unlock_body">Sieh dir eine Werbung an, um das dauerhaft freizuschalten.</string>
+    <string name="not_now">Nicht jetzt</string>
+    <string name="watch_ad">Werbung ansehen</string>
 </resources>

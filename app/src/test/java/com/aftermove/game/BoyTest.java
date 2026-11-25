@@ -34,8 +34,8 @@ public class BoyTest {
     private void drag(BoyView b, float dx) {
         long t = SystemClock.uptimeMillis();
         b.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 300, 200, 0));
-        b.dispatchTouchEvent(MotionEvent.obtain(t, t + 10, MotionEvent.ACTION_MOVE, 300 - dx, 200, 0));
-        b.dispatchTouchEvent(MotionEvent.obtain(t, t + 20, MotionEvent.ACTION_UP, 300 - dx, 200, 0));
+        b.dispatchTouchEvent(MotionEvent.obtain(t, t + 10, MotionEvent.ACTION_MOVE, 300 + dx, 200, 0));
+        b.dispatchTouchEvent(MotionEvent.obtain(t, t + 20, MotionEvent.ACTION_UP, 300 + dx, 200, 0));
     }
     private Bitmap shot(BoyView b, int w, int h) {
         b.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
@@ -64,7 +64,7 @@ public class BoyTest {
         for (int i = 0; i < 8; i++) {
             names.add(b.currentFrame() + (b.currentMirrored() ? "*" : ""));
             fr.add(shot(b, 330, 480));
-            drag(b, 75);                      // 75 px = 45 degrees
+            drag(b, 50);                      // finger moves right 50 px = 45 degrees (0.9 deg per px)
         }
         assertEquals("[front, q, side, bq, back, bq*, side*, q*]", names.toString());
         strip(fr, "boy_turn8.png");
@@ -72,8 +72,8 @@ public class BoyTest {
     }
     @Test public void dragBothDirections() {
         BoyView b = boy(hub());
-        drag(b, 75); String right = b.currentFrame() + b.currentMirrored();
-        drag(b, -150); String left = b.currentFrame() + b.currentMirrored();
+        drag(b, 50); String right = b.currentFrame() + b.currentMirrored();
+        drag(b, -100); String left = b.currentFrame() + b.currentMirrored();
         assertEquals("qfalse", right); assertEquals("qtrue", left);
     }
     @Test public void waveRunsItsFramesInOrderThenReturns() throws Exception {
@@ -91,7 +91,7 @@ public class BoyTest {
     }
     @Test public void danceRunsAndTurnsToFrontFirstWhenRotated() throws Exception {
         BoyView b = boy(hub());
-        drag(b, 150);                          // now facing the side/back, not the front
+        drag(b, 100);                          // now facing the side/back, not the front
         assertNotEquals("front", b.currentFrame());
         b.play(BoyView.DANCE, 1, 140);
         List<String> seen = new ArrayList<>(); List<Bitmap> fr = new ArrayList<>();

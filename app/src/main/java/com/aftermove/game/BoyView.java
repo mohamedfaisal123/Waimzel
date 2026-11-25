@@ -62,13 +62,29 @@ public class BoyView extends View {
     void setAngle(float a) { angle = a; invalidate(); }
     boolean busy() { return seq != null || spinning; }
 
+    private long lastT; private float vel;      // degrees per second from the last real touch step
+    private static final float DEG_PER_PX = 0.9f;
+
     @Override public boolean onTouchEvent(MotionEvent e) {
         switch (e.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN: lastX = e.getX(); stopAll(); getParent().requestDisallowInterceptTouchEvent(true); return true;
-            case MotionEvent.ACTION_MOVE: angle = norm(angle - (e.getX() - lastX) * 0.6f); lastX = e.getX(); invalidate(); return true;
-            case MotionEvent.ACTION_UP: performClick(); return true;
+            case MotionEvent.ACTION_DOWN: lastX = e.getX(); lastT = e.getEventTime(); vel = 0; stopAll(); getParent().requestDisallowInterceptTouchEvent(true); return true;
+            case MotionEvent.ACTION_MOVE: {
+                float dx = e.getX() - lastX; long dt = e.getEventTime() - lastT;
+                angle = norm(angle + dx * DEG_PER_PX);          // drag right turns him to the right, like grabbing his shoulder
+                vel = dt >= 12 ? Math.max(-540f, Math.min(540f, dx * DEG_PER_PX * 1000f / dt)) : 0f;
+                lastX = e.getX(); lastT = e.getEventTime(); invalidate(); return true;
+            }
+            case MotionEvent.ACTION_UP: if (Math.abs(vel) > 40f) fling(); performClick(); return true;
             default: return true;
         }
+    }
+    /** Keeps turning after a quick flick, slowing down, so the drag feels like moving a camera rather than flipping pictures. */
+    private void fling() {
+        spinning = true;
+        h.post(new Runnable() { @Override public void run() {
+            angle = norm(angle + vel * 0.016f); vel *= 0.93f; invalidate();
+            if (Math.abs(vel) > 12f && spinning) h.postDelayed(this, 16); else spinning = false;
+        }});
     }
     @Override public boolean performClick() { return super.performClick(); }
 
@@ -105,12 +121,21 @@ public class BoyView extends View {
     }
 
     @Override protected void onDraw(Canvas c) {
-        Bitmap b = bmp(currentFrame());
+        if (frameOverride != null) { drawFrame(c, frameOverride, false, 255); return; }
+        float pos = norm(angle) / 45f; int i0 = ((int) Math.floor(pos)) % 8, i1 = (i0 + 1) % 8; float f = pos - (float) Math.floor(pos);
+        drawFrame(c, VIEWS[i0], MIRROR[i0], 255);
+        float t = Math.max(0f, Math.min(1f, (f - 0.35f) / 0.3f)); t = t * t * (3f - 2f * t);   // only blend around the middle, avoids ghosting
+        if (t > 0.02f) drawFrame(c, VIEWS[i1], MIRROR[i1], (int) (255 * t));
+    }
+    private void drawFrame(Canvas c, String name, boolean mirrored, int alpha) {
+        Bitmap b = bmp(name);
         if (b == null) return;
         float s = Math.min(getWidth() / (float) b.getWidth(), getHeight() / (float) b.getHeight());
         Matrix m = new Matrix();
-        m.postScale(currentMirrored() ? -s : s, s);
-        m.postTranslate((getWidth() - b.getWidth() * s) / 2f + (currentMirrored() ? b.getWidth() * s : 0), getHeight() - b.getHeight() * s);
+        m.postScale(mirrored ? -s : s, s);
+        m.postTranslate((getWidth() - b.getWidth() * s) / 2f + (mirrored ? b.getWidth() * s : 0), getHeight() - b.getHeight() * s);
+        paint.setAlpha(alpha);
         c.drawBitmap(b, m, paint);
+        paint.setAlpha(255);
     }
 }

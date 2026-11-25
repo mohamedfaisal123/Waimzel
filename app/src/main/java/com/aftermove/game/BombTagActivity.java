@@ -141,7 +141,7 @@ public class BombTagActivity extends BaseActivity {
         }
 
         /** Field rectangle (below the top bar). */
-        private RectF field() { float top = Ui.dp(getContext(), 56); return new RectF(0, top, getWidth(), getHeight()); }
+        private RectF field() { float top = Ui.dp(getContext(), 56); return new RectF(0, top, getWidth(), getHeight() - Ui.dp(getContext(), 40)); }
         float seatPx(int s) { RectF f = field(); return f.left + e.seatX(s) * f.width(); }
         float seatPy(int s) { RectF f = field(); return f.top + e.seatY(s) * f.height(); }
         private float spriteH() { RectF f = field(); float base = f.height() * (players > 6 ? 0.30f : 0.38f); return base; }
@@ -190,7 +190,7 @@ public class BombTagActivity extends BaseActivity {
                 p.setColor(Color.WHITE); p.setTextSize(Ui.dp(getContext(), 30)); c.drawText(msg, W / 2f, H * 0.52f, p);
             } else if (holder == 0) {
                 p.setColor(0xFFFFC84A); p.setTextSize(Ui.dp(getContext(), 16));
-                c.drawText(getContext().getString(R.string.bt_tap_to_pass), W / 2f, H - Ui.dp(getContext(), 10), p);
+                c.drawText(getContext().getString(R.string.bt_tap_to_pass), W / 2f, Ui.dp(getContext(), 88), p);
             }
         }
 

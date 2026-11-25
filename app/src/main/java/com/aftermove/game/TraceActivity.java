@@ -126,8 +126,8 @@ public class TraceActivity extends BaseActivity {
             int W = getWidth(), H = getHeight();
             c.drawColor(0xFF0A0A14);
             float u = Ui.dp(ctx, 1);
-            float cs = Math.min(W * 0.62f / TraceEngine.W, H * 0.80f / TraceEngine.H);
-            float ox = (W - cs * TraceEngine.W) / 2f, oy = u * 56;
+            float cs = Math.min(W * 0.58f / TraceEngine.W, H * 0.80f / TraceEngine.H);
+            float ox = (W - cs * TraceEngine.W) / 2f + u * 36, oy = u * 56;
             p.setStyle(Paint.Style.FILL); p.setColor(0xFF14172A);
             c.drawRect(ox, oy, ox + cs * TraceEngine.W, oy + cs * TraceEngine.H, p);
             int mx = e.cellX(0), my = e.cellY(0);

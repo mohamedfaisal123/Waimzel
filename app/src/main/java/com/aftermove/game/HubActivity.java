@@ -217,8 +217,12 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         LinearLayout board = new LinearLayout(this); board.setOrientation(LinearLayout.VERTICAL); board.setGravity(Gravity.CENTER); board.setTag("board_page");
         TextView bt = Wz.text(this, getString(R.string.board_title), 22, 0xFFFFE27A); bt.setGravity(Gravity.CENTER);
         TextView bm = Wz.text(this, getString(R.string.board_soon), 14, Color.WHITE); bm.setGravity(Gravity.CENTER); bm.setTag("board_soon");
+        board.setBackground(Wz.panel(this, 0xE61C1747, 0xAAFFC93C, 22)); board.setPadding(dp(24), dp(16), dp(24), dp(16));
+        FrameLayout.LayoutParams boardLp = null;
         board.addView(bt, new LinearLayout.LayoutParams(-2, -2)); board.addView(bm, new LinearLayout.LayoutParams(dp(360), -2));
-        page[PAGE_BOARD] = board;
+        FrameLayout boardWrap = new FrameLayout(this); boardWrap.setTag("board_wrap");
+        boardWrap.addView(board, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        page[PAGE_BOARD] = boardWrap;
 
         // ---- page 3: More
         LinearLayout more = new LinearLayout(this); more.setOrientation(LinearLayout.VERTICAL); more.setGravity(Gravity.CENTER); more.setTag("more_page");

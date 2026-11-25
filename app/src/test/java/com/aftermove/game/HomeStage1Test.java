@@ -29,7 +29,7 @@ public class HomeStage1Test {
         HubActivity a = fresh();
         tag(a, "nav_board").performClick();
         Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
-        View page = tag(a, "board_page");
+        View page = tag(a, "board_wrap");
         assertEquals(View.VISIBLE, page.getVisibility());
         assertEquals(0f, page.getTranslationX(), 0.5f);
         assertTrue(((TextView) tag(a, "board_soon")).getText().toString().contains("online"));
@@ -48,7 +48,7 @@ public class HomeStage1Test {
     /** Only the start (off screen right) and end (at rest) of the slide are checked. Robolectric's clock jumps the animation to its end on the first idle, so intermediate frames are NOT proven here. */
     @Test public void slideStartsOffscreenAndEndsAtRest() throws Exception {
         HubActivity a = fresh();
-        View board = tag(a, "board_page");
+        View board = tag(a, "board_wrap");
         View home = tag(a, "pedestal");
         View homePage = (View) home.getParent();
         while (homePage.getParent() != board.getParent()) homePage = (View) homePage.getParent();

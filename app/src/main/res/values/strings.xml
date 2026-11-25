@@ -51,7 +51,7 @@
     <string name="player_name">Your name</string>
     <string name="ad_reward">%1$s points: watch an ad (test)</string>
     <string name="ad_title">Ad unavailable</string>
-    <string name="ad_body">No ad could be shown right now. No points were added.</string>
+    <string name="ad_body">No ad could be shown right now. Nothing was unlocked.</string>
     <string name="ad_limit">Daily ad limit reached</string>
     <string name="ad_got">+%1$d points</string>
     <string name="ad_rule">Watching an ad gives %1$s points, up to %2$s a day (Google test ads for now).</string>
@@ -68,4 +68,8 @@
     <string name="set_players">Players (new games)</string>
     <string name="on">On</string>
     <string name="off">Off</string>
+    <string name="unlock_title">Unlock</string>
+    <string name="unlock_body">Watch an ad to unlock this for good.</string>
+    <string name="not_now">Not now</string>
+    <string name="watch_ad">Watch ad</string>
 </resources>

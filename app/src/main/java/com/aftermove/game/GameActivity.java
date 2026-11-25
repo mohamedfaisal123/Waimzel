@@ -204,10 +204,10 @@ public class GameActivity extends BaseActivity implements BoardView.Listener {
             // points only for a single person beating computers (same-phone human matches could be farmed)
             if (humans == 1 && computers >= 1 && seatTypes[state.winner] == 0) {
                 int add = Points.awardComputerWin(this, topLevel);
-                body = add > 0 ? getString(R.string.points_won, add) : getString(R.string.points_cap);
+                
             } else if (humans == 1 && computers >= 1 && seatTypes[state.winner] != 0) {
                 int pen = Points.loseToComputer(this, seatTypes[state.winner]);
-                if (pen > 0) body = getString(R.string.points_lost, pen);
+                
             }
         }
         StringBuilder sc = new StringBuilder();

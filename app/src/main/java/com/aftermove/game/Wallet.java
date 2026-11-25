@@ -42,6 +42,7 @@ public final class Wallet {
             int cur = s.getInt(key, 0);
             if (cur + delta < 0) return false;
             s.edit().putInt(key, cur + delta).putString("tx", remember(s, txId)).commit();
+            CloudSync.record(c, key, txId, delta);
             return true;
         }
     }
@@ -90,6 +91,6 @@ public final class Wallet {
         return r;
     }
 
-    static void reset(Context c) { sp(c).edit().clear().commit(); }
+    static void reset(Context c) { sp(c).edit().clear().commit(); CloudSync.reset(c); Session.reset(c); }
     static void setTestDay(Context c, long day) { sp(c).edit().putLong("testday", day).commit(); }
 }

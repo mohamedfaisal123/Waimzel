@@ -291,4 +291,10 @@
     <string name="board_soon">Rankings come with online play. Nothing is ranked yet because there is no online service in this build.</string>
     <string name="mail_title">Mail</string>
     <string name="mail_soon">Messages come with online play. There is no mail in this build.</string>
+    <string name="session_title">Account needed</string>
+    <string name="session_no_backend">%1$s needs an account. Sign-in is not available in this build because there is no cloud service yet. You keep playing as a guest and your coins and progress stay on this phone only.</string>
+    <string name="session_need_account">%1$s needs an account. Sign in to use it.</string>
+    <string name="cloud_status_off">Cloud save: not connected. Coins and progress are on this phone only.</string>
+    <string name="guest_name">Guest</string>
+    <string name="loading_castle">Loading</string>
 </resources>

@@ -2,6 +2,7 @@ package com.aftermove.game;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Typeface;
@@ -26,18 +27,37 @@ final class SplashView extends View {
         t -= 2.625f / 2.75f; return 7.5625f * t * t + .984375f;
     }
 
+    private android.graphics.Bitmap bg, mark;
+    private android.graphics.Bitmap load(String f) {
+        try (java.io.InputStream in = getContext().getAssets().open(f)) { return android.graphics.BitmapFactory.decodeStream(in); } catch (java.io.IOException e) { return null; }
+    }
+
+    /** Castle backdrop, the Waimzel logo scaling in, and a loading bar. The bar follows the intro time only: nothing else is loaded here. */
     @Override protected void onDraw(Canvas cv) {
         Context c = getContext();
-        cv.drawColor(Ui.bg(c));
-        float w = getWidth(), h = getHeight(), u = Math.min(w, h * .6f) * .55f / 108f;   // one logo unit in pixels
-        float ox = w / 2f - 54 * u, oy = h * .40f - 54 * u - 4 * u;
-        float dl = bounce((ms - 100) / 650f), dr = bounce((ms - 300) / 650f);
-        drawStroke(cv, ox, oy - (1 - dl) * 70 * u, u, new float[]{24, 42, 38, 74, 54, 50}, 0xFF3CE1FF, 0);
-        drawStroke(cv, ox, oy - (1 - dr) * 70 * u, u, new float[]{54, 50, 70, 74, 84, 42}, 0xFFFFC84A, -4);
-        float a = Math.max(0, Math.min(1, (ms - 850) / 500f));
-        p.setStyle(Paint.Style.FILL); p.setColor(Ui.text(c)); p.setAlpha((int) (255 * a));
-        p.setTextAlign(Paint.Align.CENTER); p.setTextSize(w * .13f); p.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
-        cv.drawText(name, w / 2f, h * .40f + 54 * u + h * .08f + (1 - a) * h * .02f, p);
+        if (bg == null) bg = Wz.asset(getContext(), "home/bg2.webp", 1280);
+        if (mark == null) mark = load("home/wordmark.webp");
+        float w = getWidth(), h = getHeight();
+        cv.drawColor(0xFF1C1747);
+        if (bg != null) {
+            float s = Math.max(w / bg.getWidth(), h / bg.getHeight()); float dw = bg.getWidth() * s, dh = bg.getHeight() * s;
+            p.setAlpha(255); cv.drawBitmap(bg, null, new android.graphics.RectF((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2), p);
+        }
+        p.setStyle(Paint.Style.FILL); p.setColor(0x33102040); cv.drawRect(0, 0, w, h, p);
+        float t = Math.min(1f, ms / 700f), a = Math.max(0f, Math.min(1f, ms / 400f));
+        if (mark != null) {
+            float mw = Math.min(w * .5f, h * .8f * mark.getWidth() / mark.getHeight()) * (.85f + .15f * bounce(t)), mh = mw * mark.getHeight() / mark.getWidth();
+            p.setAlpha((int) (255 * a));
+            cv.drawBitmap(mark, null, new android.graphics.RectF(w / 2 - mw / 2, h * .42f - mh / 2, w / 2 + mw / 2, h * .42f + mh / 2), p);
+        } else {
+            p.setColor(Color.WHITE); p.setAlpha((int) (255 * a)); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(w * .1f); p.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
+            cv.drawText(name, w / 2f, h * .45f, p);
+        }
+        float bw = w * .34f, bh = h * .022f, bx = w / 2 - bw / 2, by = h * .84f, f = Math.min(1f, ms / (float) DURATION_MS);
+        p.setAlpha(255); p.setColor(0x66000000); cv.drawRoundRect(new android.graphics.RectF(bx, by, bx + bw, by + bh), bh, bh, p);
+        p.setColor(0xFFFFC84A); cv.drawRoundRect(new android.graphics.RectF(bx, by, bx + bw * f, by + bh), bh, bh, p);
+        p.setColor(Color.WHITE); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(h * .04f); p.setTypeface(Typeface.DEFAULT_BOLD);
+        cv.drawText(c.getString(R.string.loading_castle), w / 2, by - h * .02f, p);
     }
 
     private void drawStroke(Canvas cv, float ox, float oy, float u, float[] q, int col, float lift) {

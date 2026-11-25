@@ -291,4 +291,10 @@
     <string name="board_soon">الترتيب يأتي مع اللعب أونلاين. لا يوجد ترتيب الآن لأن هذه النسخة بلا خدمة أونلاين.</string>
     <string name="mail_title">البريد</string>
     <string name="mail_soon">الرسائل تأتي مع اللعب أونلاين. لا يوجد بريد في هذه النسخة.</string>
+    <string name="session_title">تحتاج حساب</string>
+    <string name="session_no_backend">%1$s تحتاج حساب. تسجيل الدخول مش متاح في النسخة دي لأنه لسه مفيش خدمة سحابية. تقدر تلعب كضيف وعملاتك وتقدمك بيفضلوا على الموبايل ده بس.</string>
+    <string name="session_need_account">%1$s تحتاج حساب. سجّل الدخول عشان تستخدمها.</string>
+    <string name="cloud_status_off">الحفظ السحابي: غير متصل. العملات والتقدم على الموبايل ده بس.</string>
+    <string name="guest_name">ضيف</string>
+    <string name="loading_castle">جاري التحميل</string>
 </resources>

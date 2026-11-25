@@ -36,6 +36,7 @@ public final class Account {
         sb.append(txId);
         int before = levelFor(s.getInt("xp", 0)), total = s.getInt("xp", 0) + xp;
         s.edit().putInt("xp", total).putString("tx", sb.toString()).commit();
+        CloudSync.record(c, "xp", txId, xp);
         int after = levelFor(total);
         for (int l = before + 1; l <= after; l++) { int r = coinReward(l); if (r > 0) Wallet.addCoins(c, "level:" + l, r); }
         return after;

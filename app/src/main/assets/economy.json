@@ -1,16 +1,213 @@
 {
-  "ads": { "coin": { "reward": 40, "daily": 4 }, "diamond": { "reward": 1, "daily": 1 } },
-  "solo": { "1": 0.6, "2": 0.8, "3": 1.0 },
-  "games": {
-    "aftermove": { "max": 40, "parts": [ {"fact":"complete","each":20}, {"fact":"beacon","each":2}, {"fact":"win","each":12}, {"fact":"draw","each":8} ] },
-    "wallwar":   { "max": 35, "parts": [ {"fact":"complete","each":20}, {"fact":"win","each":15}, {"fact":"draw","each":8} ] },
-    "bombtag":   { "max": 35, "parts": [ {"fact":"complete","each":20}, {"fact":"first","each":15}, {"fact":"second","each":10}, {"fact":"other","each":5}, {"fact":"teamwin","each":10} ] },
-    "casezero":  { "max": 43, "parts": [ {"fact":"complete","each":25}, {"fact":"teamsolve","each":10}, {"fact":"rightvote","each":8}, {"fact":"forgerwin","each":20} ] },
-    "trace":     { "max": 44, "parts": [ {"fact":"complete","each":20}, {"fact":"escape","each":15}, {"fact":"key","each":3}, {"fact":"catch","each":3,"cap":9}, {"fact":"stop","each":15} ] },
-    "rooftop":   { "max": 50, "parts": [ {"fact":"complete","each":20}, {"fact":"delivery","each":5,"cap":15}, {"fact":"win","each":15} ] },
-    "court404":  { "max": 40, "parts": [ {"fact":"complete","each":20}, {"fact":"win","each":10}, {"fact":"role","each":5}, {"fact":"rightvote","each":5} ] },
-    "blinddriver": { "max": 40, "parts": [ {"fact":"complete","each":20}, {"fact":"delivered","each":10}, {"fact":"cleandrive","each":5}, {"fact":"ontime","each":5} ] }
+ "ads": {
+  "coin": {
+   "reward": 40,
+   "daily": 4
   },
-  "dailyLogin": 25,
-  "xp": { "complete": 20, "win": 10, "mission": 10, "perLevel": 100 }
+  "diamond": {
+   "reward": 1,
+   "daily": 1
+  }
+ },
+ "solo": {
+  "1": 0.6,
+  "2": 0.8,
+  "3": 1.0
+ },
+ "games": {
+  "aftermove": {
+   "max": 40,
+   "parts": [
+    {
+     "fact": "complete",
+     "each": 20
+    },
+    {
+     "fact": "beacon",
+     "each": 2,
+     "count": true
+    },
+    {
+     "fact": "win",
+     "each": 12,
+     "group": "result"
+    },
+    {
+     "fact": "draw",
+     "each": 8,
+     "group": "result"
+    }
+   ]
+  },
+  "wallwar": {
+   "max": 35,
+   "parts": [
+    {
+     "fact": "complete",
+     "each": 20
+    },
+    {
+     "fact": "win",
+     "each": 15,
+     "group": "result"
+    },
+    {
+     "fact": "draw",
+     "each": 8,
+     "group": "result"
+    }
+   ]
+  },
+  "bombtag": {
+   "max": 35,
+   "parts": [
+    {
+     "fact": "complete",
+     "each": 20
+    },
+    {
+     "fact": "first",
+     "each": 15,
+     "group": "place"
+    },
+    {
+     "fact": "second",
+     "each": 10,
+     "group": "place"
+    },
+    {
+     "fact": "other",
+     "each": 5,
+     "group": "place"
+    },
+    {
+     "fact": "teamwin",
+     "each": 10,
+     "extra": true
+    }
+   ]
+  },
+  "casezero": {
+   "max": 43,
+   "unresolved": "forgerwin: 25+20=45 is above the usual max 43; currently clamped to 43. Decide whether the 20 may exceed it.",
+   "parts": [
+    {
+     "fact": "complete",
+     "each": 25
+    },
+    {
+     "fact": "teamsolve",
+     "each": 10,
+     "group": "outcome"
+    },
+    {
+     "fact": "forgerwin",
+     "each": 20,
+     "group": "outcome"
+    },
+    {
+     "fact": "rightvote",
+     "each": 8
+    }
+   ]
+  },
+  "trace": {
+   "max": 44,
+   "parts": [
+    {
+     "fact": "complete",
+     "each": 20
+    },
+    {
+     "fact": "escape",
+     "each": 15,
+     "group": "outcome"
+    },
+    {
+     "fact": "stop",
+     "each": 15,
+     "group": "outcome"
+    },
+    {
+     "fact": "key",
+     "each": 3,
+     "count": true
+    },
+    {
+     "fact": "catch",
+     "each": 3,
+     "count": true,
+     "cap": 9
+    }
+   ]
+  },
+  "rooftop": {
+   "max": 50,
+   "parts": [
+    {
+     "fact": "complete",
+     "each": 20
+    },
+    {
+     "fact": "delivery",
+     "each": 5,
+     "count": true,
+     "cap": 15
+    },
+    {
+     "fact": "win",
+     "each": 15
+    }
+   ]
+  },
+  "court404": {
+   "max": 40,
+   "parts": [
+    {
+     "fact": "complete",
+     "each": 20
+    },
+    {
+     "fact": "win",
+     "each": 10
+    },
+    {
+     "fact": "role",
+     "each": 5
+    },
+    {
+     "fact": "rightvote",
+     "each": 5
+    }
+   ]
+  },
+  "blinddriver": {
+   "max": 40,
+   "parts": [
+    {
+     "fact": "complete",
+     "each": 20
+    },
+    {
+     "fact": "delivered",
+     "each": 10
+    },
+    {
+     "fact": "cleandrive",
+     "each": 5
+    },
+    {
+     "fact": "ontime",
+     "each": 5
+    }
+   ]
+  }
+ },
+ "dailyLogin": 25,
+ "xp": {
+  "complete": 20,
+  "win": 10,
+  "mission": 10,
+  "perLevel": 100
+ }
 }

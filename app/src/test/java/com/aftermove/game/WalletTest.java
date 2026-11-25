@@ -44,4 +44,11 @@ public class WalletTest {
         Wallet.addDiamonds(c, "x", 3);
         assertEquals(3, Wallet.diamonds(c));
     }
+    @Test public void matchPaysOncePerMatchId() {
+        java.util.Map<String, Integer> f = new java.util.HashMap<>();
+        f.put("complete", 1); f.put("win", 1);
+        assertEquals(32, Wallet.awardMatch(c, "m9", "aftermove", f, 0));
+        assertEquals(0, Wallet.awardMatch(c, "m9", "aftermove", f, 0));
+        assertEquals(32, Wallet.coins(c));
+    }
 }

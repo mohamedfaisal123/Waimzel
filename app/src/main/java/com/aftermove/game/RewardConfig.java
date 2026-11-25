@@ -37,24 +37,40 @@ public final class RewardConfig {
     public int diamondAdDaily() { return root.optJSONObject("ads").optJSONObject("diamond").optInt("daily"); }
     public int dailyLogin() { return root.optInt("dailyLogin"); }
 
-    /** level 0 = played against people, 1 Easy, 2 Medium, 3 Hard. */
+    /**
+     * level 0 = played against people, 1 Easy, 2 Medium, 3 Hard.
+     * Rules enforced here, not trusted from the game: a fact counts once unless the part is marked
+     * "count"; parts in the same "group" pay only the best one (win or draw, escape or stop, places);
+     * parts marked "extra" are explicit bonuses added after the usual-max cut; solo scaling applies last.
+     */
     public int matchCoins(String game, Map<String, Integer> facts, int level) {
         JSONObject g = root.optJSONObject("games").optJSONObject(game);
         if (g == null) return 0;
         Integer done = facts.get("complete");
         if (done == null || done < 1) return 0;                 // an unfinished match earns nothing
         JSONArray parts = g.optJSONArray("parts");
-        int sum = 0;
+        java.util.Map<String, Integer> bestInGroup = new java.util.HashMap<>();
+        int sum = 0, extra = 0;
         for (int i = 0; i < parts.length(); i++) {
             JSONObject p = parts.optJSONObject(i);
             Integer n = facts.get(p.optString("fact"));
             if (n == null || n < 1) continue;
-            int add = p.optInt("each") * (p.optString("fact").equals("complete") ? 1 : n);
+            int add = p.optInt("each") * (p.optBoolean("count") ? n : 1);
             if (p.has("cap")) add = Math.min(add, p.optInt("cap"));
-            sum += add;
+            if (p.has("group")) {
+                String k = p.optString("group");
+                Integer prev = bestInGroup.get(k);
+                if (prev != null && prev >= add) continue;
+                if (prev != null) { if (p.optBoolean("extra")) extra -= prev; else sum -= prev; }
+                bestInGroup.put(k, add);
+            }
+            if (p.optBoolean("extra")) extra += add; else sum += add;
         }
-        sum = Math.min(sum, g.optInt("max"));
+        sum = Math.min(sum, g.optInt("max")) + extra;
         if (level >= 1 && level <= 3) sum = (int) Math.round(sum * root.optJSONObject("solo").optDouble(String.valueOf(level), 1.0));
         return sum;
     }
+
+    /** Non-empty when the spec leaves a cap question open for this game. */
+    public String unresolved(String game) { return root.optJSONObject("games").optJSONObject(game).optString("unresolved", ""); }
 }

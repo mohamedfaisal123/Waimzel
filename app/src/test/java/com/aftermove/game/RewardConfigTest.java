@@ -54,4 +54,23 @@ public class RewardConfigTest {
         assertEquals(30, cfg().matchCoins("bombtag", f("complete", 1, "second", 1), 0));
         assertEquals(35, cfg().matchCoins("bombtag", f("complete", 1, "other", 1, "teamwin", 1), 0));
     }
+    @Test public void teamWinBonusIsExplicitExtraAboveUsualMax() throws Exception {
+        // first place 35 (the usual max) + 10 team bonus = 45
+        assertEquals(45, cfg().matchCoins("bombtag", f("complete", 1, "first", 1, "teamwin", 1), 0));
+    }
+    @Test public void exclusiveGroupsPayOnlyTheBest() throws Exception {
+        RewardConfig c = cfg();
+        assertEquals(20 + 12, c.matchCoins("aftermove", f("complete", 1, "win", 1, "draw", 1), 0));
+        assertEquals(20 + 15, c.matchCoins("trace", f("complete", 1, "escape", 1, "stop", 1), 0));
+        assertEquals(20 + 15, c.matchCoins("bombtag", f("complete", 1, "first", 1, "second", 1, "other", 1), 0));
+        assertEquals(25 + 10, c.matchCoins("casezero", f("complete", 1, "teamsolve", 1), 0));
+    }
+    @Test public void gameCannotInflateOnceOnlyFacts() throws Exception {
+        assertEquals(20 + 12, cfg().matchCoins("aftermove", f("complete", 5, "win", 9), 0));
+    }
+    @Test public void caseZeroForgerAboveUsualMaxIsClampedAndFlagged() throws Exception {
+        RewardConfig c = cfg();
+        assertEquals(43, c.matchCoins("casezero", f("complete", 1, "forgerwin", 1), 0));
+        assertFalse(c.unresolved("casezero").isEmpty());
+    }
 }

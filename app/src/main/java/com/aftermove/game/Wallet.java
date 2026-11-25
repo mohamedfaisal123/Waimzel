@@ -50,6 +50,12 @@ public final class Wallet {
     public static boolean spendCoins(Context c, String txId, int n) { return n > 0 && apply(c, "coins", txId, -n); }
     public static boolean spendDiamonds(Context c, String txId, int n) { return n > 0 && apply(c, "diamonds", txId, -n); }
 
+    /** Pays a finished match once. matchId must be unique per match, so a repeat pays nothing. Returns Coins added. */
+    public static int awardMatch(Context c, String matchId, String game, java.util.Map<String, Integer> facts, int level) {
+        int n = RewardConfig.get(c).matchCoins(game, facts, level);
+        return n > 0 && addCoins(c, "match:" + matchId, n) ? n : 0;
+    }
+
     // ---- rewarded ad limits (per calendar day on this phone)
     public static int coinAdsLeft(Context c) { return Math.max(0, RewardConfig.get(c).coinAdDaily() - used(c, "cad")); }
     public static int diamondAdsLeft(Context c) { return Math.max(0, RewardConfig.get(c).diamondAdDaily() - used(c, "dad")); }

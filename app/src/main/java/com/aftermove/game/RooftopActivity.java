@@ -70,7 +70,11 @@ public class RooftopActivity extends BaseActivity {
 
         Arena(Context c) { super(c); setTag("arena"); }
 
+        private boolean paid;
+        private int earned, deliveries;
+        private String matchKey = "0";
         void begin(int n, int m, int st, long seed) {
+            paid = false; earned = 0; deliveries = 0; matchKey = Long.toString(seed);
             boolean[] human = new boolean[n]; human[0] = true;
             e.startMode(n, human, seed, m, st, false);
             moveDir = 0; banner = ""; invalidate();
@@ -79,7 +83,17 @@ public class RooftopActivity extends BaseActivity {
         void step() {
             e.tick(STEP); clock += STEP;
             for (int s = 1; s < e.players(); s++) e.aiStep(s);
-            for (String ev : e.pollEvents()) if (ev.startsWith("point")) { banner = getContext().getString(R.string.rr_point); bannerUntil = clock + 1200; }
+            for (String ev : e.pollEvents()) if (ev.startsWith("point")) {
+                String[] w = ev.split(" ");
+                if (w.length >= 3 && w[2].equals("deliver") && w[1].equals(Integer.toString(e.team(0)))) deliveries++;
+                banner = getContext().getString(R.string.rr_point); bannerUntil = clock + 1200; }
+            if (e.isOver() && !paid) {
+                paid = true;
+                java.util.Map<String, Integer> f = new java.util.HashMap<>();
+                if (e.outcome()[0] == 1) f.put("win", 1);
+                if (deliveries > 0) f.put("delivery", deliveries);
+                earned = PartyRewards.pay(getContext(), "rooftop", matchKey, f);
+            }
             invalidate();
         }
         /** 8-way direction code (1 = N, 2 = NE ... clockwise) from a stick offset, 0 inside the dead zone. */
@@ -178,7 +192,8 @@ public class RooftopActivity extends BaseActivity {
                 int[] out = e.outcome();
                 p.setColor(0xCC000000); c.drawRoundRect(new RectF(W * 0.3f, H * 0.38f, W * 0.7f, H * 0.62f), 30, 30, p);
                 p.setColor(Color.WHITE); p.setTextSize(Ui.dp(getContext(), 30));
-                c.drawText(getContext().getString(out[0] == 1 ? R.string.bt_win : out[0] == 2 ? R.string.bt_draw : R.string.bt_lose), W / 2f, H * 0.52f, p);
+                c.drawText(getContext().getString(out[0] == 1 ? R.string.bt_win : out[0] == 2 ? R.string.bt_draw : R.string.bt_lose), W / 2f, H * 0.50f, p);
+                if (earned > 0) { p.setColor(0xFFFFC84A); p.setTextSize(Ui.dp(getContext(), 18)); c.drawText(getContext().getString(R.string.coins_earned, earned), W / 2f, H * 0.57f, p); }
             }
         }
         private void drawBag(Canvas c, float cx, float cy, float ts) {

@@ -184,6 +184,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         if (slot == 0) startActivity(new Intent(this, SetupActivity.class));
         else if (slot == 1) startActivity(new Intent(this, SetupActivity.class).putExtra("game", 1));
         else if (slot == 2) startActivity(new Intent(this, BombTagActivity.class));
+        else if (slot == 4) startActivity(new Intent(this, TraceActivity.class));
         else if (slot == 3) startActivity(new Intent(this, CaseZeroActivity.class));
         else if (slot == 7) startActivity(new Intent(this, BlindDriverActivity.class));
         else if (slot == 6) startActivity(new Intent(this, Court404Activity.class));

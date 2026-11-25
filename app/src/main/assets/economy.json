@@ -89,7 +89,6 @@
   },
   "casezero": {
    "max": 43,
-   "unresolved": "forgerwin: 25+20=45 is above the usual max 43; currently clamped to 43. Decide whether the 20 may exceed it.",
    "parts": [
     {
      "fact": "complete",
@@ -103,7 +102,8 @@
     {
      "fact": "forgerwin",
      "each": 20,
-     "group": "outcome"
+     "group": "outcome",
+     "extra": true
     },
     {
      "fact": "rightvote",
@@ -173,11 +173,13 @@
     },
     {
      "fact": "role",
-     "each": 5
+     "each": 5,
+     "count": true
     },
     {
      "fact": "rightvote",
-     "each": 5
+     "each": 5,
+     "count": true
     }
    ]
   },

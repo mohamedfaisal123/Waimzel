@@ -96,7 +96,11 @@ public class BombTagActivity extends BaseActivity {
 
         Arena(Context c) { super(c); setTag("arena"); }
 
+        private boolean paid;
+        private int earned;
+        private String matchKey = "0";
         void begin(int n, int m, long seed) {
+            paid = false; earned = 0; matchKey = Long.toString(seed);
             players = n; mode = m;
             boolean[] human = new boolean[n]; human[0] = true;
             e.configure(m, BombTagEngine.DEFAULT_ROUNDS);
@@ -121,6 +125,13 @@ public class BombTagActivity extends BaseActivity {
             }
             if (e.fizzleCount() != lastFizz) { lastFizz = e.fizzleCount(); fizzUntil = clock + 900; }
             lastPhase = ph; lastHolder = e.holder();
+            if (e.isOver() && !paid) {
+                paid = true;
+                java.util.Map<String, Integer> f = new java.util.HashMap<>();
+                int o = e.outcome()[0];
+                f.put(o == 1 ? "first" : o == 2 ? "second" : "other", 1);   // assumption: no placing in the engine, win = first, draw = second
+                earned = PartyRewards.pay(getContext(), "bombtag", matchKey, f);
+            }
             invalidate();
         }
 
@@ -199,7 +210,8 @@ public class BombTagActivity extends BaseActivity {
                 int[] out = e.outcome();
                 String msg = out[0] == 1 ? getContext().getString(R.string.bt_win) : out[0] == 2 ? getContext().getString(R.string.bt_draw) : getContext().getString(R.string.bt_lose);
                 p.setColor(0xCC000000); c.drawRoundRect(new RectF(W * 0.3f, H * 0.4f, W * 0.7f, H * 0.6f), 30, 30, p);
-                p.setColor(Color.WHITE); p.setTextSize(Ui.dp(getContext(), 30)); c.drawText(msg, W / 2f, H * 0.52f, p);
+                p.setColor(Color.WHITE); p.setTextSize(Ui.dp(getContext(), 30)); c.drawText(msg, W / 2f, H * 0.50f, p);
+                if (earned > 0) { p.setColor(0xFFFFC84A); p.setTextSize(Ui.dp(getContext(), 18)); c.drawText(getContext().getString(R.string.coins_earned, earned), W / 2f, H * 0.57f, p); }
             } else if (holder == 0) {
                 p.setColor(0xFFFFC84A); p.setTextSize(Ui.dp(getContext(), 16));
                 c.drawText(getContext().getString(R.string.bt_tap_to_pass), W / 2f, H - Ui.dp(getContext(), 14), p);

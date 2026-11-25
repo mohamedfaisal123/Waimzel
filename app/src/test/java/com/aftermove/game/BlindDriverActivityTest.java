@@ -36,6 +36,8 @@ public class BlindDriverActivityTest {
             BlindDriverActivity.Road r = (BlindDriverActivity.Road) a.getWindow().getDecorView().findViewWithTag("road");
             for (int k = 0; k < 8000 && !r.e.isOver(); k++) r.step();
             assertTrue("players " + n, r.e.isOver());
+            for (int k = 0; k < 20; k++) r.step();   // extra steps never pay twice
+            assertTrue("paid players " + n, Wallet.coins(a) > 0 && Wallet.coins(a) <= 60);
         }
         BlindDriverActivity a = open(2);
         BlindDriverActivity.Road r = (BlindDriverActivity.Road) a.getWindow().getDecorView().findViewWithTag("road");

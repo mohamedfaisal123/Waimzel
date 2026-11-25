@@ -179,4 +179,15 @@
     <string name="bd_stop">وقف</string>
     <string name="bd_win">وصّلت الطرد!</string>
     <string name="bd_lose">الوقت خلص</string>
+    <string name="tr_back">&lt;</string>
+    <string name="tr_keys">المفاتيح %1$d/%2$d</string>
+    <string name="tr_head_start">الصياد بعد %1$d ث</string>
+    <string name="tr_blackout">انقطاع النور!</string>
+    <string name="tr_run">اجري</string>
+    <string name="tr_walk">امشي</string>
+    <string name="tr_hide">استخبى</string>
+    <string name="tr_leave">اخرج</string>
+    <string name="tr_decoy">طُعم %1$d</string>
+    <string name="tr_escaped">هربت!</string>
+    <string name="tr_caught">اتمسكت!</string>
 </resources>

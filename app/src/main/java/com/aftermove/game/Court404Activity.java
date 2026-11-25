@@ -28,6 +28,11 @@ public class Court404Activity extends BaseActivity {
     private boolean on;
     private int players = 5;
     private long lastSig = -1;
+    private boolean paid;
+    private int earned;
+    private String matchKey = "0";
+    private final java.util.Set<Integer> roleRounds = new java.util.HashSet<>();
+    private final java.util.Map<Integer, Integer> myVotes = new java.util.HashMap<>();
     private final Map<Integer, android.graphics.Bitmap> sprites = new HashMap<>();
 
     private final Runnable loop = new Runnable() {
@@ -73,7 +78,9 @@ public class Court404Activity extends BaseActivity {
 
     void newCourt() {
         boolean[] human = new boolean[players]; human[0] = true;
-        e.start(players, human, System.nanoTime());
+        long seed = System.nanoTime(); matchKey = Long.toString(seed);
+        e.start(players, human, seed);
+        paid = false; earned = 0; roleRounds.clear(); myVotes.clear();
         lastSig = -1; refresh(true);
     }
     @Override protected void onPause() { super.onPause(); on = false; h.removeCallbacks(loop); }
@@ -121,10 +128,20 @@ public class Court404Activity extends BaseActivity {
         drawAvatars();
         if (e.isOver()) {
             int[] o = e.outcome();
+            if (!paid) {
+                paid = true;
+                java.util.Map<String, Integer> f = new java.util.HashMap<>();
+                if (o[0] == 1) f.put("win", 1);
+                if (!roleRounds.isEmpty()) f.put("role", roleRounds.size());
+                int right = 0; for (java.util.Map.Entry<Integer, Integer> m : myVotes.entrySet()) if (m.getValue() == e.verdictOfRound(m.getKey())) right++;
+                if (right > 0) f.put("rightvote", right);
+                earned = PartyRewards.pay(this, "court404", matchKey, f);
+            }
             content.addView(text(o[0] == 1 ? getString(R.string.bt_win) : o[0] == 2 ? getString(R.string.bt_draw) : getString(R.string.bt_lose), 24, 0xFFFFC84A));
             StringBuilder sb = new StringBuilder();
             for (int s = 0; s < e.players(); s++) sb.append(seatName(s)).append(": ").append(e.points(s)).append("    ");
             content.addView(text(getString(R.string.c4_points) + " " + sb, 15, Color.WHITE));
+            if (earned > 0) content.addView(text(getString(R.string.coins_earned, earned), 16, 0xFFFFC84A));
             LinearLayout r = row(); add(r, pill(getString(R.string.bt_new), 0xFF2A9D5C, "new", this::newCourt)); content.addView(r);
             return;
         }
@@ -144,13 +161,13 @@ public class Court404Activity extends BaseActivity {
             if (speaker == 0) {
                 content.addView(text(getString(R.string.c4_your_cards), 14, Color.WHITE));
                 LinearLayout r = row();
-                if (played < 0) for (int k = 0; k < 2; k++) { final int slot = k; add(r, pill(pros ? e.prosecutorCardAr(k) : e.accusedCardAr(k), 0xFF2F6FD6, "card" + k, () -> e.act(0, Court404Actions.PLAY_CARD, slot))); }
+                if (played < 0) for (int k = 0; k < 2; k++) { final int slot = k; add(r, pill(pros ? e.prosecutorCardAr(k) : e.accusedCardAr(k), 0xFF2F6FD6, "card" + k, () -> { if (e.act(0, Court404Actions.PLAY_CARD, slot)) roleRounds.add(e.round()); })); }
                 add(r, pill(getString(R.string.c4_end_speech), 0xFF3A3F55, "end", () -> e.act(0, Court404Actions.END_SPEECH, 0)));
                 content.addView(r);
             } else if (role == Court404Engine.ROLE_WITNESS && e.testimonySide() < 0) {
                 LinearLayout r = row();
-                add(r, pill(getString(R.string.c4_testify_acc), 0xFF2A9D5C, "t0", () -> e.act(0, Court404Actions.TESTIFY, 0)));
-                add(r, pill(getString(R.string.c4_testify_pro), 0xFFB5338A, "t1", () -> e.act(0, Court404Actions.TESTIFY, 1)));
+                add(r, pill(getString(R.string.c4_testify_acc), 0xFF2A9D5C, "t0", () -> { if (e.act(0, Court404Actions.TESTIFY, 0)) roleRounds.add(e.round()); }));
+                add(r, pill(getString(R.string.c4_testify_pro), 0xFFB5338A, "t1", () -> { if (e.act(0, Court404Actions.TESTIFY, 1)) roleRounds.add(e.round()); }));
                 content.addView(r);
             } else content.addView(text(getString(R.string.c4_listen), 14, 0xFFBFD7FF));
         } else if (ph == Court404Engine.PH_VOTE) {
@@ -160,9 +177,9 @@ public class Court404Activity extends BaseActivity {
             else {
                 if (!e.hasVoted(0)) {
                     LinearLayout r = row();
-                    add(r, pill(getString(R.string.c4_innocent), 0xFF2A9D5C, "v0", () -> e.act(0, Court404Actions.VOTE, 0)));
-                    add(r, pill(getString(R.string.c4_guilty), 0xFFB5338A, "v1", () -> e.act(0, Court404Actions.VOTE, 1)));
-                    add(r, pill(getString(R.string.c4_unconvinced), 0xFF3A3F55, "v2", () -> e.act(0, Court404Actions.VOTE, 2)));
+                    add(r, pill(getString(R.string.c4_innocent), 0xFF2A9D5C, "v0", () -> { if (e.act(0, Court404Actions.VOTE, 0)) { myVotes.put(e.round(), 0); roleRounds.add(e.round()); } }));
+                    add(r, pill(getString(R.string.c4_guilty), 0xFFB5338A, "v1", () -> { if (e.act(0, Court404Actions.VOTE, 1)) { myVotes.put(e.round(), 1); roleRounds.add(e.round()); } }));
+                    add(r, pill(getString(R.string.c4_unconvinced), 0xFF3A3F55, "v2", () -> { if (e.act(0, Court404Actions.VOTE, 2)) { myVotes.put(e.round(), 2); roleRounds.add(e.round()); } }));
                     content.addView(r);
                 } else if (tw != Court404Engine.TWIST_NONE && !e.hasBonusDecision(0)) {
                     content.addView(text(getString(R.string.c4_bonus_q), 14, Color.WHITE));

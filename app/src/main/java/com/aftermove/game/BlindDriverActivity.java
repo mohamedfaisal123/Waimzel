@@ -52,7 +52,9 @@ public class BlindDriverActivity extends BaseActivity {
         final BlindDriverEngine e = new BlindDriverEngine();
         private final Handler h = new Handler(Looper.getMainLooper());
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private boolean on;
+        private boolean on, paid;
+        private int earned;
+        private String matchKey = "0";
         private final RectF[] dir = new RectF[4];
         private final RectF[] spd = new RectF[3];
         private final RectF stop = new RectF();
@@ -62,10 +64,23 @@ public class BlindDriverActivity extends BaseActivity {
 
         void begin(int n, long seed) {
             boolean[] human = new boolean[n]; human[0] = true;
-            e.configure(0); e.start(n, human, seed); invalidate();
+            e.configure(0); e.start(n, human, seed); paid = false; earned = 0; matchKey = Long.toString(seed); invalidate();
         }
         void running(boolean r) { on = r; h.removeCallbacks(loop); if (r) h.postDelayed(loop, STEP); }
-        void step() { e.tick(STEP); for (int s = 1; s < e.players(); s++) e.aiStep(s); invalidate(); }
+        void step() {
+            e.tick(STEP); for (int s = 1; s < e.players(); s++) e.aiStep(s);
+            if (e.isOver() && !paid) {
+                paid = true;
+                java.util.Map<String, Integer> f = new java.util.HashMap<>();
+                if (e.outcome()[0] == 1) {
+                    f.put("delivered", 1);
+                    if (e.crashCount() == 0) f.put("cleandrive", 1);               // assumption: excellent driving = no crash
+                    if (e.timeLeftMs() * 2 >= e.timeLimitMs()) f.put("ontime", 1); // assumption: target time = half the limit left
+                }
+                earned = PartyRewards.pay(getContext(), "blinddriver", matchKey, f);
+            }
+            invalidate();
+        }
 
         @Override protected void onSizeChanged(int w, int hh, int ow, int oh) {
             float u = Ui.dp(getContext(), 64), g = Ui.dp(getContext(), 8), cx = u * 1.9f, cy = hh - u * 1.9f;
@@ -142,7 +157,8 @@ public class BlindDriverActivity extends BaseActivity {
             if (e.isOver()) {
                 p.setColor(0xCC000000); c.drawRoundRect(new RectF(W * 0.3f, H * 0.38f, W * 0.7f, H * 0.62f), 30, 30, p);
                 p.setColor(Color.WHITE); p.setTextSize(Ui.dp(getContext(), 28));
-                c.drawText(getContext().getString(e.outcome()[0] == 1 ? R.string.bd_win : R.string.bd_lose), W / 2f, H * 0.52f, p);
+                c.drawText(getContext().getString(e.outcome()[0] == 1 ? R.string.bd_win : R.string.bd_lose), W / 2f, H * 0.50f, p);
+                if (earned > 0) { p.setColor(0xFFFFC84A); p.setTextSize(Ui.dp(getContext(), 18)); c.drawText(getContext().getString(R.string.coins_earned, earned), W / 2f, H * 0.58f, p); }
             }
         }
     }

@@ -76,9 +76,14 @@ public class CaseZeroActivity extends BaseActivity {
         newCase();
     }
 
+    private boolean paid;
+    private int earned;
+    private String matchKey = "0";
     void newCase() {
         boolean[] human = new boolean[players]; human[0] = true;
-        e.start(players, human, System.nanoTime());
+        long seed = System.nanoTime(); matchKey = Long.toString(seed);
+        e.start(players, human, seed);
+        paid = false; earned = 0;
         myOrder.clear(); builtPhase = -1; lastSig = -1;
         refresh(true);
     }
@@ -199,6 +204,17 @@ public class CaseZeroActivity extends BaseActivity {
             shared();
         } else {
             int[] out = e.outcome();
+            if (!paid) {
+                paid = true;
+                java.util.Map<String, Integer> f = new java.util.HashMap<>();
+                boolean iAmForger = e.forgerSeat() == 0;
+                if (out[0] == 1 && !iAmForger) f.put("teamsolve", 1);
+                if (out[0] != 1 && iAmForger) f.put("forgerwin", 1);
+                int[] vc = e.votesCast();
+                if (!iAmForger && vc != null && vc[0] == e.forgerSeat()) f.put("rightvote", 1);
+                earned = PartyRewards.pay(this, "casezero", matchKey, f);
+            }
+            if (earned > 0) content.addView(text(getString(R.string.coins_earned, earned), 16, 0xFFFFC84A));
             content.addView(text(out[0] == 1 ? getString(R.string.cz_team_won) : getString(R.string.cz_forger_won), 22, 0xFFFFC84A));
             content.addView(text(getString(R.string.cz_forger_was, seatName(e.forgerSeat())) + "   " + getString(R.string.cz_correct, e.correctCount(), CaseZeroEngine.EVENTS), 15, Color.WHITE));
             int[] t = e.truthOrder(); StringBuilder sb = new StringBuilder();

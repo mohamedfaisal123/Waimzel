@@ -179,4 +179,15 @@
     <string name="bd_stop">Stop</string>
     <string name="bd_win">Delivered!</string>
     <string name="bd_lose">Time is up</string>
+    <string name="tr_back">&lt;</string>
+    <string name="tr_keys">Keys %1$d/%2$d</string>
+    <string name="tr_head_start">Hunter in %1$ds</string>
+    <string name="tr_blackout">Blackout!</string>
+    <string name="tr_run">Run</string>
+    <string name="tr_walk">Walk</string>
+    <string name="tr_hide">Hide</string>
+    <string name="tr_leave">Leave</string>
+    <string name="tr_decoy">Decoy %1$d</string>
+    <string name="tr_escaped">You escaped!</string>
+    <string name="tr_caught">Caught!</string>
 </resources>

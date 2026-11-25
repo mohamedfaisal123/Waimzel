@@ -68,9 +68,9 @@ public class RewardConfigTest {
     @Test public void gameCannotInflateOnceOnlyFacts() throws Exception {
         assertEquals(20 + 12, cfg().matchCoins("aftermove", f("complete", 5, "win", 9), 0));
     }
-    @Test public void caseZeroForgerAboveUsualMaxIsClampedAndFlagged() throws Exception {
+    @Test public void caseZeroPaysPerItemForgerMayReach45() throws Exception {
         RewardConfig c = cfg();
-        assertEquals(43, c.matchCoins("casezero", f("complete", 1, "forgerwin", 1), 0));
-        assertFalse(c.unresolved("casezero").isEmpty());
+        assertEquals(45, c.matchCoins("casezero", f("complete", 1, "forgerwin", 1), 0));
+        assertEquals(43, c.matchCoins("casezero", f("complete", 1, "teamsolve", 1, "rightvote", 1), 0));
     }
 }

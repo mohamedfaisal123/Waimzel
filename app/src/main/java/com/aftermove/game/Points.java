@@ -92,6 +92,10 @@ public final class Points {
         return true;
     }
 
+    /** Permanent unlocks, granted when the user finishes a rewarded ad for that item. */
+    public static void unlockTemplate(Context c, int template) { sp(c).edit().putBoolean("tpl" + template, true).apply(); }
+    public static void unlockSkin(Context c, int k) { if (k > 0 && k < Look.SKINS.length) sp(c).edit().putBoolean("skin" + k, true).apply(); }
+
     public static boolean isUnlocked(Context c, int template) {
         return template < FREE_TEMPLATES || sp(c).getBoolean("tpl" + template, false);
     }

@@ -51,7 +51,7 @@
     <string name="player_name">你的名字</string>
     <string name="ad_reward">%1$s 积分：观看广告（测试）</string>
     <string name="ad_title">广告不可用</string>
-    <string name="ad_body">现在无法显示广告，未增加积分。</string>
+    <string name="ad_body">现在无法显示广告，没有解锁任何内容。</string>
     <string name="ad_limit">已达到今日广告上限</string>
     <string name="ad_got">+%1$d 积分</string>
     <string name="ad_rule">观看广告可获得 %1$s 积分，每天最多 %2$s 次（目前为 Google 测试广告）。</string>
@@ -68,4 +68,8 @@
     <string name="set_players">玩家数（新游戏）</string>
     <string name="on">开</string>
     <string name="off">关</string>
+    <string name="unlock_title">解锁</string>
+    <string name="unlock_body">观看一段广告，即可永久解锁。</string>
+    <string name="not_now">以后再说</string>
+    <string name="watch_ad">观看广告</string>
 </resources>

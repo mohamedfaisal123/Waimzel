@@ -12,13 +12,12 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** Pick 2 to 4 seats (person on this phone or computer level) and a board, then start. */
-public class SetupActivity extends BaseActivity {
+public class SetupActivity extends BaseActivity implements Ui.Themed {
     private final SeatView[] seats = new SeatView[4];
     private final TemplateThumb[] thumbs = new TemplateThumb[Game.TEMPLATES.length + 1];
     private int template = -1;
     private boolean ink;
     private final SkinThumb[] skinThumbs = new SkinThumb[Look.SKINS.length];
-    private TextView pointsView;
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
@@ -28,14 +27,10 @@ public class SetupActivity extends BaseActivity {
         ink = getIntent().getIntExtra("game", 0) == 1;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Look.BG);
+        root.setBackgroundColor(Ui.bg(this));
         root.setPadding(dp(16), dp(16), dp(16), dp(16));
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
 
-        pointsView = new TextView(this);
-        pointsView.setTextColor(Look.GOLD); pointsView.setTextSize(18); pointsView.setGravity(Gravity.END);
-        pointsView.setOnClickListener(v -> showPointsInfo());
-        root.addView(pointsView);
 
         int lv = Feedback.level(this), np = Feedback.players(this);
         int[] init = {0, lv, np > 2 ? lv : -1, np > 3 ? lv : -1};
@@ -50,7 +45,7 @@ public class SetupActivity extends BaseActivity {
         }
 
         TextView hint = new TextView(this);
-        hint.setText(R.string.seat_hint); hint.setTextColor(0xFF8EA2BC); hint.setTextSize(13);
+        hint.setText(R.string.seat_hint); hint.setTextColor(Ui.muted(this)); hint.setTextSize(13);
         hint.setPadding(0, dp(6), 0, dp(10));
         root.addView(hint);
 
@@ -89,7 +84,7 @@ public class SetupActivity extends BaseActivity {
         ImageButton go = new ImageButton(this);
         go.setImageResource(R.drawable.ic_pass);
         go.setContentDescription(getString(R.string.start));
-        go.setBackgroundResource(R.drawable.btn_neon);
+        go.setBackground(Ui.button(this, Ui.gold(this))); go.setColorFilter(Ui.text(this));
         go.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         go.setPadding(dp(14), dp(14), dp(14), dp(14));
         go.setOnClickListener(v -> start());
@@ -99,7 +94,7 @@ public class SetupActivity extends BaseActivity {
             ImageButton bt = new ImageButton(this);
             bt.setImageResource(R.drawable.ic_bluetooth);
             bt.setContentDescription(getString(R.string.bt_title));
-            bt.setBackgroundResource(R.drawable.btn_neon);
+            bt.setBackground(Ui.button(this, Ui.cyan(this))); bt.setColorFilter(Ui.text(this));
             bt.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
             bt.setPadding(dp(14), dp(14), dp(14), dp(14));
             bt.setOnClickListener(v -> { if (!Overlay.isShowing(this)) startActivity(new Intent(this, BluetoothActivity.class).putExtra("game", ink ? 1 : 0)); });
@@ -108,7 +103,7 @@ public class SetupActivity extends BaseActivity {
             goRow.addView(bt, bl);
         }
         root.addView(goRow, new LinearLayout.LayoutParams(-1, dp(64)));
-        setContentView(root);
+        setContentView(root); Ads.attachBanner(this);
         refresh();
     }
 
@@ -125,12 +120,16 @@ public class SetupActivity extends BaseActivity {
     private void pickSkin(final SkinThumb st) {
         if (Overlay.isShowing(this)) return;
         if (Points.isSkinOwned(this, st.index)) { Points.selectSkin(this, st.index); refresh(); return; }
-        if (Points.balance(this) >= Points.SKIN_COST) {
-            Overlay.show(this, getString(R.string.points_title), getString(R.string.template_cost, Points.SKIN_COST),
-                    R.string.buy, () -> { Points.buySkin(this, st.index); Points.selectSkin(this, st.index); refresh(); }, R.string.close, null);
-        } else {
-            Overlay.show(this, getString(R.string.points_title), getString(R.string.template_need, Points.SKIN_COST, Points.balance(this)), R.string.close, null, 0, null);
-        }
+        askAd(() -> { Points.unlockSkin(this, st.index); Points.selectSkin(this, st.index); refresh(); });
+    }
+
+    /** One finished rewarded ad unlocks one item for good. Nothing is unlocked when no ad could be shown or it was not finished. */
+    private void askAd(final Runnable unlock) {
+        Overlay.show(this, getString(R.string.unlock_title), getString(R.string.unlock_body),
+                R.string.watch_ad, () -> RewardedAds.provider.show(this, new RewardedAds.Result() {
+                    @Override public void onRewarded() { runOnUiThread(unlock); }
+                    @Override public void onUnavailable() { runOnUiThread(() -> Overlay.show(SetupActivity.this, getString(R.string.ad_title), getString(R.string.ad_body), R.string.close, null, 0, null)); }
+                }), R.string.not_now, null);
     }
 
     /** Chosen INK template; "random" picks one of the unlocked templates. */
@@ -144,7 +143,6 @@ public class SetupActivity extends BaseActivity {
     private void refresh() {
         for (SkinThumb st : skinThumbs) { if (st == null) continue; st.locked = !Points.isSkinOwned(this, st.index); st.selected = st.index == Points.skin(this); st.invalidate(); }
         for (SeatView sv : seats) if (sv != null) sv.invalidate();
-        pointsView.setText("\u2605 " + Points.balance(this));
         for (TemplateThumb th : thumbs) {
             if (th == null) continue;
             th.locked = th.index >= 0 && !Points.isUnlocked(this, th.index);
@@ -154,26 +152,13 @@ public class SetupActivity extends BaseActivity {
     }
 
     private void pick(final TemplateThumb th) {
+        if (Overlay.isShowing(this)) return;
         if (th.index >= 0 && th.locked) {
-            if (Points.balance(this) >= Points.TEMPLATE_COST) {
-                Overlay.show(this, getString(R.string.points_title), getString(R.string.template_cost, Points.TEMPLATE_COST),
-                        R.string.buy, () -> { Points.buyTemplate(this, th.index); template = th.index; refresh(); },
-                        R.string.close, null);
-            } else {
-                Overlay.show(this, getString(R.string.points_title),
-                        getString(R.string.template_need, Points.TEMPLATE_COST, Points.balance(this)), R.string.close, null, 0, null);
-            }
+            askAd(() -> { Points.unlockTemplate(this, th.index); template = th.index; refresh(); });
             return;
         }
         template = th.index;
         refresh();
-    }
-
-    private void showPointsInfo() {
-        if (Overlay.isShowing(this)) return;
-        Overlay.show(this, getString(R.string.points_title),
-                Points.info(this),
-                R.string.close, null, 0, null);
     }
 
     int[] seatTypesForTest() { int[] a = new int[4]; for (int i = 0; i < 4; i++) a[i] = seats[i].type; return a; }

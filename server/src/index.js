@@ -24,9 +24,12 @@ function same(a, b) {
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0;
 }
 
+import { handleAccount } from "./api.js";
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    const acct = await handleAccount(req, env); if (acct) return acct;
     if (req.method === "POST" && url.pathname === "/create") {
       const code = newCode(), hostKey = hex(rand(16));
       const stub = env.ROOMS.get(env.ROOMS.idFromName(code));

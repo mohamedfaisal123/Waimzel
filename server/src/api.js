@@ -1,0 +1,39 @@
+// HTTP routes for accounts. Source only, NOT deployed. env: DB (D1), GOOGLE_CLIENT_ID (web client id, audience), optional jwksFetch for tests.
+import * as A from "./account.js";
+
+const JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+const bearer = (req) => { const h = req.headers.get("authorization") || ""; return h.startsWith("Bearer ") ? h.slice(7) : ""; };
+const ipOf = (req) => req.headers.get("cf-connecting-ip") || "unknown";
+
+async function jwks(env) {
+  if (env.jwksFetch) return env.jwksFetch();
+  const cache = caches.default, key = new Request(JWKS_URL);
+  let r = await cache.match(key);
+  if (!r) { r = await fetch(JWKS_URL); if (!r.ok) throw new Error("jwks"); const c = new Response(r.body, r); c.headers.set("cache-control", "public, max-age=3600"); await cache.put(key, c.clone()); r = c; }
+  return r.json();
+}
+
+export async function handleAccount(req, env, now = Date.now()) {
+  const url = new URL(req.url), db = env.DB;
+  if (!url.pathname.startsWith("/acct/")) return null;
+  if (req.method !== "POST" && req.method !== "GET") return json({ error: "method" }, 405);
+  let body = {};
+  if (req.method === "POST") { const t = await req.text(); if (t.length > 20000) return json({ error: "too_large" }, 413); try { body = t ? JSON.parse(t) : {}; } catch { return json({ error: "bad_json" }, 400); } }
+  const ip = ipOf(req), path = url.pathname;
+  const fail = (r) => json({ error: r.error }, r.error === "rate_limited" ? 429 : r.error === "unauthorized" ? 401 : 400);
+  if (req.method === "POST" && path === "/acct/google") {
+    if (!env.GOOGLE_CLIENT_ID) return json({ error: "not_configured" }, 503);
+    const r = await A.signInGoogle(db, body.idToken, await jwks(env), env.GOOGLE_CLIENT_ID, ip, now);
+    return r.error ? json({ error: r.error }, r.error === "rate_limited" ? 429 : 401) : json(r);
+  }
+  if (req.method === "POST" && path === "/acct/create") { const r = await A.createWithRecoveryCode(db, ip, now); return r.error ? fail(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/login") { const r = await A.signInRecoveryCode(db, body.recoveryCode, ip, now); return r.error ? json({ error: r.error }, r.error === "rate_limited" ? 429 : 401) : json(r); }
+  const s = await A.auth(db, bearer(req), now);
+  if (!s) return json({ error: "unauthorized" }, 401);
+  if (req.method === "GET" && path === "/acct/state") return json({ state: await A.state(db, s.account), lastSeq: s.last_seq });
+  if (req.method === "POST" && path === "/acct/events") { const r = await A.applyEvents(db, bearer(req), body.events, now); return r.error ? fail(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/rotate") return json({ token: await A.rotate(db, bearer(req), now) });
+  if (req.method === "POST" && path === "/acct/revoke") return json({ revoked: await A.revoke(db, bearer(req), now, body.all === true) });
+  return json({ error: "not_found" }, 404);
+}

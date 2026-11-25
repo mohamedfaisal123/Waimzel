@@ -77,4 +77,9 @@
     <string name="boy_dance">跳舞</string>
     <string name="boy_spin">旋转</string>
     <string name="boy_outfit">服装</string>
+    <string name="nav_board">Leaderboard</string>
+    <string name="board_title">Leaderboard</string>
+    <string name="board_soon">Rankings come with online play. Nothing is ranked yet because there is no online service in this build.</string>
+    <string name="mail_title">Mail</string>
+    <string name="mail_soon">Messages come with online play. There is no mail in this build.</string>
 </resources>

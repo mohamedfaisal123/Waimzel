@@ -286,4 +286,9 @@
     <string name="nav_home">الرئيسية</string>
     <string name="nav_shop">المتجر</string>
     <string name="nav_more">المزيد</string>
+    <string name="nav_board">المتصدرون</string>
+    <string name="board_title">لوحة المتصدرين</string>
+    <string name="board_soon">الترتيب يأتي مع اللعب أونلاين. لا يوجد ترتيب الآن لأن هذه النسخة بلا خدمة أونلاين.</string>
+    <string name="mail_title">البريد</string>
+    <string name="mail_soon">الرسائل تأتي مع اللعب أونلاين. لا يوجد بريد في هذه النسخة.</string>
 </resources>

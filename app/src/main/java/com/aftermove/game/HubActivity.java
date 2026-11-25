@@ -59,8 +59,8 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
     private TextView levelTv, xpTv; private View xpFill, xpTrack;
 
-    private FrameLayout pages; private View[] page = new View[3]; private TextView[] navTab = new TextView[3]; private int cur = 0;
-    private static final int PAGE_HOME = 0, PAGE_SHOP = 1, PAGE_MORE = 2;
+    private FrameLayout pages; private View[] page = new View[4]; private TextView[] navTab = new TextView[4]; private int cur = 0;
+    private static final int PAGE_HOME = 0, PAGE_SHOP = 1, PAGE_BOARD = 2, PAGE_MORE = 3;
 
     /** Bottom tab: slides the whole page sideways to its neighbour. */
     private void goTo(int to) {
@@ -73,12 +73,12 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         out.animate().translationX(-dir * w).setDuration(260).setInterpolator(new android.view.animation.DecelerateInterpolator())
             .withEndAction(() -> { if (page[cur] != out) out.setVisibility(View.INVISIBLE); }).start();
         cur = to;
-        for (int i = 0; i < 3; i++) navTab[i].setSelected(i == cur);
+        for (int i = 0; i < 4; i++) navTab[i].setSelected(i == cur);
         styleNav();
     }
 
     private void styleNav() {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             boolean on = i == cur;
             navTab[i].setBackground(on ? Wz.fill(this, 0xFFFFE27A, 0xFFFFA81C, 18) : backing(0x00000000, 0, 18));
             navTab[i].setTextColor(on ? 0xFF2A1450 : Color.WHITE);
@@ -137,7 +137,17 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         View haloV = new View(this); haloV.setBackground(halo);
         stage.addView(haloV, new FrameLayout.LayoutParams(dp(190), dp(46), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
         ((FrameLayout.LayoutParams) haloV.getLayoutParams()).bottomMargin = dp(2);
-        stage.addView(glow, new FrameLayout.LayoutParams(dp(150), dp(30), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+        GradientDrawable base = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF3A2490, 0xFF150C45});
+        base.setShape(GradientDrawable.OVAL); base.setStroke(dp(2), 0xFFB98A1E);
+        View baseV = new View(this); baseV.setBackground(base); baseV.setTag("pedestal_base");
+        stage.addView(baseV, new FrameLayout.LayoutParams(dp(178), dp(36), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+        GradientDrawable side = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF4B2CB0, 0xFF1E1160});
+        side.setCornerRadius(dp(6));
+        View sideV = new View(this); sideV.setBackground(side); sideV.setTag("pedestal_side");
+        FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(dp(146), dp(14), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); slp.bottomMargin = dp(10);
+        stage.addView(sideV, slp);
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(dp(150), dp(30), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); plp.bottomMargin = dp(16);
+        stage.addView(glow, plp);
         ((FrameLayout.LayoutParams) glow.getLayoutParams()).bottomMargin = dp(10);
         boy = new BoyView(this); boy.setTag("boy");
         FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(-1, -1); blp.bottomMargin = dp(22);
@@ -203,12 +213,19 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         shop.addView(menu, new LinearLayout.LayoutParams(dp(180), -2));
         page[PAGE_SHOP] = shop;
 
-        // ---- page 2: More
+        // ---- page 2: Leaderboard (needs online; nothing is faked)
+        LinearLayout board = new LinearLayout(this); board.setOrientation(LinearLayout.VERTICAL); board.setGravity(Gravity.CENTER); board.setTag("board_page");
+        TextView bt = Wz.text(this, getString(R.string.board_title), 22, 0xFFFFE27A); bt.setGravity(Gravity.CENTER);
+        TextView bm = Wz.text(this, getString(R.string.board_soon), 14, Color.WHITE); bm.setGravity(Gravity.CENTER); bm.setTag("board_soon");
+        board.addView(bt, new LinearLayout.LayoutParams(-2, -2)); board.addView(bm, new LinearLayout.LayoutParams(dp(360), -2));
+        page[PAGE_BOARD] = board;
+
+        // ---- page 3: More
         LinearLayout more = new LinearLayout(this); more.setOrientation(LinearLayout.VERTICAL); more.setGravity(Gravity.CENTER); more.setTag("more_page");
         more.addView(Wz.iconButton(this, R.drawable.ic_gear, R.string.settings_title, 0xFF8A63F0, 0xFF6B3FD4, "more_settings", () -> startActivity(new Intent(this, SettingsActivity.class)), 64), new LinearLayout.LayoutParams(dp(120), -2));
         page[PAGE_MORE] = more;
 
-        for (int i = 0; i < 3; i++) { pages.addView(page[i], new FrameLayout.LayoutParams(-1, -1)); page[i].setVisibility(i == 0 ? View.VISIBLE : View.INVISIBLE); }
+        for (int i = 0; i < 4; i++) { pages.addView(page[i], new FrameLayout.LayoutParams(-1, -1)); page[i].setVisibility(i == 0 ? View.VISIBLE : View.INVISIBLE); }
 
         // ---- top bar: profile card (face, name, level and XP), coins, diamonds, Continue, settings
         LinearLayout top = new LinearLayout(this);
@@ -249,6 +266,12 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         gear.setTag("settings"); gear.setContentDescription(getString(R.string.settings_title));
         gear.setBackground(Wz.button(this, 0xFF6B3FD4, 0xFF3F1E96, 0xFF241060, 20));
         gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        TextView mail = new TextView(this); mail.setText("\u2709"); mail.setTextSize(20); mail.setTextColor(Color.WHITE); mail.setGravity(Gravity.CENTER);
+        mail.setTag("mail"); mail.setContentDescription(getString(R.string.mail_title));
+        mail.setBackground(Wz.button(this, 0xFF6B3FD4, 0xFF3F1E96, 0xFF241060, 20));
+        mail.setOnClickListener(v -> new android.app.AlertDialog.Builder(this).setTitle(R.string.mail_title).setMessage(R.string.mail_soon).setPositiveButton(android.R.string.ok, null).show());
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(dp(42), dp(42)); mlp.rightMargin = dp(8);
+        top.addView(mail, mlp);
         top.addView(gear, new LinearLayout.LayoutParams(dp(42), dp(42)));
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
         tlp.setMargins(dp(10), dp(8), dp(10), 0);
@@ -259,6 +282,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         nav.setBackground(Wz.panel(this, 0xE61C1747, 0xAAFFC93C, 24)); nav.setPadding(dp(8), dp(4), dp(8), dp(4));
         nav.addView(navTab(R.string.nav_home, R.drawable.ic_star, PAGE_HOME, "nav_home"));
         nav.addView(navTab(R.string.nav_shop, R.drawable.ic_shirt, PAGE_SHOP, "nav_shop"));
+        nav.addView(navTab(R.string.nav_board, R.drawable.ic_star, PAGE_BOARD, "nav_board"));
         nav.addView(navTab(R.string.nav_more, R.drawable.ic_gear, PAGE_MORE, "nav_more"));
         FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(-2, dp(44), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); nlp.bottomMargin = dp(4);
         root.addView(nav, nlp);

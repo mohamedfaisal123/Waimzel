@@ -128,4 +128,6 @@
     <string name="cz_forger_was">المُحرّف كان %1$s</string>
     <string name="cz_correct">%1$d من %2$d أحداث في مكانها</string>
     <string name="cz_truth">الترتيب الصحيح:</string>
+    <string name="cz_clue_shown">عرض دليله</string>
+    <string name="cz_ready">جاهز</string>
 </resources>

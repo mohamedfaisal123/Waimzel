@@ -128,4 +128,6 @@
     <string name="cz_forger_was">The forger was %1$s</string>
     <string name="cz_correct">%1$d of %2$d events in place</string>
     <string name="cz_truth">True order:</string>
+    <string name="cz_clue_shown">Clue shown</string>
+    <string name="cz_ready">Ready</string>
 </resources>

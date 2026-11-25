@@ -22,7 +22,7 @@ public class BoyView extends View {
     static final String[] WAVE = {"wave0", "wave1", "wave2", "wave3", "wave2", "wave3", "wave4", "wave5"};
     static final String[] DANCE = {"dance0", "dance1", "dance2", "dance3", "dance4", "dance5", "dance4", "dance3", "dance2", "dance1",
             "dance0", "dance1", "dance2", "dance3", "dance4", "dance5"};
-    private static final String[] VIEWS = {"front", "m22", "q", "m67", "side", "m112", "bq", "m157", "back", "m157", "bq", "m112", "side", "m67", "q", "m22"};
+    private static final String[] VIEWS = {"front", "q", "m22", "m67", "side", "m112", "m135", "m157", "back", "m157", "m135", "m112", "side", "m67", "m22", "q"};
     private static final boolean[] MIRROR = {false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true};
 
     static final float STEP_DEG = 22.5f;
@@ -124,7 +124,7 @@ public class BoyView extends View {
         if (frameOverride != null) { drawFrame(c, frameOverride, false, 255); return; }
         float pos = norm(angle) / STEP_DEG; int i0 = ((int) Math.floor(pos)) % 16, i1 = (i0 + 1) % 16; float f = pos - (float) Math.floor(pos);
         drawFrame(c, VIEWS[i0], MIRROR[i0], 255);
-        float t = Math.max(0f, Math.min(1f, (f - 0.35f) / 0.3f)); t = t * t * (3f - 2f * t);   // only blend around the middle, avoids ghosting
+        float t = Math.max(0f, Math.min(1f, (f - 0.44f) / 0.12f)); t = t * t * (3f - 2f * t);   // only blend around the middle, avoids ghosting
         if (t > 0.02f) drawFrame(c, VIEWS[i1], MIRROR[i1], (int) (255 * t));
     }
     private void drawFrame(Canvas c, String name, boolean mirrored, int alpha) {

@@ -23,6 +23,8 @@ public class CaseZeroActivity extends BaseActivity {
     final CaseZeroEngine e = new CaseZeroEngine();
     private final Handler h = new Handler(Looper.getMainLooper());
     private LinearLayout content;
+    private android.widget.GridLayout avatars;
+    private final java.util.Map<Integer, android.graphics.Bitmap> sprites = new java.util.HashMap<>();
     private TextView head;
     private boolean on;
     private int players = 6;
@@ -60,11 +62,16 @@ public class CaseZeroActivity extends BaseActivity {
         back.setBackground(Ui.shape(this, 0xFF3A3F55, 0x88FFFFFF, 1.5f, 18)); back.setOnClickListener(v -> finish());
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(48), dp(40), Gravity.TOP | Gravity.START); bl.setMargins(dp(10), dp(10), 0, 0);
         root.addView(back, bl);
+        LinearLayout body = new LinearLayout(this); body.setOrientation(LinearLayout.HORIZONTAL);
+        avatars = new android.widget.GridLayout(this); avatars.setColumnCount(2); avatars.setTag("avatars"); avatars.setPadding(dp(8), 0, dp(4), 0);
+        ScrollView av = new ScrollView(this); av.addView(avatars, new FrameLayout.LayoutParams(-1, -2));
+        body.addView(av, new LinearLayout.LayoutParams(0, -1, 0.34f));
         ScrollView sv = new ScrollView(this);
-        content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(dp(16), dp(4), dp(16), dp(10));
+        content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(dp(12), dp(4), dp(16), dp(10));
         sv.addView(content, new FrameLayout.LayoutParams(-1, -2));
+        body.addView(sv, new LinearLayout.LayoutParams(0, -1, 0.66f));
         FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(-1, -1); sl.topMargin = dp(58);
-        root.addView(sv, sl);
+        root.addView(body, sl);
         setContentView(root);
         newCase();
     }
@@ -126,6 +133,7 @@ public class CaseZeroActivity extends BaseActivity {
         if (!force && sig == lastSig) return;
         lastSig = sig;
         content.removeAllViews();
+        drawAvatars();
         int role = e.roleOf(0);
         String roleName = role == CaseZeroEngine.ROLE_DETECTIVE ? getString(R.string.cz_detective) : role == CaseZeroEngine.ROLE_FORGER ? getString(R.string.cz_forger) : getString(R.string.cz_witness);
         content.addView(text(getString(R.string.cz_you_are, roleName) + ": " + clueText(e.clueOf(0)), 16, 0xFFFFC84A));
@@ -199,6 +207,36 @@ public class CaseZeroActivity extends BaseActivity {
             LinearLayout r = row();
             add(r, pill(getString(R.string.bt_new), 0xFF2A9D5C, "new", this::newCase));
             content.addView(r);
+        }
+    }
+
+    private android.graphics.Bitmap sprite(int outfit) {
+        android.graphics.Bitmap b = sprites.get(outfit);
+        if (b == null) {
+            try (java.io.InputStream in = getAssets().open("boy/" + (outfit > 0 ? "o" + outfit + "/" : "") + "front.webp")) { b = android.graphics.BitmapFactory.decodeStream(in); }
+            catch (Exception ex) { return null; }
+            sprites.put(outfit, b);
+        }
+        return b;
+    }
+
+    /** One avatar per seat: the hero in a different outfit, name, and a badge for "clue shown" / "done". */
+    private void drawAvatars() {
+        avatars.removeAllViews();
+        int cur = Outfits.current(this), n = e.players();
+        int hgt = n > 6 ? dp(92) : dp(118);
+        for (int s = 0; s < n; s++) {
+            LinearLayout cell = new LinearLayout(this); cell.setOrientation(LinearLayout.VERTICAL); cell.setGravity(Gravity.CENTER_HORIZONTAL);
+            cell.setBackground(Ui.shape(this, 0x33FFFFFF, s == 0 ? 0xFFFFC84A : 0x44FFFFFF, s == 0 ? 3f : 1.5f, 14));
+            cell.setPadding(dp(4), dp(4), dp(4), dp(4)); cell.setTag("seat" + s);
+            android.widget.ImageView iv = new android.widget.ImageView(this);
+            iv.setImageBitmap(sprite(s == 0 ? cur : (cur + s) % (Outfits.COUNT + 1))); iv.setAdjustViewBounds(true);
+            cell.addView(iv, new LinearLayout.LayoutParams((int) (hgt * 352f / 520f), hgt));
+            String st = e.isRevealed(s) ? getString(R.string.cz_clue_shown) : e.isReady(s) ? getString(R.string.cz_ready) : "";
+            TextView t = text(seatName(s) + (st.isEmpty() ? "" : "\n" + st), 12, e.isRevealed(s) ? 0xFF7CE0A0 : Color.WHITE);
+            t.setGravity(Gravity.CENTER); cell.addView(t);
+            android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams(); lp.setMargins(dp(3), dp(3), dp(3), dp(3));
+            avatars.addView(cell, lp);
         }
     }
 

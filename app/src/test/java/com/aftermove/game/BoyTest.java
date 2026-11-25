@@ -66,7 +66,7 @@ public class BoyTest {
             fr.add(shot(b, 330, 480));
             drag(b, 25);                      // finger moves right 25 px = 22.5 degrees (0.9 deg per px)
         }
-        assertEquals("[front, m22, q, m67, side, m112, bq, m157, back, m157*, bq*, m112*, side*, m67*, q*, m22*]", names.toString());
+        assertEquals("[front, q, m22, m67, side, m112, m135, m157, back, m157*, m135*, m112*, side*, m67*, m22*, q*]", names.toString());
         strip(fr, "boy_turn16.png");
         assertEquals("front", b.currentFrame());   // full circle
     }
@@ -74,7 +74,7 @@ public class BoyTest {
         BoyView b = boy(hub());
         drag(b, 50); String right = b.currentFrame() + b.currentMirrored();
         drag(b, -100); String left = b.currentFrame() + b.currentMirrored();
-        assertEquals("qfalse", right); assertEquals("qtrue", left);
+        assertEquals("m22false", right); assertEquals("m22true", left);
     }
     @Test public void waveRunsItsFramesInOrderThenReturns() throws Exception {
         BoyView b = boy(hub());
@@ -146,7 +146,7 @@ public class BoyTest {
         strip(looks, "boy_outfits6.png");
     }
     @Test public void everyOutfitHasAllSeventeenFrames() throws Exception {
-        String[] names = {"front", "m22", "q", "m67", "side", "m112", "bq", "m157", "back", "wave0", "wave1", "wave2", "wave3", "wave4", "wave5",
+        String[] names = {"front", "q", "m22", "m67", "side", "m112", "m135", "m157", "bq", "back", "wave0", "wave1", "wave2", "wave3", "wave4", "wave5",
                 "dance0", "dance1", "dance2", "dance3", "dance4", "dance5"};
         android.content.Context app = RuntimeEnvironment.getApplication();
         for (int o = 0; o <= Outfits.COUNT; o++) {
@@ -161,5 +161,22 @@ public class BoyTest {
                 }
             }
         }
+    }
+    @Test public void slowTurnAndDragReversalFrames() throws Exception {
+        BoyView b = boy(hub()); b.measure(0, 0);
+        File dir = new File(System.getProperty("renderDir", "build/renders"), "turn72"); dir.mkdirs();
+        for (int i = 0; i < 72; i++) {
+            b.setAngle(i * 5f);
+            Bitmap bm = shot(b, 330, 480);
+            try (FileOutputStream o = new FileOutputStream(new File(dir, String.format("t%02d.png", i)))) { bm.compress(Bitmap.CompressFormat.PNG, 100, o); }
+        }
+        // drag right then back left by the same distance returns to the same facing
+        b.setAngle(0);
+        String start = b.currentFrame() + b.currentMirrored();
+        drag(b, 70); float mid = b.angle(); assertTrue(mid > 55 && mid < 70);
+        drag(b, -70); assertEquals(start, b.currentFrame() + b.currentMirrored());
+        // angle is monotonic while dragging right
+        b.setAngle(0); float prev = b.angle();
+        for (int i = 0; i < 40; i++) { drag(b, 5); assertTrue(b.angle() > prev || b.angle() < 10); prev = b.angle(); }
     }
 }

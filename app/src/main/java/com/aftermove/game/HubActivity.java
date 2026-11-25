@@ -1,121 +1,133 @@
 package com.aftermove.game;
 
-import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.GridLayout;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** Home screen: all games. AFTERMOVE is playable; INK WAR and ten more slots are not available yet. */
+/**
+ * Home screen: full-bleed key art of the whole collection, a wallet bar on top, and a bottom shelf
+ * with every game. AFTERMOVE and WALL WAR are playable; the six new games show as coming soon.
+ * Text always sits on its own dark backing so it stays readable on any part of the art.
+ */
 public class HubActivity extends BaseActivity implements Ui.Themed {
     private View continueBtn;
+    private TextView coinsTv, diamondsTv;
 
-    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density + .5f); }
+
+    private GradientDrawable backing(int color, int rim, int radiusDp) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color); g.setCornerRadius(dp(radiusDp)); if (rim != 0) g.setStroke(dp(2), rim);
+        return g;
+    }
+
+    private TextView pill(int iconRes, TextView[] out) {
+        TextView t = new TextView(this);
+        t.setTextColor(Color.WHITE); t.setTextSize(18); t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD));
+        android.graphics.drawable.Drawable ic = getDrawable(iconRes); ic.setBounds(0, 0, dp(26), dp(26));
+        t.setCompoundDrawables(ic, null, null, null); t.setCompoundDrawablePadding(dp(8));
+        t.setBackground(backing(0xCC12131A, 0x66FFFFFF, 20)); t.setPadding(dp(14), dp(8), dp(16), dp(8));
+        return t;
+    }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Look.apply(Points.skin(this));
-        int cText = Ui.text(this), cMuted = Ui.muted(this);
-        ScrollView sc = new ScrollView(this);
-        sc.setBackgroundColor(Ui.bg(this));
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(16), dp(24), dp(16), dp(16));
+        FrameLayout root = new FrameLayout(this);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        root.setBackgroundColor(0xFF0B0B10);
 
-        android.widget.ImageView logo = new android.widget.ImageView(this);
-        logo.setImageResource(R.drawable.ic_logo_w);
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(96), dp(96));
-        llp.gravity = Gravity.CENTER_HORIZONTAL;
-        root.addView(logo, llp);
-        TextView title = new TextView(this);
-        title.setText(R.string.app_name); title.setTextColor(cText); title.setTextSize(32); title.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD));
-        title.setGravity(Gravity.CENTER);
-        root.addView(title);
-        TextView sub = new TextView(this);
-        sub.setText(R.string.hub_name); sub.setTextColor(cMuted); sub.setTextSize(15); sub.setGravity(Gravity.CENTER);
-        sub.setPadding(0, 0, 0, dp(16));
-        root.addView(sub);
+        ImageView art = new ImageView(this);
+        art.setImageResource(R.drawable.hub_art); art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        root.addView(art, new FrameLayout.LayoutParams(-1, -1));
 
+        // top: wallet on one side, settings on the other
+        LinearLayout top = new LinearLayout(this);
+        top.setOrientation(LinearLayout.HORIZONTAL); top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setPadding(dp(14), dp(34), dp(14), 0);
+        coinsTv = pill(R.drawable.ic_coin, null); diamondsTv = pill(R.drawable.ic_diamond, null);
+        top.addView(coinsTv);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-2, -2); dlp.leftMargin = dp(8);
+        top.addView(diamondsTv, dlp);
+        View spacer = new View(this); top.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
         TextView gear = new TextView(this);
-        gear.setText("\u2699  " + getString(R.string.settings_title)); gear.setTextColor(cText); gear.setTextSize(16); gear.setGravity(Gravity.CENTER);
-        gear.setBackground(Ui.button(this, Ui.gold(this))); gear.setPadding(dp(12), dp(12), dp(12), dp(12));
+        gear.setText("\u2699"); gear.setTextColor(Color.WHITE); gear.setTextSize(24); gear.setGravity(Gravity.CENTER);
+        gear.setContentDescription(getString(R.string.settings_title));
+        gear.setBackground(backing(0xCC12131A, 0x66FFFFFF, 22));
         gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(-1, -2); glp.bottomMargin = dp(10);
-        root.addView(gear, glp);
+        top.addView(gear, new LinearLayout.LayoutParams(dp(46), dp(46)));
+        root.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+
+        // bottom shelf: continue + all games, on a dark backing so it never covers the hero or portals
+        LinearLayout shelf = new LinearLayout(this);
+        shelf.setOrientation(LinearLayout.VERTICAL);
+        shelf.setBackground(backing(0xE60C0D13, 0x55FFFFFF, 26));
+        shelf.setPadding(dp(10), dp(12), dp(10), dp(12));
 
         TextView cont = new TextView(this);
-        cont.setText(R.string.continue_match); cont.setTextColor(cText); cont.setTextSize(17);
-        cont.setGravity(Gravity.CENTER); cont.setBackground(Ui.button(this, Ui.cyan(this))); cont.setPadding(dp(12), dp(14), dp(12), dp(14));
+        cont.setText(R.string.continue_match); cont.setTextColor(Color.WHITE); cont.setTextSize(16); cont.setGravity(Gravity.CENTER);
+        cont.setBackground(backing(0xFF0A7FA0, 0, 16)); cont.setPadding(dp(12), dp(10), dp(12), dp(10));
         cont.setOnClickListener(v -> startActivity(new Intent(this, GameActivity.class).putExtra(GameActivity.EXTRA_RESUME, true)));
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2); clp.bottomMargin = dp(12);
-        root.addView(cont, clp);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2); clp.bottomMargin = dp(10);
+        shelf.addView(cont, clp);
         continueBtn = cont;
 
-        GridLayout grid = new GridLayout(this);
-        grid.setColumnCount(2);
-        int sz = dp(64);
-        for (int i = 0; i < 12; i++) {
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        String[] names = {getString(R.string.game_aftermove), getString(R.string.game_inkwar), "BOMB TAG", "CASE ZERO", "TRACE", "ROOFTOP RUMBLE", "COURT 404", "BLIND DRIVER"};
+        int[] icons = {R.drawable.ic_aftermove, R.drawable.ic_ink};
+        int[] rims = {0xFF3CE1FF, 0xFFFF6B6B};
+        for (int i = 0; i < names.length; i++) {
             final int slot = i;
+            boolean playable = i < 2;
             TextView t = new TextView(this);
-            t.setGravity(Gravity.CENTER);
-            t.setTextColor(cText); t.setTextSize(18); t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD));
-            if (i == 0) {
-                t.setBackground(Ui.card(this, Ui.cyan(this))); t.setText(R.string.game_aftermove);
-                android.graphics.drawable.Drawable ic = getResources().getDrawable(R.drawable.ic_aftermove, null).mutate(); ic.setBounds(0, 0, sz, sz); t.setCompoundDrawables(null, ic, null, null);
-            } else if (i == 1) {
-                t.setBackground(Ui.card(this, Ui.coral(this))); t.setText(R.string.game_inkwar); t.setTextColor(Ui.coral(this));
-                android.graphics.drawable.Drawable ic = getResources().getDrawable(R.drawable.ic_ink, null).mutate(); ic.setBounds(0, 0, sz, sz); t.setCompoundDrawables(null, ic, null, null);
+            t.setText(names[i]); t.setTextColor(playable ? Color.WHITE : 0xFFB9BCC8); t.setTextSize(13); t.setGravity(Gravity.CENTER);
+            t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD));
+            t.setMaxLines(2);
+            if (playable) {
+                android.graphics.drawable.Drawable ic = getDrawable(icons[i]).mutate(); ic.setBounds(0, 0, dp(54), dp(54)); t.setCompoundDrawables(null, ic, null, null);
             } else {
-                t.setBackground(Ui.shape(this, Ui.card(this), Ui.stroke(this), 2f, 24)); t.setText("?"); t.setTextColor(cMuted);
-                t.setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.ic_lock, 0, 0);
-                t.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(cMuted));
+                android.graphics.drawable.Drawable ic = getDrawable(R.drawable.ic_lock).mutate(); ic.setBounds(0, 0, dp(40), dp(40));
+                ic.setTint(0xFF8A8DA0); t.setCompoundDrawables(null, ic, null, null);
             }
             t.setCompoundDrawablePadding(dp(6));
-            t.setSingleLine(false); t.setMaxLines(2); t.setEllipsize(null);
-            t.addOnLayoutChangeListener((v, l, tp, r, bt, ol, ot, or, ob) -> fit((TextView) v, r - l));
-            t.setPadding(dp(8), dp(14), dp(8), dp(14));
+            t.setBackground(backing(0xFF1A1B24, playable ? rims[i] : 0xFF3A3C4A, 18));
+            t.setPadding(dp(8), dp(12), dp(8), dp(10));
             t.setOnClickListener(v -> open(slot));
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(i / 2, 1f), GridLayout.spec(i % 2, 1f));
-            lp.width = 0; lp.height = dp(150); lp.setMargins(dp(6), dp(6), dp(6), dp(6));
-            grid.addView(t, lp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(104), dp(116)); lp.rightMargin = dp(8);
+            row.addView(t, lp);
         }
-        root.addView(grid, new LinearLayout.LayoutParams(-1, -2));
-        sc.addView(root);
-        setContentView(sc); Ads.attachBanner(this);
+        hs.addView(row);
+        shelf.addView(hs, new LinearLayout.LayoutParams(-1, -2));
+        FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        slp.setMargins(dp(8), 0, dp(8), dp(8));
+        root.addView(shelf, slp);
+        setContentView(root); Ads.attachBanner(this);
     }
 
     @Override protected void onResume() {
         super.onResume();
         continueBtn.setVisibility(GameActivity.hasSaved(this) ? View.VISIBLE : View.GONE);
-    }
-
-    /** Shrinks a one-line title until it fits its tile, never below about 11sp-equivalent, leaving the user's font setting in place elsewhere. */
-    private void fit(TextView t, int width) {
-        int avail = width - t.getPaddingLeft() - t.getPaddingRight();
-        String txt = t.getText().toString();
-        if (avail <= 0 || txt.length() == 0) return;
-        float px = t.getTextSize(), min = 14 * getResources().getDisplayMetrics().scaledDensity;
-        t.getPaint().setTextSize(px);
-        while (px > min && !fits(t, txt, avail)) { px -= 1; t.getPaint().setTextSize(px); }
-        if (px != t.getTextSize()) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px);
-    }
-
-    private boolean fits(TextView t, String txt, int avail) {
-        float longest = 0;
-        for (String w : txt.split("\\s+")) longest = Math.max(longest, t.getPaint().measureText(w));
-        return longest <= avail && t.getPaint().measureText(txt) <= avail * 1.8f;
+        coinsTv.setText(String.valueOf(Wallet.coins(this)));
+        diamondsTv.setText(String.valueOf(Wallet.diamonds(this)));
     }
 
     private void open(int slot) {
         if (Overlay.isShowing(this)) return;
         if (slot == 0) startActivity(new Intent(this, SetupActivity.class));
         else if (slot == 1) startActivity(new Intent(this, SetupActivity.class).putExtra("game", 1));
-        else Overlay.show(this, slot == 1 ? getString(R.string.game_inkwar) : getString(R.string.coming_soon),
-                getString(R.string.soon_body), R.string.close, null, 0, null);
+        else Overlay.show(this, getString(R.string.coming_soon), getString(R.string.soon_body), R.string.close, null, 0, null);
     }
 }

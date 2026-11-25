@@ -195,6 +195,7 @@ public class GameActivity extends BaseActivity implements BoardView.Listener {
 
     private void showResult() {
         busy = true;
+        AdPolicy.noteMatchFinished(this);
         String title, body = "";
         int humans = 0, computers = 0, topLevel = 0;
         for (int i = 0; i < state.players; i++) if (seatTypes[i] == 0) humans++; else { computers++; topLevel = Math.max(topLevel, seatTypes[i]); }
@@ -212,7 +213,7 @@ public class GameActivity extends BaseActivity implements BoardView.Listener {
         }
         StringBuilder sc = new StringBuilder();
         for (int i = 0; i < state.players; i++) sc.append(i == 0 ? "" : "  -  ").append(state.score[i]);
-        Overlay.show(this, title, (body.isEmpty() ? "" : body + "\n") + sc, R.string.play_again, this::newGame, R.string.menu, this::finish);
+        Overlay.show(this, title, (body.isEmpty() ? "" : body + "\n") + sc, R.string.play_again, () -> Ads.afterMatch(this, this::newGame), R.string.menu, () -> Ads.afterMatch(this, this::finish));
     }
 
     private void showHelp() {

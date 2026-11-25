@@ -21,6 +21,7 @@ final class Overlay {
         bodyView.setText(body);
         bind(root, content, R.id.overlay_primary, primaryLabel, primary);
         bind(root, content, R.id.overlay_secondary, secondaryLabel, secondary);
+        if (a instanceof Ui.Themed) Ui.skinPanel(root);
         content.addView(root);
         return root;
     }
@@ -51,6 +52,7 @@ final class Overlay {
         holder.addView(body, idx, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         bind(root, content, R.id.overlay_primary, primaryLabel, primary);
         bind(root, content, R.id.overlay_secondary, 0, null);
+        if (a instanceof Ui.Themed) Ui.skinPanel(root);
         content.addView(root);
         return root;
     }

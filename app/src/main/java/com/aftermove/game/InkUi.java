@@ -81,7 +81,7 @@ final class InkUi {
             int n = bc(); gN = G(br());
             float hr = PAWN_H * g(.5f);
             float dpx = getResources().getDisplayMetrics().density;
-            float inset = 6 * dpx + barT;
+            float inset = -3 * dpx + barT;   // arena reaches up: only a thin strip of sky and far castle stays above the parapet
             float res = Math.min(86 * dpx, getWidth() * .11f);   // the seats column on the left and the tools on the right: reserved equally so the board stays centred
             float fw = getWidth() * 56f / 1600f;   // the near castle wall along the bottom of the screen
             float w = getWidth() - barL - barR - 2 * res, hgt = getHeight() - inset - barB - fw;
@@ -317,7 +317,7 @@ final class InkUi {
         private void drawArena(Canvas cv, int n, int rn) {
             float W = getWidth(), H = getHeight(), dp = getResources().getDisplayMetrics().density;
             float A = (W / 2f - 14 * dp) / tn, uL = n / 2f - A, uR = n / 2f + A, wh = .3f;
-            float yH = H * .17f;
+            float yH = Math.min(H * .17f, y0);   // the far parapet sits right above the first row, wherever the board starts
             float aq = (1 - F) / (2f * rn), dq = (yH - y0) / K, disc = Math.max(0f, F * F + 4f * aq * dq);
             int vTop = (int) Math.ceil((-F + (float) Math.sqrt(disc)) / (2f * aq));
             fill.setStyle(Paint.Style.FILL);

@@ -120,4 +120,40 @@ public class BoyTest {
         ShadowLooper.idleMainLooper(2000, TimeUnit.MILLISECONDS);
         assertEquals("front", boy(a).currentFrame());   // 8 steps of 45 degrees = full turn
     }
+
+    @Test public void outfitButtonCyclesAllSevenLooksAndPersists() throws Exception {
+        HubActivity a = hub();
+        android.content.Context app = RuntimeEnvironment.getApplication();
+        Outfits.set(app, 0);
+        a = Robolectric.buildActivity(HubActivity.class).setup().get();
+        View btn = a.getWindow().getDecorView().findViewWithTag("outfit");
+        assertNotNull(btn);
+        assertEquals(0, boy(a).outfit());
+        List<Bitmap> looks = new ArrayList<>();
+        for (int k = 1; k <= 7; k++) {
+            btn.performClick();
+            assertEquals(k % 7, boy(a).outfit());
+            assertEquals(k % 7, Outfits.current(app));
+            if (k <= 6) looks.add(shot(boy(a), 300, 440));
+        }
+        assertEquals(0, boy(a).outfit());          // wrapped back to the original
+        strip(looks, "boy_outfits6.png");
+    }
+    @Test public void everyOutfitHasAllSeventeenFrames() throws Exception {
+        String[] names = {"front", "q", "side", "bq", "back", "wave0", "wave1", "wave2", "wave3", "wave4", "wave5",
+                "dance0", "dance1", "dance2", "dance3", "dance4", "dance5"};
+        android.content.Context app = RuntimeEnvironment.getApplication();
+        for (int o = 0; o <= Outfits.COUNT; o++) {
+            String dir = o == 0 ? "boy/" : "boy/o" + o + "/";
+            for (String n : names) {
+                try (java.io.InputStream in = app.getAssets().open(dir + n + ".webp")) {
+                    Bitmap b = android.graphics.BitmapFactory.decodeStream(in);
+                    assertNotNull(dir + n, b);
+                    assertEquals(dir + n, 352, b.getWidth()); assertEquals(dir + n, 520, b.getHeight());
+                    assertTrue(dir + n, b.hasAlpha());
+                    assertEquals(dir + n + " corner transparent", 0, android.graphics.Color.alpha(b.getPixel(2, 2)));
+                }
+            }
+        }
+    }
 }

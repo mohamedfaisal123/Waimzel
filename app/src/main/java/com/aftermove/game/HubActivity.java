@@ -82,6 +82,10 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(0, -2, 1f); bl.setMargins(dp(2), 0, dp(2), dp(4));
         btns.addView(wave, bl); btns.addView(dance, bl); btns.addView(spin, bl);
         left.addView(btns, new LinearLayout.LayoutParams(-1, -2));
+        boy.setOutfit(Outfits.current(this));
+        TextView outfit = action(getString(R.string.boy_outfit), 0xFFC27A1A, () -> boy.setOutfit(Outfits.next(this)), "outfit");
+        LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(-1, -2); olp.setMargins(dp(2), 0, dp(2), dp(4));
+        left.addView(outfit, olp);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.HORIZONTAL);
         FrameLayout.LayoutParams bodyLp = new FrameLayout.LayoutParams(-1, -1); bodyLp.topMargin = dp(60); bodyLp.bottomMargin = dp(4);

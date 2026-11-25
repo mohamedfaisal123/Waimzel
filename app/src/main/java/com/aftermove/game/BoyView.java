@@ -34,6 +34,10 @@ public class BoyView extends View {
     private String[] seq; private int seqPos, loops;
     private String frameOverride;
     private boolean spinning;
+    private int outfit;                 // 0 = original red hoodie, 1..6 = starting outfits
+
+    public int outfit() { return outfit; }
+    public void setOutfit(int o) { if (o == outfit) return; outfit = o; cache.clear(); invalidate(); }
 
     public BoyView(Context c) {
         super(c);
@@ -43,7 +47,7 @@ public class BoyView extends View {
     private Bitmap bmp(String n) {
         Bitmap b = cache.get(n);
         if (b == null) {
-            try (InputStream in = getContext().getAssets().open("boy/" + n + ".webp")) { b = BitmapFactory.decodeStream(in); }
+            try (InputStream in = getContext().getAssets().open("boy/" + (outfit > 0 ? "o" + outfit + "/" : "") + n + ".webp")) { b = BitmapFactory.decodeStream(in); }
             catch (Exception e) { return null; }
             cache.put(n, b);
         }

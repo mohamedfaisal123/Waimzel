@@ -142,9 +142,17 @@ public class BombTagActivity extends BaseActivity {
 
         /** Field rectangle (below the top bar). */
         private RectF field() { float top = Ui.dp(getContext(), 56); return new RectF(0, top, getWidth(), getHeight() - Ui.dp(getContext(), 40)); }
-        float seatPx(int s) { RectF f = field(); return f.left + e.seatX(s) * f.width(); }
-        float seatPy(int s) { RectF f = field(); return f.top + e.seatY(s) * f.height(); }
-        private float spriteH() { RectF f = field(); float base = f.height() * (players > 6 ? 0.30f : 0.38f); return base; }
+        /** Two rows: bottom row seats 0..b-1 left to right, top row continues right to left. Never overlaps. */
+        private float[] slot(int s) {
+            RectF f = field(); int n = e.players(), bot = (n + 1) / 2, top = n - bot;
+            boolean isBot = s < bot; int cnt = isBot ? bot : top; int idx = isBot ? s : (n - 1 - s);
+            float x = f.left + f.width() * (idx + 0.5f) / cnt;
+            float y = f.top + f.height() * (isBot || top == 0 ? 0.70f : 0.27f);
+            return new float[]{x, y};
+        }
+        float seatPx(int s) { return slot(s)[0]; }
+        float seatPy(int s) { return slot(s)[1]; }
+        private float spriteH() { RectF f = field(); float base = f.height() * (players > 6 ? 0.30f : 0.34f); return base; }
         RectF seatRect(int s) {
             float hh = spriteH(), ww = hh * 352f / 520f, cx = seatPx(s), cy = seatPy(s);
             return new RectF(cx - ww / 2, cy - hh / 2, cx + ww / 2, cy + hh / 2);
@@ -182,7 +190,7 @@ public class BombTagActivity extends BaseActivity {
                 p.setColor(0xCCFFD23F); c.drawCircle(r.centerX(), r.centerY(), r.height() * (0.15f + 0.5f * k), p);
                 p.setColor(Color.WHITE); p.setTextSize(Ui.dp(getContext(), 34)); c.drawText("BOOM", r.centerX(), r.centerY(), p);
             }
-            if (clock < fizzUntil) { p.setColor(Color.WHITE); p.setTextSize(Ui.dp(getContext(), 22)); c.drawText(getContext().getString(R.string.bt_fizzle), W / 2f, Ui.dp(getContext(), 90), p); }
+            if (clock < fizzUntil) { p.setColor(Color.WHITE); p.setTextSize(Ui.dp(getContext(), 22)); c.drawText(getContext().getString(R.string.bt_fizzle), W / 2f, H - Ui.dp(getContext(), 14), p); }
             if (e.isOver()) {
                 int[] out = e.outcome();
                 String msg = out[0] == 1 ? getContext().getString(R.string.bt_win) : out[0] == 2 ? getContext().getString(R.string.bt_draw) : getContext().getString(R.string.bt_lose);
@@ -190,7 +198,7 @@ public class BombTagActivity extends BaseActivity {
                 p.setColor(Color.WHITE); p.setTextSize(Ui.dp(getContext(), 30)); c.drawText(msg, W / 2f, H * 0.52f, p);
             } else if (holder == 0) {
                 p.setColor(0xFFFFC84A); p.setTextSize(Ui.dp(getContext(), 16));
-                c.drawText(getContext().getString(R.string.bt_tap_to_pass), W / 2f, Ui.dp(getContext(), 88), p);
+                c.drawText(getContext().getString(R.string.bt_tap_to_pass), W / 2f, H - Ui.dp(getContext(), 14), p);
             }
         }
 

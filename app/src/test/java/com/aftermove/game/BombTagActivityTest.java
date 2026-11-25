@@ -65,4 +65,12 @@ public class BombTagActivityTest {
         for (int k = 0; k < 40; k++) ar.step();
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "bombtag_play.png");
     }
+    @Test public void rendersTwoSixTenPlayerLayouts() throws Exception {
+        for (int n : new int[]{2, 6, 10}) {
+            BombTagActivity a = open(n, 0);
+            BombTagActivity.Arena ar = arena(a);
+            for (int k = 0; k < 10; k++) ar.step();
+            UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "bombtag_" + n + ".png");
+        }
+    }
 }

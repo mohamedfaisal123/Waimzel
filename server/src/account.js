@@ -28,7 +28,8 @@ async function limited(db, key, win, max, now) {
 
 export async function issueSession(db, account, now) {
   const token = hex(rand(32)), h = await sha256(token);
-  await db.prepare("INSERT INTO sessions(hash,account,created,expires) VALUES(?,?,?,?)").bind(h, account, now, now + CFG.SESSION_MS).run();
+  const m = await db.prepare("SELECT max(last_seq) m FROM sessions WHERE account=?").bind(account).first();   // event numbering belongs to the account, not to one login
+  await db.prepare("INSERT INTO sessions(hash,account,created,expires,last_seq) VALUES(?,?,?,?,?)").bind(h, account, now, now + CFG.SESSION_MS, (m && m.m) || 0).run();
   return token;
 }
 export async function auth(db, token, now) {

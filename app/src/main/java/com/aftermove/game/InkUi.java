@@ -76,13 +76,14 @@ final class InkUi {
         private void layoutBoard() {
             int n = bn(); gN = G(n); K = ROW * 1f;
             float hr = PAWN_H * g(.5f);
-            float w = getWidth(), hgt = getHeight();
+            float inset = 46 * getResources().getDisplayMetrics().density;
+            float w = getWidth(), hgt = getHeight() - inset;
             float tnW = w * .96f / n;
             float tnH = hgt / (hr + ROW * gN + THICK + .15f);
             tn = Math.min(tnW, tnH);
             K = ROW * tn;
             float total = hr * tn + K * gN + THICK * tn;
-            cx = w / 2f; y0 = (hgt - total) / 2f + hr * tn;
+            cx = w / 2f; y0 = inset + (hgt - total) / 2f + hr * tn;
             laid = true;
         }
         float[] tileCentre(int c, int r) { layoutBoard(); return new float[]{px(c + .5f, r + .5f), py(r + .5f, 0)}; }
@@ -139,13 +140,12 @@ final class InkUi {
         int actionForTouch(float x, float y) {
             layoutBoard();
             if (build) {
-                int best = -1; float bd = .34f;
-                float[] g0 = groundAt(x, y); if (g0 == null) return -1;
+                int best = -1; float bd = 1e9f, minTouch = 18 * getResources().getDisplayMetrics().density;
                 for (int i : legalWalls) {
-                    InkGame.Run w = InkGame.runs(bn()).get(i);
-                    float gx = wallVx(w), gy = wallVy(w);
-                    if (sharesVertex(i)) { if (w.type == 0) gx -= .2f; else gy += .2f; }
-                    float dd = (float) Math.hypot(gx - g0[0], gy - g0[1]); if (dd < bd) { bd = dd; best = i; }
+                    float[] d = wallDot(i); InkGame.Run w = InkGame.runs(bn()).get(i);
+                    float thr = Math.max(.34f * tn * g(wallVy(w)), minTouch);   // far walls are small on screen: keep a minimum finger target
+                    float dd = (float) Math.hypot(d[0] - x, d[1] - y);
+                    if (dd < thr && dd < bd) { bd = dd; best = i; }
                 }
                 return best;
             }
@@ -153,7 +153,17 @@ final class InkUi {
             if (uv == null) return -1;
             int n = bn();
             if (uv[0] < 0 || uv[1] < 0 || uv[0] >= n || uv[1] >= n) return -1;
-            return InkGame.MOVE_BASE + (int) Math.floor(uv[0]) * n + (int) Math.floor(uv[1]);
+            int ex = InkGame.MOVE_BASE + (int) Math.floor(uv[0]) * n + (int) Math.floor(uv[1]);
+            if (selecting && state != null && state.winner < 0) {   // snap to the nearest legal step when the finger lands close (far tiles are small)
+                float minTouch = 26 * getResources().getDisplayMetrics().density, bd = 1e9f; int best = -1;
+                for (int m : InkGame.moves(state, state.placer())) {
+                    float[] q = tileCentre(m / n, m % n); float dd = (float) Math.hypot(q[0] - x, q[1] - y);
+                    if (dd < bd) { bd = dd; best = m; }
+                }
+                if (InkGame.moves(state, state.placer()).contains(ex - InkGame.MOVE_BASE)) return ex;
+                if (best >= 0 && bd < minTouch) return InkGame.MOVE_BASE + best;
+            }
+            return ex;
         }
         private float[] groundAt(float x, float y) {
             float d = y - y0; if (d < 0) return null;
@@ -233,6 +243,14 @@ final class InkUi {
             int n = bn();
             boolean skin0 = Points.skin(getContext()) == 0;
             int tileA = skin0 ? 0xFFE9C894 : mix(Look.TILE, 0xFFFFFFFF, .42f), tileB = skin0 ? 0xFFDDB57C : mix(Look.TILE2, 0xFFFFFFFF, .34f);
+            {   // courtyard floor: the same perspective grid continues past the board to the screen edges, so the whole screen is the play area
+                float yTop = y0 - tn * 1.2f, W = getWidth(), H = getHeight();
+                android.graphics.LinearGradient lg = new android.graphics.LinearGradient(0, yTop, 0, H, 0x00594C6E, 0xF02E2750, android.graphics.Shader.TileMode.CLAMP);
+                fill.setStyle(Paint.Style.FILL); fill.setShader(lg); cv.drawRect(0, yTop, W, H, fill); fill.setShader(null);
+                line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(1f, tn * .03f)); line.setColor(0x33FFFFFF);
+                for (int k = -14; k <= n + 14; k++) cv.drawLine(px(k, 0), py(0, 0), px(k, n), py(n, 0), line);
+                for (int k = 0; k <= n; k++) cv.drawLine(px(-14, k), py(k, 0), px(n + 14, k), py(k, 0), line);
+            }
             // rim and thickness
             float o = .2f;
             fill.setStyle(Paint.Style.FILL);
@@ -311,12 +329,13 @@ final class InkUi {
             boolean active = state.placer() == p && state.winner < 0;
             line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(2f, sc * (active ? .075f : .05f))); line.setColor(Look.COLORS[p]);
             cv.drawOval(new RectF(x - sc * .42f, y - sc * .15f, x + sc * .42f, y + sc * .15f), line);
-            Bitmap b = InkAvatars.sprite(getContext(), outfits[p], face[p]);
+            int fc = hopH > .001f ? face[p] : towardCentre(Math.round(tc), Math.round(tr), bn());   // standing still: always look at the goal star
+            Bitmap b = InkAvatars.sprite(getContext(), outfits[p], fc);
             if (b == null) { fill.setColor(Look.COLORS[p]); cv.drawCircle(x, y - sc * .5f, sc * .3f, fill); return; }
             float hgt = PAWN_H * sc, wid = hgt * b.getWidth() / b.getHeight();
             float lift = hopH * sc;
             cv.save();
-            if (face[p] == InkAvatars.LEFT) cv.scale(-1f, 1f, x, 0);
+            if (fc == InkAvatars.LEFT) cv.scale(-1f, 1f, x, 0);
             cv.drawBitmap(b, null, new RectF(x - wid / 2f, y - hgt + sc * .06f - lift, x + wid / 2f, y + sc * .06f - lift), null);
             cv.restore();
         }

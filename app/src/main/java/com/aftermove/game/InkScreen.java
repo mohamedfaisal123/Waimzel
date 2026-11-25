@@ -24,20 +24,16 @@ final class InkScreen {
     InkScreen(Activity a, boolean withRestart, InkUi.Listener l) {
         this.a = a;
         root = new FrameLayout(a); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); root.setBackgroundColor(0xFF1C1747);
-        ImageView bg = new ImageView(a); bg.setImageBitmap(Wz.asset(a, "home/bg_blur.webp", 1280)); bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        ImageView bg = new ImageView(a); bg.setImageBitmap(Wz.asset(a, "home/bg2.webp", 1280)); bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         bg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         root.addView(bg, new FrameLayout.LayoutParams(-1, -1));
-        LinearLayout col = new LinearLayout(a); col.setOrientation(LinearLayout.VERTICAL);
-        root.addView(col, new FrameLayout.LayoutParams(-1, -1));
-        hud = new InkUi.Hud(a);
-        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-1, -2); hp.setMargins(Wz.dp(a, 10), Wz.dp(a, 6), Wz.dp(a, 10), 0);
-        col.addView(hud, hp);
-        LinearLayout row = new LinearLayout(a); row.setOrientation(LinearLayout.HORIZONTAL);
-        col.addView(row, new LinearLayout.LayoutParams(-1, 0, 1f));
         board = new InkUi.Board(a); board.setListener(l);
-        row.addView(board, new LinearLayout.LayoutParams(0, -1, 1f));
+        root.addView(board, new FrameLayout.LayoutParams(-1, -1));
+        hud = new InkUi.Hud(a);
+        FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP); hp.setMargins(Wz.dp(a, 8), Wz.dp(a, 4), Wz.dp(a, 8), 0);
+        root.addView(hud, hp);
         LinearLayout panel = new LinearLayout(a); panel.setOrientation(LinearLayout.VERTICAL); panel.setGravity(Gravity.CENTER_HORIZONTAL);
-        panel.setBackground(Wz.panel(a, 0xCC1C1747, 0x55FFFFFF, 18)); panel.setPadding(Wz.dp(a, 6), Wz.dp(a, 6), Wz.dp(a, 6), Wz.dp(a, 4));
+        panel.setBackground(Wz.panel(a, 0x881C1747, 0x44FFFFFF, 18)); panel.setPadding(Wz.dp(a, 4), Wz.dp(a, 4), Wz.dp(a, 4), Wz.dp(a, 2));
         moveBtn = tool(a, R.drawable.ic_move, R.string.ink_move, 0xFF4DA3FF, 0xFF2A63C8, "mode_move");
         wallBtn = tool(a, R.drawable.ic_wall, R.string.ink_wall, 0xFFFFB347, 0xFFE0701A, "mode_wall");
         okBtn = tool(a, R.drawable.ic_check, R.string.ink_confirm, 0xFF5BD68C, 0xFF1C8A4C, "confirm");
@@ -45,9 +41,9 @@ final class InkScreen {
         homeBtn = tool(a, R.drawable.ic_home, R.string.menu, 0xFF8E9AB5, 0xFF566082, "home");
         restartBtn = withRestart ? tool(a, R.drawable.ic_restart, R.string.restart, 0xFF8E9AB5, 0xFF566082, "restart") : null;
         View[] vs = restartBtn != null ? new View[]{moveBtn, wallBtn, okBtn, helpBtn, restartBtn, homeBtn} : new View[]{moveBtn, wallBtn, okBtn, helpBtn, homeBtn};
-        for (View v : vs) { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Wz.dp(a, 64), 0, 1f); lp.bottomMargin = Wz.dp(a, 2); panel.addView(v, lp); }
-        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(Wz.dp(a, 78), -1); pp.setMargins(0, Wz.dp(a, 6), Wz.dp(a, 10), Wz.dp(a, 8));
-        row.addView(panel, pp);
+        for (View v : vs) { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Wz.dp(a, 56), Wz.dp(a, 46)); lp.bottomMargin = Wz.dp(a, 2); panel.addView(v, lp); }
+        FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.BOTTOM); pp.setMargins(0, 0, Wz.dp(a, 8), Wz.dp(a, 8));
+        root.addView(panel, pp);
         board.setBuildListener(this::sync); sync();
     }
 

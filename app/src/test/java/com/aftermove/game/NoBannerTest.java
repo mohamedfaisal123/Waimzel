@@ -34,4 +34,16 @@ public class NoBannerTest {
             assertFalse(c.getSimpleName() + " has a banner", hasAd(a.getWindow().getDecorView()));
         }
     }
+
+    /** Renders for review: home and the Wall War leave dialog with a nonzero cost. */
+    @Test public void rendersHomeAndLeaveCost() throws Exception {
+        android.content.Context app = RuntimeEnvironment.getApplication();
+        Points.reset(app); Wallet.reset(app); Lang.set(app, "en"); Points.grant(app, 10);
+        Activity h = Robolectric.buildActivity(HubActivity.class).setup().get();
+        UiTest.save(h.getWindow().getDecorView(), 2340, 1080, "nobanner_home.png");
+        Activity a = Robolectric.buildActivity(InkActivity.class, new Intent(app, InkActivity.class)
+            .putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 3, -1, -1}).putExtra(InkActivity.EXTRA_TEMPLATE, 0)).setup().get();
+        a.getWindow().getDecorView().findViewWithTag("home").performClick();
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "withdraw_cost_dialog.png");
+    }
 }

@@ -19,8 +19,8 @@ public class HomeProofTest {
         HubActivity a = Robolectric.buildActivity(HubActivity.class).setup().get();
         UiTest.save(a.getWindow().getDecorView(), w, h, name);
     }
-    @Config(sdk = 34, qualifiers = "w411dp-h891dp-notnight-xxhdpi")
-    @Test public void normal() throws Exception { shot("home_normal.png", 1080, 2340); }
-    @Config(sdk = 34, qualifiers = "w360dp-h640dp-notnight-xhdpi")
-    @Test public void compact() throws Exception { shot("home_compact.png", 720, 1280); }
+    @Config(sdk = 34, qualifiers = "w891dp-h411dp-notnight-xxhdpi")
+    @Test public void normal() throws Exception { shot("home_normal.png", 2340, 1080); }
+    @Config(sdk = 34, qualifiers = "w640dp-h360dp-notnight-xhdpi")
+    @Test public void compact() throws Exception { shot("home_compact.png", 1280, 720); }
 }

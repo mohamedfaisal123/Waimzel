@@ -73,4 +73,7 @@
     <string name="not_now">以后再说</string>
     <string name="watch_ad">观看广告</string>
     <string name="coins_earned">+%1$d 金币</string>
+    <string name="boy_wave">挥手</string>
+    <string name="boy_dance">跳舞</string>
+    <string name="boy_spin">旋转</string>
 </resources>

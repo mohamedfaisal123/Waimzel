@@ -73,4 +73,7 @@
     <string name="not_now">Ahora no</string>
     <string name="watch_ad">Ver anuncio</string>
     <string name="coins_earned">+%1$d Coins</string>
+    <string name="boy_wave">Saludar</string>
+    <string name="boy_dance">Bailar</string>
+    <string name="boy_spin">Girar</string>
 </resources>

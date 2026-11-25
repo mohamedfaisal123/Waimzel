@@ -73,4 +73,7 @@
     <string name="not_now">مش دلوقتي</string>
     <string name="watch_ad">شاهد إعلان</string>
     <string name="coins_earned">+%1$d كوينز</string>
+    <string name="boy_wave">تحية</string>
+    <string name="boy_dance">رقص</string>
+    <string name="boy_spin">لفّ</string>
 </resources>

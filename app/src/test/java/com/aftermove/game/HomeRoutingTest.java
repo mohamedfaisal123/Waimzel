@@ -17,7 +17,7 @@ import org.robolectric.annotation.GraphicsMode;
 /** Click routing, locked-game behaviour, fresh-install balances and shelf accessibility on the new home screen. Simulated, not a device. */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = 34, qualifiers = "w411dp-h891dp-notnight-xxhdpi")
+@Config(sdk = 34, qualifiers = "w891dp-h411dp-notnight-xxhdpi")
 public class HomeRoutingTest {
     private HubActivity fresh() {
         android.content.Context app = RuntimeEnvironment.getApplication();
@@ -31,7 +31,7 @@ public class HomeRoutingTest {
         assertEquals("0", ((TextView) tag(a, "coins")).getText().toString());
         assertEquals("0", ((TextView) tag(a, "diamonds")).getText().toString());
         assertEquals(View.GONE, tag(a, "continue").getVisibility());
-        UiTest.save(a.getWindow().getDecorView(), 1080, 2340, "home_fresh_zero.png");
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "home_fresh_zero.png");
     }
     @Test public void aftermoveOpensSetupForGameZero() {
         HubActivity a = fresh();
@@ -61,11 +61,9 @@ public class HomeRoutingTest {
             assertTrue("tile" + k, Overlay.isShowing(a));
         }
     }
-    @Test public void shelfIsScrollableAndTilesAreLabelled() {
+    @Test public void gridTilesAreLabelled() {
         HubActivity a = fresh();
-        View shelf = tag(a, "shelf");
-        assertTrue(shelf instanceof HorizontalScrollView);
-        assertNotNull(shelf.getContentDescription());
+        // landscape home is a fixed 4x2 grid, no scrolling shelf
         String[] names = {"AFTERMOVE", "BOMB TAG", "CASE ZERO", "TRACE", "ROOFTOP RUMBLE", "COURT 404", "BLIND DRIVER"};
         for (int k = 0; k < 8; k++) {
             View t = tag(a, "tile" + k);

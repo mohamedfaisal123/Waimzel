@@ -32,8 +32,10 @@ public class UiTest {
     }
 
     static void save(View v, int w, int h, String name) throws Exception {
-        v.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
-        v.layout(0, 0, w, h);
+        for (int pass = 0; pass < 2; pass++) {
+            v.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
+            v.layout(0, 0, w, h);
+        }
         Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         v.draw(new Canvas(bm));
         File dir = new File(System.getProperty("renderDir", "build/renders")); dir.mkdirs();

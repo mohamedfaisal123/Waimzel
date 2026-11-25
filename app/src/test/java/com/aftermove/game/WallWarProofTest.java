@@ -148,4 +148,35 @@ public class WallWarProofTest {
         org.junit.Assert.assertTrue(Overlay.isShowing(a));
         org.junit.Assert.assertFalse(a.isFinishing());
     }
+
+    /** Leaving an unfinished match against a hard computer costs the same points as losing to it, and the dialog says so. */
+    @Test public void withdrawingCostsTheLossPenalty() {
+        android.content.Context app = app();
+        Points.grant(app, 10);
+        InkActivity a = Robolectric.buildActivity(InkActivity.class, new Intent(app, InkActivity.class)
+            .putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 3, -1, -1}).putExtra(InkActivity.EXTRA_TEMPLATE, 0)).setup().get();
+        a.getWindow().getDecorView().findViewWithTag("home").performClick();
+        org.junit.Assert.assertTrue(Overlay.isShowing(a));
+        org.junit.Assert.assertEquals(10, Points.balance(app));          // asking costs nothing
+        ((android.widget.Button) a.findViewById(R.id.overlay_primary)).performClick();
+        org.junit.Assert.assertTrue(a.isFinishing());
+        org.junit.Assert.assertEquals(10 - Points.LOSS_PENALTY[3], Points.balance(app));
+    }
+
+    /** Staying keeps every point; two people on one phone have no penalty. */
+    @Test public void stayingOrSameDeviceCostsNothing() {
+        android.content.Context app = app();
+        Points.grant(app, 10);
+        InkActivity a = Robolectric.buildActivity(InkActivity.class, new Intent(app, InkActivity.class)
+            .putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 3, -1, -1}).putExtra(InkActivity.EXTRA_TEMPLATE, 0)).setup().get();
+        a.getWindow().getDecorView().findViewWithTag("home").performClick();
+        ((android.widget.Button) a.findViewById(R.id.overlay_secondary)).performClick();
+        org.junit.Assert.assertFalse(a.isFinishing());
+        org.junit.Assert.assertEquals(10, Points.balance(app));
+        InkActivity b = Robolectric.buildActivity(InkActivity.class, new Intent(app, InkActivity.class)
+            .putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 0, -1, -1}).putExtra(InkActivity.EXTRA_TEMPLATE, 0)).setup().get();
+        b.getWindow().getDecorView().findViewWithTag("home").performClick();
+        ((android.widget.Button) b.findViewById(R.id.overlay_primary)).performClick();
+        org.junit.Assert.assertEquals(10, Points.balance(app));
+    }
 }

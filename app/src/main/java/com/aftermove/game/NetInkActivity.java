@@ -38,7 +38,8 @@ public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkL
         screen.wire(() -> {
             int idx = board.preview();
             if (link != null && !animating && idx >= 0 && InkGame.legal(link.state(), idx) && !Overlay.isShowing(this)) link.place(idx);
-        }, this::finish, null);
+        }, this::withdraw, null);
+        screen.leaveBody = () -> finished ? getString(R.string.ww_leave_body) : getString(R.string.ww_leave_cost, Math.min(Points.balance(this), Points.HUMAN_LOSS));
         Transport t = NetGameActivity.pendingTransport; host = NetGameActivity.pendingHost; NetGameActivity.pendingTransport = null;
         if (t == null) { finish(); return; }
         link = new InkLink(t, host, this);
@@ -72,6 +73,12 @@ public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkL
             title = getString(R.string.winner_is, getString(R.string.player_n, s.winner + 1));
         }
         Overlay.show(this, title, body, R.string.menu, this::finish, 0, null);
+    }
+
+    /** Leaving an unfinished match against a person counts as a loss, same points as losing. */
+    private void withdraw() {
+        if (!finished) { finished = true; Points.humanMatch(this, false); }
+        finish();
     }
 
     @Override public void onRejected(String why) { }

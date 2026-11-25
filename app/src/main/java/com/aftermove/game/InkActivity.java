@@ -51,13 +51,35 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
         board = screen.board; hud = screen.hud;
         okBtn = null;
         setContentView(screen.root); screen.applyBars(bars);
-        screen.wire(this::confirm, this::finish, this::newGame);
+        screen.leaveBody = this::leaveNote;
+        screen.wire(this::confirm, this::withdraw, this::newGame);
         int[] ex = getIntent().getIntArrayExtra(EXTRA_SEATS);
         if (ex != null && ex.length == 4) System.arraycopy(ex, 0, seats, 0, 4);
         newGame();
     }
 
     @Override public void onPreview(int idx) { }
+
+    /** Points a withdrawal costs: leaving an unfinished match against computers counts as a loss to the strongest computer, same as losing. */
+    private int withdrawCost() {
+        if (state == null || state.winner >= 0 || busy && false) return 0;
+        int humans = 0, comps = 0, top = 0;
+        for (int i = 0; i < state.players; i++) if (types[i] == 0) humans++; else { comps++; top = Math.max(top, types[i]); }
+        if (humans != 1 || comps < 1) return 0;
+        return Math.min(Points.balance(this), Points.LOSS_PENALTY[Math.max(1, Math.min(3, top))]);
+    }
+    private CharSequence leaveNote() {
+        int c = withdrawCost();
+        return c > 0 ? getString(R.string.ww_leave_cost, c) : getString(R.string.ww_leave_body);
+    }
+    private void withdraw() {
+        if (withdrawCost() > 0 && !left) {
+            int top = 0; for (int i = 0; i < state.players; i++) top = Math.max(top, types[i]);
+            Points.loseToComputer(this, top);
+        }
+        left = true; finish();
+    }
+    private boolean left;
 
     private void confirm() {
         if (busy || Overlay.isShowing(this)) return;

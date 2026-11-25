@@ -282,4 +282,5 @@
         <item>Deliver the package to the destination before time runs out.</item>
         <item>Roads close, barriers appear and controls can flip. Everyone wins or loses together.</item>
     </string-array>
+    <string name="ww_leave_cost">Leaving counts as a loss and costs %1$d points.</string>
 </resources>

@@ -74,11 +74,14 @@ final class InkScreen {
     /** Highlights the active mode: Move is the default, Wall shows the wall spots. */
     void sync() { boolean b = board.isBuild(); moveBtn.setAlpha(b ? .55f : 1f); wallBtn.setAlpha(b ? 1f : .55f); }
 
+    /** Optional text for the leave dialog, read when it opens (so it can state the exact point cost). */
+    java.util.function.Supplier<CharSequence> leaveBody;
+
     void wire(Runnable onConfirm, Runnable onHome, Runnable onRestart) {
         moveBtn.setOnClickListener(v -> { if (!Overlay.isShowing(a)) board.setBuild(false); });
         wallBtn.setOnClickListener(v -> { if (!Overlay.isShowing(a)) board.setBuild(true); });
         okBtn.setOnClickListener(v -> onConfirm.run());
-        homeBtn.setOnClickListener(v -> { if (!Overlay.isShowing(a)) Overlay.show(a, a.getString(R.string.ww_leave_title), a.getString(R.string.ww_leave_body), R.string.ww_leave, onHome, R.string.ww_stay, null); });
+        homeBtn.setOnClickListener(v -> { if (!Overlay.isShowing(a)) Overlay.show(a, a.getString(R.string.ww_leave_title), leaveBody != null ? leaveBody.get() : a.getString(R.string.ww_leave_body), R.string.ww_leave, onHome, R.string.ww_stay, null); });
         helpBtn.setOnClickListener(v -> { if (!Overlay.isShowing(a)) Overlay.showView(a, new InkUi.Legend(a), R.string.close, null); });
         if (restartBtn != null && onRestart != null) restartBtn.setOnClickListener(v -> onRestart.run());
     }

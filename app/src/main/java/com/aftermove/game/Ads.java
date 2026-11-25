@@ -62,7 +62,11 @@ final class Ads {
     }
 
     /** Menu screens only: puts a banner in its own strip under the content (never over it). The strip stays hidden until an ad has loaded. */
+    /** The user asked for no banner ads anywhere in the app. Kept switched off so the strip code stays out of every screen. */
+    static final boolean BANNERS_ENABLED = false;
+
     static void attachBanner(Activity a) {
+        if (!BANNERS_ENABLED) return;
         init(a);
         final FrameLayout content = a.findViewById(android.R.id.content);
         if (content.getChildCount() == 0) return;

@@ -40,11 +40,11 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
     private TextView pill(int iconRes) {
         TextView t = new TextView(this);
-        t.setTextColor(Color.WHITE); t.setTextSize(17); t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setTextColor(Color.WHITE); t.setTextSize(14); t.setGravity(Gravity.CENTER_VERTICAL);
         t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD));
-        android.graphics.drawable.Drawable ic = getDrawable(iconRes); ic.setBounds(0, 0, dp(24), dp(24));
-        t.setCompoundDrawables(ic, null, null, null); t.setCompoundDrawablePadding(dp(8));
-        t.setBackground(Wz.panel(this, 0xE61C1747, 0xAAFFC93C, 20)); t.setPadding(dp(10), dp(5), dp(20), dp(5));
+        android.graphics.drawable.Drawable ic = getDrawable(iconRes); ic.setBounds(0, 0, dp(19), dp(19));
+        t.setCompoundDrawables(ic, null, null, null); t.setCompoundDrawablePadding(dp(6));
+        t.setBackground(Wz.panel(this, 0xE61C1747, 0xAAFFC93C, 20)); t.setPadding(dp(8), dp(3), dp(16), dp(3));
         return t;
     }
 
@@ -87,11 +87,11 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
     private TextView navTab(int label, int iconRes, int idx, String tag) {
         TextView t = new TextView(this);
-        t.setText(label); t.setTextSize(12); t.setGravity(Gravity.CENTER); t.setSingleLine(true); t.setTag(tag);
+        t.setText(label); t.setTextSize(10.5f); t.setGravity(Gravity.CENTER); t.setSingleLine(true); t.setTag(tag);
         t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD));
-        android.graphics.drawable.Drawable ic = getDrawable(iconRes).mutate(); ic.setBounds(0, 0, dp(20), dp(20));
-        t.setCompoundDrawables(ic, null, null, null); t.setCompoundDrawablePadding(dp(6));
-        t.setPadding(dp(16), dp(6), dp(18), dp(6));
+        android.graphics.drawable.Drawable ic = getDrawable(iconRes).mutate(); ic.setBounds(0, 0, dp(15), dp(15));
+        t.setCompoundDrawables(ic, null, null, null); t.setCompoundDrawablePadding(dp(4));
+        t.setPadding(dp(11), dp(4), dp(13), dp(4));
         t.setOnClickListener(v -> goTo(idx));
         navTab[idx] = t;
         return t;
@@ -117,7 +117,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
         // pages sit between the top bar and the bottom tabs
         pages = new FrameLayout(this); pages.setTag("pages");
-        FrameLayout.LayoutParams pagesLp = new FrameLayout.LayoutParams(-1, -1); pagesLp.topMargin = dp(56); pagesLp.bottomMargin = dp(52);
+        FrameLayout.LayoutParams pagesLp = new FrameLayout.LayoutParams(-1, -1); pagesLp.topMargin = dp(56); pagesLp.bottomMargin = dp(42);
         root.addView(pages, pagesLp);
 
         // ---- page 0: home. Hero on the left (turns with the finger, standing on a pedestal), wordmark, Rewards under him, game cards on the right
@@ -129,7 +129,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         left.addView(wm, wlp);
         FrameLayout stage = new FrameLayout(this);
         View glow = new View(this); glow.setTag("pedestal");
-        GradientDrawable ped = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF6B3FD4, 0xFF2A1A78});
+        GradientDrawable ped = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFFEBD093, 0xFFC99A52});
         ped.setShape(GradientDrawable.OVAL); ped.setStroke(dp(3), 0xFFFFE27A);
         glow.setBackground(ped);
         GradientDrawable halo = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x66FFE27A, 0x00FFE27A});
@@ -137,11 +137,11 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         View haloV = new View(this); haloV.setBackground(halo);
         stage.addView(haloV, new FrameLayout.LayoutParams(dp(190), dp(46), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
         ((FrameLayout.LayoutParams) haloV.getLayoutParams()).bottomMargin = dp(2);
-        GradientDrawable base = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF3A2490, 0xFF150C45});
-        base.setShape(GradientDrawable.OVAL); base.setStroke(dp(2), 0xFFB98A1E);
+        GradientDrawable base = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFFB88A48, 0xFF6E4A22});
+        base.setShape(GradientDrawable.OVAL); base.setStroke(dp(2), 0xFFFFD27A);
         View baseV = new View(this); baseV.setBackground(base); baseV.setTag("pedestal_base");
         stage.addView(baseV, new FrameLayout.LayoutParams(dp(178), dp(36), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
-        GradientDrawable side = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF4B2CB0, 0xFF1E1160});
+        GradientDrawable side = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFFC9A05A, 0xFF7A5424});
         side.setCornerRadius(dp(6));
         View sideV = new View(this); sideV.setBackground(side); sideV.setTag("pedestal_side");
         FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(dp(146), dp(14), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); slp.bottomMargin = dp(10);
@@ -149,6 +149,21 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(dp(150), dp(30), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); plp.bottomMargin = dp(16);
         stage.addView(glow, plp);
         ((FrameLayout.LayoutParams) glow.getLayoutParams()).bottomMargin = dp(10);
+        View lights = new View(this) {   // pharaonic edge lights: amber and turquoise glows around the disc rim
+            final android.graphics.Paint pt = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(android.graphics.Canvas cv) {
+                float w = getWidth(), h = getHeight(), rx = w / 2f - dp(5), ry = h / 2f - dp(4);
+                for (int i = 0; i < 14; i++) {
+                    double a = i * Math.PI * 2 / 14; float x = w / 2f + (float) Math.cos(a) * rx, y = h / 2f + (float) Math.sin(a) * ry;
+                    int c = (i % 2 == 0) ? 0xFFFFC83C : 0xFF3CE0D0;
+                    pt.setColor((c & 0xFFFFFF) | 0x55000000); cv.drawCircle(x, y, dp(5), pt);
+                    pt.setColor(c); cv.drawCircle(x, y, dp(2), pt);
+                }
+            }
+        };
+        lights.setTag("pedestal_lights");
+        FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(dp(150), dp(30), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); llp.bottomMargin = dp(16);
+        stage.addView(lights, llp);
         boy = new BoyView(this); boy.setTag("boy");
         FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(-1, -1); blp.bottomMargin = dp(22);
         stage.addView(boy, blp);
@@ -162,24 +177,21 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         LinearLayout grid = new LinearLayout(this); grid.setOrientation(LinearLayout.VERTICAL);
         for (int[] rowSlots : order) {
             LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL);
+
             for (int slot : rowSlots) {
                 final int s = slot;
                 FrameLayout card = new FrameLayout(this);
-                card.setBackground(Wz.panel(this, 0xFF2A1F6B, 0xFFFFE08A, 18));
-                card.setPadding(dp(3), dp(3), dp(3), dp(3));
                 ImageView iv = new ImageView(this);
-                iv.setImageBitmap(asset("card" + art8[slot] + ".webp")); iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                iv.setImageBitmap(asset("cardt" + slot + ".webp")); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);   // art, frame, lean and shadow are baked into cardt0..7 (cards lean toward the middle like the reference)
                 iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                iv.setClipToOutline(true);
-                iv.setOutlineProvider(new ViewOutlineProvider() { @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(15)); } });
                 card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
-                TextView label = Wz.text(this, names[slot], 11, Color.WHITE); label.setGravity(Gravity.CENTER); label.setMaxLines(1);
+                TextView label = Wz.text(this, names[slot], 11, Color.WHITE); label.setGravity(Gravity.CENTER); label.setMaxLines(1); label.setAutoSizeTextTypeUniformWithConfiguration(7, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
                 label.setBackground(Wz.panel(this, 0xDD1C1747, 0, 10)); label.setPadding(dp(6), dp(4), dp(6), dp(5));
-                FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM); lp.setMargins(dp(7), 0, dp(7), dp(7));
+                FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM); lp.setMargins(dp(22), 0, dp(22), dp(20));
                 card.addView(label, lp);
                 card.setTag("tile" + slot); card.setContentDescription(names[slot]);
                 card.setOnClickListener(v -> open(s));
-                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, -1, 1f); clp.setMargins(dp(4), dp(4), dp(4), dp(4));
+                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, -1, 1f); clp.setMargins(dp(2), dp(1), dp(2), dp(1));
                 row.addView(card, clp);
             }
             grid.addView(row, new LinearLayout.LayoutParams(-1, 0, 1f));
@@ -270,7 +282,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         gear.setTag("settings"); gear.setContentDescription(getString(R.string.settings_title));
         gear.setBackground(Wz.button(this, 0xFF6B3FD4, 0xFF3F1E96, 0xFF241060, 20));
         gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        TextView mail = new TextView(this); mail.setText("\u2709"); mail.setTextSize(20); mail.setTextColor(Color.WHITE); mail.setGravity(Gravity.CENTER);
+        ImageView mail = new ImageView(this); mail.setImageResource(R.drawable.ic_mail); mail.setScaleType(ImageView.ScaleType.CENTER_INSIDE); mail.setPadding(dp(10), dp(10), dp(10), dp(10));
         mail.setTag("mail"); mail.setContentDescription(getString(R.string.mail_title));
         mail.setBackground(Wz.button(this, 0xFF6B3FD4, 0xFF3F1E96, 0xFF241060, 20));
         mail.setOnClickListener(v -> new android.app.AlertDialog.Builder(this).setTitle(R.string.mail_title).setMessage(R.string.mail_soon).setPositiveButton(android.R.string.ok, null).show());
@@ -288,7 +300,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         nav.addView(navTab(R.string.nav_shop, R.drawable.ic_shirt, PAGE_SHOP, "nav_shop"));
         nav.addView(navTab(R.string.nav_board, R.drawable.ic_star, PAGE_BOARD, "nav_board"));
         nav.addView(navTab(R.string.nav_more, R.drawable.ic_gear, PAGE_MORE, "nav_more"));
-        FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(-2, dp(44), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); nlp.bottomMargin = dp(4);
+        FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(-2, dp(34), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); nlp.bottomMargin = dp(3);
         root.addView(nav, nlp);
         styleNav();
         setContentView(root);
@@ -301,11 +313,11 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     /** Wallet pill with a plus that opens Rewards (where Coins and Diamonds can be earned with test ads). */
     private View plusPill(TextView pill) {
         LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
-        row.addView(pill, new LinearLayout.LayoutParams(dp(112), -2));
-        ImageView plus = new ImageView(this); plus.setImageResource(R.drawable.ic_plus); plus.setPadding(dp(5), dp(5), dp(5), dp(7));
+        row.addView(pill, new LinearLayout.LayoutParams(dp(88), -2));
+        ImageView plus = new ImageView(this); plus.setImageResource(R.drawable.ic_plus); plus.setPadding(dp(4), dp(4), dp(4), dp(5));
         plus.setBackground(Wz.button(this, 0xFF5BD68C, 0xFF1C8A4C, 0xFF0E5A30, 14)); plus.setContentDescription(getString(R.string.rewards));
         plus.setOnClickListener(v -> startActivity(new Intent(this, RewardsActivity.class)));
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(28), dp(28)); plp.leftMargin = dp(-14);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(23), dp(23)); plp.leftMargin = dp(-12);
         row.addView(plus, plp);
         return row;
     }

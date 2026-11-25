@@ -24,7 +24,7 @@ final class InkUi {
 
     static final class Board extends View {
         private float ROW = .56f;   // how tall one tile looks (1 = a true square seen from above); grows to use the free height so the tiles look squarer
-        private static final float F = .9f, ROW0 = .8f, WALL_H = .52f, WALL_T = .17f, PAWN_H = 1.3f, THICK = .04f;
+        private static final float F = .96f, ROW0 = .92f, WALL_H = .52f, WALL_T = .17f, PAWN_H = 1.3f, THICK = .04f;
         private InkGame.State state;
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();

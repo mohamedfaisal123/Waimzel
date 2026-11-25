@@ -32,7 +32,7 @@ public class InkUiTest {
         float x, y;
         if (idx >= InkGame.MOVE_BASE) {
             int n = a.stateForTest().n, m = idx - InkGame.MOVE_BASE;
-            x = (b.getWidth() - b.getHeight() > 0 ? 0 : 0) + b.tileCentreX(m / n); y = b.tileCentreY(m % n);
+            float[] tc = b.tileCentre(m / n, m % n); x = tc[0]; y = tc[1];
         } else {
             b.setBuild(true);
             assertTrue("build mode on", b.isBuild());
@@ -91,7 +91,7 @@ public class InkUiTest {
         InkUi.Board b = a.boardForTest();
         assertFalse(b.isBuild());
         assertEquals(-1, b.actionForTouch(-5, -5));
-        int tapped = b.actionForTouch(b.tileCentreX(3), b.tileCentreY(3));
+        float[] c33 = b.tileCentre(3, 3); int tapped = b.actionForTouch(c33[0], c33[1]);
         assertEquals(InkGame.MOVE_BASE + 3 * 7 + 3, tapped);
     }
 
@@ -184,16 +184,18 @@ public class InkUiTest {
         InkUi.Board b = a.boardForTest();
         android.view.View wallBtn = null;
         java.util.ArrayList<android.view.View> out = new java.util.ArrayList<>();
-        a.getWindow().getDecorView().findViewsWithText(out, a.getString(R.string.build_wall), android.view.View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        a.getWindow().getDecorView().findViewsWithText(out, a.getString(R.string.ink_wall), android.view.View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
         assertEquals(1, out.size()); wallBtn = out.get(0);
-        assertEquals(.6f, wallBtn.getAlpha(), .001f);
+        assertEquals(.55f, wallBtn.getAlpha(), .001f);
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "wall_move_mode_full.png");
         wallBtn.performClick();
         assertTrue(b.isBuild());
         assertEquals(1f, wallBtn.getAlpha(), .001f);
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "wall_build_mode_full.png");
-        wallBtn.performClick();
+        java.util.ArrayList<android.view.View> mv = new java.util.ArrayList<>();
+        a.getWindow().getDecorView().findViewsWithText(mv, a.getString(R.string.ink_move), android.view.View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        assertEquals(1, mv.size()); mv.get(0).performClick();
         assertFalse(b.isBuild());
-        assertEquals(.6f, wallBtn.getAlpha(), .001f);
+        assertEquals(.55f, wallBtn.getAlpha(), .001f);
     }
 }

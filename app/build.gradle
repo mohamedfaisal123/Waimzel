@@ -6,8 +6,8 @@ android {
         applicationId 'com.aftermove.game'
         minSdk 24
         targetSdk 34
-        versionCode 26
-        versionName '0.26'
+        versionCode 27
+        versionName '0.27'
     }
     testOptions { unitTests { includeAndroidResources = true } }
     defaultConfig.resConfigs 'en','ar','de','es','it','zh'
@@ -19,4 +19,4 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.12.2'
 }
-tasks.withType(Test).configureEach { maxHeapSize = '768m'; forkEvery = 25 }
+tasks.withType(Test).configureEach { maxHeapSize = '640m'; forkEvery = 8 }

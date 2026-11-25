@@ -1,0 +1,185 @@
+package com.aftermove.game;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+/**
+ * Game entry for WALL WAR: goal, how to play (against the computer, on this device, by Bluetooth), seats, the board, then Play.
+ * Online rooms are not built yet; the Online chip says so instead of pretending.
+ */
+public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
+    static final int CPU = 0, LOCAL = 1, BT = 2, ONLINE = 3;
+    private int mode = CPU, computers = 1, level = 2, players = 2, template = -1;
+    private final TextView[] modeChips = new TextView[4];
+    private LinearLayout options, boardCard;
+    private final TemplateThumb[] thumbs = new TemplateThumb[InkGame.TEMPLATE_COUNT + 1];
+    private BoyView boy;
+
+    private int dp(float v) { return Wz.dp(this, v); }
+
+    private TextView chip(String label, boolean on, Runnable r, String tag) {
+        TextView t = Wz.text(this, label, 12, on ? 0xFF3A2200 : Color.WHITE); t.setGravity(Gravity.CENTER); t.setSingleLine(true);
+        t.setBackground(on ? Wz.button(this, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 14) : Wz.button(this, 0xFF5A47B8, 0xFF3B2B8A, 0xFF1E1450, 14));
+        if (on) t.setShadowLayer(0, 0, 0, 0);
+        t.setPadding(dp(10), dp(6), dp(10), dp(9)); t.setTag(tag); t.setClickable(true); t.setOnClickListener(v -> r.run());
+        return t;
+    }
+
+    private LinearLayout card(String title) {
+        LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL);
+        c.setBackground(Wz.panel(this, 0xDD1C1747, 0x66FFC93C, 16)); c.setPadding(dp(10), dp(6), dp(10), dp(8));
+        TextView t = Wz.text(this, title, 11, 0xFFFFD84A); c.addView(t, new LinearLayout.LayoutParams(-2, -2));
+        return c;
+    }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Look.apply(Points.skin(this));
+        level = Feedback.level(this);
+        FrameLayout root = new FrameLayout(this); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); root.setBackgroundColor(0xFF1C1747);
+        ImageView bg = new ImageView(this); bg.setImageBitmap(Wz.asset(this, "home/bg_blur.webp", 1280)); bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        bg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        root.addView(bg, new FrameLayout.LayoutParams(-1, -1));
+
+        // top bar: back, game plate, how to play
+        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.TOP | Gravity.START); bp.setMargins(dp(10), dp(8), 0, 0);
+        root.addView(Wz.back(this), bp);
+        TextView plate = Wz.text(this, getString(R.string.game_inkwar), 20, Color.WHITE); plate.setGravity(Gravity.CENTER);
+        plate.setBackground(Wz.panel(this, 0xF03F1E96, 0xFFFFC93C, 18)); plate.setPadding(dp(26), dp(6), dp(26), dp(8)); plate.setTag("plate");
+        FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL); pl.topMargin = dp(8);
+        root.addView(plate, pl);
+        ImageView info = new ImageView(this); info.setImageResource(R.drawable.ic_info); info.setPadding(dp(9), dp(9), dp(9), dp(12));
+        info.setBackground(Wz.button(this, Wz.PURPLE, Wz.PURPLE_D, 0xFF241060, 20)); info.setContentDescription(getString(R.string.how_to_play)); info.setTag("info");
+        info.setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.showView(this, new InkUi.Legend(this), R.string.close, null); });
+        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.TOP | Gravity.END); ip.setMargins(0, dp(8), dp(10), 0);
+        root.addView(info, ip);
+
+        LinearLayout body = new LinearLayout(this); body.setOrientation(LinearLayout.HORIZONTAL);
+        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-1, -1); bl.topMargin = dp(58); bl.bottomMargin = dp(6);
+        root.addView(body, bl);
+        // left: hero in the equipped outfit (stands still, drag to turn) and Play
+        LinearLayout left = new LinearLayout(this); left.setOrientation(LinearLayout.VERTICAL); left.setGravity(Gravity.CENTER_HORIZONTAL);
+        boy = new BoyView(this); boy.setTag("boy"); boy.setOutfit(Outfits.current(this));
+        left.addView(boy, new LinearLayout.LayoutParams(-1, 0, 1f));
+        TextView play = Wz.cta(this, R.string.ww_play, "play", this::play);
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, -2); pp.setMargins(dp(18), dp(4), dp(18), dp(4));
+        left.addView(play, pp);
+        body.addView(left, new LinearLayout.LayoutParams(0, -1, 36f));
+
+        // right: goal, how to play, seats, board
+        LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout goal = card(getString(R.string.game_inkwar));
+        TextView gt = Wz.text(this, getString(R.string.ww_goal), 12, Color.WHITE); gt.setShadowLayer(0, 0, 0, 0); gt.setTag("goal");
+        goal.addView(gt, new LinearLayout.LayoutParams(-1, -2));
+        col.addView(goal, cardLp());
+        LinearLayout modeCard = card("");
+        LinearLayout modes = new LinearLayout(this); modes.setOrientation(LinearLayout.HORIZONTAL);
+        String[] mn = {getString(R.string.ww_mode_cpu), getString(R.string.ww_mode_local), getString(R.string.ww_mode_bt), getString(R.string.ww_mode_online)};
+        String[] mt = {"mode_cpu", "mode_local", "mode_bt", "mode_online"};
+        for (int i = 0; i < 4; i++) {
+            final int m = i;
+            modeChips[i] = chip(mn[i], i == mode, () -> setMode(m), mt[i]);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f); lp.setMargins(dp(2), 0, dp(2), 0);
+            modes.addView(modeChips[i], lp);
+        }
+        modeCard.removeViewAt(0);
+        modeCard.addView(modes, new LinearLayout.LayoutParams(-1, -2));
+        options = new LinearLayout(this); options.setOrientation(LinearLayout.HORIZONTAL); options.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-1, -2); ol.topMargin = dp(6);
+        modeCard.addView(options, ol);
+        col.addView(modeCard, cardLp());
+        boardCard = card(getString(R.string.ww_board));
+        HorizontalScrollView hs = new HorizontalScrollView(this); hs.setHorizontalScrollBarEnabled(false);
+        LinearLayout strip = new LinearLayout(this);
+        for (int i = -1; i < InkGame.TEMPLATE_COUNT; i++) {
+            final TemplateThumb th = new TemplateThumb(this, i); th.ink = true; th.sizeDp = 62; thumbs[i + 1] = th;
+            th.setOnClickListener(v -> pickBoard(th));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.rightMargin = dp(6); strip.addView(th, lp);
+        }
+        hs.addView(strip);
+        boardCard.addView(hs, new LinearLayout.LayoutParams(-1, -2));
+        col.addView(boardCard, cardLp());
+        ScrollView sv = new ScrollView(this); sv.setFillViewport(true); sv.addView(col);
+        LinearLayout.LayoutParams svp = new LinearLayout.LayoutParams(0, -1, 64f); svp.setMargins(0, 0, dp(10), 0);
+        body.addView(sv, svp);
+        setContentView(root); Ads.attachBanner(this);
+        setMode(mode);
+    }
+
+    private LinearLayout.LayoutParams cardLp() { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2); l.bottomMargin = dp(6); return l; }
+
+    private void setMode(int m) {
+        if (m == ONLINE) { if (!Overlay.isShowing(this)) Overlay.show(this, getString(R.string.ww_mode_online), getString(R.string.ww_online_body), R.string.close, null, 0, null); return; }
+        mode = m;
+        for (int i = 0; i < 4; i++) { TextView c = modeChips[i]; boolean on = i == m; c.setTextColor(on ? 0xFF3A2200 : Color.WHITE); c.setShadowLayer(on ? 0 : dp(1.5f), 0, dp(1.2f), 0xAA000000);
+            c.setBackground(on ? Wz.button(this, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 14) : Wz.button(this, 0xFF5A47B8, 0xFF3B2B8A, 0xFF1E1450, 14)); c.setPadding(dp(10), dp(6), dp(10), dp(9)); }
+        options.removeAllViews();
+        if (m == CPU) {
+            addPicker(getString(R.string.ww_computers), new String[]{"1", "2", "3"}, computers - 1, i -> { computers = i + 1; }, "cpu_count");
+            addPicker(getString(R.string.ww_level), new String[]{getString(R.string.ww_easy), getString(R.string.ww_medium), getString(R.string.ww_hard)}, level - 1, i -> { level = i + 1; }, "cpu_level");
+        } else if (m == LOCAL) {
+            addPicker(getString(R.string.ww_players), new String[]{"2", "3", "4"}, players - 2, i -> { players = i + 2; }, "players");
+        } else {
+            TextView t = Wz.text(this, getString(R.string.ww_bt_hint), 12, Color.WHITE); t.setShadowLayer(0, 0, 0, 0); options.addView(t, new LinearLayout.LayoutParams(-1, -2));
+        }
+        boardCard.setVisibility(m == BT ? View.GONE : View.VISIBLE);
+        refreshBoards();
+    }
+
+    interface Pick { void on(int i); }
+    private void addPicker(String title, String[] labels, int sel, Pick p, String tag) {
+        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.HORIZONTAL); box.setGravity(Gravity.CENTER_VERTICAL);
+        TextView t = Wz.text(this, title, 11, 0xFFFFD84A); box.addView(t, new LinearLayout.LayoutParams(-2, -2));
+        final TextView[] cs = new TextView[labels.length];
+        for (int i = 0; i < labels.length; i++) {
+            final int k = i;
+            cs[i] = chip(labels[i], i == sel, () -> { p.on(k); for (int j = 0; j < cs.length; j++) { boolean on = j == k; cs[j].setTextColor(on ? 0xFF3A2200 : Color.WHITE); cs[j].setShadowLayer(on ? 0 : dp(1.5f), 0, dp(1.2f), 0xAA000000);
+                cs[j].setBackground(on ? Wz.button(this, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 14) : Wz.button(this, 0xFF5A47B8, 0xFF3B2B8A, 0xFF1E1450, 14)); cs[j].setPadding(dp(10), dp(6), dp(10), dp(9)); } }, tag + i);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.leftMargin = dp(6); box.addView(cs[i], lp);
+        }
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, -2); bl.rightMargin = dp(14); options.addView(box, bl);
+    }
+
+    private void refreshBoards() {
+        for (TemplateThumb th : thumbs) { if (th == null) continue; th.locked = th.index >= 0 && !Points.isUnlocked(this, th.index); th.selected = th.index == template; th.invalidate(); }
+    }
+
+    private void pickBoard(final TemplateThumb th) {
+        if (Overlay.isShowing(this)) return;
+        if (th.index >= 0 && th.locked) {
+            Overlay.show(this, getString(R.string.unlock_title), getString(R.string.unlock_body), R.string.watch_ad, () -> RewardedAds.provider.show(this, new RewardedAds.Result() {
+                @Override public void onRewarded() { runOnUiThread(() -> { Points.unlockTemplate(WallWarEntryActivity.this, th.index); template = th.index; refreshBoards(); }); }
+                @Override public void onUnavailable() { runOnUiThread(() -> Overlay.show(WallWarEntryActivity.this, getString(R.string.ad_title), getString(R.string.ad_body), R.string.close, null, 0, null)); }
+            }), R.string.not_now, null);
+            return;
+        }
+        template = th.index; refreshBoards();
+    }
+
+    /** Chosen board; "random" picks one of the unlocked boards. */
+    int chosenTemplate() {
+        if (template >= 0) return template;
+        java.util.List<Integer> ok = new java.util.ArrayList<>();
+        for (int t = 0; t < InkGame.TEMPLATE_COUNT; t++) if (Points.isUnlocked(this, t)) ok.add(t);
+        return ok.get(new java.util.Random().nextInt(ok.size()));
+    }
+    int[] seatsForTest() {
+        if (mode == CPU) return new int[]{0, level, computers >= 2 ? level : -1, computers >= 3 ? level : -1};
+        return new int[]{0, 0, players > 2 ? 0 : -1, players > 3 ? 0 : -1};
+    }
+
+    private void play() {
+        if (Overlay.isShowing(this)) return;
+        if (mode == BT) { startActivity(new Intent(this, BluetoothActivity.class).putExtra("game", 1)); return; }
+        startActivity(new Intent(this, LobbyActivity.class).putExtra(LobbyActivity.EXTRA_SEATS, seatsForTest()).putExtra(LobbyActivity.EXTRA_TEMPLATE, chosenTemplate()).putExtra(LobbyActivity.EXTRA_MODE, mode));
+    }
+}

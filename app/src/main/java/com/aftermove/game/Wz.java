@@ -1,0 +1,82 @@
+package com.aftermove.game;
+
+import android.app.Activity;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import java.io.InputStream;
+
+/** Shared look for the new home, entry and room screens: warm glossy panels, chunky buttons, small labels under icon buttons. */
+final class Wz {
+    private Wz() {}
+    static final int PURPLE = 0xFF6B3FD4, PURPLE_D = 0xFF3F1E96, GOLD = 0xFFFFC93C, GOLD_D = 0xFFE08A00, NAVY = 0xE61C1747, GREEN = 0xFF38C172, GREEN_D = 0xFF1C8A4C;
+
+    static int dp(Context c, float v) { return (int) (v * c.getResources().getDisplayMetrics().density + .5f); }
+
+    static Bitmap asset(Context c, String path, int maxW) {
+        try (InputStream in = c.getAssets().open(path)) {
+            BitmapFactory.Options o = new BitmapFactory.Options(); o.inSampleSize = 1;
+            if (maxW > 0) { BitmapFactory.Options b = new BitmapFactory.Options(); b.inJustDecodeBounds = true; try (InputStream i2 = c.getAssets().open(path)) { BitmapFactory.decodeStream(i2, null, b); } while (b.outWidth / (o.inSampleSize * 2) >= maxW) o.inSampleSize *= 2; }
+            return BitmapFactory.decodeStream(in, null, o);
+        } catch (Exception e) { return null; }
+    }
+
+    static Typeface heavy() { return Typeface.create("sans-serif-black", Typeface.NORMAL); }
+
+    /** Chunky vertical gradient with a darker bottom rim, like a game button. */
+    static GradientDrawable fill(Context c, int top, int bottom, float radiusDp) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bottom});
+        g.setCornerRadius(dp(c, radiusDp)); return g;
+    }
+    static LayerDrawable button(Context c, int top, int bottom, int rim, float radiusDp) {
+        GradientDrawable base = new GradientDrawable(); base.setColor(rim); base.setCornerRadius(dp(c, radiusDp));
+        GradientDrawable face = fill(c, top, bottom, radiusDp);
+        LayerDrawable l = new LayerDrawable(new android.graphics.drawable.Drawable[]{base, face});
+        l.setLayerInset(1, 0, 0, 0, dp(c, 3));
+        return l;
+    }
+    static GradientDrawable panel(Context c, int color, int stroke, float radiusDp) {
+        GradientDrawable g = new GradientDrawable(); g.setColor(color); g.setCornerRadius(dp(c, radiusDp)); if (stroke != 0) g.setStroke(dp(c, 2), stroke); return g;
+    }
+
+    static TextView text(Context c, CharSequence s, float sp, int color) {
+        TextView t = new TextView(c); t.setText(s); t.setTextSize(sp); t.setTextColor(color); t.setTypeface(heavy());
+        t.setShadowLayer(dp(c, 1.5f), 0, dp(c, 1.2f), 0xAA000000); t.setIncludeFontPadding(false); return t;
+    }
+
+    /** Round icon button with a small label under it. */
+    static LinearLayout iconButton(Context c, int iconRes, int label, int top, int bottom, String tag, Runnable r) {
+        LinearLayout col = new LinearLayout(c); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_HORIZONTAL);
+        ImageView iv = new ImageView(c); iv.setImageResource(iconRes); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setPadding(dp(c, 9), dp(c, 9), dp(c, 9), dp(c, 12)); iv.setBackground(button(c, top, bottom, bottom & 0xFF7F7F7F | 0xFF202020, 16));
+        iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        col.addView(iv, new LinearLayout.LayoutParams(dp(c, 46), dp(c, 46)));
+        TextView t = text(c, c.getString(label), 9.5f, Color.WHITE); t.setGravity(Gravity.CENTER); t.setSingleLine(true);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.topMargin = dp(c, 2); col.addView(t, lp);
+        col.setTag(tag); col.setContentDescription(c.getString(label)); col.setClickable(true);
+        col.setOnClickListener(v -> r.run());
+        return col;
+    }
+
+    /** Big call-to-action button (Play / Start). */
+    static TextView cta(Context c, int label, String tag, Runnable r) {
+        TextView t = text(c, c.getString(label), 20, 0xFF3A2200); t.setShadowLayer(0, 0, 0, 0); t.setGravity(Gravity.CENTER);
+        t.setBackground(button(c, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 26)); t.setPadding(dp(c, 18), dp(c, 8), dp(c, 18), dp(c, 12));
+        t.setTag(tag); t.setClickable(true); t.setOnClickListener(v -> r.run()); return t;
+    }
+
+    static View back(Activity a) {
+        ImageView b = new ImageView(a); b.setImageResource(R.drawable.ic_back); b.setPadding(dp(a, 9), dp(a, 9), dp(a, 9), dp(a, 12));
+        b.setBackground(button(a, PURPLE, PURPLE_D, 0xFF241060, 20)); b.setTag("back"); b.setContentDescription(a.getString(R.string.menu));
+        b.setOnClickListener(v -> a.finish()); return b;
+    }
+}

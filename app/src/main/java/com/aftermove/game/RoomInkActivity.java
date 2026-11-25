@@ -42,26 +42,13 @@ public class RoomInkActivity extends BaseActivity implements InkUi.Listener {
         super.onCreate(b);
         Look.apply(Points.skin(this));
         live = this;
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Look.BG); root.setPadding(dp(12), dp(12), dp(12), dp(12));
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        hud = new InkUi.Hud(this); root.addView(hud, new LinearLayout.LayoutParams(-1, -2));
-        board = new InkUi.Board(this); board.setListener(this);
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, 0, 1f); bp.topMargin = dp(8); bp.bottomMargin = dp(8);
-        root.addView(board, bp);
-        LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER);
-        icon(R.drawable.ic_home, R.string.menu, row).setOnClickListener(v -> finish());
-        icon(R.drawable.ic_help, R.string.how_to_play, row).setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.showView(this, new InkUi.Legend(this), R.string.close, null); });
-        final ImageButton wallBtn = icon(R.drawable.ic_wall, R.string.build_wall, row);
-        wallBtn.setOnClickListener(v -> { if (!Overlay.isShowing(this)) board.toggleBuild(); });
-        board.setBuildListener(() -> wallBtn.setAlpha(board.isBuild() ? 1f : .6f));
-        wallBtn.setAlpha(.6f);
-        icon(R.drawable.ic_check, R.string.draw_wall, row).setOnClickListener(v -> {
+        InkScreen screen = new InkScreen(this, false, this);
+        board = screen.board; hud = screen.hud;
+        setContentView(screen.root);
+        screen.wire(() -> {
             int a = board.preview();
             if (session != null && !animating && a != -2 && InkGame.legal(session.state(), a) && !Overlay.isShowing(this)) session.local(a);
-        });
-        root.addView(row, new LinearLayout.LayoutParams(-1, -2));
-        setContentView(root);
+        }, this::finish, null);
         if (pendingSession != null) { session = pendingSession; pendingSession = null; }
         else if (pendingParam != null && RoomActivity.liveClient != null) {
             final String param = pendingParam; pendingParam = null;

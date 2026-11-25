@@ -29,6 +29,8 @@
         <activity android:name=".BlindDriverActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".TraceActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".RewardsActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
+        <activity android:name=".WallWarEntryActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
+        <activity android:name=".LobbyActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".SetupActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".BluetoothActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".NetGameActivity" android:theme="@style/GameTheme" android:exported="false" android:screenOrientation="sensorLandscape"/>

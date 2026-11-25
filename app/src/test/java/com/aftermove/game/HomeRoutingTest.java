@@ -44,8 +44,7 @@ public class HomeRoutingTest {
         HubActivity a = fresh();
         tag(a, "tile1").performClick();
         Intent i = Shadows.shadowOf(a).getNextStartedActivity();
-        assertEquals(SetupActivity.class.getName(), i.getComponent().getClassName());
-        assertEquals(1, i.getIntExtra("game", -1));
+        assertEquals(WallWarEntryActivity.class.getName(), i.getComponent().getClassName());
     }
     @Test public void settingsOpensSettings() {
         HubActivity a = fresh();
@@ -73,7 +72,7 @@ public class HomeRoutingTest {
             assertTrue(t.getWidth() >= 0);
         }
         assertTrue(tag(a, "tile7").getContentDescription().toString().contains("BLIND DRIVER"));
-        assertTrue(tag(a, "tile2").getContentDescription().toString().toLowerCase().contains("soon") || tag(a, "tile2").getContentDescription().toString().contains(a.getString(R.string.coming_soon)));
+        assertTrue(tag(a, "tile2").getContentDescription().toString().contains("BOMB TAG"));
     }
     @Test public void gamesStillReachableAfterWalletHasValue() {
         android.content.Context app = RuntimeEnvironment.getApplication();

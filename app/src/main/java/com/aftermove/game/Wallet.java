@@ -53,6 +53,7 @@ public final class Wallet {
     /** Pays a finished match once. matchId must be unique per match, so a repeat pays nothing. Returns Coins added. */
     public static int awardMatch(Context c, String matchId, String game, java.util.Map<String, Integer> facts, int level) {
         if (facts.containsKey("complete")) sp(c).edit().putLong("match_day", today(c)).commit();   // a completed match unlocks today's login bonus
+        if (facts.containsKey("complete")) Account.addXp(c, "xp:" + matchId, Account.XP_COMPLETE + (facts.containsKey("win") ? Account.XP_WIN : 0));
         int n = RewardConfig.get(c).matchCoins(game, facts, level);
         return n > 0 && addCoins(c, "match:" + matchId, n) ? n : 0;
     }

@@ -91,11 +91,11 @@ public class SettingsTest {
         if (types(a)[me] != 0) { org.robolectric.shadows.ShadowLooper.idleMainLooper(3, java.util.concurrent.TimeUnit.SECONDS); s = a.stateForTest(); }
         java.util.List<Integer> mv = InkGame.moves(s, s.placer());
         int legalM = mv.get(0), n = s.n;
-        tap(b, b.tileCentreX(legalM / n), b.tileCentreY(legalM % n));
+        { float[] q = b.tileCentre(legalM / n, legalM % n); tap(b, q[0], q[1]); }
         assertEquals(InkGame.MOVE_BASE + legalM, b.preview());
         // far corner tile that is not a legal step
         int bad = -1; for (int m = 0; m < n * n; m++) if (!mv.contains(m)) { bad = m; break; }
-        tap(b, b.tileCentreX(bad / n), b.tileCentreY(bad % n));
+        { float[] q = b.tileCentre(bad / n, bad % n); tap(b, q[0], q[1]); }
         assertEquals("selection unchanged by a non-legal tile", InkGame.MOVE_BASE + legalM, b.preview());
         tap(b, -20, -20);
         assertEquals(InkGame.MOVE_BASE + legalM, b.preview());
@@ -103,7 +103,7 @@ public class SettingsTest {
         b.setBuild(true);
         float[] d = b.wallDot(b.firstLegalWall());
         tap(b, d[0], d[1]); int pick = b.preview(); assertEquals(b.firstLegalWall(), pick);
-        tap(b, b.tileCentreX(3), b.tileCentreY(3));
+        { float[] q = b.tileCentre(3, 3); tap(b, q[0], q[1]); }
         assertEquals(pick, b.preview());
     }
 

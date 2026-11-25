@@ -8,13 +8,14 @@ import android.view.View;
 /** Mini picture of a board template; locked ones show a lock and their point cost. index -1 = random. */
 public class TemplateThumb extends View {
     public final int index;
+    public float sizeDp = 84;
     public boolean locked, selected, ink;   // ink: draw the INK WAR board template instead of the AFTERMOVE one
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     public TemplateThumb(Context c, int index) { super(c); this.index = index; setClickable(true); }
 
     @Override protected void onMeasure(int w, int h) {
-        int s = (int) (84 * getResources().getDisplayMetrics().density);
+        int s = (int) (sizeDp * getResources().getDisplayMetrics().density);
         setMeasuredDimension(s, s);
     }
 

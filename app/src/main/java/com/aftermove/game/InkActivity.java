@@ -17,7 +17,7 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
     static final String EXTRA_SEATS = GameActivity.EXTRA_SEATS, EXTRA_TEMPLATE = GameActivity.EXTRA_TEMPLATE;
     private InkUi.Board board;
     private InkUi.Hud hud;
-    private ImageButton okBtn;
+    private View okBtn;
     private InkGame.State state;
     private final int[] seats = {0, 1, -1, -1};
     private final int[] types = new int[4];
@@ -40,36 +40,16 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
         return b;
     }
 
+    private InkScreen screen;
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Look.apply(Points.skin(this));
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Look.BG);
-        root.setPadding(dp(12), dp(12), dp(12), dp(12));
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        hud = new InkUi.Hud(this);
-        root.addView(hud, new LinearLayout.LayoutParams(-1, -2));
-        board = new InkUi.Board(this);
-        board.setListener(this);
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, 0, 1f);
-        bp.topMargin = dp(8); bp.bottomMargin = dp(8);
-        root.addView(board, bp);
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER);
-        ImageButton home = icon(R.drawable.ic_home, R.string.menu, row);
-        ImageButton help = icon(R.drawable.ic_help, R.string.how_to_play, row);
-        ImageButton restart = icon(R.drawable.ic_restart, R.string.restart, row);
-        final ImageButton wallBtn = icon(R.drawable.ic_wall, R.string.build_wall, row);
-        wallBtn.setOnClickListener(v -> { if (!busy && !Overlay.isShowing(this)) board.toggleBuild(); });
-        board.setBuildListener(() -> wallBtn.setAlpha(board.isBuild() ? 1f : .6f));
-        wallBtn.setAlpha(.6f);
-        okBtn = icon(R.drawable.ic_check, R.string.draw_wall, row);
-        root.addView(row, new LinearLayout.LayoutParams(-1, -2));
-        setContentView(root);
-        home.setOnClickListener(v -> finish());
-        help.setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.showView(this, new InkUi.Legend(this), R.string.close, null); });
-        restart.setOnClickListener(v -> newGame());
-        okBtn.setOnClickListener(v -> confirm());
+        screen = new InkScreen(this, true, this);
+        board = screen.board; hud = screen.hud;
+        okBtn = null;
+        setContentView(screen.root);
+        screen.wire(this::confirm, this::finish, this::newGame);
         int[] ex = getIntent().getIntArrayExtra(EXTRA_SEATS);
         if (ex != null && ex.length == 4) System.arraycopy(ex, 0, seats, 0, 4);
         newGame();

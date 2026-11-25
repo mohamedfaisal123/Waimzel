@@ -34,11 +34,11 @@ final class InkScreen {
         root.addView(hud, hp); hudLp = hp;
         LinearLayout panel = new LinearLayout(a); panel.setOrientation(LinearLayout.VERTICAL); panel.setGravity(Gravity.CENTER_HORIZONTAL);
         panel.setBackground(Wz.panel(a, 0x881C1747, 0x44FFFFFF, 18)); panel.setPadding(Wz.dp(a, 4), Wz.dp(a, 4), Wz.dp(a, 4), Wz.dp(a, 2));
-        moveBtn = Wz.iconButton(a, R.drawable.ic_move, R.string.ink_move, 0xFF4DA3FF, 0xFF2A63C8, "mode_move", () -> { }, 38);
-        wallBtn = Wz.iconButton(a, R.drawable.ic_wall, R.string.ink_wall, 0xFFFFB347, 0xFFE0701A, "mode_wall", () -> { }, 38);
-        okBtn = Wz.iconButton(a, R.drawable.ic_check, R.string.ink_confirm, 0xFF5BD68C, 0xFF1C8A4C, "confirm", () -> { }, 38);
+        moveBtn = Wz.iconButton(a, R.drawable.ic_move, R.string.ink_move, 0xFF4DA3FF, 0xFF2A63C8, "mode_move", () -> { }, 30);
+        wallBtn = Wz.iconButton(a, R.drawable.ic_wall, R.string.ink_wall, 0xFFFFB347, 0xFFE0701A, "mode_wall", () -> { }, 30);
+        okBtn = Wz.iconButton(a, R.drawable.ic_check, R.string.ink_confirm, 0xFF5BD68C, 0xFF1C8A4C, "confirm", () -> { }, 30);
         View[] vs = {moveBtn, wallBtn, okBtn};
-        for (View v : vs) { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Wz.dp(a, 60), -2); lp.bottomMargin = Wz.dp(a, 5); panel.addView(v, lp); }
+        for (View v : vs) { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Wz.dp(a, 50), -2); lp.bottomMargin = Wz.dp(a, 3); panel.addView(v, lp); }
         FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.CENTER_VERTICAL); pp.setMargins(0, 0, Wz.dp(a, 8), 0);
         root.addView(panel, pp); panelLp = pp; panelView = panel;
         // top right: back (leave the match), help and restart as small round buttons, so the match never depends on the phone's own buttons

@@ -24,6 +24,16 @@ public class WallWarProofTest {
         WallWarEntryActivity a = Robolectric.buildActivity(WallWarEntryActivity.class).setup().get();
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "ww_entry.png");
     }
+    /** Two people and two computers: renders the room with one person ready and one not. */
+    @Test public void lobbyTwoPeopleTwoComputers() throws Exception {
+        LobbyActivity a = Robolectric.buildActivity(LobbyActivity.class, new Intent(app(), LobbyActivity.class)
+            .putExtra(LobbyActivity.EXTRA_SEATS, new int[]{0, 0, 2, 2}).putExtra(LobbyActivity.EXTRA_TEMPLATE, 0)).setup().get();
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "ww_lobby_2h2b_a.png");
+        a.getWindow().getDecorView().findViewWithTag("ready0").performClick();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS);
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "ww_lobby_2h2b.png");
+        org.junit.Assert.assertEquals(Outfits.DEFAULT, InkAvatars.outfits(a, 4)[1]);
+    }
     @Test public void lobby() throws Exception {
         LobbyActivity a = Robolectric.buildActivity(LobbyActivity.class, new Intent(app(), LobbyActivity.class)
             .putExtra(LobbyActivity.EXTRA_SEATS, new int[]{0, 2, 2, -1}).putExtra(LobbyActivity.EXTRA_TEMPLATE, 0)).setup().get();
@@ -95,6 +105,12 @@ public class WallWarProofTest {
         lr.findViewWithTag("seat2").performClick();
         lr.findViewWithTag("seat3").performClick(); lr.findViewWithTag("seat3").performClick();
         org.junit.Assert.assertEquals("Friend 3", ((android.widget.TextView) lr.findViewWithTag("seat_label2")).getText().toString());
+        lr.findViewWithTag("start").performClick();   // not ready yet: nothing starts
+        org.junit.Assert.assertNull(org.robolectric.Shadows.shadowOf(l).peekNextStartedActivity());
+        lr.findViewWithTag("ready0").performClick();
+        lr.findViewWithTag("start").performClick();   // the friend is not ready
+        org.junit.Assert.assertNull(org.robolectric.Shadows.shadowOf(l).peekNextStartedActivity());
+        lr.findViewWithTag("ready2").performClick();
         lr.findViewWithTag("start").performClick();
         Intent game = org.robolectric.Shadows.shadowOf(l).getNextStartedActivity();
         org.junit.Assert.assertEquals(InkActivity.class.getName(), game.getComponent().getClassName());
@@ -106,6 +122,7 @@ public class WallWarProofTest {
         LobbyActivity l = Robolectric.buildActivity(LobbyActivity.class, new Intent(app(), LobbyActivity.class).putExtra(LobbyActivity.EXTRA_SEATS, new int[]{0, 3, -1, -1})).setup().get();
         android.view.View lr = l.getWindow().getDecorView();
         lr.findViewWithTag("seat1").performClick();   // computer hard -> empty
+        lr.findViewWithTag("ready0").performClick();
         lr.findViewWithTag("start").performClick();
         org.junit.Assert.assertNull(org.robolectric.Shadows.shadowOf(l).getNextStartedActivity());
     }

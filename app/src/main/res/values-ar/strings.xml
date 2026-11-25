@@ -242,4 +242,8 @@
     <string name="ww_leave">اخرج</string>
     <string name="ww_stay">كمّل</string>
     <string name="ww_back">رجوع</string>
+    <string name="ww_next">التالي</string>
+    <string name="ww_tap_ready">اضغط لما تجهز</string>
+    <string name="ww_is_ready">جاهز</string>
+    <string name="ww_waiting">مستنيين %1$s</string>
 </resources>

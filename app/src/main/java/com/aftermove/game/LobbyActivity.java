@@ -19,7 +19,8 @@ public class LobbyActivity extends BaseActivity implements Ui.Themed {
     static final String EXTRA_SEATS = "seats", EXTRA_TEMPLATE = "template", EXTRA_MODE = "mode";
     private int[] seats = {0, 1, -1, -1};
     private LinearLayout slots;
-    private TextView status;
+    private TextView status, startBtn;
+    private final boolean[] ready = new boolean[4];
     private int template, mode;
 
     private int dp(float v) { return Wz.dp(this, v); }
@@ -54,19 +55,20 @@ public class LobbyActivity extends BaseActivity implements Ui.Themed {
         TextView hint = Wz.text(this, getString(R.string.ww_lobby_hint), 11, 0xFFFFD84A); hint.setGravity(Gravity.CENTER); hint.setSingleLine(false); hint.setTag("lobby_hint");
         FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(dp(300), -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); hl.setMargins(0, 0, 0, dp(14));
         root.addView(hint, hl);
-        TextView start = Wz.cta(this, R.string.start, "start", this::go);
+        TextView start = Wz.cta(this, R.string.start, "start", this::go); startBtn = start;
         FrameLayout.LayoutParams sg = new FrameLayout.LayoutParams(dp(180), -2, Gravity.BOTTOM | Gravity.END); sg.setMargins(0, 0, dp(24), dp(10));
         root.addView(start, sg);
         setContentView(root); Ads.attachBanner(this);
         refresh();
     }
 
+    private boolean allReady() { if (activeCount() < 2) return false; for (int i = 0; i < 4; i++) if (seats[i] == 0 && !ready[i]) return false; return true; }
     private int activeCount() { int n = 0; for (int x : seats) if (x >= 0) n++; return n; }
 
     /** Tap on seats 2 to 4: empty, friend (another person on this device), then a computer at each level, then empty again. Seat 1 is always you. */
     private void cycle(int i) {
         if (i == 0 || Overlay.isShowing(this)) return;
-        seats[i] = seats[i] >= 3 ? -1 : seats[i] + 1;
+        seats[i] = seats[i] >= 3 ? -1 : seats[i] + 1; ready[i] = false;
         refresh();
     }
 
@@ -87,16 +89,28 @@ public class LobbyActivity extends BaseActivity implements Ui.Themed {
             TextView nm = Wz.text(this, name, 11, Color.WHITE); nm.setGravity(Gravity.CENTER); nm.setSingleLine(true); nm.setTag("seat_label" + i);
             nm.setBackground(Wz.panel(this, 0xDD0E0B2B, 0, 10)); nm.setPadding(dp(6), dp(3), dp(6), dp(4));
             LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2); nl.topMargin = dp(4); slot.addView(nm, nl);
+            if (on) {
+                boolean human = seats[i] == 0, isReady = !human || ready[i];
+                TextView rc = Wz.text(this, getString(isReady ? R.string.ww_is_ready : R.string.ww_tap_ready), 11, isReady ? 0xFF0B3A1E : Color.WHITE); rc.setGravity(Gravity.CENTER); rc.setSingleLine(true); rc.setTag("ready" + i);
+                rc.setShadowLayer(0, 0, 0, 0);
+                rc.setBackground(isReady ? Wz.button(this, 0xFF7BE3A0, 0xFF3FB86F, 0xFF1C6B3C, 12) : Wz.button(this, 0xFF5A47B8, 0xFF3B2B8A, 0xFF1E1450, 12));
+                rc.setPadding(dp(6), dp(5), dp(6), dp(7));
+                if (human) { rc.setClickable(true); rc.setOnClickListener(v -> { if (!Overlay.isShowing(this)) { ready[k] = !ready[k]; refresh(); } }); }
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2); rl.topMargin = dp(4); slot.addView(rc, rl);
+            }
             slot.setClickable(true); slot.setOnClickListener(v -> cycle(k));
             LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, -1, 1f); sl.setMargins(dp(5), 0, dp(5), 0); slots.addView(slot, sl);
         }
         int n = activeCount();
-        status.setText(n >= 2 ? getString(R.string.ww_count_ready, n) : getString(R.string.ww_need_two));
+        StringBuilder wait = new StringBuilder();
+        for (int i = 0; i < 4; i++) if (seats[i] == 0 && !ready[i]) wait.append(wait.length() == 0 ? "" : ", ").append(i == 0 ? getString(R.string.ww_you) : getString(R.string.ww_seat_person, i + 1));
+        status.setText(n < 2 ? getString(R.string.ww_need_two) : wait.length() > 0 ? getString(R.string.ww_waiting, wait) : getString(R.string.ww_ready));
+        startBtn.setAlpha(allReady() ? 1f : .5f);
     }
 
     private void go() {
         if (Overlay.isShowing(this)) return;
-        if (activeCount() < 2) { refresh(); return; }
+        if (!allReady()) { refresh(); return; }
         startActivity(new Intent(this, InkActivity.class).putExtra(InkActivity.EXTRA_SEATS, seats).putExtra(InkActivity.EXTRA_TEMPLATE, template));
         finish();
     }

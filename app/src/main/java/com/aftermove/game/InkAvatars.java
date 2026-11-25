@@ -26,12 +26,12 @@ final class InkAvatars {
         int[] map = {RIGHT, FRONT_RIGHT, FRONT, FRONT_LEFT, LEFT, BACK_LEFT, BACK, BACK_RIGHT};
         return map[sector];
     }
-    private static final int[] ORDER = {1, 2, 6, 3, 4, 5, 0};
     private static final Map<String, Bitmap> CACHE = new HashMap<>();
 
-    /** Outfit per seat: seat 0 = equipped outfit, then the first outfits from ORDER that nobody else wears. */
+    /** Outfit per seat: seat 0 = equipped outfit, every other seat wears the starter default (the plain blue tee). */
     static int[] outfits(Context c, int players) {
         int[] o = new int[4]; o[0] = Outfits.current(c);
+        for (int i = 1; i < 4; i++) o[i] = Outfits.DEFAULT;
         return o;   // every other seat wears the plain default outfit; only a real account (Bluetooth or online, later) shows its own outfit
     }
 

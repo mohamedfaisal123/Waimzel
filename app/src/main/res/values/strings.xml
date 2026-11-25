@@ -242,4 +242,8 @@
     <string name="ww_leave">Leave</string>
     <string name="ww_stay">Stay</string>
     <string name="ww_back">Back</string>
+    <string name="ww_next">Next</string>
+    <string name="ww_tap_ready">Tap when ready</string>
+    <string name="ww_is_ready">Ready</string>
+    <string name="ww_waiting">Waiting for %1$s</string>
 </resources>

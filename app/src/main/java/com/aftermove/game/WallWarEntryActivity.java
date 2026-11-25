@@ -69,7 +69,7 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
         LinearLayout left = new LinearLayout(this); left.setOrientation(LinearLayout.VERTICAL); left.setGravity(Gravity.CENTER_HORIZONTAL);
         boy = new BoyView(this); boy.setTag("boy"); boy.setOutfit(Outfits.current(this));
         left.addView(boy, new LinearLayout.LayoutParams(-1, 0, 1f));
-        TextView play = Wz.cta(this, R.string.ww_play, "play", this::play);
+        TextView play = Wz.cta(this, R.string.ww_next, "play", this::play);
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, -2); pp.setMargins(dp(18), dp(4), dp(18), dp(4));
         left.addView(play, pp);
         body.addView(left, new LinearLayout.LayoutParams(0, -1, 36f));

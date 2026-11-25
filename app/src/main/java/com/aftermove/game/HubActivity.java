@@ -28,7 +28,7 @@ public class HubActivity extends BaseActivity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
 
         android.widget.ImageView logo = new android.widget.ImageView(this);
-        logo.setImageResource(R.drawable.ic_launcher);
+        logo.setImageResource(R.drawable.ic_logo_w);
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(76), dp(76));
         llp.gravity = Gravity.CENTER_HORIZONTAL;
         root.addView(logo, llp);

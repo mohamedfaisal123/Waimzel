@@ -117,7 +117,7 @@ public class GameActivity extends BaseActivity implements BoardView.Listener {
     }
 
     private void resumeGame(Game.State s, boolean echoDone) {
-        gameId++; busy = false;
+        gameId++; busy = false; matchId = null;
         applySeats();
         state = s;
         players = s.players;
@@ -127,8 +127,10 @@ public class GameActivity extends BaseActivity implements BoardView.Listener {
         beginTurn(echoDone);
     }
 
+    private String matchId;
+    private String matchId() { if (matchId == null) matchId = java.util.UUID.randomUUID().toString(); return matchId; }
     private void newGame() {
-        gameId++; busy = false;
+        gameId++; busy = false; matchId = null;
         Overlay.dismiss(this);
         applySeats();
         state = Game.newGame(pickTemplate(), players, rng.nextInt(players));
@@ -216,7 +218,7 @@ public class GameActivity extends BaseActivity implements BoardView.Listener {
             java.util.Map<String, Integer> f = new java.util.HashMap<>();
             f.put("complete", 1); f.put("beacon", state.score[hs]);
             if (state.winner == hs) f.put("win", 1); else if (state.winner == Game.DRAW) f.put("draw", 1);
-            int got = Wallet.awardMatch(this, "aftermove:" + java.util.UUID.randomUUID(), "aftermove", f, topLevel);
+            int got = Wallet.awardMatch(this, "aftermove:" + matchId(), "aftermove", f, topLevel);
             if (got > 0) body = (body.isEmpty() ? "" : body + "\n") + getString(R.string.coins_earned, got);
         }
         StringBuilder sc = new StringBuilder();

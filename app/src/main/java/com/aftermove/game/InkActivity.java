@@ -83,8 +83,10 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
         if (idx >= 0 && InkGame.legal(state, idx)) submit(idx);
     }
 
+    private String matchId;
+    private String matchId() { if (matchId == null) matchId = java.util.UUID.randomUUID().toString(); return matchId; }
     private void newGame() {
-        gameId++; busy = false;
+        gameId++; busy = false; matchId = null; matchId = null;
         Overlay.dismiss(this);
         List<Integer> act = new ArrayList<>();
         for (int i = 0; i < 4; i++) if (seats[i] >= 0) act.add(i);
@@ -151,8 +153,8 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
         if (humans == 1 && comps >= 1) {
             java.util.Map<String, Integer> f = new java.util.HashMap<>();
             f.put("complete", 1);
-            if (state.winner >= 0 && types[state.winner] == 0) f.put("win", 1); else if (state.winner == InkGame.DRAW) f.put("draw", 1);
-            int got = Wallet.awardMatch(this, "wallwar:" + java.util.UUID.randomUUID(), "wallwar", f, top);
+            if (state.winner >= 0 && state.winner != InkGame.DRAW && types[state.winner] == 0) f.put("win", 1); else if (state.winner == InkGame.DRAW) f.put("draw", 1);
+            int got = Wallet.awardMatch(this, "wallwar:" + matchId(), "wallwar", f, top);
             if (got > 0) body = (body.isEmpty() ? "" : body + "\n") + getString(R.string.coins_earned, got);
         }
         StringBuilder sc = new StringBuilder();

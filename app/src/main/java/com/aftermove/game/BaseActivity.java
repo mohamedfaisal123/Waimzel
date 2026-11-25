@@ -48,6 +48,7 @@ public class BaseActivity extends Activity {
         shell.addView(v, new FrameLayout.LayoutParams(-1, -1));
         top = new BarScrim(this, true);
         bottom = new BarScrim(this, false);
+        top.setSource(v); bottom.setSource(v);
         shell.addView(top, new FrameLayout.LayoutParams(-1, 0));
         shell.addView(bottom, new FrameLayout.LayoutParams(-1, 0, android.view.Gravity.BOTTOM));
         shell.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -75,16 +76,77 @@ public class BaseActivity extends Activity {
         onBarsChanged();
     }
 
-    /** Frosted-look strip: dark translucent gradient over the app picture behind a system bar. */
+    /** Frosted strip: a downscaled, box-blurred snapshot of the app picture behind the bar, plus a light tint.
+     *  Works on every API level (software blur, refreshed at most every 120 ms). */
     static final class BarScrim extends View {
         private final boolean atTop;
-        private final Paint p = new Paint();
+        private final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private View source;
+        private android.graphics.Bitmap bmp;
+        private long last;
+        private boolean blurred;
+        private static final int DS = 8;
         BarScrim(Context c, boolean atTop) { super(c); this.atTop = atTop; setClickable(false); }
+        void setSource(View v) {
+            source = v;
+            v.getViewTreeObserver().addOnDrawListener(() -> {
+                if (getHeight() > 0 && android.os.SystemClock.uptimeMillis() - last > 120) postInvalidateOnAnimation();
+            });
+        }
+        boolean isBlurred() { return blurred; }
+        private void snapshot(int w, int h) {
+            int bw = Math.max(1, w / DS), bh = Math.max(1, h / DS + 2);
+            if (bmp == null || bmp.getWidth() != bw || bmp.getHeight() != bh)
+                bmp = android.graphics.Bitmap.createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888);
+            bmp.eraseColor(0);
+            Canvas c = new Canvas(bmp);
+            c.scale(bw / (float) w, bh / (float) (h + 2f * DS));
+            int srcH = source.getHeight();
+            float y0 = atTop ? -DS : srcH - h - DS;
+            c.translate(0, -y0 - 0f);
+            c.translate(0, 0);
+            c.save();
+            c.clipRect(0, y0, w, y0 + h + 2 * DS);
+            source.draw(c);
+            c.restore();
+            boxBlur(bmp, 2, 2);
+            blurred = true;
+        }
+        static void boxBlur(android.graphics.Bitmap b, int r, int passes) {
+            int w = b.getWidth(), h = b.getHeight();
+            int[] px = new int[w * h], tmp = new int[w * h];
+            b.getPixels(px, 0, w, 0, 0, w, h);
+            for (int k = 0; k < passes; k++) { pass(px, tmp, w, h, r, true); pass(tmp, px, w, h, r, false); }
+            b.setPixels(px, 0, w, 0, 0, w, h);
+        }
+        private static void pass(int[] in, int[] out, int w, int h, int r, boolean horiz) {
+            int n = horiz ? h : w, len = horiz ? w : h;
+            for (int a = 0; a < n; a++) {
+                for (int i = 0; i < len; i++) {
+                    int sa = 0, sr = 0, sg = 0, sb = 0, cnt = 0;
+                    for (int j = Math.max(0, i - r); j <= Math.min(len - 1, i + r); j++) {
+                        int v = horiz ? in[a * w + j] : in[j * w + a];
+                        sa += v >>> 24; sr += (v >> 16) & 255; sg += (v >> 8) & 255; sb += v & 255; cnt++;
+                    }
+                    int o = ((sa / cnt) << 24) | ((sr / cnt) << 16) | ((sg / cnt) << 8) | (sb / cnt);
+                    if (horiz) out[a * w + i] = o; else out[i * w + a] = o;
+                }
+            }
+        }
         @Override protected void onDraw(Canvas cv) {
-            int h = getHeight(); if (h <= 0) return;
-            p.setShader(new LinearGradient(0, atTop ? 0 : h, 0, atTop ? h : 0,
-                    0x59000000, 0x00000000, Shader.TileMode.CLAMP));
-            cv.drawRect(0, 0, getWidth(), h, p);
+            int w = getWidth(), h = getHeight(); if (h <= 0 || w <= 0) return;
+            if (source != null && source.getHeight() > 0) {
+                last = android.os.SystemClock.uptimeMillis();
+                try { snapshot(w, h); } catch (RuntimeException e) { bmp = null; }
+            }
+            if (bmp != null) {
+                cv.save(); cv.clipRect(0, 0, w, h);
+                cv.drawBitmap(bmp, null, new android.graphics.Rect(0, -DS, w, h + DS), p);
+                cv.restore();
+            }
+            Paint t = new Paint();
+            t.setShader(new LinearGradient(0, atTop ? 0 : h, 0, atTop ? h : 0, 0x66101830, 0x1A101830, Shader.TileMode.CLAMP));
+            cv.drawRect(0, 0, w, h, t);
         }
     }
 }

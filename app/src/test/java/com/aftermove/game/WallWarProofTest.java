@@ -39,6 +39,23 @@ public class WallWarProofTest {
             .putExtra(LobbyActivity.EXTRA_SEATS, new int[]{0, 2, 2, -1}).putExtra(LobbyActivity.EXTRA_TEMPLATE, 0)).setup().get();
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "ww_lobby.png");
     }
+    /** Cover source: the real arena with legal, axis-aligned walls placed through the game rules. */
+    @Test public void coverBoard() throws Exception {
+        InkActivity a = Robolectric.buildActivity(InkActivity.class, new Intent(app(), InkActivity.class)
+            .putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 2, 2, -1}).putExtra(InkActivity.EXTRA_TEMPLATE, 0)).setup().get();
+        InkGame.State st = a.stateForTest();
+        int[][] want = {{0,3,3},{0,6,3},{1,4,2},{1,7,3},{0,2,5},{0,8,2},{1,3,4},{1,8,4},{0,5,1}};
+        java.util.List<InkGame.Run> runs = InkGame.RUNS;
+        int placed = 0;
+        for (int[] w : want) for (int i = 0; i < runs.size(); i++) {
+            InkGame.Run r = runs.get(i);
+            if (r.type == w[0] && r.c == w[1] && r.r == w[2] && InkGame.legal(st, i)) { InkGame.place(st, i); placed++; break; }
+        }
+        org.junit.Assert.assertTrue(placed >= 5);
+        java.lang.reflect.Field f = InkActivity.class.getDeclaredField("board"); f.setAccessible(true);
+        ((InkUi.Board) f.get(a)).setState(st);
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "ww_cover_board.png");
+    }
     @Test public void game() throws Exception {
         InkActivity a = Robolectric.buildActivity(InkActivity.class, new Intent(app(), InkActivity.class)
             .putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 2, 2, -1}).putExtra(InkActivity.EXTRA_TEMPLATE, 0)).setup().get();

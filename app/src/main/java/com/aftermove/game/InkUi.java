@@ -83,7 +83,7 @@ final class InkUi {
             float dpx = getResources().getDisplayMetrics().density;
             float inset = 6 * dpx + barT;
             float res = Math.min(86 * dpx, getWidth() * .11f);   // the seats column on the left and the tools on the right: reserved equally so the board stays centred
-            float fw = 26 * dpx;   // the near castle wall along the bottom of the screen
+            float fw = getWidth() * 49f / 1280f;   // the near castle wall along the bottom of the screen
             float w = getWidth() - barL - barR - 2 * res, hgt = getHeight() - inset - barB - fw;
             float tnW = w * .98f / n;
             // the width sets the tile size; the free height makes the tiles taller (squarer) instead of leaving the court short
@@ -262,21 +262,20 @@ final class InkUi {
             line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(1f, dp * .8f)); line.setColor(0x44503820);
             for (int c = 0; c < n; c++) for (int r = 0; r < rn; r++) {
                 int h = (c * 73856093) ^ (r * 19349663) ^ 0x5bd1e995; h = (h ^ (h >>> 13)) & 0x7fffffff;
-                if (h % 9 == 0) {   // hairline crack
-                    float u = c + .2f + (h >>> 5) % 5 * .1f, v = r + .2f + (h >>> 9) % 4 * .1f;
-                    cv.drawLine(px(u, v), py(v, 0), px(u + .25f, v + .12f), py(v + .12f, 0), line);
-                    cv.drawLine(px(u + .25f, v + .12f), py(v + .12f, 0), px(u + .4f, v + .1f), py(v + .1f, 0), line);
+                if (h % 9 == 0) {   // hairline crack: a short wandering line, not a straight tick
+                    float u = c + .15f + (h >>> 5) % 5 * .1f, v = r + .2f + (h >>> 9) % 4 * .1f, pu = u, pv = v;
+                    for (int q = 1; q <= 4; q++) {
+                        float nu = pu + .1f + ((h >>> (q + 3)) % 3) * .04f, nv = pv + (((h >>> (q + 7)) % 5) - 2) * .035f;
+                        cv.drawLine(px(pu, pv), py(pv, 0), px(nu, nv), py(nv, 0), line); pu = nu; pv = nv;
+                    }
                 }
-                if (h % 11 == 1) {   // moss or dirt patch
-                    fill.setColor((h >>> 3) % 2 == 0 ? 0x556E9A3C : 0x44705A34);
-                    float u = c + .5f, v = r + .55f, g0 = tn * g(v);
-                    cv.drawOval(new RectF(px(u, v) - g0 * .28f, py(v, 0) - g0 * .1f, px(u, v) + g0 * .28f, py(v, 0) + g0 * .08f), fill);
+                if (h % 11 == 1) {   // moss patch cut from the reference art
+                    float v = r + .55f, g0 = tn * g(v);
+                    putSprite(cv, (h >>> 3) % 2 == 0 ? "moss1" : "moss2", px(c + .5f, v), py(v, 0), g0 * ((h >>> 3) % 2 == 0 ? .3f : .55f), (h & 2) != 0);
                 }
-                if (h % 7 == 2 && c > 0 && r > 0) {   // grass tuft in a joint
-                    float u = c, v = r, g0 = tn * g(v), x = px(u, v), y = py(v, 0);
-                    fill.setColor(0xFF4C8A33);
-                    for (int q = -1; q <= 1; q++) { path.reset(); path.moveTo(x + q * g0 * .035f - g0 * .03f, y); path.lineTo(x + q * g0 * .09f, y - g0 * (.2f + .03f * ((h >>> 4 + q + 1) % 3))); path.lineTo(x + q * g0 * .035f + g0 * .03f, y); path.close(); cv.drawPath(path, fill); }
-                    fill.setColor(0xFF7DBE4F); cv.drawCircle(x, y - g0 * .05f, g0 * .018f, fill);
+                if (h % 7 == 2 && c > 0 && r > 0) {   // grass tuft sitting in a joint
+                    float g0 = tn * g(r);
+                    putSprite(cv, (h >>> 4) % 2 == 0 ? "tuft2" : "tuft5", px(c, r), py(r, 0) + g0 * .03f, g0 * .3f, (h & 4) != 0);
                 }
             }
         }
@@ -369,6 +368,20 @@ final class InkUi {
                 float vEnd = vTop; while (py(vEnd, 0) < H + tn) vEnd++;
                 float[] sf = {px(u, vTop), py(vTop, 0), px(u, vEnd), py(vEnd, 0), px(u, vEnd), py(vEnd, 0) - wh * tn * g(vEnd), px(u, vTop), py(vTop, 0) - wh * tn * g(vTop)};
                 poly(cv, side == 0 ? 0xFF94703F : 0xFF8A6838, sf);
+                Bitmap wb = sprite("wall_front");   // masonry from the reference art, mapped in perspective onto the wall face
+                if (wb != null) {
+                    int sx = 0;
+                    for (float v0 = vTop; v0 < vEnd; v0 += 2f, sx++) {
+                        float v1 = Math.min(vEnd, v0 + 2f);
+                        float[] dst = {px(u, v0), py(v0, 0) - wh * tn * g(v0), px(u, v1), py(v1, 0) - wh * tn * g(v1), px(u, v1), py(v1, 0), px(u, v0), py(v0, 0)};
+                        float sx0 = 60 + (sx * 170) % 900;
+                        float[] src = {sx0, 6, sx0 + 170, 6, sx0 + 170, 40, sx0, 40};
+                        android.graphics.Matrix mx = new android.graphics.Matrix();
+                        if (!mx.setPolyToPoly(src, 0, dst, 0, 4)) continue;
+                        cv.save(); Path cp = new Path(); cp.moveTo(dst[0], dst[1]); cp.lineTo(dst[2], dst[3]); cp.lineTo(dst[4], dst[5]); cp.lineTo(dst[6], dst[7]); cp.close(); cv.clipPath(cp);
+                        cv.concat(mx); cv.drawBitmap(wb, 0, 0, null); cv.restore();
+                    }
+                }
                 float[] top = {px(u, vTop), py(vTop, 0) - wh * tn * g(vTop), px(u + o, vTop), py(vTop, 0) - wh * tn * g(vTop), px(u + o, vEnd), py(vEnd, 0) - wh * tn * g(vEnd), px(u, vEnd), py(vEnd, 0) - wh * tn * g(vEnd)};
                 poly(cv, 0xFFD9BC8A, top);
                 for (float v = vTop + 1; v < vEnd; v += 1.5f) cv.drawLine(px(u, v), py(v, 0), px(u, v), py(v, 0) - wh * tn * g(v), line);
@@ -426,19 +439,15 @@ final class InkUi {
                     break;
                 }
                 case 6: {   // flower bed
-                    leafMass(cv, x, y - sc * .12f, sc * .3f, hsh * 13 + 1, getResources().getDisplayMetrics().density);
-                    int[] fl = {0xFFFF6FA0, 0xFFFFE066, 0xFFFFFFFF, 0xFFB57BFF};
-                    for (int q = 0; q < 6; q++) { fill.setColor(fl[(hsh + q) % 4]); cv.drawCircle(x + (q - 2.5f) * sc * .13f, y - sc * (.07f + ((q * 7 + hsh) % 3) * .05f), sc * .045f, fill); }
+                    putSprite(cv, "bush", x, y, sc * .42f, (hsh & 1) == 1);
                     break;
                 }
                 case 7: {   // rock
-                    fill.setColor(0x33000000); cv.drawOval(new RectF(x - sc * .3f, y - sc * .05f, x + sc * .3f, y + sc * .1f), fill);
-                    fill.setColor(0xFF9AA0A8); cv.drawOval(new RectF(x - sc * .26f, y - sc * .3f, x + sc * .26f, y + sc * .02f), fill);
-                    fill.setColor(0xFFC4C9CF); cv.drawOval(new RectF(x - sc * .18f, y - sc * .28f, x + sc * .05f, y - sc * .14f), fill);
+                    putSprite(cv, "rock", x, y, sc * .4f, (hsh & 1) == 0);
                     break;
                 }
                 default: {   // bush
-                    leafMass(cv, x, y - sc * .3f, sc * .36f, hsh * 17 + 3, getResources().getDisplayMetrics().density);
+                    putSprite(cv, "bush", x, y, sc * (.75f + (hsh % 4) * .07f), (hsh & 1) == 0);
                 }
             }
         }
@@ -518,50 +527,43 @@ final class InkUi {
 
         /** Greenery on the near wall, a lantern and low timber fence on the left, flowering bushes in the corners. Placed around the edges, never on the tiles. */
         private void drawEdgeDressing(Canvas cv) {
-            float W = getWidth(), H = getHeight(), dp = getResources().getDisplayMetrics().density;
-            float top = H - barB - 26 * dp;
-            float[] fx = {.05f, .2f, .47f, .66f, .9f};
-            for (int i = 0; i < fx.length; i++) leafMass(cv, W * fx[i], top - 2 * dp, (13 + (i * 5) % 6) * dp, 4100 + i * 37, dp);
-            // timber fence on the left apron
-            float fxl = W * .035f, fy = H * .62f;
-            fill.setColor(0xFF6B4A2A);
-            for (int i = 0; i < 3; i++) cv.drawRect(fxl + i * 9 * dp, fy - 22 * dp + i * 7 * dp, fxl + i * 9 * dp + 4 * dp, fy + i * 7 * dp, fill);
-            fill.setColor(0xFF8A6238);
-            cv.drawRect(fxl - 2 * dp, fy - 16 * dp, fxl + 28 * dp, fy - 12 * dp, fill);
-            // lantern on a stone post
-            float lx = W * .045f, ly = H * .43f;
-            fill.setColor(0xFF9C8A6C); cv.drawRect(lx - 9 * dp, ly, lx + 9 * dp, ly + 32 * dp, fill);
-            fill.setColor(0xFFD2C09A); cv.drawRect(lx - 11 * dp, ly - 3 * dp, lx + 11 * dp, ly + 2 * dp, fill);
-            fill.setColor(0x55FFC84A); cv.drawCircle(lx, ly - 15 * dp, 16 * dp, fill);
-            fill.setColor(0xFF3A3026); cv.drawRect(lx - 6 * dp, ly - 24 * dp, lx + 6 * dp, ly - 21 * dp, fill);
-            fill.setColor(0xFFFFD66B); cv.drawRect(lx - 5 * dp, ly - 21 * dp, lx + 5 * dp, ly - 6 * dp, fill);
-            fill.setColor(0xFF3A3026); cv.drawRect(lx - 6 * dp, ly - 6 * dp, lx + 6 * dp, ly - 3 * dp, fill);
+            float W = getWidth(), H = getHeight();
+            float top = H - barB - W * 49f / 1280f;
+            putSprite(cv, "lamp", W * .05f, H * .52f, W * .05f, false);
         }
 
         /** The near castle wall across the bottom of the screen: it closes the courtyard, so the court sits inside the castle and nothing is layered over it. */
         private void drawFrontWall(Canvas cv) {
-            float W = getWidth(), H = getHeight(), dp = getResources().getDisplayMetrics().density;
-            float top = H - barB - 26 * dp + 2 * dp, bot = H;
-            fill.setStyle(Paint.Style.FILL);
-            fill.setColor(0xFFA98457); cv.drawRect(0, top + 7 * dp, W, bot, fill);            // outer face
-            fill.setColor(0xFF8F6C3F); cv.drawRect(0, top + 7 * dp, W, top + 11 * dp, fill);   // shadow under the cap
-            fill.setColor(0xFFD9BC8A); cv.drawRect(0, top, W, top + 7 * dp, fill);            // walkway cap
-            fill.setColor(0xFFE6CC9C); cv.drawRect(0, top, W, top + 2 * dp, fill);
-            line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(1f, dp)); line.setColor(0x55000000);
-            for (float x = 0; x < W; x += 54 * dp) cv.drawLine(x, top + 11 * dp, x, bot, line);
-            cv.drawLine(0, top + 7 * dp, W, top + 7 * dp, line);
-            line.setColor(0x44000000);   // two staggered stone courses
-            for (float x = 27 * dp; x < W; x += 54 * dp) cv.drawLine(x, top + 7 * dp, x, top + 11 * dp, line);
-            fill.setColor(0xFF4F9A3C);   // trailing vines and flowers over the cap
-            for (float x = 40 * dp; x < W - 30 * dp; x += 130 * dp + ((int) (x / dp) % 3) * 40 * dp) {
-                for (int q = 0; q < 6; q++) cv.drawCircle(x + (q % 3 - 1) * 5 * dp, top + 5 * dp + q * 3 * dp, (3.2f - q * .25f) * dp, fill);
-                fill.setColor(((int) (x / dp) % 2 == 0) ? 0xFFFF7AA8 : 0xFFFFFFFF); cv.drawCircle(x + 4 * dp, top + 8 * dp, 2f * dp, fill); fill.setColor(0xFF4F9A3C);
-            }
-            fill.setColor(0xFFBE9A66);   // merlons on the cap
-            for (float x = 10 * dp; x < W - 20 * dp; x += 54 * dp) cv.drawRect(x, top - 9 * dp, x + 28 * dp, top + 1 * dp, fill);
-            fill.setColor(0xFFE6CC9C);
-            for (float x = 10 * dp; x < W - 20 * dp; x += 54 * dp) cv.drawRect(x, top - 9 * dp, x + 28 * dp, top - 7 * dp, fill);
+            float W = getWidth(), H = getHeight();
+            Bitmap bm = sprite("wall_front");
+            if (bm == null) return;
+            float fh = W * 49f / 1280f;
+            cv.drawBitmap(bm, null, new RectF(0, H - barB - fh, W, H), null);
         }
+
+        private final java.util.HashMap<String, Bitmap> sprites = new java.util.HashMap<>();
+
+        /** Authored art from assets/arena (cut from the user's reference image). */
+        private Bitmap sprite(String name) {
+            if (!sprites.containsKey(name)) {
+                Bitmap b = null;
+                try (java.io.InputStream in = getContext().getAssets().open("arena/" + name + ".png")) { b = android.graphics.BitmapFactory.decodeStream(in); } catch (Exception ignore) { }
+                sprites.put(name, b);
+            }
+            return sprites.get(name);
+        }
+
+        /** Draw a sprite with its bottom-centre at (cx, by), scaled to the given width. */
+        private void putSprite(Canvas cv, String name, float cx, float by, float w, boolean flip) {
+            Bitmap bm = sprite(name);
+            if (bm == null) return;
+            float h = w * bm.getHeight() / bm.getWidth();
+            cv.save();
+            if (flip) cv.scale(-1f, 1f, cx, by);
+            cv.drawBitmap(bm, null, new RectF(cx - w / 2, by - h, cx + w / 2, by), null);
+            cv.restore();
+        }
+
         /** A wall unit is the end of its wall when the next unit of the same owner in that direction is absent. */
         private boolean isRunEnd(boolean horiz, int c, int r, int dir) {
             int n = bc(), rn = br();

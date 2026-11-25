@@ -58,16 +58,16 @@ public class BoyTest {
         BoyView b = boy(hub());
         assertEquals("front", b.currentFrame()); assertFalse(b.currentMirrored());
     }
-    @Test public void dragTurnsThroughAllEightFacings() throws Exception {
+    @Test public void dragTurnsThroughAllSixteenFacings() throws Exception {
         BoyView b = boy(hub()); b.measure(0, 0);
         List<String> names = new ArrayList<>(); List<Bitmap> fr = new ArrayList<>();
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 16; i++) {
             names.add(b.currentFrame() + (b.currentMirrored() ? "*" : ""));
             fr.add(shot(b, 330, 480));
-            drag(b, 50);                      // finger moves right 50 px = 45 degrees (0.9 deg per px)
+            drag(b, 25);                      // finger moves right 25 px = 22.5 degrees (0.9 deg per px)
         }
-        assertEquals("[front, q, side, bq, back, bq*, side*, q*]", names.toString());
-        strip(fr, "boy_turn8.png");
+        assertEquals("[front, m22, q, m67, side, m112, bq, m157, back, m157*, bq*, m112*, side*, m67*, q*, m22*]", names.toString());
+        strip(fr, "boy_turn16.png");
         assertEquals("front", b.currentFrame());   // full circle
     }
     @Test public void dragBothDirections() {
@@ -146,7 +146,7 @@ public class BoyTest {
         strip(looks, "boy_outfits6.png");
     }
     @Test public void everyOutfitHasAllSeventeenFrames() throws Exception {
-        String[] names = {"front", "q", "side", "bq", "back", "wave0", "wave1", "wave2", "wave3", "wave4", "wave5",
+        String[] names = {"front", "m22", "q", "m67", "side", "m112", "bq", "m157", "back", "wave0", "wave1", "wave2", "wave3", "wave4", "wave5",
                 "dance0", "dance1", "dance2", "dance3", "dance4", "dance5"};
         android.content.Context app = RuntimeEnvironment.getApplication();
         for (int o = 0; o <= Outfits.COUNT; o++) {

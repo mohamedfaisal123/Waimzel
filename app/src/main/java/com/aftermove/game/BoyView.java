@@ -15,17 +15,17 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The official hero on the home screen. Drag sideways to turn him: 8 facing steps (front, three-quarter, side,
- * back three-quarter, back, then the mirrored views). Wave and Dance play drawn frame loops; they turn him to the
+ * The official hero on the home screen. Drag sideways to turn him: 16 facing steps (9 drawn views each 22.5 degrees apart, then the mirrored ones). Wave and Dance play drawn frame loops; they turn him to the
  * front first because the gesture frames exist only from the front.
  */
 public class BoyView extends View {
     static final String[] WAVE = {"wave0", "wave1", "wave2", "wave3", "wave2", "wave3", "wave4", "wave5"};
     static final String[] DANCE = {"dance0", "dance1", "dance2", "dance3", "dance4", "dance5", "dance4", "dance3", "dance2", "dance1",
             "dance0", "dance1", "dance2", "dance3", "dance4", "dance5"};
-    private static final String[] VIEWS = {"front", "q", "side", "bq", "back", "bq", "side", "q"};
-    private static final boolean[] MIRROR = {false, false, false, false, false, true, true, true};
+    private static final String[] VIEWS = {"front", "m22", "q", "m67", "side", "m112", "bq", "m157", "back", "m157", "bq", "m112", "side", "m67", "q", "m22"};
+    private static final boolean[] MIRROR = {false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true};
 
+    static final float STEP_DEG = 22.5f;
     private final Map<String, Bitmap> cache = new HashMap<>();
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final Handler h = new Handler(Looper.getMainLooper());
@@ -54,7 +54,7 @@ public class BoyView extends View {
         return b;
     }
 
-    int facing() { int i = Math.round(norm(angle) / 45f) % 8; return i; }
+    int facing() { int i = Math.round(norm(angle) / STEP_DEG) % 16; return i; }
     private static float norm(float a) { a %= 360f; return a < 0 ? a + 360f : a; }
     String currentFrame() { return frameOverride != null ? frameOverride : VIEWS[facing()]; }
     boolean currentMirrored() { return frameOverride == null && MIRROR[facing()]; }
@@ -111,18 +111,18 @@ public class BoyView extends View {
         if (seqPos >= seq.length) { seqPos = 0; if (--loops <= 0) { h.postDelayed(() -> { seq = null; frameOverride = null; invalidate(); }, ms); return; } }
         h.postDelayed(() -> step(ms), ms);
     }
-    /** One full turn in 8 steps. */
+    /** One full turn in 16 steps. */
     void spin() {
         stopAll(); spinning = true;
         h.post(new Runnable() { int n = 0; @Override public void run() {
-            angle = norm(angle + 45); invalidate();
-            if (++n < 8) h.postDelayed(this, 140); else spinning = false;
+            angle = norm(angle + STEP_DEG); invalidate();
+            if (++n < 16) h.postDelayed(this, 80); else spinning = false;
         }});
     }
 
     @Override protected void onDraw(Canvas c) {
         if (frameOverride != null) { drawFrame(c, frameOverride, false, 255); return; }
-        float pos = norm(angle) / 45f; int i0 = ((int) Math.floor(pos)) % 8, i1 = (i0 + 1) % 8; float f = pos - (float) Math.floor(pos);
+        float pos = norm(angle) / STEP_DEG; int i0 = ((int) Math.floor(pos)) % 16, i1 = (i0 + 1) % 16; float f = pos - (float) Math.floor(pos);
         drawFrame(c, VIEWS[i0], MIRROR[i0], 255);
         float t = Math.max(0f, Math.min(1f, (f - 0.35f) / 0.3f)); t = t * t * (3f - 2f * t);   // only blend around the middle, avoids ghosting
         if (t > 0.02f) drawFrame(c, VIEWS[i1], MIRROR[i1], (int) (255 * t));

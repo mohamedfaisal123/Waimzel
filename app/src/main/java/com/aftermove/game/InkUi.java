@@ -83,7 +83,7 @@ final class InkUi {
             float dpx = getResources().getDisplayMetrics().density;
             float inset = 6 * dpx + barT;
             float res = Math.min(86 * dpx, getWidth() * .11f);   // the seats column on the left and the tools on the right: reserved equally so the board stays centred
-            float fw = getWidth() * 49f / 1280f;   // the near castle wall along the bottom of the screen
+            float fw = getWidth() * 56f / 1600f;   // the near castle wall along the bottom of the screen
             float w = getWidth() - barL - barR - 2 * res, hgt = getHeight() - inset - barB - fw;
             float tnW = w * .98f / n;
             // the width sets the tile size; the free height makes the tiles taller (squarer) instead of leaving the court short
@@ -249,6 +249,22 @@ final class InkUi {
             cv.drawOval(new RectF(px(u, v) - w, py(v, 0) - hh, px(u, v) + w, py(v, 0) + hh), p);
         }
 
+        /** Authored sandstone tile art mapped onto the tile's quad in perspective, tinted by the skin colour so the checker rhythm and cell edges stay clear. */
+        private boolean texturedTile(Canvas cv, int c, int r, float gp, int tint, boolean skin0) {
+            int h = (c * 92821) ^ (r * 68917); h = (h ^ (h >>> 11)) & 0x7fffffff;
+            Bitmap tb = sprite("tile" + h % 6);
+            if (tb == null) return false;
+            float[] dst = {px(c + gp, r + gp), py(r + gp, 0), px(c + 1 - gp, r + gp), py(r + gp, 0), px(c + 1 - gp, r + 1 - gp), py(r + 1 - gp, 0), px(c + gp, r + 1 - gp), py(r + 1 - gp, 0)};
+            float[] src = {0, 0, tb.getWidth(), 0, tb.getWidth(), tb.getHeight(), 0, tb.getHeight()};
+            android.graphics.Matrix mx = new android.graphics.Matrix();
+            if (!mx.setPolyToPoly(src, 0, dst, 0, 4)) return false;
+            Path cp = new Path(); cp.moveTo(dst[0], dst[1]); cp.lineTo(dst[2], dst[3]); cp.lineTo(dst[4], dst[5]); cp.lineTo(dst[6], dst[7]); cp.close();
+            cv.save(); cv.clipPath(cp); cv.concat(mx); cv.drawBitmap(tb, 0, 0, null); cv.restore();
+            fill.setColor((skin0 ? ((((c + r) & 1) == 0) ? 0x14FFFFFF : 0x22A0602A) : (tint & 0xFFFFFF) | 0x70000000));
+            quad(cv, c + gp, r + gp, c + 1 - gp, r + 1 - gp, 0, fill);
+            return true;
+        }
+
         private int wornTile(int base, int c, int r) {
             int h = (c * 92821) ^ (r * 68917); h = (h ^ (h >>> 11)) & 0x7fffffff;
             float k = ((h % 13) - 6) / 100f;   // some tiles a little lighter, some a little darker
@@ -262,13 +278,6 @@ final class InkUi {
             line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(1f, dp * .8f)); line.setColor(0x44503820);
             for (int c = 0; c < n; c++) for (int r = 0; r < rn; r++) {
                 int h = (c * 73856093) ^ (r * 19349663) ^ 0x5bd1e995; h = (h ^ (h >>> 13)) & 0x7fffffff;
-                if (h % 9 == 0) {   // hairline crack: a short wandering line, not a straight tick
-                    float u = c + .15f + (h >>> 5) % 5 * .1f, v = r + .2f + (h >>> 9) % 4 * .1f, pu = u, pv = v;
-                    for (int q = 1; q <= 4; q++) {
-                        float nu = pu + .1f + ((h >>> (q + 3)) % 3) * .04f, nv = pv + (((h >>> (q + 7)) % 5) - 2) * .035f;
-                        cv.drawLine(px(pu, pv), py(pv, 0), px(nu, nv), py(nv, 0), line); pu = nu; pv = nv;
-                    }
-                }
                 if (h % 11 == 1) {   // moss patch cut from the reference art
                     float v = r + .55f, g0 = tn * g(v);
                     putSprite(cv, (h >>> 3) % 2 == 0 ? "moss1" : "moss2", px(c + .5f, v), py(v, 0), g0 * ((h >>> 3) % 2 == 0 ? .3f : .55f), (h & 2) != 0);
@@ -368,14 +377,14 @@ final class InkUi {
                 float vEnd = vTop; while (py(vEnd, 0) < H + tn) vEnd++;
                 float[] sf = {px(u, vTop), py(vTop, 0), px(u, vEnd), py(vEnd, 0), px(u, vEnd), py(vEnd, 0) - wh * tn * g(vEnd), px(u, vTop), py(vTop, 0) - wh * tn * g(vTop)};
                 poly(cv, side == 0 ? 0xFF94703F : 0xFF8A6838, sf);
-                Bitmap wb = sprite("wall_front");   // masonry from the reference art, mapped in perspective onto the wall face
+                Bitmap wb = sprite("masonry");   // masonry from the reference art, mapped in perspective onto the wall face
                 if (wb != null) {
                     int sx = 0;
                     for (float v0 = vTop; v0 < vEnd; v0 += 2f, sx++) {
                         float v1 = Math.min(vEnd, v0 + 2f);
                         float[] dst = {px(u, v0), py(v0, 0) - wh * tn * g(v0), px(u, v1), py(v1, 0) - wh * tn * g(v1), px(u, v1), py(v1, 0), px(u, v0), py(v0, 0)};
-                        float sx0 = 60 + (sx * 170) % 900;
-                        float[] src = {sx0, 6, sx0 + 170, 6, sx0 + 170, 40, sx0, 40};
+                        float sx0 = (sx * 230) % 1300;
+                        float[] src = {sx0, 0, sx0 + 220, 0, sx0 + 220, 56, sx0, 56};
                         android.graphics.Matrix mx = new android.graphics.Matrix();
                         if (!mx.setPolyToPoly(src, 0, dst, 0, 4)) continue;
                         cv.save(); Path cp = new Path(); cp.moveTo(dst[0], dst[1]); cp.lineTo(dst[2], dst[3]); cp.lineTo(dst[4], dst[5]); cp.lineTo(dst[6], dst[7]); cp.close(); cv.clipPath(cp);
@@ -439,7 +448,7 @@ final class InkUi {
                     break;
                 }
                 case 6: {   // flower bed
-                    putSprite(cv, "bush", x, y, sc * .42f, (hsh & 1) == 1);
+                    putSprite(cv, "bush" + (hsh >>> 6) % 4, x, y, sc * .6f, (hsh & 1) == 1);
                     break;
                 }
                 case 7: {   // rock
@@ -447,7 +456,7 @@ final class InkUi {
                     break;
                 }
                 default: {   // bush
-                    putSprite(cv, "bush", x, y, sc * (.75f + (hsh % 4) * .07f), (hsh & 1) == 0);
+                    putSprite(cv, "bush" + (hsh >>> 6) % 4, x, y, sc * (.8f + (hsh % 4) * .08f), (hsh & 1) == 0);
                 }
             }
         }
@@ -461,7 +470,8 @@ final class InkUi {
             drawArena(cv, n, rn);
             for (int c = 0; c < n; c++) for (int r = 0; r < rn; r++) {
                 fill.setStyle(Paint.Style.FILL); fill.setColor(wornTile(((c + r) & 1) == 0 ? tileA : tileB, c, r));
-                float gp = .02f; quad(cv, c + gp, r + gp, c + 1 - gp, r + 1 - gp, 0, fill);
+                float gp = .02f;
+                if (!texturedTile(cv, c, r, gp, ((c + r) & 1) == 0 ? tileA : tileB, skin0)) quad(cv, c + gp, r + gp, c + 1 - gp, r + 1 - gp, 0, fill);
                 fill.setColor(0x22FFFFFF); quad(cv, c + gp, r + gp, c + 1 - gp, r + gp + .12f, 0, fill);   // soft light on the far edge of each tile
             }
             wearDetails(cv, n, rn);
@@ -528,16 +538,20 @@ final class InkUi {
         /** Greenery on the near wall, a lantern and low timber fence on the left, flowering bushes in the corners. Placed around the edges, never on the tiles. */
         private void drawEdgeDressing(Canvas cv) {
             float W = getWidth(), H = getHeight();
-            float top = H - barB - W * 49f / 1280f;
-            putSprite(cv, "lamp", W * .05f, H * .52f, W * .05f, false);
+            float top = H - barB - W * 56f / 1600f;
+            float fh = W * 56f / 1600f, wtop = H - barB - fh;
+            for (int i = 0; i < 11; i++) { float vx = W * (.04f + i * .092f + ((i * 7) % 5) * .006f), vw = fh * (.34f + (i % 3) * .06f); putSprite(cv, "vine" + i % 5, vx, wtop + fh * .1f + vw * 1.71f, vw, i % 2 == 1); }
+            putSprite(cv, "bush2", W * .045f, wtop + fh * .5f, W * .06f, false);
+            putSprite(cv, "bush1", W * .955f, wtop + fh * .5f, W * .06f, true);
+            putSprite(cv, "lamp2", W * .05f, H * .56f, W * .04f, false);
         }
 
         /** The near castle wall across the bottom of the screen: it closes the courtyard, so the court sits inside the castle and nothing is layered over it. */
         private void drawFrontWall(Canvas cv) {
             float W = getWidth(), H = getHeight();
-            Bitmap bm = sprite("wall_front");
+            Bitmap bm = sprite("masonry");
             if (bm == null) return;
-            float fh = W * 49f / 1280f;
+            float fh = W * 56f / 1600f;
             cv.drawBitmap(bm, null, new RectF(0, H - barB - fh, W, H), null);
         }
 

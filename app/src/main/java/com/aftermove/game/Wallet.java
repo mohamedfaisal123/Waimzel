@@ -1,0 +1,75 @@
+package com.aftermove.game;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/**
+ * Coins and Diamonds wallet. Stored on this phone only (no server), so values are not tamper-proof.
+ * Every credit or debit carries a transaction id; an id that was already applied is ignored,
+ * so a repeated callback (ad reward, match result, purchase check) can never pay or charge twice.
+ */
+public final class Wallet {
+    private Wallet() {}
+    public static final int COIN_AD_REWARD = 40, COIN_AD_DAILY_MAX = 4;        // 160 Coins a day from ads
+    public static final int DIAMOND_AD_REWARD = 1, DIAMOND_AD_DAILY_MAX = 1;
+    private static final int KEEP_IDS = 400;
+    private static final String PREFS = "waimzel_wallet";
+
+    private static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    public static int coins(Context c) { return sp(c).getInt("coins", 0); }
+    public static int diamonds(Context c) { return sp(c).getInt("diamonds", 0); }
+    static long today() { return System.currentTimeMillis() / 86400000L; }
+    static long today(Context c) { return sp(c).getLong("testday", today()); }
+
+    private static boolean seen(SharedPreferences s, String id) {
+        String all = s.getString("tx", "");
+        return ("\n" + all + "\n").contains("\n" + id + "\n");
+    }
+    private static String remember(SharedPreferences s, String id) {
+        String all = s.getString("tx", "");
+        String[] parts = all.isEmpty() ? new String[0] : all.split("\n");
+        StringBuilder sb = new StringBuilder();
+        int from = Math.max(0, parts.length - (KEEP_IDS - 1));
+        for (int i = from; i < parts.length; i++) sb.append(parts[i]).append('\n');
+        sb.append(id);
+        return sb.toString();
+    }
+
+    /** Applies a signed change once per id. Returns false when the id was used before or a debit would go below zero. */
+    private static boolean apply(Context c, String key, String txId, int delta) {
+        if (txId == null || txId.isEmpty() || delta == 0) return false;
+        SharedPreferences s = sp(c);
+        synchronized (Wallet.class) {
+            if (seen(s, txId)) return false;
+            int cur = s.getInt(key, 0);
+            if (cur + delta < 0) return false;
+            s.edit().putInt(key, cur + delta).putString("tx", remember(s, txId)).commit();
+            return true;
+        }
+    }
+    public static boolean addCoins(Context c, String txId, int n) { return n > 0 && apply(c, "coins", txId, n); }
+    public static boolean addDiamonds(Context c, String txId, int n) { return n > 0 && apply(c, "diamonds", txId, n); }
+    public static boolean spendCoins(Context c, String txId, int n) { return n > 0 && apply(c, "coins", txId, -n); }
+    public static boolean spendDiamonds(Context c, String txId, int n) { return n > 0 && apply(c, "diamonds", txId, -n); }
+
+    // ---- rewarded ad limits (per calendar day on this phone)
+    public static int coinAdsLeft(Context c) { return Math.max(0, COIN_AD_DAILY_MAX - used(c, "cad")); }
+    public static int diamondAdsLeft(Context c) { return Math.max(0, DIAMOND_AD_DAILY_MAX - used(c, "dad")); }
+    private static int used(Context c, String k) { SharedPreferences s = sp(c); return s.getLong(k + "_day", -1) == today(c) ? s.getInt(k, 0) : 0; }
+    private static void markUsed(Context c, String k) { SharedPreferences s = sp(c); s.edit().putInt(k, used(c, k) + 1).putLong(k + "_day", today(c)).commit(); }
+
+    /** One finished rewarded ad for Coins. Returns Coins added (0 when the daily limit is reached or the id repeats). */
+    public static int grantCoinAd(Context c, String adTxId) {
+        if (coinAdsLeft(c) <= 0 || !addCoins(c, adTxId, COIN_AD_REWARD)) return 0;
+        markUsed(c, "cad");
+        return COIN_AD_REWARD;
+    }
+    public static int grantDiamondAd(Context c, String adTxId) {
+        if (diamondAdsLeft(c) <= 0 || !addDiamonds(c, adTxId, DIAMOND_AD_REWARD)) return 0;
+        markUsed(c, "dad");
+        return DIAMOND_AD_REWARD;
+    }
+
+    static void reset(Context c) { sp(c).edit().clear().commit(); }
+    static void setTestDay(Context c, long day) { sp(c).edit().putLong("testday", day).commit(); }
+}

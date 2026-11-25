@@ -86,7 +86,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         }
         root.addView(grid, new LinearLayout.LayoutParams(-1, -2));
         sc.addView(root);
-        setContentView(sc);
+        setContentView(sc); Ads.attachBanner(this);
     }
 
     @Override protected void onResume() {

@@ -56,13 +56,15 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         top.setOrientation(LinearLayout.HORIZONTAL); top.setGravity(Gravity.CENTER_VERTICAL);
         top.setPadding(dp(14), dp(34), dp(14), 0);
         coinsTv = pill(R.drawable.ic_coin, null); diamondsTv = pill(R.drawable.ic_diamond, null);
+        coinsTv.setTag("coins"); diamondsTv.setTag("diamonds");
+        coinsTv.setContentDescription("Coins"); diamondsTv.setContentDescription("Diamonds");
         top.addView(coinsTv);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-2, -2); dlp.leftMargin = dp(8);
         top.addView(diamondsTv, dlp);
         View spacer = new View(this); top.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
         TextView gear = new TextView(this);
         gear.setText("\u2699"); gear.setTextColor(Color.WHITE); gear.setTextSize(24); gear.setGravity(Gravity.CENTER);
-        gear.setContentDescription(getString(R.string.settings_title));
+        gear.setTag("settings"); gear.setContentDescription(getString(R.string.settings_title));
         gear.setBackground(backing(0xCC12131A, 0x66FFFFFF, 22));
         gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         top.addView(gear, new LinearLayout.LayoutParams(dp(46), dp(46)));
@@ -80,10 +82,10 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         cont.setOnClickListener(v -> startActivity(new Intent(this, GameActivity.class).putExtra(GameActivity.EXTRA_RESUME, true)));
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2); clp.bottomMargin = dp(10);
         shelf.addView(cont, clp);
-        continueBtn = cont;
+        continueBtn = cont; cont.setTag("continue");
 
         HorizontalScrollView hs = new HorizontalScrollView(this);
-        hs.setHorizontalScrollBarEnabled(false);
+        hs.setHorizontalScrollBarEnabled(false); hs.setTag("shelf"); hs.setContentDescription(getString(R.string.hub_name));
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         String[] names = {getString(R.string.game_aftermove), getString(R.string.game_inkwar), "BOMB TAG", "CASE ZERO", "TRACE", "ROOFTOP RUMBLE", "COURT 404", "BLIND DRIVER"};
@@ -105,6 +107,8 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             t.setCompoundDrawablePadding(dp(6));
             t.setBackground(backing(0xFF1A1B24, playable ? rims[i] : 0xFF3A3C4A, 18));
             t.setPadding(dp(8), dp(12), dp(8), dp(10));
+            t.setTag("tile" + i);
+            t.setContentDescription(playable ? names[i] : names[i] + ", " + getString(R.string.coming_soon));
             t.setOnClickListener(v -> open(slot));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(104), dp(116)); lp.rightMargin = dp(8);
             row.addView(t, lp);

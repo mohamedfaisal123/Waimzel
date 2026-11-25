@@ -51,7 +51,6 @@ public class NetGameActivity extends BaseActivity implements BoardView.Listener,
             boolean won = s.winner == me;
             title = getString(R.string.winner_is, getString(R.string.player_n, s.winner + 1));
             int d = Points.humanMatch(this, won);
-            body = d > 0 ? getString(R.string.points_won, d) : d < 0 ? getString(R.string.points_lost, -d) : getString(R.string.points_cap);
         }
         Overlay.show(this, title, body, R.string.menu, this::finish, 0, null);
     }

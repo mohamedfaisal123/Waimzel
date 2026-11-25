@@ -24,7 +24,7 @@ public class SeatView extends View {
         line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(h * .04f);
         line.setColor(type < 0 ? 0xFF4A5876 : Look.COLORS[seat]);
         if (type < 0) line.setPathEffect(new DashPathEffect(new float[]{h * .12f, h * .1f}, 0)); else line.setPathEffect(null);
-        fill.setStyle(Paint.Style.FILL); fill.setColor(0xCC0A1220);
+        fill.setStyle(Paint.Style.FILL); fill.setColor(Ui.card(getContext()));
         cv.drawRoundRect(2, 2, w - 2, h - 2, h * .22f, h * .22f, fill);
         cv.drawRoundRect(2, 2, w - 2, h - 2, h * .22f, h * .22f, line);
         line.setPathEffect(null);
@@ -37,7 +37,7 @@ public class SeatView extends View {
             cv.drawRoundRect(x - h * .2f, cy + h * .02f, x + h * .2f, cy + h * .3f, h * .1f, h * .1f, fill);
         } else if (type > 0) {   // computer: square head with eyes + level bars
             cv.drawRoundRect(x - h * .22f, cy - h * .22f, x + h * .22f, cy + h * .16f, h * .06f, h * .06f, fill);
-            fill.setColor(Look.BG); cv.drawCircle(x - h * .09f, cy - h * .04f, h * .05f, fill); cv.drawCircle(x + h * .09f, cy - h * .04f, h * .05f, fill);
+            fill.setColor(Ui.card(getContext())); cv.drawCircle(x - h * .09f, cy - h * .04f, h * .05f, fill); cv.drawCircle(x + h * .09f, cy - h * .04f, h * .05f, fill);
             fill.setColor(col);
             for (int i = 0; i < 3; i++) {
                 fill.setAlpha(i < type ? 255 : 70);

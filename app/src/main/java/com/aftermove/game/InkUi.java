@@ -352,6 +352,10 @@ final class InkUi {
             int r2 = r + dir; return r2 < 0 || r2 >= n || state.v[c][r2] != state.v[c][r];
         }
 
+        /** The way a piece looks when it stands (or hops) at this spot: always toward the goal star. */
+        int facingAt(float tc, float tr) { return towardCentre(Math.round(tc), Math.round(tr), bn()); }
+        /** Facing of seat p right now, using the animated spot while it hops. */
+        int facingNow(int p) { float[] ps = shown != null && shown[p] != null && shown[p][0] != -9 ? shown[p] : new float[]{state.pos[p][0], state.pos[p][1]}; return facingAt(ps[0], ps[1]); }
         private void drawPawn(Canvas cv, int p, float tc, float tr, float hopH) {
             float u = tc + .5f, v = tr + .5f, sc = tn * g(v);
             float x = px(u, v), y = py(v, 0);
@@ -361,7 +365,7 @@ final class InkUi {
             boolean active = state.placer() == p && state.winner < 0;
             line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(2f, sc * (active ? .075f : .05f))); line.setColor(Look.COLORS[p]);
             cv.drawOval(new RectF(x - sc * .42f, y - sc * .15f, x + sc * .42f, y + sc * .15f), line);
-            int fc = towardCentre(Math.round(tc), Math.round(tr), bn());   // always look at the goal star, also while hopping
+            int fc = facingAt(tc, tr);   // always look at the goal star, also while hopping
             Bitmap b = InkAvatars.sprite(getContext(), outfits[p], fc);
             if (b == null) { fill.setColor(Look.COLORS[p]); cv.drawCircle(x, y - sc * .5f, sc * .3f, fill); return; }
             float hgt = PAWN_H * sc, wid = hgt * b.getWidth() / b.getHeight();

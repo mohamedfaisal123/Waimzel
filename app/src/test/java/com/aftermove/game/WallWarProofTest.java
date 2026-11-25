@@ -60,4 +60,40 @@ public class WallWarProofTest {
         int w = b.firstLegalWall(); float[] dot = b.wallDot(w);
         org.junit.Assert.assertEquals(w, b.actionForTouch(dot[0] + 3 * d, dot[1] + 2 * d));
     }
+
+    /** While a piece hops one tile away from a spot it keeps looking at the star at every frame. */
+    @Test public void facingStaysOnTheStarWhileHopping() throws Exception {
+        InkActivity a = Robolectric.buildActivity(InkActivity.class, new Intent(app(), InkActivity.class)
+            .putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 0, -1, -1}).putExtra(InkActivity.EXTRA_TEMPLATE, 0)).setup().get();
+        InkUi.Board b = a.boardForTest(); InkGame.State s = a.stateForTest();
+        int ce = InkGame.centre(s.n);
+        s.pos[0][0] = ce - 2; s.pos[0][1] = ce; b.setState(s);
+        org.junit.Assert.assertEquals(InkAvatars.RIGHT, b.facingNow(0));
+        InkGame.Step st = new InkGame.Step(); st.player = 0; st.fromC = ce - 2; st.fromR = ce; st.toC = ce - 2; st.toR = ce - 3;   // walk away along the column
+        final boolean[] done = {false};
+        b.play(java.util.Collections.singletonList(st), () -> done[0] = true);
+        int frames = 0;
+        for (int i = 0; i < 40 && !done[0]; i++) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(16, java.util.concurrent.TimeUnit.MILLISECONDS);
+            if (!done[0]) { frames++; int f = b.facingNow(0); org.junit.Assert.assertTrue("frame " + i + " faces the star side", f == InkAvatars.RIGHT || f == InkAvatars.FRONT); }
+        }
+        org.junit.Assert.assertTrue(frames > 3);
+    }
+    /** Entry choices reach the room and the game unchanged: 3 computers at level Hard. */
+    @Test public void entryCountAndLevelReachTheGame() throws Exception {
+        app();
+        WallWarEntryActivity e = Robolectric.buildActivity(WallWarEntryActivity.class).setup().get();
+        android.view.View root = e.getWindow().getDecorView();
+        root.findViewWithTag("cpu_count2").performClick();
+        root.findViewWithTag("cpu_level2").performClick();
+        root.findViewWithTag("play").performClick();
+        Intent lobby = org.robolectric.Shadows.shadowOf(e).getNextStartedActivity();
+        org.junit.Assert.assertEquals(LobbyActivity.class.getName(), lobby.getComponent().getClassName());
+        org.junit.Assert.assertArrayEquals(new int[]{0, 3, 3, 3}, lobby.getIntArrayExtra(LobbyActivity.EXTRA_SEATS));
+        LobbyActivity l = Robolectric.buildActivity(LobbyActivity.class, lobby).setup().get();
+        l.getWindow().getDecorView().findViewWithTag("start").performClick();
+        Intent game = org.robolectric.Shadows.shadowOf(l).getNextStartedActivity();
+        org.junit.Assert.assertEquals(InkActivity.class.getName(), game.getComponent().getClassName());
+        org.junit.Assert.assertArrayEquals(new int[]{0, 3, 3, 3}, game.getIntArrayExtra(InkActivity.EXTRA_SEATS));
+    }
 }

@@ -77,4 +77,14 @@
     <string name="boy_dance">Dance</string>
     <string name="boy_spin">Spin</string>
     <string name="boy_outfit">Outfit</string>
+    <string name="bt_players">Players: %1$d</string>
+    <string name="bt_mode_last">Last man</string>
+    <string name="bt_mode_points">Points</string>
+    <string name="bt_mode_team">Teams</string>
+    <string name="bt_you">You</string>
+    <string name="bt_fizzle">Fake bomb! It fizzled</string>
+    <string name="bt_win">You win!</string>
+    <string name="bt_lose">You lose</string>
+    <string name="bt_draw">Draw</string>
+    <string name="bt_tap_to_pass">You have the bomb! Tap a player to pass it</string>
 </resources>

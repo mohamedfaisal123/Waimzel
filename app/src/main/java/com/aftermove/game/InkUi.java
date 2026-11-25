@@ -22,7 +22,8 @@ final class InkUi {
     interface Listener { void onPreview(int action); }
 
     static final class Board extends View {
-        private static final float F = .84f, ROW = .56f, WALL_H = .52f, WALL_T = .17f, PAWN_H = 1.3f, THICK = .04f;
+        private float ROW = .56f;   // how tall one tile looks (1 = a true square seen from above); grows to use the free height so the tiles look squarer
+        private static final float F = .84f, ROW0 = .56f, WALL_H = .52f, WALL_T = .17f, PAWN_H = 1.3f, THICK = .04f;
         private InkGame.State state;
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
@@ -77,13 +78,17 @@ final class InkUi {
         /** System bar insets in px: the ground keeps drawing under the bars, only the playable board stays clear of them. */
         void setBarInsets(int l, int t, int r, int b) { barL = l; barT = t; barR = r; barB = b; invalidate(); }
         private void layoutBoard() {
-            int n = bc(); gN = G(br()); K = ROW * 1f;
+            int n = bc(); gN = G(br());
             float hr = PAWN_H * g(.5f);
             float dpx = getResources().getDisplayMetrics().density;
             float inset = 6 * dpx + barT;
-            float res = Math.min(112 * dpx, getWidth() * .14f);   // the seats column on the left and the tools on the right: reserved equally so the board stays centred
-            float w = getWidth() - barL - barR - 2 * res, hgt = getHeight() - inset - barB;
-            float tnW = w * .96f / n;
+            float res = Math.min(86 * dpx, getWidth() * .11f);   // the seats column on the left and the tools on the right: reserved equally so the board stays centred
+            float fw = 26 * dpx;   // the near castle wall along the bottom of the screen
+            float w = getWidth() - barL - barR - 2 * res, hgt = getHeight() - inset - barB - fw;
+            float tnW = w * .98f / n;
+            // the width sets the tile size; the free height makes the tiles taller (squarer) instead of leaving the court short
+            float rowFit = (hgt / tnW - hr - THICK - .15f) / gN;
+            ROW = Math.max(ROW0, Math.min(.92f, rowFit));
             float tnH = hgt / (hr + ROW * gN + THICK + .15f);
             tn = Math.min(tnW, tnH);
             K = ROW * tn;
@@ -244,6 +249,28 @@ final class InkUi {
             cv.drawOval(new RectF(px(u, v) - w, py(v, 0) - hh, px(u, v) + w, py(v, 0) + hh), p);
         }
 
+        /** A crown of many small leaves with dark depth underneath, mid greens, sunlit tips and a few blossoms. No single circle is drawn as the crown. */
+        private void leafMass(Canvas cv, float cx, float cy, float R, int seed, float dp) {
+            java.util.Random rnd = new java.util.Random(seed);
+            int[][] pal = {{0xFF1C4A26, 0xFF24602F}, {0xFF2F7A3A, 0xFF3B8F45}, {0xFF4FA64A, 0xFF69BD58}, {0xFF8FD46A, 0xFFB5E67E}};
+            int[] cnt = {26, 34, 30, 16};
+            for (int layer = 0; layer < 4; layer++) {
+                float spread = R * (1f - layer * .16f);
+                for (int i = 0; i < cnt[layer]; i++) {
+                    double ang = rnd.nextDouble() * Math.PI * 2, rr = Math.sqrt(rnd.nextDouble()) * spread;
+                    float x = cx + (float) Math.cos(ang) * (float) rr * 1.05f - layer * R * .06f;
+                    float y = cy + (float) Math.sin(ang) * (float) rr * .85f - layer * R * .08f;
+                    float lw = R * (.2f + rnd.nextFloat() * .16f), lh = lw * (.55f + rnd.nextFloat() * .25f);
+                    fill.setColor(pal[layer][rnd.nextInt(2)]);
+                    cv.save(); cv.rotate(rnd.nextFloat() * 180f, x, y);
+                    cv.drawOval(new RectF(x - lw, y - lh, x + lw, y + lh), fill);
+                    cv.restore();
+                }
+            }
+            fill.setColor(0xFFFF8FB0);
+            for (int i = 0; i < 4; i++) cv.drawCircle(cx + (rnd.nextFloat() - .5f) * R * 1.3f, cy + (rnd.nextFloat() - .3f) * R, Math.max(1.5f, R * .05f), fill);
+        }
+
         /** The whole screen is one walled stone courtyard: sandstone floor to the edges, low parapet walls on the far and side edges, foliage outside. The playable tiles are the lighter ones in the middle. */
         private void drawArena(Canvas cv, int n, int rn) {
             float W = getWidth(), H = getHeight(), dp = getResources().getDisplayMetrics().density;
@@ -252,38 +279,24 @@ final class InkUi {
             float aq = (1 - F) / (2f * rn), dq = (yH - y0) / K, disc = Math.max(0f, F * F + 4f * aq * dq);
             int vTop = (int) Math.ceil((-F + (float) Math.sqrt(disc)) / (2f * aq));
             fill.setStyle(Paint.Style.FILL);
-            // foliage behind everything, outside the walls (corners, far side)
-            int[] greens = {0xFF2F7A3A, 0xFF3E9448, 0xFF58B04F};
-            for (int k = 0; k < 26; k++) {
-                float bx = (k % 2 == 0 ? 0 : W) + (k % 2 == 0 ? 1 : -1) * ((k * 37) % 70) * dp * .35f, by = H * .18f + ((k * 53) % 330) * dp * .9f;
-                if (by > H) by -= H * .5f;
-                float br = (14 + (k * 7) % 16) * dp;
-                fill.setColor(0x33000000); cv.drawOval(new RectF(bx - br, by + br * .55f, bx + br, by + br * 1.05f), fill);   // ground shadow
-                fill.setColor(greens[(k + 1) % 3] & 0xFF9FB09F | 0xFF000000); cv.drawCircle(bx, by, br, fill);
-                fill.setColor(greens[k % 3]); cv.drawCircle(bx - br * .12f, by - br * .1f, br * .88f, fill);
-                fill.setColor(0xFF7CCB62); cv.drawCircle(bx - br * .32f, by - br * .38f, br * .36f, fill);   // sunlit leaf cluster
-                fill.setColor(0xFF2A6A33); cv.drawCircle(bx + br * .35f, by + br * .3f, br * .3f, fill);     // shaded leaf cluster
-                if (k % 3 == 0) { fill.setColor(0xFFFFE27A); cv.drawCircle(bx + br * .1f, by - br * .15f, br * .09f, fill); cv.drawCircle(bx - br * .4f, by + br * .2f, br * .08f, fill); }
+            // foliage behind everything, outside the walls: irregular clusters of shaded leaves, in two depth rows
+            for (int k = 0; k < 14; k++) {
+                int side = k % 2;
+                float bx = (side == 0 ? 0 : W) + (side == 0 ? 1 : -1) * (((k * 37) % 50) - 10) * dp * .5f;
+                float by = H * .16f + ((k * 53) % 300) * dp * .95f;
+                if (by > H - 40 * dp) by -= H * .45f;
+                leafMass(cv, bx, by, (20 + (k * 7) % 16) * dp, k * 977 + 13, dp);
             }
-            // trees with trunks and crowns behind the left and right walls, flower beds along the lower edges
             for (int side = 0; side < 2; side++) {
-                float tx = side == 0 ? 20 * dp : W - 20 * dp;
-                for (int k = 0; k < 3; k++) {
-                    float ty = H * (.30f + .27f * k), tr = (22 + 4 * ((k + side) % 2)) * dp;
-                    fill.setColor(0x33000000); cv.drawOval(new RectF(tx - tr * .9f, ty + tr * 1.15f, tx + tr * .9f, ty + tr * 1.5f), fill);
-                    fill.setColor(0xFF6B4423); cv.drawRect(tx - tr * .14f, ty + tr * .3f, tx + tr * .14f, ty + tr * 1.35f, fill);
-                    fill.setColor(0xFF2F7A3A); cv.drawCircle(tx, ty, tr, fill);
-                    fill.setColor(0xFF3E9448); cv.drawCircle(tx - tr * .15f, ty - tr * .12f, tr * .82f, fill);
-                    fill.setColor(0xFF6FBF5B); cv.drawCircle(tx - tr * .35f, ty - tr * .4f, tr * .38f, fill);
-                    fill.setColor(0xFFF2557A); for (int q = 0; q < 4; q++) cv.drawCircle(tx + (q - 1.5f) * tr * .32f, ty + ((q * 7) % 3 - 1) * tr * .3f, tr * .07f, fill);
+                float tx = side == 0 ? 22 * dp : W - 22 * dp;
+                for (int k = 0; k < 2; k++) {
+                    float ty = H * (.36f + .3f * k) + (side * 17 - 8) * dp, tr = (24 + 5 * ((k + side) % 2)) * dp;
+                    fill.setColor(0x33000000); cv.drawOval(new RectF(tx - tr * .9f, ty + tr * 1.2f, tx + tr * .9f, ty + tr * 1.55f), fill);
+                    fill.setColor(0xFF5A3A1E); cv.drawRect(tx - tr * .15f, ty + tr * .2f, tx + tr * .15f, ty + tr * 1.4f, fill);
+                    fill.setColor(0xFF7A5230); cv.drawRect(tx - tr * .15f, ty + tr * .2f, tx - tr * .03f, ty + tr * 1.4f, fill);
+                    fill.setColor(0xFF3E2812); for (int q = 0; q < 4; q++) cv.drawRect(tx + tr * .02f, ty + tr * (.35f + q * .25f), tx + tr * .13f, ty + tr * (.4f + q * .25f), fill);
+                    leafMass(cv, tx, ty, tr, k * 311 + side * 71 + 5, dp);
                 }
-            }
-            for (int k = 0; k < 40; k++) {
-                float bx = (k * 61 % 100) / 100f * W, by = H - (6 + (k * 29) % 22) * dp;
-                if (bx > W * .22f && bx < W * .78f) continue;
-                int[] fl = {0xFFFF6FA0, 0xFFFFE066, 0xFFFFFFFF, 0xFFB57BFF};
-                fill.setColor(0xFF2F7A3A); cv.drawCircle(bx, by, 7 * dp, fill);
-                fill.setColor(fl[k % 4]); cv.drawCircle(bx - 2 * dp, by - 3 * dp, 2.4f * dp, fill); cv.drawCircle(bx + 3 * dp, by - 1 * dp, 2.2f * dp, fill);
             }
             for (int r = vTop; py(r, 0) < H + tn; r++) {
                 int c0 = (int) Math.ceil(uL), c1 = (int) Math.floor(uR);
@@ -336,7 +349,10 @@ final class InkUi {
                     boolean nearBoard = c >= -1 && c <= n && r >= -1 && r <= rn;
                     int hsh = (c * 73856093) ^ (r * 19349663); hsh = (hsh ^ (hsh >>> 13)) & 0x7fffffff;
                     int kind = hsh % 9;
-                    boolean tall = kind == 0 || kind == 1 || kind == 2 || kind == 3;
+                    boolean outerRing = c < -1 || c > n || r > rn + 1 || r < -2;
+                    if ((hsh >>> 4) % 10 >= (outerRing ? 6 : 4)) continue;   // thin the props out: not every floor tile gets one
+                    if (kind <= 2) kind = 6 + (hsh >>> 8) % 3;   // no trees on the courtyard floor: trees stand outside the walls
+                    boolean tall = kind == 3;
                     if (nearBoard && (tall && (r >= rn - 0 && c >= 0 && c < n))) kind = 8;   // keep tall things off the row right under the board
                     if (nearBoard && r == -1 && c >= 0 && c < n) kind = hsh % 2 == 0 ? 8 : 6;
                     drawProp(cv, kind, c + .5f, r + .5f, hsh);
@@ -353,10 +369,7 @@ final class InkUi {
                     float tr = sc * (.5f + (hsh % 3) * .05f);
                     fill.setColor(0x33000000); cv.drawOval(new RectF(x - tr * .8f, y - tr * .12f, x + tr * .8f, y + tr * .26f), fill);
                     fill.setColor(0xFF6B4423); cv.drawRect(x - tr * .13f, y - tr * 1.0f, x + tr * .13f, y, fill);
-                    fill.setColor(0xFF2F7A3A); cv.drawCircle(x, y - tr * 1.35f, tr * .95f, fill);
-                    fill.setColor(0xFF3E9448); cv.drawCircle(x - tr * .12f, y - tr * 1.45f, tr * .78f, fill);
-                    fill.setColor(0xFF6FBF5B); cv.drawCircle(x - tr * .32f, y - tr * 1.72f, tr * .34f, fill);
-                    if (kind == 1) { fill.setColor(0xFFF2557A); for (int q = 0; q < 4; q++) cv.drawCircle(x + (q - 1.5f) * tr * .3f, y - tr * (1.2f + ((q * 5) % 3) * .15f), tr * .07f, fill); }
+                    leafMass(cv, x, y - tr * 1.35f, tr * .95f, hsh * 31 + 7, getResources().getDisplayMetrics().density);
                     break;
                 }
                 case 3: {   // lamp post with a warm glow
@@ -454,15 +467,40 @@ final class InkUi {
                 for (int i : legalWalls) {
                     float[] d = wallDot(i);
                     boolean sel = i == preview;
-                    fill.setStyle(Paint.Style.FILL); fill.setColor(sel ? 0xAA000000 : 0x66000000); float sc = tn * g(wallVy(InkGame.runs(bc(), br()).get(i))), dp = getResources().getDisplayMetrics().density; cv.drawCircle(d[0], d[1], Math.max(sc * (sel ? .15f : .1f), dp * (sel ? 11 : 8)), fill);
-                    fill.setColor(sel ? pc : ((pc & 0x00FFFFFF) | 0xCC000000)); cv.drawCircle(d[0], d[1], Math.max(sc * (sel ? .115f : .075f), dp * (sel ? 8 : 5.5f)), fill);
-                    line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(tn * .02f); line.setColor(sel ? 0xFFFFFFFF : 0xAAFFFFFF); cv.drawCircle(d[0], d[1], Math.max(sc * (sel ? .19f : .125f), dp * (sel ? 13 : 10)), line);
+                    float sc = tn * g(wallVy(InkGame.runs(bc(), br()).get(i))), dp = getResources().getDisplayMetrics().density;
+                    fill.setStyle(Paint.Style.FILL);
+                    if (sel) {   // the chosen spot: a large ringed marker (the wall preview is drawn on the board too)
+                        fill.setColor(0xAA000000); cv.drawCircle(d[0], d[1], Math.max(sc * .15f, dp * 11), fill);
+                        fill.setColor(pc); cv.drawCircle(d[0], d[1], Math.max(sc * .115f, dp * 8), fill);
+                        line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(tn * .03f); line.setColor(0xFFFFFFFF); cv.drawCircle(d[0], d[1], Math.max(sc * .19f, dp * 13), line);
+                    } else {   // the other legal spots: small quiet dots, so the board stays readable (a tap still picks the nearest one within a finger)
+                        fill.setColor((pc & 0x00FFFFFF) | 0xE6000000); cv.drawCircle(d[0], d[1], Math.max(sc * .022f, dp * 1.5f), fill);
+                    }
                 }
             }
             if (preview >= 0 && preview < InkGame.MOVE_BASE) {
                 InkGame.Run w = InkGame.runs(bc(), br()).get(preview);
                 wallRun(cv, w.type, w.c, w.r, w.len, state.placer() + 1, 190);
             }
+            drawFrontWall(cv);
+        }
+
+        /** The near castle wall across the bottom of the screen: it closes the courtyard, so the court sits inside the castle and nothing is layered over it. */
+        private void drawFrontWall(Canvas cv) {
+            float W = getWidth(), H = getHeight(), dp = getResources().getDisplayMetrics().density;
+            float top = H - barB - 26 * dp + 2 * dp, bot = H;
+            fill.setStyle(Paint.Style.FILL);
+            fill.setColor(0xFFA98457); cv.drawRect(0, top + 7 * dp, W, bot, fill);            // outer face
+            fill.setColor(0xFF8F6C3F); cv.drawRect(0, top + 7 * dp, W, top + 11 * dp, fill);   // shadow under the cap
+            fill.setColor(0xFFD9BC8A); cv.drawRect(0, top, W, top + 7 * dp, fill);            // walkway cap
+            fill.setColor(0xFFE6CC9C); cv.drawRect(0, top, W, top + 2 * dp, fill);
+            line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(1f, dp)); line.setColor(0x55000000);
+            for (float x = 0; x < W; x += 54 * dp) cv.drawLine(x, top + 11 * dp, x, bot, line);
+            cv.drawLine(0, top + 7 * dp, W, top + 7 * dp, line);
+            fill.setColor(0xFFBE9A66);   // merlons on the cap
+            for (float x = 10 * dp; x < W - 20 * dp; x += 54 * dp) cv.drawRect(x, top - 9 * dp, x + 28 * dp, top + 1 * dp, fill);
+            fill.setColor(0xFFE6CC9C);
+            for (float x = 10 * dp; x < W - 20 * dp; x += 54 * dp) cv.drawRect(x, top - 9 * dp, x + 28 * dp, top - 7 * dp, fill);
         }
         /** A wall unit is the end of its wall when the next unit of the same owner in that direction is absent. */
         private boolean isRunEnd(boolean horiz, int c, int r, int dir) {

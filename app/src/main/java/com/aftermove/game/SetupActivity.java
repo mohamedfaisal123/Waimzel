@@ -42,13 +42,15 @@ public class SetupActivity extends BaseActivity implements Ui.Themed {
 
         int lv = Feedback.level(this), np = Feedback.players(this);
         int[] init = {0, lv, np > 2 ? lv : -1, np > 3 ? lv : -1};
+        LinearLayout seatRow = null;
         for (int i = 0; i < 4; i++) {
             final SeatView sv = new SeatView(this, i);
             sv.type = init[i];
             sv.setOnClickListener(v -> cycle(sv));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            lp.topMargin = dp(8);
-            left.addView(sv, lp);
+            if (i % 2 == 0) { seatRow = new LinearLayout(this); seatRow.setOrientation(LinearLayout.HORIZONTAL); left.addView(seatRow, new LinearLayout.LayoutParams(-1, -2)); }
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
+            lp.topMargin = dp(8); lp.leftMargin = dp(4); lp.rightMargin = dp(4);
+            seatRow.addView(sv, lp);
             seats[i] = sv;
         }
 

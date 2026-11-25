@@ -22,7 +22,7 @@ import java.util.Set;
  * Host or join a two-phone AFTERMOVE match over Bluetooth Classic. UNVERIFIED ON REAL DEVICES: needs two paired phones to test.
  * Asks for the BLUETOOTH_CONNECT permission on Android 12+. Connecting runs off the main thread.
  */
-public class BluetoothActivity extends BaseActivity {
+public class BluetoothActivity extends BaseActivity implements Ui.Themed {
     private LinearLayout list;
     private TextView status;
     private boolean wantHost, roomMode;
@@ -36,28 +36,28 @@ public class BluetoothActivity extends BaseActivity {
         super.onCreate(b);
         Look.apply(Points.skin(this));
         LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Look.BG);
+        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Ui.bg(this));
         root.setPadding(dp(16), dp(16), dp(16), dp(16)); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         TextView title = new TextView(this);
-        title.setText(R.string.bt_title); title.setTextColor(Look.GOLD); title.setTextSize(24); title.setGravity(Gravity.CENTER);
+        title.setText(R.string.bt_title); title.setTextColor(Ui.gold(this)); title.setTextSize(24); title.setGravity(Gravity.CENTER);
         root.addView(title);
         TextView hint = new TextView(this);
-        hint.setText(R.string.bt_hint); hint.setTextColor(0xFF8EA2BC); hint.setTextSize(14); hint.setPadding(0, dp(10), 0, dp(10));
+        hint.setText(R.string.bt_hint); hint.setTextColor(Ui.muted(this)); hint.setTextSize(14); hint.setPadding(0, dp(10), 0, dp(10));
         root.addView(hint);
-        nameBox = new android.widget.EditText(this); nameBox.setText(Points.playerName(this)); nameBox.setTextColor(0xFFF0F4FF); nameBox.setSingleLine(true);
+        nameBox = new android.widget.EditText(this); nameBox.setText(Points.playerName(this)); nameBox.setTextColor(Ui.text(this)); nameBox.setSingleLine(true);
         nameBox.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(16)});
         root.addView(nameBox, new LinearLayout.LayoutParams(-1, dp(52)));
         LinearLayout row = new LinearLayout(this);
         row.addView(button(R.string.bt_host, v -> start(true)), new LinearLayout.LayoutParams(0, dp(64), 1f));
         row.addView(button(R.string.bt_join, v -> start(false)), new LinearLayout.LayoutParams(0, dp(64), 1f));
         root.addView(row);
-        final ImageButton roomBtn = new ImageButton(this); roomBtn.setImageResource(R.drawable.ic_mic); roomBtn.setContentDescription(getString(R.string.room_title));
-        roomBtn.setBackgroundResource(R.drawable.btn_neon); roomBtn.setAlpha(.45f);
+        final ImageButton roomBtn = new ImageButton(this); roomBtn.setImageResource(R.drawable.ic_mic); roomBtn.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.text(this))); roomBtn.setContentDescription(getString(R.string.room_title));
+        roomBtn.setBackground(Ui.button(this, Ui.cyan(this))); roomBtn.setAlpha(.45f);
         roomBtn.setOnClickListener(v -> { roomMode = !roomMode; roomBtn.setAlpha(roomMode ? 1f : .45f); });
         root.addView(roomBtn, new LinearLayout.LayoutParams(-1, dp(48)));
         root.addView(button(R.string.bt_settings, v -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))), new LinearLayout.LayoutParams(-1, dp(48)));
         status = new TextView(this);
-        status.setTextColor(Look.GOLD); status.setTextSize(16); status.setPadding(0, dp(12), 0, dp(8));
+        status.setTextColor(Ui.gold(this)); status.setTextSize(16); status.setPadding(0, dp(12), 0, dp(8));
         root.addView(status);
         list = new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
         root.addView(list);
@@ -66,7 +66,7 @@ public class BluetoothActivity extends BaseActivity {
 
     private Button button(int label, View.OnClickListener l) {
         Button x = new Button(this);
-        x.setText(label); x.setAllCaps(false); x.setTextColor(0xFFF0F4FF); x.setBackgroundResource(R.drawable.btn_neon);
+        x.setText(label); x.setAllCaps(false); x.setTextColor(Ui.text(this)); x.setBackground(Ui.button(this, Ui.cyan(this)));
         x.setOnClickListener(l);
         return x;
     }

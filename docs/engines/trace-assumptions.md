@@ -1,0 +1,18 @@
+# TRACE assumptions (rules come only from the user's TRACE text; each line is a gap I filled)
+- Grid maze 17x11 cells, one cell per move, footprints on cells (top-down 2D, text gives no grid).
+- "الجري يسيب آثار أقدام لمدة ثانيتين": running prints last 2000 ms on the cell the runner left; walking leaves none. Walk 450 ms/cell, run 250, hunter 230.
+- "1–2 Hunters": 1 hunter for 2..5 players, 2 for 6..8.
+- "الباحث مش شايف اللاعبين بشكل مباشر": hunter only sees runners in a straight open corridor within 2 cells (5 with flashlight, 1 in a blackout without flashlight). Same cell = caught. Closed doors block sight.
+- "فتح الأبواب بيصدر صوتًا": runner opening a closed door creates a sound marker at the door's cell for 3 s. Closed doors open permanently once opened (+300 ms).
+- "جهاز آثار أقدام وهمية": decoy device, 2 charges, creates a 6-cell fake trail that looks identical to real prints.
+- "خزائن وأماكن اختباء": lockers (~1 per 16 cells), capacity 1. Hunter must stand on the locker and SEARCH (900 ms) to catch a hidden runner; hiding is not time-limited.
+- "بعض الأبواب بتتغير حالتها": 4 shifting passages that flip between open/blocked every 8..16 s; placed only on extra loops so the maze stays connected at all times.
+- "الكهرباء تفصل والكشاف محدود البطارية": blackout 20 s, first at 50..70 s, then every 40..60 s after the last ends. Flashlight battery 12 s total of use, never recharges. Runners have no flashlight.
+- "مؤشر حركة قريبة": nearbyMotion true when a hidden runner is within 2 cells (Manhattan) of the hunter; no position given.
+- 3 key parts, shared by the team, picked up by stepping on them; gate opens when all 3 are taken; stepping on the gate then = escaped.
+- Time limit 180 s (text says only "before time ends"). Hunter head start 4 s (my addition for fairness, easy to remove).
+- Caught runners stay caught (no respawn); the text for TRACE has no respawn rule. Result is by team: runners win if any runner escapes.
+- Hunter traps: the text mentions traps only as an AI difficulty axis; I implemented no hunter traps. Difficulty = aiLevel 0..2 (print tracking quality).
+- Solo modes: startWithRole(humanIsHunter) covers hunter vs 4 computers (players=5) and runner vs computer hunter (players=2..5).
+- Balance (200 AI-vs-AI seeds, all seats computer): runners win 3-16% at 2 players, 36-59% at 4, 66-71% at 8. 2-player runner is hard; the integrator may want a longer time limit or slower hunter. Not tuned.
+- Test hooks (testPlace etc.) are package-private, used only by tests.

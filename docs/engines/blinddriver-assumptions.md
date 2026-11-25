@@ -1,0 +1,15 @@
+# BLIND DRIVER assumptions (Arabic line relied on in quotes)
+- Players 2..4. One Driver (seat 0 by default, configure(driverSeat) before start), navigator = next seat, any further seats are extra navigators. All seats win or lose together. ("تعاون", "2–4 لاعبين")
+- One delivery per game. Rotating roles between games ("بالتناوب في الأدوار") is left to the UI: call configure(nextDriver) and start again.
+- Map is a 7x5 street grid generated from the seed: about 16% closed roads, about 18% one-way roads, always strongly connected so a route always exists. ("طرق مقفولة", "شوارع اتجاه واحد")
+- Driver steers at junctions: TURN sets the direction for the next junction, car keeps going straight otherwise, STOP halts at the next junction. Driving into a closed road, wrong way, barrier or map border is a crash.
+- Speed levels slow/normal/fast (about 1800/1200/750 ms per street) are my addition so a "hard crash" can exist. Crash at fast speed drops the package on a random neighbouring junction (must be driven over to pick it up again); slow and normal crashes only stall the car (500 ms slow, 1500 ms otherwise). ("الطرد ممكن يقع لو اصطدمت بقوة")
+- Barriers: a new one every 4 to 8 s on a random open street (max 2 at once, never under the moving car), each lasts 6 to 10 s. ("حواجز بتظهر فجأة")
+- Time limit = shortest route streets x 2400 ms + 10 s (about 2x ideal time). User gave no number. ("وقت محدود")
+- Twists, one at a time, every 10 to 16 s, each 5 s: reversed controls (TURN flips to the opposite direction) or fog (one quarter of the map hidden from navigators). ("تعكس اتجاهات التحكم لمدة 5 ثوانٍ، أو تخفي جزءًا من الخريطة")
+- Navigator talks by HINT (direction), shown to the driver until the next junction. The UI may also use voice or pointing; the engine does not need it.
+- Driver visibility is the junction the car is at or heading to; the engine exposes driverSees(node). Drawing the dark area is UI work.
+- Solo: seat 0 human Driver, computer Navigator. Its hint is wrong 20% of the time (50% when its position is fogged). ("مش مثالي")
+- A computer Driver follows the hint if the street is open and otherwise picks any open street. It compensates for reversed controls.
+- Own xorshift64* PRNG for one-long save state. Time advances in fixed 50 ms steps (accumulator saved), so tick chunking does not change results.
+- Rewards are not in the engine.

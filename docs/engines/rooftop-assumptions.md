@@ -1,0 +1,13 @@
+# ROOFTOP RUMBLE assumptions (rules come only from the user's text; each line fills a gap)
+- "الأسلحة" table: slipper "يطير ويرجع لصاحبه" = boomerang, hits on the way out and back, knocks back and makes a carrier drop the bag. Fan "تدفع بعيدًا" = cone push (does not drop the bag by itself, but can push off the edge). Water bomb "تبطئ" = 50% speed 3 s, splash radius 1.5 tiles. Pillow "ضربة قوية بدون ضرر دائم" = strong knockback, drop bag, no damage/stun. Mop "أرضية زلقة" = slippery zone 6 s, affects everyone incl. the owner. Water balloon "تشوش الرؤية" = a 3 s blur flag for the UI of the hit seat.
+- Charges per weapon (3 or 2) and 600 ms use cooldown are mine; the text gives none. Players have no weapon at start and no bare-hand attack.
+- "حواف ممكن تقع منها": perimeter and holes are void; falling = 2 s respawn, not elimination (elimination only in the optional Last Player Standing mode with 3 lives).
+- "شنطة غامضة": the bag has no hidden contents; it is a plain objective. Appears at the map centre 1 s after start, returns there 1.5 s after a point.
+- "يوصل بيها لنقطة التسليم أو يحتفظ بيها 15 ثانية": one delivery zone per stage (2 tiles); hold timer resets when the bag is dropped. Dropper cannot re-pick it for 1 s.
+- "أول لاعب يحقق 3 نقاط": in team modes the team score counts. Time cap 300 s (not in text) so games always end; leaders tie = draw.
+- Teams: 2v2 = seats 0+1 vs 2+3 (needs exactly 4 players); Team Battle = seat parity, 2..6 players. No friendly fire. Mop zones affect all.
+- "Solo vs Bots" = FFA where seats 1.. are computer.
+- "حواجز قابلة للتدمير": crates (2 hits from pillow or slipper). "خزانات مياه": indestructible tanks. "غرف صغيرة": short wall segments. "مراحل مختلفة": 3 stages (classic, void-patch bridges, walled rooms with holes).
+- Carrier speed 85%, player speed 4.5 tiles/s, shield 1.5 s after respawn: tuning guesses.
+- 6 weapons per 4 item spots, random type; same seed gives same game.
+- Balance not tuned; AI-vs-AI: every one of 200 games scored at least one point; 260 falls total.

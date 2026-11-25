@@ -1,0 +1,14 @@
+# BOMB TAG assumptions (Arabic line relied on in quotes)
+- Modes are chosen with configure(mode, rounds) before start(); default LAST_MAN. ("أنظمة اللعب")
+- Hidden fuse is 5 to 15 s, uniform in ms. ("عداد زمني مخفي، مثلًا من 5 إلى 15 ثانية")
+- After a bomb hits a seat, round pauses 1500 ms (explosion animation), then a new random living seat gets a new bomb. ("اللعبة تختار لاعبًا عشوائيًا")
+- A seat that just received the bomb must wait 300 ms before passing, so pass-backs are not instant. ("لازم يمررها بسرعة" read as: pass fast, not zero-delay)
+- Pass target: any living other seat (PASS), or next living seat in the current direction (PASS_NEXT). ("اللاعب الحالي يختار مين يستلمها")
+- POINTS mode: exploder gets -1, nobody leaves, fixed rounds (default 5, set in configure). Best score wins; if several share best they all get 2 (draw); if everyone ties, all get 2. ("كل جولة ... يخسر نقطة")
+- TEAM mode: team = seat parity (even vs odd). Exploded seat is out; a team with nobody left loses; all its seats get 0, other team gets 1. Passing to a teammate is legal but the AI never does it. ("فريقين بيحاولوا يخلّصوا على بعض")
+- Same-device buttons are a UI matter; the engine only needs the acting seat.
+- Funny extras implemented: tick speed-up (tickIntervalMs), fake bomb (hidden, fizzles, holder keeps it with a new real fuse), reverse direction (holder, once per hold, resets each round), FAST bomb shape (visible, fuse halved, min 2.5 s). Different bomb "effects" beyond FAST are NOT implemented.
+- Fake and normal bombs look identical on purpose; only FAST is visible (bombLooksFast()).
+- Names and character choice are UI-side, not in the engine.
+- PRNG is an internal xorshift64* seeded from the seed, not java.util.Random, so the state saves as one long.
+- Dead seats cannot act; actions on a wrong phase or by a non-holder return false and change nothing.

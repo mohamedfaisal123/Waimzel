@@ -1,0 +1,16 @@
+# CASE ZERO assumptions (source: game-rules-user-originals.txt, CASE ZERO block, 11:28:22 EET)
+- Role split: 1 detective, 1 forger, rest witnesses ("4 شهود، المحقق، المُحرّف"). Scales with 4..10 players.
+- Solo ("أنت محقق ضد مجموعة Computer"): if exactly one human and it is seat 0, seat 0 is the detective. Otherwise roles are random by seed.
+- Clue model (text only says "دليل حقيقي مختلف"): witness clue = either "event X happened at step p" or "A happened directly before B", all true and distinct. Detective = a true consecutive 3-event fragment ("جزء من التسلسل الصحيح"). Forger = one true-style clue with exactly one fact changed (position, or one of the events) so it is false ("معلومة واحدة متغيرة").
+- Event labels are shuffled per game so label order does not leak the true order.
+- Phase 1 "كل لاعب يقول جزء منه أو يحتفظ بيه": REVEAL shows the clue to all, READY keeps it private. Phase ends when all seats are done or on timer.
+- Phase 2 "يسألوا بعض أسئلة": modelled as ASK(target) -> target ANSWER show/stay silent. Max 2 asks per seat, one pending question per target, revealed seats cannot be asked. Free-form talk happens outside the engine. Contradictions are found by the players/UI/AI via contradicts().
+- Phase 3 "المجموعة ترتب الأحداث": each seat submits one order (once); the group order is the submission that agrees most positions with all submissions (lowest perm index on ties). No submissions = perm 0.
+- "رتب معظم الأحداث صح" = at least 3 of 5 positions right.
+- Phase 4 vote is secret, once, not for yourself. Accused = single most-voted seat; a tie or no votes = nobody accused (forger "أفلت من التصويت").
+- Win: team wins only if order >= 3 correct AND forger accused. Everything else is a forger win (text: forger wins if he passes a wrong story OR escapes the vote). No draws.
+- Timers (ms): 45000 / 90000 / 60000 / 30000. Not in the text; values are mine.
+- No elimination; all seats act in every phase (explicit in text).
+- AI personalities (talkative / hesitant / deflector) change reveal and answer probability and, for the deflector, vote noise. Forger AI votes randomly and orders by its own false clue.
+- 4 cases (exam paper, last pizza slice, lab power, vanished phone) from the text examples; the 5 events of each are mine. Text is Arabic with English copies.
+- Rewards excluded; the 43 vs 45 question is untouched.

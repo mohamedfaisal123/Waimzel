@@ -1,0 +1,12 @@
+# COURT 404 assumptions (source: game-rules-user-originals.txt, COURT 404 block, 11:28:23 EET)
+- Players 3..8 (text). IllegalArgumentException outside that.
+- Roles per round: 1 accused, 1 prosecutor, jury = everyone else, plus 1 witness when 6+ players (text lists witnesses but gives them no rule; with fewer players there is no witness). Witness only gets TESTIFY (speak for a side, once per round); it has no scoring effect except that AI jurors lean 1 point toward the side. Witnesses do not vote.
+- Round count (text silent): multiplayer = n rounds, each seat accused once, prosecutor = next seat. Solo ("أنت المتهم أو المدعي") = 2 rounds, human accused once and prosecutor once, order from seed; AI fills other seats.
+- Speech order: prosecutor 30 s, then accused 30 s ("كل واحد عنده 30 ثانية"), then jury vote (20 s), then a 6 s result screen. Last two timers are mine.
+- Cards: accused gets 2 secret excuse cards, prosecutor 2 evidence cards ("كارتين سريين" / "أدلة"). Each plays at most one (PLAY_CARD) during their own speech. Card texts: the 4 examples from the text plus my own. Each card has a hidden 1..5 convincing weight used only by AI jurors.
+- Verdict: jury majority of innocent / guilty / not convinced. A tie or no votes = not convinced.
+- Points (text gives none except bonus): innocent verdict = accused +1, guilty = prosecutor +1, not convinced = nobody. Final result: highest points wins (1), shared top = draw (2), rest 0; all-zero = everyone draw.
+- Twist ("كلمة عشوائية" / "حرف معين"): each round randomly NONE / forced word for accused / banned letter for prosecutor / both. The engine cannot hear speech, so compliance is not checked. Bonus ("كل ما قدرت تدمج الكلمات ... نقاط إضافية") is decided by the jury: each juror may give +1 to a speaker whose twist applies (BONUS), or -1 for none. Juror is done after VOTE and BONUS (bonus auto-skipped when the round has no twist).
+- AI juror verdict = accused card weight - prosecutor card weight + noise +/-1 + witness lean + personality (lenient +1, strict -1, skeptic: close calls = not convinced). AI bonus probability grows with the speaker's card weight. AI speakers play the stronger card 70% of the time. Observed AI sweep verdict mix (200 games): innocent 204 / guilty 468 / not convinced 282, so the AI jury is guilty-leaning; adjust weights if that feels harsh.
+- Solo uses the same engine; "computer court" = every non-human seat is AI.
+- Economy/rewards are not in the engine.

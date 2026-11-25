@@ -124,9 +124,9 @@ public class RooftopActivity extends BaseActivity {
         @Override protected void onDraw(Canvas c) {
             int W = getWidth(), H = getHeight();
             c.drawColor(0xFF14122A);
-            float top = Ui.dp(getContext(), 56), bottom = Ui.dp(getContext(), 8);
-            float ts = Math.min(W / (float) RooftopEngine.W, (H - top - bottom) / (float) RooftopEngine.H);
-            float ox = (W - ts * RooftopEngine.W) / 2f, oy = top + (H - top - bottom - ts * RooftopEngine.H) / 2f;
+            float top = Ui.dp(getContext(), 56), bottom = Ui.dp(getContext(), 30);
+            float ts = Math.min(W / (float) RooftopEngine.W, (H - top - bottom) / (RooftopEngine.H + 1.4f));
+            float ox = (W - ts * RooftopEngine.W) / 2f, oy = top + 1.4f * ts + (H - top - bottom - ts * (RooftopEngine.H + 1.4f)) / 2f;
             for (int ty = 0; ty < RooftopEngine.H; ty++) for (int tx = 0; tx < RooftopEngine.W; tx++) {
                 int t = e.tileType(tx, ty); int col;
                 switch (t) { case RooftopEngine.T_VOID: col = 0xFF05040D; break; case RooftopEngine.T_WALL: col = 0xFF6A6F8C; break; case RooftopEngine.T_CRATE: col = 0xFFB07A3C; break; case RooftopEngine.T_TANK: col = 0xFF3B8FBF; break; default: col = ((tx + ty) & 1) == 0 ? 0xFF3A3556 : 0xFF343050; }
@@ -149,14 +149,14 @@ public class RooftopActivity extends BaseActivity {
                 p.setColor(TEAM[e.team(s) % 6]); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Ui.dp(getContext(), 3));
                 c.drawOval(new RectF(cx - ts * 0.5f, cy - ts * 0.12f, cx + ts * 0.5f, cy + ts * 0.32f), p); p.setStyle(Paint.Style.FILL);
                 Bitmap sp = sprite(s == 0 ? cur : (cur + s) % (Outfits.COUNT + 1));
-                float hh = ts * 1.9f, ww = hh * 352f / 520f;
+                float hh = ts * 1.5f, ww = hh * 352f / 520f;
                 p.setAlpha(e.isShielded(s) ? 140 : 255);
                 if (sp != null) c.drawBitmap(sp, null, new RectF(cx - ww / 2, cy + ts * 0.25f - hh, cx + ww / 2, cy + ts * 0.25f), p);
                 p.setAlpha(255);
                 if (e.bagCarrier() == s) drawBag(c, cx, cy - hh * 0.95f, ts * 0.7f);
                 p.setColor(Color.WHITE); p.setTextSize(ts * 0.34f);
-                c.drawText(s == 0 ? getContext().getString(R.string.bt_you) : "CPU " + s, cx, cy + ts * 0.62f, p);
-                if (e.weapon(s) != 0) { p.setColor(0xFFFFE066); c.drawText(WNAME[e.weapon(s)] + " x" + e.charges(s), cx, cy - hh - ts * 0.1f, p); }
+                c.drawText(s == 0 ? getContext().getString(R.string.bt_you) : String.valueOf(s), cx, cy - hh + ts * 0.1f, p);
+                if (e.weapon(s) != 0) { p.setColor(0xFFFFE066); c.drawText(WNAME[e.weapon(s)].substring(0, 1) + "x" + e.charges(s), cx, cy + ts * 0.62f, p); }
             }
             for (int[] pr : e.projectiles()) { p.setColor(0xFFFFFFFF); c.drawCircle(ox + pr[2] / 1000f * ts, oy + pr[3] / 1000f * ts, ts * 0.22f, p); }
             // HUD

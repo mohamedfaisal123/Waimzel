@@ -55,13 +55,14 @@ public class Court404Activity extends BaseActivity {
         root.setBackgroundColor(0xFF14122A);
         head = new TextView(this);
         head.setTextColor(Color.WHITE); head.setTextSize(18); head.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); head.setTag("head"); head.setGravity(Gravity.CENTER);
-        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-1, dp(44), Gravity.TOP); hl.setMargins(dp(64), dp(10), dp(64), 0);
+        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-1, dp(44), Gravity.TOP); hl.setMargins(dp(112), dp(10), dp(112), 0);
         root.addView(head, hl);
         TextView back = new TextView(this);
         back.setText("<"); back.setTextColor(Color.WHITE); back.setTextSize(18); back.setGravity(Gravity.CENTER); back.setTag("back");
-        back.setBackground(Ui.shape(this, 0xFF3A3F55, 0x88FFFFFF, 1.5f, 18)); back.setOnClickListener(v -> finish());
+        back.setBackground(Ui.shape(this, 0xFF3A3F55, 0x88FFFFFF, 1.5f, 18)); back.setOnClickListener(v -> GameChrome.confirmLeave(this));
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(48), dp(40), Gravity.TOP | Gravity.START); bl.setMargins(dp(10), dp(10), 0, 0);
         root.addView(back, bl);
+        GameChrome.addHelp(this, root, R.array.help_court404);
         LinearLayout body = new LinearLayout(this); body.setOrientation(LinearLayout.HORIZONTAL);
         avatars = new GridLayout(this); avatars.setColumnCount(2); avatars.setPadding(dp(8), 0, dp(4), 0); avatars.setTag("avatars");
         ScrollView av = new ScrollView(this); av.addView(avatars, new FrameLayout.LayoutParams(-1, -2));

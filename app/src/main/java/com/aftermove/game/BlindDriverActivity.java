@@ -32,9 +32,10 @@ public class BlindDriverActivity extends BaseActivity {
         root.addView(road, new FrameLayout.LayoutParams(-1, -1));
         TextView back = new TextView(this);
         back.setText("<"); back.setTextColor(Color.WHITE); back.setTextSize(18); back.setGravity(Gravity.CENTER); back.setTag("back");
-        back.setBackground(Ui.shape(this, 0xFF3A3F55, 0x88FFFFFF, 1.5f, 18)); back.setOnClickListener(v -> finish());
+        back.setBackground(Ui.shape(this, 0xFF3A3F55, 0x88FFFFFF, 1.5f, 18)); back.setOnClickListener(v -> GameChrome.confirmLeave(this));
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 40), Gravity.TOP | Gravity.START); bl.setMargins(Ui.dp(this, 10), Ui.dp(this, 8), 0, 0);
         root.addView(back, bl);
+        GameChrome.addHelp(this, root, R.array.help_blinddriver);
         TextView nw = new TextView(this);
         nw.setText(R.string.bt_new); nw.setTextColor(Color.WHITE); nw.setTextSize(14); nw.setGravity(Gravity.CENTER); nw.setTag("new");
         nw.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));

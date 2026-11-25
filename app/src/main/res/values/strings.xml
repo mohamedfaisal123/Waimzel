@@ -246,4 +246,40 @@
     <string name="ww_tap_ready">Tap when ready</string>
     <string name="ww_is_ready">Ready</string>
     <string name="ww_waiting">Waiting for %1$s</string>
+    <string-array name="help_bombtag">
+        <item>A bomb is on one player and its timer is hidden.</item>
+        <item>While you hold it, tap another player to pass it on.</item>
+        <item>A fake bomb can fizzle, a fast one shows differently.</item>
+        <item>Modes: Last man, Points, Teams. Use the top buttons to change players and mode.</item>
+    </string-array>
+    <string-array name="help_casezero">
+        <item>Each player gets a clue. Show it to everyone or keep it.</item>
+        <item>Ask players to show their clue and look for contradictions.</item>
+        <item>Put the five events in the right order and submit.</item>
+        <item>Vote in secret for who forged a clue.</item>
+    </string-array>
+    <string-array name="help_trace">
+        <item>Runners collect the key parts shown at the top.</item>
+        <item>The hunter starts after a short head start. Do not get caught.</item>
+        <item>Run is fast, Walk is quiet, Hide keeps you out of sight.</item>
+        <item>When all keys are collected, reach the exit before time is up.</item>
+    </string-array>
+    <string-array name="help_rooftop">
+        <item>Drag on the left to move.</item>
+        <item>Tap on the right to use your weapon.</item>
+        <item>Grab the mystery bag to get a funny weapon.</item>
+        <item>Hit others to score a point. Hold the bag for the timer shown.</item>
+    </string-array>
+    <string-array name="help_court404">
+        <item>One player is accused, one is the prosecutor, the rest are the jury.</item>
+        <item>Read the charge and the twist.</item>
+        <item>Each side speaks, using their secret cards.</item>
+        <item>The jury votes. You can give a bonus point for using the twist.</item>
+    </string-array>
+    <string-array name="help_blinddriver">
+        <item>The Driver steers but sees only the road next to the car.</item>
+        <item>Navigators see the whole map and send direction hints.</item>
+        <item>Deliver the package to the destination before time runs out.</item>
+        <item>Roads close, barriers appear and controls can flip. Everyone wins or loses together.</item>
+    </string-array>
 </resources>

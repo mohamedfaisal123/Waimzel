@@ -33,7 +33,8 @@ public class TraceActivity extends BaseActivity {
         FrameLayout root = new FrameLayout(this);
         maze = new Maze(this);
         root.addView(maze, new FrameLayout.LayoutParams(-1, -1));
-        root.addView(corner(getString(R.string.tr_back), 0xFF3A3F55, "back", Gravity.TOP | Gravity.START, 48, v -> finish()));
+        root.addView(corner(getString(R.string.tr_back), 0xFF3A3F55, "back", Gravity.TOP | Gravity.START, 48, v -> GameChrome.confirmLeave(this)));
+        GameChrome.addHelp(this, root, R.array.help_trace);
         root.addView(corner(getString(R.string.bt_new), 0xFF2A9D5C, "new", Gravity.TOP | Gravity.END, 80, v -> maze.begin(players, System.nanoTime())));
         setContentView(root);
         maze.begin(players, System.nanoTime());

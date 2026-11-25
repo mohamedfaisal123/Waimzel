@@ -43,13 +43,13 @@ public class BombTagActivity extends BaseActivity {
 
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL); top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView back = pill("<", 0xFF3A3F55, () -> finish()); back.setTag("back");
+        TextView back = pill("<", 0xFF3A3F55, () -> GameChrome.confirmLeave(this)); back.setTag("back");
         playersBtn = pill("", 0xFF2F6FD6, () -> { players = players >= 10 ? 2 : players + 1; restart(); }); playersBtn.setTag("players");
         modeBtn = pill("", 0xFFB5338A, () -> { mode = (mode + 1) % 3; restart(); }); modeBtn.setTag("mode");
         TextView reverse = pill("<->", 0xFFC27A1A, () -> arena.reverse()); reverse.setTag("reverse");
         TextView again = pill("New", 0xFF2A9D5C, () -> restart()); again.setTag("again");
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.setMargins(dp(4), 0, dp(4), 0);
-        top.addView(back, lp); top.addView(playersBtn, lp); top.addView(modeBtn, lp);
+        top.addView(back, lp); { TextView hb = GameChrome.helpButton(this, R.array.help_bombtag); top.addView(hb, new LinearLayout.LayoutParams(dp(40), dp(40))); ((LinearLayout.LayoutParams) hb.getLayoutParams()).setMargins(dp(4), 0, dp(4), 0); } top.addView(playersBtn, lp); top.addView(modeBtn, lp);
         top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
         top.addView(reverse, lp); top.addView(again, lp);
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP); tlp.setMargins(dp(8), dp(8), dp(8), 0);

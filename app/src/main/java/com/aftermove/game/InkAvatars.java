@@ -40,8 +40,13 @@ final class InkAvatars {
         Bitmap b = CACHE.get(key);
         if (b == null) {
             BitmapFactory.Options o = new BitmapFactory.Options(); o.inSampleSize = 2;
-            try (InputStream in = c.getApplicationContext().getAssets().open("boy/" + (outfit > 0 ? "o" + outfit + "/" : "") + NAMES[face] + ".webp")) { b = BitmapFactory.decodeStream(in, null, o); }
-            catch (Exception e) { return null; }
+            String sub = (outfit > 0 ? "o" + outfit + "/" : "") + NAMES[face] + ".webp";
+            // high-camera art first (steeper view, matches the flatter board); the older eye-level sprite only if a high-camera view is missing
+            try (InputStream in = c.getApplicationContext().getAssets().open("boy_td/" + sub)) { b = BitmapFactory.decodeStream(in, null, o); }
+            catch (Exception e) {
+                try (InputStream in2 = c.getApplicationContext().getAssets().open("boy/" + sub)) { b = BitmapFactory.decodeStream(in2, null, o); }
+                catch (Exception e2) { return null; }
+            }
             CACHE.put(key, b);
         }
         return b;

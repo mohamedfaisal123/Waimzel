@@ -51,7 +51,7 @@
     <string name="player_name">اسمك</string>
     <string name="ad_reward">شوف إعلان (تجريبي) واكسب %1$s نقطة</string>
     <string name="ad_title">الإعلان مش متاح</string>
-    <string name="ad_body">مقدرناش نعرض إعلان دلوقتي. معتش اتضافت نقط.</string>
+    <string name="ad_body">مقدرناش نعرض إعلان دلوقتي. مفيش حاجة اتفتحت.</string>
     <string name="ad_limit">وصلت للحد اليومي للإعلانات</string>
     <string name="ad_got">اتضاف %1$d نقطة</string>
     <string name="ad_rule">مشاهدة إعلان بتديك %1$s نقطة، لحد %2$s في اليوم (إعلانات تجريبية من جوجل دلوقتي).</string>
@@ -68,4 +68,8 @@
     <string name="set_players">عدد اللاعبين (ألعاب جديدة)</string>
     <string name="on">شغال</string>
     <string name="off">مقفول</string>
+    <string name="unlock_title">فتح</string>
+    <string name="unlock_body">شاهد إعلان وهيتفتح للأبد.</string>
+    <string name="not_now">مش دلوقتي</string>
+    <string name="watch_ad">شاهد إعلان</string>
 </resources>

@@ -30,6 +30,14 @@ public class SetupActivity extends BaseActivity implements Ui.Themed {
         root.setBackgroundColor(Ui.bg(this));
         root.setPadding(dp(16), dp(16), dp(16), dp(16));
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        // landscape: seats on the left, board and look pickers on the right
+        LinearLayout body = new LinearLayout(this); body.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout left = new LinearLayout(this); left.setOrientation(LinearLayout.VERTICAL); left.setTag("setup_left");
+        LinearLayout right = new LinearLayout(this); right.setOrientation(LinearLayout.VERTICAL); right.setTag("setup_right");
+        LinearLayout.LayoutParams colp = new LinearLayout.LayoutParams(0, -1, 1f); colp.setMargins(dp(6), 0, dp(6), 0);
+        android.widget.ScrollView leftScroll = new android.widget.ScrollView(this); leftScroll.addView(left); leftScroll.setFillViewport(true);
+        body.addView(leftScroll, colp); body.addView(right, new LinearLayout.LayoutParams(colp));
+        root.addView(body, new LinearLayout.LayoutParams(-1, 0, 1f));
 
 
         int lv = Feedback.level(this), np = Feedback.players(this);
@@ -40,14 +48,14 @@ public class SetupActivity extends BaseActivity implements Ui.Themed {
             sv.setOnClickListener(v -> cycle(sv));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.topMargin = dp(8);
-            root.addView(sv, lp);
+            left.addView(sv, lp);
             seats[i] = sv;
         }
 
         TextView hint = new TextView(this);
         hint.setText(R.string.seat_hint); hint.setTextColor(Ui.muted(this)); hint.setTextSize(13);
         hint.setPadding(0, dp(6), 0, dp(10));
-        root.addView(hint);
+        left.addView(hint);
 
         HorizontalScrollView hs = new HorizontalScrollView(this);
         LinearLayout strip = new LinearLayout(this);
@@ -61,7 +69,7 @@ public class SetupActivity extends BaseActivity implements Ui.Themed {
             strip.addView(th, lp);
         }
         hs.addView(strip);
-        root.addView(hs);
+        right.addView(hs);
 
         HorizontalScrollView ss = new HorizontalScrollView(this);
         LinearLayout sstrip = new LinearLayout(this);
@@ -76,10 +84,8 @@ public class SetupActivity extends BaseActivity implements Ui.Themed {
         ss.addView(sstrip);
         LinearLayout.LayoutParams ssl = new LinearLayout.LayoutParams(-1, -2);
         ssl.topMargin = dp(10);
-        root.addView(ss, ssl);
+        right.addView(ss, ssl);
 
-        View spacer = new View(this);
-        root.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
 
         ImageButton go = new ImageButton(this);
         go.setImageResource(R.drawable.ic_pass);

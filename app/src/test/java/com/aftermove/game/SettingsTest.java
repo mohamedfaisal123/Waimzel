@@ -44,9 +44,11 @@ public class SettingsTest {
         for (String code : Lang.CODES) {
             Points.reset(app()); Lang.set(app(), code);
             HubActivity h = Robolectric.buildActivity(HubActivity.class).setup().get();
-            UiTest.save(h.getWindow().getDecorView(), 1080, 2340, "hub_" + code + ".png");
+            UiTest.save(h.getWindow().getDecorView(), 2340, 1080, "hub_" + code + ".png");
             SettingsActivity s = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-            UiTest.save(s.getWindow().getDecorView(), 1080, 2340, "settings_" + code + ".png");
+            UiTest.save(s.getWindow().getDecorView(), 2340, 1080, "settings_" + code + ".png");
+            SetupActivity su = Robolectric.buildActivity(SetupActivity.class).setup().get();
+            UiTest.save(su.getWindow().getDecorView(), 2340, 1080, "setup_" + code + ".png");
         }
         Lang.set(app(), "ar");
     }

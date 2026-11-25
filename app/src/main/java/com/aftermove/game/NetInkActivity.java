@@ -80,7 +80,6 @@ public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkL
         else {
             int d = Points.humanMatch(this, s.winner == (host ? 0 : 1));
             title = getString(R.string.winner_is, getString(R.string.player_n, s.winner + 1));
-            body = d > 0 ? getString(R.string.points_won, d) : d < 0 ? getString(R.string.points_lost, -d) : getString(R.string.points_cap);
         }
         Overlay.show(this, title, body, R.string.menu, this::finish, 0, null);
     }

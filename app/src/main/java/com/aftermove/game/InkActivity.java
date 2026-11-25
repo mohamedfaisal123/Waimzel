@@ -132,6 +132,7 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
     }
 
     private void result() {
+        AdPolicy.noteMatchFinished(this);
         busy = true;
         int humans = 0, comps = 0, top = 0;
         for (int i = 0; i < state.players; i++) if (types[i] == 0) humans++; else { comps++; top = Math.max(top, types[i]); }
@@ -141,15 +142,15 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
             title = getString(R.string.winner_is, getString(R.string.player_n, state.winner + 1));
             if (humans == 1 && comps >= 1 && types[state.winner] == 0) {
                 int add = Points.awardComputerWin(this, top);
-                body = add > 0 ? getString(R.string.points_won, add) : getString(R.string.points_cap);
+                
             } else if (humans == 1 && comps >= 1 && types[state.winner] != 0) {
                 int pen = Points.loseToComputer(this, types[state.winner]);
-                if (pen > 0) body = getString(R.string.points_lost, pen);
+                
             }
         }
         StringBuilder sc = new StringBuilder();
         for (int i = 0; i < state.players; i++) sc.append(i == 0 ? "" : "  -  ").append(state.walls[i]);
-        Overlay.show(this, title, (body.isEmpty() ? "" : body + "\n") + sc, R.string.play_again, this::newGame, R.string.menu, this::finish);
+        Overlay.show(this, title, (body.isEmpty() ? "" : body + "\n") + sc, R.string.play_again, () -> Ads.afterMatch(this, this::newGame), R.string.menu, () -> Ads.afterMatch(this, this::finish));
     }
 
     InkGame.State stateForTest() { return state; }

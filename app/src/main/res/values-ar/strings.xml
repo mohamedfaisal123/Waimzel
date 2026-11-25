@@ -89,4 +89,14 @@
     <string name="outfit_jersey">تيشرت برتقالي</string>
     <string name="outfit_cap">هودي بنفسجي</string>
     <string name="outfit_white">تيشرت أبيض</string>
+    <string name="bt_players">لاعبين: %1$d</string>
+    <string name="bt_mode_last">آخر واحد</string>
+    <string name="bt_mode_points">نقاط</string>
+    <string name="bt_mode_team">فرق</string>
+    <string name="bt_you">أنت</string>
+    <string name="bt_fizzle">قنبلة وهمية! ما انفجرتش</string>
+    <string name="bt_win">كسبت!</string>
+    <string name="bt_lose">خسرت</string>
+    <string name="bt_draw">تعادل</string>
+    <string name="bt_tap_to_pass">معاك القنبلة! اضغط على لاعب عشان تمررها</string>
 </resources>

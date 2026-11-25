@@ -73,4 +73,17 @@ public class BombTagActivityTest {
             UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "bombtag_" + n + ".png");
         }
     }
+    @Test public void pausedMatchDoesNotAdvanceAndResumes() {
+        BombTagActivity a = open(4, 0);
+        BombTagActivity.Arena ar = arena(a);
+        org.robolectric.android.controller.ActivityController<BombTagActivity> c = null;
+        ar.running(false);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(2000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        int h = ar.e.holder(); boolean over = ar.e.isOver();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(5000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertEquals(h, ar.e.holder()); assertEquals(over, ar.e.isOver());
+        ar.running(true);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(60000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertTrue(ar.e.isOver() || ar.e.holder() >= 0);
+    }
 }

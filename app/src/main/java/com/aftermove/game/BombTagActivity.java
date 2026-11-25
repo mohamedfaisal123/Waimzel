@@ -110,6 +110,10 @@ public class BombTagActivity extends BaseActivity {
         /** One tick of simulated time. Public to tests so they can run a match without real waiting. */
         void step() {
             e.tick(STEP); clock += STEP;
+            if (e.phase() == BombTagEngine.PHASE_LIVE && e.holder() >= 0) {
+                int iv = Math.max(120, e.tickIntervalMs());
+                if (clock / iv != (clock - STEP) / iv) Feedback.move(getContext(), this);
+            }
             for (int s = 1; s < e.players(); s++) if (!e.isHuman(s)) e.aiStep(s);
             int ph = e.phase();
             if (ph != lastPhase && (ph == BombTagEngine.PHASE_PAUSE || ph == BombTagEngine.PHASE_OVER) && e.lastExploded() >= 0) {

@@ -22,6 +22,7 @@
         </activity>
         <activity android:name=".HubActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".BombTagActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
+        <activity android:name=".WardrobeActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".SetupActivity" android:exported="false" android:screenOrientation="portrait"/>
         <activity android:name=".BluetoothActivity" android:exported="false" android:screenOrientation="portrait"/>
         <activity android:name=".NetGameActivity" android:theme="@style/GameTheme" android:exported="false" android:screenOrientation="portrait"/>

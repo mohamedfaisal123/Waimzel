@@ -87,4 +87,16 @@
     <string name="bt_lose">You lose</string>
     <string name="bt_draw">Draw</string>
     <string name="bt_tap_to_pass">You have the bomb! Tap a player to pass it</string>
+    <string name="boy_emotes">Emotes</string>
+    <string name="wardrobe">Wardrobe</string>
+    <string name="wearing">Wearing</string>
+    <string name="wear">Tap to wear</string>
+    <string name="price_not_set">Locked - price not set</string>
+    <string name="outfit_hoodie">Red hoodie</string>
+    <string name="outfit_blue">Blue tee</string>
+    <string name="outfit_yellow">Yellow tee</string>
+    <string name="outfit_track">Green tracksuit</string>
+    <string name="outfit_jersey">Orange jersey</string>
+    <string name="outfit_cap">Purple hoodie</string>
+    <string name="outfit_white">White tee</string>
 </resources>

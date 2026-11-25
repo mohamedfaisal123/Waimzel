@@ -121,22 +121,28 @@ public class BoyTest {
         assertEquals("front", boy(a).currentFrame());   // 8 steps of 45 degrees = full turn
     }
 
-    @Test public void outfitButtonCyclesAllSevenLooksAndPersists() throws Exception {
-        HubActivity a = hub();
+    @Test public void wardrobeWearsOwnedAndRefusesLockedOutfits() throws Exception {
         android.content.Context app = RuntimeEnvironment.getApplication();
-        Outfits.set(app, 0);
-        a = Robolectric.buildActivity(HubActivity.class).setup().get();
-        View btn = a.getWindow().getDecorView().findViewWithTag("outfit");
-        assertNotNull(btn);
-        assertEquals(0, boy(a).outfit());
+        app.getSharedPreferences("waimzel_outfit", android.content.Context.MODE_PRIVATE).edit().clear().commit();
+        assertEquals(Outfits.DEFAULT, Outfits.current(app));
+        assertTrue(Outfits.owned(app, 1) && Outfits.owned(app, 2) && Outfits.owned(app, 6));
+        assertFalse(Outfits.owned(app, 0) || Outfits.owned(app, 3) || Outfits.owned(app, 4) || Outfits.owned(app, 5));
+        assertFalse(Outfits.purchasable());
+        WardrobeActivity w = Robolectric.buildActivity(WardrobeActivity.class).setup().get();
+        View root = w.getWindow().getDecorView();
+        root.findViewWithTag("outfit2").performClick();
+        assertEquals(2, Outfits.current(app));
+        root.findViewWithTag("outfit3").performClick();           // locked: nothing changes, nothing is deducted
+        assertEquals(2, Outfits.current(app));
+        assertEquals(0, Wallet.coins(app));
+        assertEquals("Wearing", ((android.widget.TextView) root.findViewWithTag("state2")).getText().toString());
+        assertEquals("Locked - price not set", ((android.widget.TextView) root.findViewWithTag("state3")).getText().toString());
+        UiTest.save(root, 2340, 1080, "wardrobe.png");
+        HubActivity a = Robolectric.buildActivity(HubActivity.class).setup().get();
+        assertEquals(2, boy(a).outfit());
+        // the 6 outfits drawn by the real BoyView
         List<Bitmap> looks = new ArrayList<>();
-        for (int k = 1; k <= 7; k++) {
-            btn.performClick();
-            assertEquals(k % 7, boy(a).outfit());
-            assertEquals(k % 7, Outfits.current(app));
-            if (k <= 6) looks.add(shot(boy(a), 300, 440));
-        }
-        assertEquals(0, boy(a).outfit());          // wrapped back to the original
+        for (int id = 1; id <= 6; id++) { boy(a).setOutfit(id); looks.add(shot(boy(a), 300, 440)); }
         strip(looks, "boy_outfits6.png");
     }
     @Test public void everyOutfitHasAllSeventeenFrames() throws Exception {

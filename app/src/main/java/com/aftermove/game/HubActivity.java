@@ -74,18 +74,23 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         left.setOrientation(LinearLayout.VERTICAL);
         boy = new BoyView(this); boy.setTag("boy");
         left.addView(boy, new LinearLayout.LayoutParams(-1, 0, 1f));
+        // one small Emotes button opens a short menu (Wave, Dance, Spin); Wardrobe sits beside it
+        LinearLayout menu = new LinearLayout(this);
+        menu.setOrientation(LinearLayout.VERTICAL); menu.setTag("emote_menu"); menu.setVisibility(View.GONE);
+        TextView wave = action(getString(R.string.boy_wave), 0xFF2A9D5C, () -> { menu.setVisibility(View.GONE); boy.play(BoyView.WAVE, 2, 120); }, "wave");
+        TextView dance = action(getString(R.string.boy_dance), 0xFFB5338A, () -> { menu.setVisibility(View.GONE); boy.play(BoyView.DANCE, 2, 140); }, "dance");
+        TextView spin = action(getString(R.string.boy_spin), 0xFF2F6FD6, () -> { menu.setVisibility(View.GONE); boy.spin(); }, "spin");
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-1, -2); ml.setMargins(0, dp(3), 0, dp(3));
+        menu.addView(wave, ml); menu.addView(dance, ml); menu.addView(spin, ml);
+        TextView emotes = action(getString(R.string.boy_emotes), 0xFF3A3F55, () -> menu.setVisibility(menu.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE), "emotes");
+        TextView wardrobe = action(getString(R.string.wardrobe), 0xFFC27A1A, () -> startActivity(new Intent(this, WardrobeActivity.class)), "wardrobe");
         LinearLayout btns = new LinearLayout(this);
         btns.setOrientation(LinearLayout.HORIZONTAL); btns.setGravity(Gravity.CENTER);
-        TextView wave = action(getString(R.string.boy_wave), 0xFF2A9D5C, () -> boy.play(BoyView.WAVE, 2, 120), "wave");
-        TextView dance = action(getString(R.string.boy_dance), 0xFFB5338A, () -> boy.play(BoyView.DANCE, 2, 140), "dance");
-        TextView spin = action(getString(R.string.boy_spin), 0xFF2F6FD6, () -> boy.spin(), "spin");
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(0, -2, 1f); bl.setMargins(dp(2), 0, dp(2), dp(4));
-        btns.addView(wave, bl); btns.addView(dance, bl); btns.addView(spin, bl);
+        btns.addView(emotes, bl); btns.addView(wardrobe, bl);
         left.addView(btns, new LinearLayout.LayoutParams(-1, -2));
         boy.setOutfit(Outfits.current(this));
-        TextView outfit = action(getString(R.string.boy_outfit), 0xFFC27A1A, () -> boy.setOutfit(Outfits.next(this)), "outfit");
-        LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(-1, -2); olp.setMargins(dp(2), 0, dp(2), dp(4));
-        left.addView(outfit, olp);
+        FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(dp(120), -2, Gravity.BOTTOM | Gravity.START); mlp.setMargins(dp(10), 0, 0, dp(52));
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.HORIZONTAL);
         FrameLayout.LayoutParams bodyLp = new FrameLayout.LayoutParams(-1, -1); bodyLp.topMargin = dp(60); bodyLp.bottomMargin = dp(4);
@@ -160,11 +165,13 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         tlp.setMargins(dp(12), dp(8), dp(12), 0);
         root.addView(top, tlp);
 
+        root.addView(menu, mlp);
         setContentView(root); Ads.attachBanner(this);
     }
 
     @Override protected void onResume() {
         super.onResume();
+        boy.setOutfit(Outfits.current(this));
         continueBtn.setVisibility(GameActivity.hasSaved(this) ? View.VISIBLE : View.GONE);
         coinsTv.setText(String.valueOf(Wallet.coins(this)));
         diamondsTv.setText(String.valueOf(Wallet.diamonds(this)));

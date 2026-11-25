@@ -77,4 +77,16 @@
     <string name="boy_dance">رقص</string>
     <string name="boy_spin">لفّ</string>
     <string name="boy_outfit">الملابس</string>
+    <string name="boy_emotes">حركات</string>
+    <string name="wardrobe">الملابس</string>
+    <string name="wearing">لابسه</string>
+    <string name="wear">اضغط للبس</string>
+    <string name="price_not_set">مقفول - السعر لم يحدد</string>
+    <string name="outfit_hoodie">هودي أحمر</string>
+    <string name="outfit_blue">تيشرت أزرق</string>
+    <string name="outfit_yellow">تيشرت أصفر</string>
+    <string name="outfit_track">ترينج أخضر</string>
+    <string name="outfit_jersey">تيشرت برتقالي</string>
+    <string name="outfit_cap">هودي بنفسجي</string>
+    <string name="outfit_white">تيشرت أبيض</string>
 </resources>

@@ -18,3 +18,11 @@ Status: design only. This build has no backend (`CloudConfig.ENDPOINT` is empty)
 ## Candidate backends (no account created, nothing approved)
 - Cloudflare Worker + D1: Workers Free 5M rows read/day, 100k rows written/day, 5 GB, 10 databases (https://developers.cloudflare.com/d1/platform/pricing/). Needs a sign-in method built by us.
 - Firebase Spark: Auth 50K MAU; Firestore free 1 GiB, 50k reads, 20k writes per day, one free database per project (https://firebase.google.com/docs/firestore/quotas). Email link sign-in on Android needs Firebase Hosting links, Android App Links, SDK 23.2.0+ (https://firebase.google.com/docs/auth/android/email-link-auth). Security rules alone cannot enforce rule 5, so a Cloud Function or Worker still has to validate events.
+
+## Implemented in source (not deployed): `src/account.js`, `schema.sql`, `test/account.test.mjs`
+Run: `node test/account.test.mjs` (Node 22, uses node:sqlite as a stand-in for D1). 8 tests pass locally. Not run against real Cloudflare.
+- Sign-in: Google ID token verified in the Worker (RS256 signature against Google's published keys, issuer, our client id as audience, expiry), one account per Google id. Optional backup recovery code (130 bits, shown once, stored as SHA-256 hash) for players without Google. Login attempts rate limited per IP.
+- Sessions: 256-bit random token, stored hashed, 30-day expiry, rotation, revoke one or all.
+- Events: ordered by seq, each tx id applied once, spend cannot go below zero, batch and rate limits.
+- Trusted credits come only from the server: daily login (server day, server amount), ad server-side verification and server-run online matches and verified purchases through `creditVerified` (endpoints not written yet). Everything else a phone reports is stored as an unverified claim and does not change the balance. `OFFLINE_CLAIM_DAILY_CAP = 0` means offline earnings stay on the phone until the owner decides otherwise.
+- Known gaps: the Worker HTTP routes, JWKS fetching and caching, ad SSV endpoint, online match verification, and the Android client (Credential Manager sign-in, Keystore token storage, outbox upload) are not written. Check-then-write steps are not one atomic transaction; tx primary keys and single-statement balance updates protect balances, but concurrent requests with the same seq need a Durable Object or D1 batch before production.

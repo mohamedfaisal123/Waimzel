@@ -59,6 +59,50 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
     private TextView levelTv, xpTv; private View xpFill, xpTrack;
 
+    private FrameLayout pages; private View[] page = new View[3]; private TextView[] navTab = new TextView[3]; private int cur = 0;
+    private static final int PAGE_HOME = 0, PAGE_SHOP = 1, PAGE_MORE = 2;
+
+    /** Bottom tab: slides the whole page sideways to its neighbour. */
+    private void goTo(int to) {
+        if (to == cur || Overlay.isShowing(this)) return;
+        final View out = page[cur], in = page[to];
+        final int w = pages.getWidth() > 0 ? pages.getWidth() : dp(800);
+        final int dir = to > cur ? 1 : -1;
+        in.setVisibility(View.VISIBLE); in.setTranslationX(dir * w); in.setAlpha(1f);
+        in.animate().translationX(0).setDuration(260).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        out.animate().translationX(-dir * w).setDuration(260).setInterpolator(new android.view.animation.DecelerateInterpolator())
+            .withEndAction(() -> { if (page[cur] != out) out.setVisibility(View.INVISIBLE); }).start();
+        cur = to;
+        for (int i = 0; i < 3; i++) navTab[i].setSelected(i == cur);
+        styleNav();
+    }
+
+    private void styleNav() {
+        for (int i = 0; i < 3; i++) {
+            boolean on = i == cur;
+            navTab[i].setBackground(on ? Wz.fill(this, 0xFFFFE27A, 0xFFFFA81C, 18) : backing(0x00000000, 0, 18));
+            navTab[i].setTextColor(on ? 0xFF2A1450 : Color.WHITE);
+        }
+    }
+
+    private TextView navTab(int label, int iconRes, int idx, String tag) {
+        TextView t = new TextView(this);
+        t.setText(label); t.setTextSize(12); t.setGravity(Gravity.CENTER); t.setSingleLine(true); t.setTag(tag);
+        t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD));
+        android.graphics.drawable.Drawable ic = getDrawable(iconRes).mutate(); ic.setBounds(0, 0, dp(20), dp(20));
+        t.setCompoundDrawables(ic, null, null, null); t.setCompoundDrawablePadding(dp(6));
+        t.setPadding(dp(16), dp(6), dp(18), dp(6));
+        t.setOnClickListener(v -> goTo(idx));
+        navTab[idx] = t;
+        return t;
+    }
+
+    private Bitmap faceOf(Bitmap src) {
+        if (src == null) return null;
+        int w = src.getWidth(), h = Math.min(src.getHeight(), (int) (w * 1.0f));
+        return Bitmap.createBitmap(src, 0, 0, w, h);
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Look.apply(Points.skin(this));
@@ -71,72 +115,43 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         root.addView(art, new FrameLayout.LayoutParams(-1, -1));
 
-        // left column: wordmark, then the hero (standing, drag to turn), level bar at the bottom
-        LinearLayout left = new LinearLayout(this);
-        left.setOrientation(LinearLayout.VERTICAL);
+        // pages sit between the top bar and the bottom tabs
+        pages = new FrameLayout(this); pages.setTag("pages");
+        FrameLayout.LayoutParams pagesLp = new FrameLayout.LayoutParams(-1, -1); pagesLp.topMargin = dp(56); pagesLp.bottomMargin = dp(52);
+        root.addView(pages, pagesLp);
+
+        // ---- page 0: home. Hero on the left (turns with the finger, standing on a pedestal), wordmark, Rewards under him, game cards on the right
+        LinearLayout body = new LinearLayout(this); body.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout left = new LinearLayout(this); left.setOrientation(LinearLayout.VERTICAL);
         ImageView wm = new ImageView(this); wm.setImageBitmap(Wz.asset(this, "home/wordmark.webp", 720)); wm.setScaleType(ImageView.ScaleType.FIT_START);
         wm.setAdjustViewBounds(true); wm.setTag("wordmark"); wm.setContentDescription("Waimzel");
-        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, dp(84)); wlp.leftMargin = dp(6);
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, dp(72)); wlp.leftMargin = dp(8);
         left.addView(wm, wlp);
+        FrameLayout stage = new FrameLayout(this);
+        View glow = new View(this); glow.setTag("pedestal");
+        GradientDrawable ped = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF6B3FD4, 0xFF2A1A78});
+        ped.setShape(GradientDrawable.OVAL); ped.setStroke(dp(3), 0xFFFFE27A);
+        glow.setBackground(ped);
+        GradientDrawable halo = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x66FFE27A, 0x00FFE27A});
+        halo.setShape(GradientDrawable.OVAL);
+        View haloV = new View(this); haloV.setBackground(halo);
+        stage.addView(haloV, new FrameLayout.LayoutParams(dp(190), dp(46), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+        ((FrameLayout.LayoutParams) haloV.getLayoutParams()).bottomMargin = dp(2);
+        stage.addView(glow, new FrameLayout.LayoutParams(dp(150), dp(30), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+        ((FrameLayout.LayoutParams) glow.getLayoutParams()).bottomMargin = dp(10);
         boy = new BoyView(this); boy.setTag("boy");
-        left.addView(boy, new LinearLayout.LayoutParams(-1, 0, 1f));
-        // level badge + XP bar
-        LinearLayout lvl = new LinearLayout(this); lvl.setOrientation(LinearLayout.HORIZONTAL); lvl.setGravity(Gravity.CENTER_VERTICAL);
-        lvl.setBackground(Wz.panel(this, 0xCC1C1747, 0x88FFC93C, 22)); lvl.setPadding(dp(8), dp(4), dp(12), dp(4)); lvl.setTag("levelbar");
-        ImageView star = new ImageView(this); star.setImageResource(R.drawable.ic_star);
-        lvl.addView(star, new LinearLayout.LayoutParams(dp(30), dp(30)));
-        LinearLayout lcol = new LinearLayout(this); lcol.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout lrow = new LinearLayout(this); lrow.setOrientation(LinearLayout.HORIZONTAL);
-        levelTv = Wz.text(this, "", 13, Color.WHITE); levelTv.setTag("level");
-        xpTv = Wz.text(this, "", 10, 0xFFD6CCFF); xpTv.setTag("xp");
-        lrow.addView(levelTv, new LinearLayout.LayoutParams(0, -2, 1f)); lrow.addView(xpTv);
-        lcol.addView(lrow, new LinearLayout.LayoutParams(-1, -2));
-        FrameLayout track = new FrameLayout(this); track.setBackground(Wz.panel(this, 0xFF0E0B2B, 0, 6)); xpTrack = track;
-        xpFill = new View(this); xpFill.setBackground(Wz.fill(this, 0xFFFFE27A, 0xFFFFA81C, 6));
-        track.addView(xpFill, new FrameLayout.LayoutParams(0, -1));
-        LinearLayout.LayoutParams tlp2 = new LinearLayout.LayoutParams(-1, dp(9)); tlp2.topMargin = dp(3);
-        lcol.addView(track, tlp2);
-        LinearLayout.LayoutParams lcl = new LinearLayout.LayoutParams(0, -2, 1f); lcl.leftMargin = dp(8);
-        lvl.addView(lcol, lcl);
-        LinearLayout.LayoutParams lvp = new LinearLayout.LayoutParams(-1, -2); lvp.setMargins(dp(6), dp(2), dp(12), dp(6));
-        left.addView(lvl, lvp);
+        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(-1, -1); blp.bottomMargin = dp(22);
+        stage.addView(boy, blp);
+        left.addView(stage, new LinearLayout.LayoutParams(-1, 0, 1f));
         boy.setOutfit(Outfits.current(this));
-
-        // icon column on the left edge: Wardrobe, Rewards, Emotes
-        LinearLayout menu = new LinearLayout(this);
-        menu.setOrientation(LinearLayout.VERTICAL); menu.setTag("emote_menu"); menu.setVisibility(View.GONE);
-        menu.setBackground(Wz.panel(this, 0xE61C1747, 0x88FFFFFF, 14)); menu.setPadding(dp(6), dp(4), dp(6), dp(4));
-        TextView wave = action(getString(R.string.boy_wave), 0xFF2A9D5C, () -> { menu.setVisibility(View.GONE); boy.play(BoyView.WAVE, 2, 120); }, "wave");
-        TextView dance = action(getString(R.string.boy_dance), 0xFFB5338A, () -> { menu.setVisibility(View.GONE); boy.play(BoyView.DANCE, 2, 140); }, "dance");
-        TextView spin = action(getString(R.string.boy_spin), 0xFF2F6FD6, () -> { menu.setVisibility(View.GONE); boy.spin(); }, "spin");
-        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-1, -2); ml.setMargins(0, dp(3), 0, dp(3));
-        menu.addView(wave, ml); menu.addView(dance, ml); menu.addView(spin, ml);
-        LinearLayout icons = new LinearLayout(this); icons.setOrientation(LinearLayout.VERTICAL);
-        icons.addView(Wz.iconButton(this, R.drawable.ic_shirt, R.string.wardrobe, 0xFFFFB347, 0xFFE0701A, "wardrobe", () -> startActivity(new Intent(this, WardrobeActivity.class))), new LinearLayout.LayoutParams(dp(60), -2));
-        View gap1 = new View(this); icons.addView(gap1, new LinearLayout.LayoutParams(1, dp(8)));
-        icons.addView(Wz.iconButton(this, R.drawable.ic_gift, R.string.rewards, 0xFF5BD68C, 0xFF1C8A4C, "rewards", () -> startActivity(new Intent(this, RewardsActivity.class))), new LinearLayout.LayoutParams(dp(60), -2));
-        View gap2 = new View(this); icons.addView(gap2, new LinearLayout.LayoutParams(1, dp(8)));
-        icons.addView(Wz.iconButton(this, R.drawable.ic_smile, R.string.boy_emotes, 0xFFB57BFF, 0xFF6B3FD4, "emotes", () -> menu.setVisibility(menu.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE)), new LinearLayout.LayoutParams(dp(60), -2));
-
-        LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.HORIZONTAL);
-        FrameLayout.LayoutParams bodyLp = new FrameLayout.LayoutParams(-1, -1); bodyLp.topMargin = dp(52); bodyLp.bottomMargin = dp(4);
-        root.addView(body, bodyLp);
         body.addView(left, new LinearLayout.LayoutParams(0, -1, 34f));
-        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.CENTER_VERTICAL); ilp.leftMargin = dp(8); ilp.topMargin = 0;
-        root.addView(icons, ilp);
-        FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(dp(120), -2, Gravity.START | Gravity.CENTER_VERTICAL); mlp.leftMargin = dp(64); mlp.topMargin = 0;
 
-        // right: 4 x 2 grid of game tiles, all open
-        LinearLayout grid = new LinearLayout(this);
-        grid.setOrientation(LinearLayout.VERTICAL);
         String[] names = {getString(R.string.game_aftermove), getString(R.string.game_inkwar), "BOMB TAG", "CASE ZERO", "TRACE", "ROOFTOP RUMBLE", "COURT 404", "BLIND DRIVER"};
         int[] art8 = {7, 8, 1, 2, 3, 4, 5, 6};
         int[][] order = {{2, 3, 4, 5}, {6, 7, 0, 1}};
-        int[] rims = {0xFFFFC93C, 0xFFFF8A3C, 0xFFFFC93C, 0xFFFFC93C, 0xFFFFC93C, 0xFFFFC93C, 0xFFFFC93C, 0xFFFFC93C};
+        LinearLayout grid = new LinearLayout(this); grid.setOrientation(LinearLayout.VERTICAL);
         for (int[] rowSlots : order) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL);
             for (int slot : rowSlots) {
                 final int s = slot;
                 FrameLayout card = new FrameLayout(this);
@@ -152,8 +167,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
                 label.setBackground(Wz.panel(this, 0xDD1C1747, 0, 10)); label.setPadding(dp(6), dp(4), dp(6), dp(5));
                 FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM); lp.setMargins(dp(7), 0, dp(7), dp(7));
                 card.addView(label, lp);
-                card.setTag("tile" + slot);
-                card.setContentDescription(names[slot]);
+                card.setTag("tile" + slot); card.setContentDescription(names[slot]);
                 card.setOnClickListener(v -> open(s));
                 LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, -1, 1f); clp.setMargins(dp(4), dp(4), dp(4), dp(4));
                 row.addView(card, clp);
@@ -163,18 +177,72 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         grid.setTag("shelf"); grid.setContentDescription(getString(R.string.hub_name));
         LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(0, -1, 66f); glp.rightMargin = dp(8);
         body.addView(grid, glp);
+        FrameLayout home = new FrameLayout(this); home.addView(body, new FrameLayout.LayoutParams(-1, -1));
+        // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
+        LinearLayout rw = Wz.iconButton(this, R.drawable.ic_gift, R.string.rewards, 0xFF5BD68C, 0xFF1C8A4C, "rewards", () -> startActivity(new Intent(this, RewardsActivity.class)), 46);
+        FrameLayout.LayoutParams rwl = new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.BOTTOM); rwl.leftMargin = dp(10); rwl.bottomMargin = dp(8);
+        home.addView(rw, rwl);
+        page[PAGE_HOME] = home;
 
-        // top bar: wallet pills with plus, continue, settings
+        // ---- page 1: Shop. For now it holds the wardrobe and the emotes; the full store replaces it in a later part
+        LinearLayout shop = new LinearLayout(this); shop.setOrientation(LinearLayout.HORIZONTAL); shop.setGravity(Gravity.CENTER_VERTICAL); shop.setTag("shop_page");
+        shop.setPadding(dp(24), dp(8), dp(24), dp(8));
+        LinearLayout menu = new LinearLayout(this); menu.setOrientation(LinearLayout.VERTICAL); menu.setTag("emote_menu");
+        menu.setBackground(Wz.panel(this, 0xE61C1747, 0x88FFFFFF, 14)); menu.setPadding(dp(10), dp(8), dp(10), dp(8));
+        TextView wave = action(getString(R.string.boy_wave), 0xFF2A9D5C, () -> { goTo(PAGE_HOME); boy.play(BoyView.WAVE, 2, 120); }, "wave");
+        TextView dance = action(getString(R.string.boy_dance), 0xFFB5338A, () -> { goTo(PAGE_HOME); boy.play(BoyView.DANCE, 2, 140); }, "dance");
+        TextView spin = action(getString(R.string.boy_spin), 0xFF2F6FD6, () -> { goTo(PAGE_HOME); boy.spin(); }, "spin");
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-1, -2); ml.setMargins(0, dp(4), 0, dp(4));
+        menu.addView(wave, ml); menu.addView(dance, ml); menu.addView(spin, ml);
+        LinearLayout shelf = new LinearLayout(this); shelf.setOrientation(LinearLayout.VERTICAL);
+        shelf.addView(Wz.iconButton(this, R.drawable.ic_shirt, R.string.wardrobe, 0xFFFFB347, 0xFFE0701A, "wardrobe", () -> startActivity(new Intent(this, WardrobeActivity.class)), 64), new LinearLayout.LayoutParams(dp(100), -2));
+        TextView emotesLabel = Wz.text(this, getString(R.string.boy_emotes), 14, Color.WHITE); emotesLabel.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams ell = new LinearLayout.LayoutParams(-2, -2); ell.topMargin = dp(16);
+        shelf.addView(emotesLabel, ell);
+        shop.addView(shelf, new LinearLayout.LayoutParams(0, -2, 1f));
+        shop.addView(menu, new LinearLayout.LayoutParams(dp(180), -2));
+        page[PAGE_SHOP] = shop;
+
+        // ---- page 2: More
+        LinearLayout more = new LinearLayout(this); more.setOrientation(LinearLayout.VERTICAL); more.setGravity(Gravity.CENTER); more.setTag("more_page");
+        more.addView(Wz.iconButton(this, R.drawable.ic_gear, R.string.settings_title, 0xFF8A63F0, 0xFF6B3FD4, "more_settings", () -> startActivity(new Intent(this, SettingsActivity.class)), 64), new LinearLayout.LayoutParams(dp(120), -2));
+        page[PAGE_MORE] = more;
+
+        for (int i = 0; i < 3; i++) { pages.addView(page[i], new FrameLayout.LayoutParams(-1, -1)); page[i].setVisibility(i == 0 ? View.VISIBLE : View.INVISIBLE); }
+
+        // ---- top bar: profile card (face, name, level and XP), coins, diamonds, Continue, settings
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL); top.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout profile = new LinearLayout(this); profile.setOrientation(LinearLayout.HORIZONTAL); profile.setGravity(Gravity.CENTER_VERTICAL); profile.setTag("levelbar");
+        profile.setBackground(Wz.panel(this, 0xE61C1747, 0xAAFFC93C, 22)); profile.setPadding(dp(6), dp(4), dp(14), dp(4));
+        ImageView face = new ImageView(this); face.setTag("profile_face"); face.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        int oid = Outfits.current(this); Bitmap fb = faceOf(asset0("boy/" + (oid > 0 ? "o" + oid + "/" : "") + "front.webp")); if (fb != null) face.setImageBitmap(fb);
+        face.setBackground(backing(0xFF2F6FD6, 0xFFFFE27A, 20)); face.setClipToOutline(true);
+        face.setOutlineProvider(new ViewOutlineProvider() { @Override public void getOutline(View v, Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); } });
+        profile.addView(face, new LinearLayout.LayoutParams(dp(36), dp(36)));
+        LinearLayout pcol = new LinearLayout(this); pcol.setOrientation(LinearLayout.VERTICAL);
+        TextView nameTv = Wz.text(this, Points.playerName(this), 13, Color.WHITE); nameTv.setTag("profile_name"); nameTv.setSingleLine(true);
+        LinearLayout lrow = new LinearLayout(this); lrow.setOrientation(LinearLayout.HORIZONTAL);
+        levelTv = Wz.text(this, "", 11, 0xFFFFE27A); levelTv.setTag("level");
+        xpTv = Wz.text(this, "", 10, 0xFFD6CCFF); xpTv.setTag("xp");
+        lrow.addView(levelTv, new LinearLayout.LayoutParams(0, -2, 1f)); lrow.addView(xpTv);
+        FrameLayout track = new FrameLayout(this); track.setBackground(Wz.panel(this, 0xFF0E0B2B, 0, 6)); xpTrack = track;
+        xpFill = new View(this); xpFill.setBackground(Wz.fill(this, 0xFFFFE27A, 0xFFFFA81C, 6));
+        track.addView(xpFill, new FrameLayout.LayoutParams(0, -1));
+        pcol.addView(nameTv, new LinearLayout.LayoutParams(-1, -2)); pcol.addView(lrow, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams tlp2 = new LinearLayout.LayoutParams(-1, dp(7)); tlp2.topMargin = dp(2); pcol.addView(track, tlp2);
+        LinearLayout.LayoutParams pcl = new LinearLayout.LayoutParams(dp(112), -2); pcl.leftMargin = dp(8);
+        profile.addView(pcol, pcl);
+        top.addView(profile);
         coinsTv = pill(R.drawable.ic_coin); diamondsTv = pill(R.drawable.ic_diamond);
         coinsTv.setTag("coins"); diamondsTv.setTag("diamonds");
         coinsTv.setContentDescription("Coins"); diamondsTv.setContentDescription("Diamonds");
-        top.addView(plusPill(coinsTv));
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-2, -2); dlp.leftMargin = dp(10);
+        LinearLayout.LayoutParams clp0 = new LinearLayout.LayoutParams(-2, -2); clp0.leftMargin = dp(10);
+        top.addView(plusPill(coinsTv), clp0);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-2, -2); dlp.leftMargin = dp(8);
         top.addView(plusPill(diamondsTv), dlp);
         TextView cont = action(getString(R.string.continue_match), 0xFF0A7FA0, () -> startActivity(new Intent(this, GameActivity.class).putExtra(GameActivity.EXTRA_RESUME, true)), "continue");
-        LinearLayout.LayoutParams ctp = new LinearLayout.LayoutParams(-2, -2); ctp.leftMargin = dp(12);
+        LinearLayout.LayoutParams ctp = new LinearLayout.LayoutParams(-2, -2); ctp.leftMargin = dp(10);
         top.addView(cont, ctp); continueBtn = cont;
         View spacer = new View(this); top.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
         ImageView gear = new ImageView(this); gear.setImageResource(R.drawable.ic_gear); gear.setPadding(dp(8), dp(8), dp(8), dp(10));
@@ -183,11 +251,23 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         top.addView(gear, new LinearLayout.LayoutParams(dp(42), dp(42)));
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
-        tlp.setMargins(dp(12), dp(8), dp(12), 0);
+        tlp.setMargins(dp(10), dp(8), dp(10), 0);
         root.addView(top, tlp);
 
-        root.addView(menu, mlp);
-        setContentView(root); Ads.attachBanner(this);
+        // ---- bottom tabs
+        LinearLayout nav = new LinearLayout(this); nav.setOrientation(LinearLayout.HORIZONTAL); nav.setGravity(Gravity.CENTER); nav.setTag("nav");
+        nav.setBackground(Wz.panel(this, 0xE61C1747, 0xAAFFC93C, 24)); nav.setPadding(dp(8), dp(4), dp(8), dp(4));
+        nav.addView(navTab(R.string.nav_home, R.drawable.ic_star, PAGE_HOME, "nav_home"));
+        nav.addView(navTab(R.string.nav_shop, R.drawable.ic_shirt, PAGE_SHOP, "nav_shop"));
+        nav.addView(navTab(R.string.nav_more, R.drawable.ic_gear, PAGE_MORE, "nav_more"));
+        FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(-2, dp(44), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); nlp.bottomMargin = dp(4);
+        root.addView(nav, nlp);
+        styleNav();
+        setContentView(root);
+    }
+
+    private Bitmap asset0(String p) {
+        try (InputStream in = getAssets().open(p)) { return BitmapFactory.decodeStream(in); } catch (Exception e) { return null; }
     }
 
     /** Wallet pill with a plus that opens Rewards (where Coins and Diamonds can be earned with test ads). */
@@ -205,6 +285,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     @Override protected void onResume() {
         super.onResume();
         boy.setOutfit(Outfits.current(this));
+        { int oid = Outfits.current(this); Bitmap fb = faceOf(asset0("boy/" + (oid > 0 ? "o" + oid + "/" : "") + "front.webp")); ImageView fv = findViewById(android.R.id.content).findViewWithTag("profile_face"); if (fb != null && fv != null) fv.setImageBitmap(fb); }
         continueBtn.setVisibility(GameActivity.hasSaved(this) ? View.VISIBLE : View.GONE);
         coinsTv.setText(String.valueOf(Wallet.coins(this)));
         diamondsTv.setText(String.valueOf(Wallet.diamonds(this)));

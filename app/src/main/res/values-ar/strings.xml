@@ -283,4 +283,7 @@
         <item>الطرق بتتقفل وبتظهر حواجز والتحكم ممكن ينعكس. كلكم بتكسبوا أو بتخسروا سوا.</item>
     </string-array>
     <string name="ww_leave_cost">الخروج بيتحسب انسحاب وبيخصم %1$d نقطة.</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_shop">المتجر</string>
+    <string name="nav_more">المزيد</string>
 </resources>

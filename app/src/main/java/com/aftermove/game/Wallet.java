@@ -10,8 +10,6 @@ import android.content.SharedPreferences;
  */
 public final class Wallet {
     private Wallet() {}
-    public static final int COIN_AD_REWARD = 40, COIN_AD_DAILY_MAX = 4;        // 160 Coins a day from ads
-    public static final int DIAMOND_AD_REWARD = 1, DIAMOND_AD_DAILY_MAX = 1;
     private static final int KEEP_IDS = 400;
     private static final String PREFS = "waimzel_wallet";
 
@@ -53,21 +51,23 @@ public final class Wallet {
     public static boolean spendDiamonds(Context c, String txId, int n) { return n > 0 && apply(c, "diamonds", txId, -n); }
 
     // ---- rewarded ad limits (per calendar day on this phone)
-    public static int coinAdsLeft(Context c) { return Math.max(0, COIN_AD_DAILY_MAX - used(c, "cad")); }
-    public static int diamondAdsLeft(Context c) { return Math.max(0, DIAMOND_AD_DAILY_MAX - used(c, "dad")); }
+    public static int coinAdsLeft(Context c) { return Math.max(0, RewardConfig.get(c).coinAdDaily() - used(c, "cad")); }
+    public static int diamondAdsLeft(Context c) { return Math.max(0, RewardConfig.get(c).diamondAdDaily() - used(c, "dad")); }
     private static int used(Context c, String k) { SharedPreferences s = sp(c); return s.getLong(k + "_day", -1) == today(c) ? s.getInt(k, 0) : 0; }
     private static void markUsed(Context c, String k) { SharedPreferences s = sp(c); s.edit().putInt(k, used(c, k) + 1).putLong(k + "_day", today(c)).commit(); }
 
     /** One finished rewarded ad for Coins. Returns Coins added (0 when the daily limit is reached or the id repeats). */
     public static int grantCoinAd(Context c, String adTxId) {
-        if (coinAdsLeft(c) <= 0 || !addCoins(c, adTxId, COIN_AD_REWARD)) return 0;
+        int r = RewardConfig.get(c).coinAdReward();
+        if (coinAdsLeft(c) <= 0 || !addCoins(c, adTxId, r)) return 0;
         markUsed(c, "cad");
-        return COIN_AD_REWARD;
+        return r;
     }
     public static int grantDiamondAd(Context c, String adTxId) {
-        if (diamondAdsLeft(c) <= 0 || !addDiamonds(c, adTxId, DIAMOND_AD_REWARD)) return 0;
+        int r = RewardConfig.get(c).diamondAdReward();
+        if (diamondAdsLeft(c) <= 0 || !addDiamonds(c, adTxId, r)) return 0;
         markUsed(c, "dad");
-        return DIAMOND_AD_REWARD;
+        return r;
     }
 
     static void reset(Context c) { sp(c).edit().clear().commit(); }

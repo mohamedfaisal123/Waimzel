@@ -7,4 +7,6 @@
     <color name="gold">#FFC84A</color>
     <color name="text">#F0F4FF</color>
     <color name="muted">#8EA2BC</color>
+    <color name="menu_bg">#FFFFFF</color>
+    <color name="menu_text">#16171B</color>
 </resources>

@@ -18,7 +18,7 @@ import javax.net.ssl.SSLSocketFactory;
 /**
  * Client side of the online rooms server: create a room (HTTPS POST /create), then open a WebSocket to /ws/CODE and say hello.
  * The room code only finds a room. A host proves itself with the hostKey from /create; a guest gets a per-session token from the server.
- * Not run against a deployed server (none is deployed); tested against local loopback servers only. TLS host name checking is NOT done yet for the WebSocket socket (to add before shipping); /create over https uses the platform default checks. Blocking calls: run off the UI thread.
+ * Not run against a deployed server (none is deployed); tested against local loopback servers only. TLS: the certificate chain is checked by the platform and the host name is checked explicitly (endpoint identification plus a hostname verifier); plain ws is for loopback tests only. The TLS path itself is not exercised by tests yet. Blocking calls: run off the UI thread.
  */
 public final class OnlineClient {
     private static final Pattern CODE = Pattern.compile("^[A-Z0-9]{8}$"), KEY = Pattern.compile("^[0-9a-f]{32}$");
@@ -51,7 +51,14 @@ public final class OnlineClient {
     public static WebSocketTransport open(String host, int port, boolean tls, String code) throws IOException {
         if (!CODE.matcher(code).matches()) throw new IOException("bad code");
         Socket raw = new Socket(); raw.connect(new InetSocketAddress(host, port), 8000); raw.setSoTimeout(0);
-        Socket s = tls ? ((SSLSocketFactory) SSLSocketFactory.getDefault()).createSocket(raw, host, port, true) : raw;
+        Socket s = raw;
+        if (tls) {
+            javax.net.ssl.SSLSocket ss = (javax.net.ssl.SSLSocket) ((SSLSocketFactory) SSLSocketFactory.getDefault()).createSocket(raw, host, port, true);
+            javax.net.ssl.SSLParameters sp = ss.getSSLParameters(); sp.setEndpointIdentificationAlgorithm("HTTPS"); ss.setSSLParameters(sp);   // verify the certificate matches the host name
+            ss.startHandshake();
+            if (!javax.net.ssl.HttpsURLConnection.getDefaultHostnameVerifier().verify(host, ss.getSession())) { ss.close(); throw new IOException("host name does not match the certificate"); }
+            s = ss;
+        }
         return new WebSocketTransport(s, host, "/ws/" + code);
     }
 

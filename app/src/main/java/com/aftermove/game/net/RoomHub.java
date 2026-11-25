@@ -10,7 +10,7 @@ import java.util.TreeMap;
  * Voice rules are enforced HERE, not on the guests: a frame is delivered only to players the sender chose (one seat or all)
  * who also have their sound on. The host phone itself always receives every frame it routes (it is the relay): say so to players.
  * Not verified on real Bluetooth. Wire lines (guest to host): J|name  C|text  V|target(-1 all, -2 nobody, n seat)  S|0or1  A|payload  F|base64voice
- * Host to guests: W|seat  L|seat:name;...  T|seat|text  B|seat|payload  G|game|param  F|seat|base64voice  X (room full or bad hello)
+ * Host to guests: W|seat  L|seat:name;...  T|seat|text  B|seat|payload  Y|bits (ready per seat)  G|game|param  F|seat|base64voice  X (room full or bad hello)
  */
 public final class RoomHub {
     public static final int MAX_SEATS = 4, MAX_NAME = 16, MAX_CHAT = 200, CHAT_GAP_MS = 400;
@@ -23,6 +23,7 @@ public final class RoomHub {
         void onGuestAction(int seat, String payload);
         void onVoice(int fromSeat, byte[] frame);     // frames that reach the host phone
         void onGuestLeft(int seat);
+        default void onHostReady(boolean[] ready) { }
     }
 
     public interface ActionListener { void onAction(int seat, String payload); }
@@ -32,6 +33,7 @@ public final class RoomHub {
     private final int[] micTarget = {TO_NOBODY, TO_NOBODY, TO_NOBODY, TO_NOBODY};
     private final boolean[] soundOn = {true, true, true, true};
     private final long[] lastChat = new long[MAX_SEATS];
+    private final boolean[] ready = new boolean[MAX_SEATS];
     private boolean started;
     public int rejectedGuests;
     private ActionListener actions;
@@ -76,15 +78,16 @@ public final class RoomHub {
                 for (int i = 1; i < seatLimit; i++) if (links[i] == null) { free = i; break; }
                 if (free < 0) { rejectedGuests++; t.send("X"); t.close(); return; }
                 seat[0] = free; links[free] = t; names[free] = cleanName(p.length > 1 ? p[1] : "", free);
-                micTarget[free] = TO_NOBODY; soundOn[free] = true;
+                micTarget[free] = TO_NOBODY; soundOn[free] = true; ready[free] = false;
                 t.send("W|" + free);
-                broadcastLobby();
+                broadcastLobby(); broadcastReady();
                 return;
             }
             int s = seat[0];
             switch (p[0]) {
                 case "C": chatFrom(s, p.length > 1 ? p[1] : ""); break;
                 case "V": { int v = Integer.parseInt(p[1]); micTarget[s] = (v == TO_ALL || v == TO_NOBODY || (v >= 0 && v < seatLimit && v != s)) ? v : TO_NOBODY; break; }
+                case "R": if (!started) { ready[s] = p[1].equals("1"); broadcastReady(); } break;
                 case "S": soundOn[s] = p[1].equals("1"); break;
                 case "A": if (started) { String pl = p.length > 1 ? p[1] : ""; ev.onGuestAction(s, pl); if (actions != null) actions.onAction(s, pl); } break;
                 case "F": routeVoice(s, java.util.Base64.getDecoder().decode(p[1])); break;
@@ -96,6 +99,11 @@ public final class RoomHub {
     // ---- host's own actions
     public void say(String text) { chatFrom(0, text); }
     public void setMic(int target) { micTarget[0] = (target == TO_ALL || target == TO_NOBODY || (target > 0 && target < seatLimit)) ? target : TO_NOBODY; }
+    public void setReady(boolean on) { if (started) return; ready[0] = on; broadcastReady(); }
+    /** True when at least two people are present and every present person has pressed ready. */
+    public boolean allReady() { int n = 0; String[] nm = names(); for (int i = 0; i < seatLimit; i++) if (nm[i] != null) { n++; if (!ready[i]) return false; } return n >= 1; }
+    public boolean[] ready() { boolean[] a = new boolean[seatLimit]; String[] nm = names(); for (int i = 0; i < seatLimit; i++) a[i] = nm[i] != null && ready[i]; return a; }
+    private void broadcastReady() { StringBuilder sb = new StringBuilder("Y|"); boolean[] a = ready(); for (boolean b : a) sb.append(b ? '1' : '0'); sendAll(sb.toString()); ev.onHostReady(a); }
     public void setSound(boolean on) { soundOn[0] = on; }
     public void hostVoice(byte[] frame) { routeVoice(0, frame); }
     public void start(String game, String param) { started = true; sendAll("G|" + game + "|" + param); }
@@ -129,8 +137,8 @@ public final class RoomHub {
     }
 
     private void leave(int seat) {
-        links[seat] = null; names[seat] = null; micTarget[seat] = TO_NOBODY;
-        broadcastLobby(); ev.onGuestLeft(seat); if (leave != null) leave.onLeave(seat);
+        links[seat] = null; names[seat] = null; micTarget[seat] = TO_NOBODY; ready[seat] = false;
+        broadcastLobby(); broadcastReady(); ev.onGuestLeft(seat); if (leave != null) leave.onLeave(seat);
     }
 
     private void broadcastLobby() {

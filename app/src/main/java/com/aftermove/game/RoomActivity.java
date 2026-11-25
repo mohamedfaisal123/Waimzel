@@ -37,6 +37,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
     private int cpuSetting;   // 0 none, then (count,level) combos
     private ImageButton cpuBtn; private TextView cpuLabel;
     private static final int[][] CPU = {{0, 0}, {1, 1}, {1, 2}, {1, 3}, {2, 2}, {2, 3}, {3, 3}};
+    private boolean[] readyState = new boolean[4]; private boolean myReady; private Button readyBtn; private ImageButton goBtn;
     private int mySeat; private String[] names = new String[4];
     private LinearLayout seatsBox, chatBox; private ScrollView chatScroll; private EditText input;
     private ImageButton micBtn, soundBtn; private TextView micTarget;
@@ -104,6 +105,8 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
         row.addView(micTarget, new LinearLayout.LayoutParams(dp(28), -2));
         soundBtn = icon(R.drawable.ic_speaker, R.string.sound_btn, row); soundBtn.setOnClickListener(v -> toggleSound());
         LinearLayout row2 = new LinearLayout(this); row2.setGravity(Gravity.CENTER);
+        readyBtn = new Button(this); readyBtn.setAllCaps(false); readyBtn.setTag("ready_btn"); readyBtn.setTextColor(Ui.text(this)); readyBtn.setBackground(Ui.button(this, Ui.cyan(this))); readyBtn.setOnClickListener(v -> toggleReady());
+        row.addView(readyBtn, new LinearLayout.LayoutParams(0, dp(52), 1f));
         if (pendingHost) {
             cpuBtn = icon(R.drawable.ic_ink, R.string.room_cpu, row2);
             cpuLabel = new TextView(this); cpuLabel.setTextColor(Ui.gold(this)); cpuLabel.setTextSize(15); cpuLabel.setGravity(Gravity.CENTER);
@@ -112,7 +115,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
             Button gm = new Button(this); gm.setText("INK"); gm.setTextColor(Ui.gold(this)); gm.setAllCaps(false); gm.setBackground(Ui.button(this, Ui.cyan(this)));
             gm.setOnClickListener(v -> { inkGame = !inkGame; gm.setText(inkGame ? "INK" : "AFTER"); });
             row2.addView(gm, new LinearLayout.LayoutParams(0, dp(56), 1f));
-            ImageButton go = icon(R.drawable.ic_check, R.string.room_start, row2);
+            ImageButton go = icon(R.drawable.ic_check, R.string.room_start, row2); goBtn = go;
             go.setOnClickListener(v -> startGame());
         }
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2); rp.topMargin = dp(8);
@@ -152,6 +155,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
     void addGuestLink(Transport t) { if (hub != null) hub.addLink(t); }
 
     private void startGame() {
+        if (!hub.allReady()) return;
         int humans = hub.seats(), c = CPU[cpuSetting][0];
         if (humans + c < 2) return;
         if (humans + c > 4) c = 4 - humans;
@@ -193,6 +197,13 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
         refresh();
     }
 
+    private void toggleReady() {
+        myReady = !myReady;
+        if (host) hub.setReady(myReady); else client.setReady(myReady);
+        if (host) readyState = java.util.Arrays.copyOf(hub.ready(), 4);
+        refresh();
+    }
+
     private void refresh() {
         seatsBox.removeAllViews();
         for (int i = 0; i < 4; i++) {
@@ -202,11 +213,13 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
             g.setShape(android.graphics.drawable.GradientDrawable.OVAL); g.setColor(names[i] != null ? Look.COLORS[i] : Ui.stroke(this));
             ball.setBackground(g);
             r.addView(ball, new LinearLayout.LayoutParams(dp(22), dp(22)));
-            TextView n = new TextView(this); n.setText(names[i] == null ? "-" : names[i] + (i == mySeat ? "  \u2605" : ""));
+            TextView n = new TextView(this); n.setText(names[i] == null ? "-" : names[i] + (i == mySeat ? "  \u2605" : "") + (readyState[i] ? "  \u2714 " + getString(R.string.ww_is_ready) : "  \u2026"));
             n.setTextColor(names[i] == null ? Ui.muted(this) : Ui.text(this)); n.setTextSize(16); n.setPadding(dp(10), 0, 0, 0);
             r.addView(n);
             seatsBox.addView(r);
         }
+        if (readyBtn != null) { readyBtn.setText(myReady ? R.string.room_unready : R.string.room_ready); readyBtn.setAlpha(myReady ? 1f : .8f); }
+        if (goBtn != null) goBtn.setAlpha(hub != null && hub.allReady() ? 1f : .4f);
         if (cpuLabel != null) cpuLabel.setText(CPU[cpuSetting][0] == 0 ? "" : CPU[cpuSetting][0] + "\u00D7AI" + CPU[cpuSetting][1]);
         micBtn.setAlpha(micMode == RoomHub.TO_NOBODY ? .45f : 1f);
         micTarget.setText(micMode == RoomHub.TO_NOBODY ? "" : micMode == RoomHub.TO_ALL ? "\u25CF\u25CF" : "\u25CF");
@@ -225,6 +238,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
     // ---- guest events (called on any thread)
     @Override public void onSeat(int seat) { main.post(() -> { mySeat = seat; refresh(); }); }
     @Override public void onLobby(String[] n) { main.post(() -> { names = java.util.Arrays.copyOf(n, 4); refresh(); }); }
+    @Override public void onGuestReady(boolean[] r) { main.post(() -> { readyState = java.util.Arrays.copyOf(r, 4); if (client != null && mySeat < 4) myReady = readyState[mySeat]; refresh(); }); }
     @Override public void onChat(int seat, String text) { main.post(() -> addChat(seat, text)); }
     @Override public void onAction(int seat, String payload) { }
     @Override public void onGameStart(String game, String param) {
@@ -245,6 +259,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
     // ---- host events
     @Override public void onChat(int seat, String name, String text) { main.post(() -> addChat(seat, text)); }
     @Override public void onGuestAction(int seat, String payload) { }
+    @Override public void onHostReady(boolean[] r) { main.post(() -> { readyState = java.util.Arrays.copyOf(r, 4); refresh(); }); }
     @Override public void onGuestLeft(int seat) { }
 
     @Override protected void onDestroy() { super.onDestroy(); stopVoice(); if (live == this) live = null; if (client != null) client.close(); }
@@ -253,6 +268,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
     void cpuForTest(int k) { cpuSetting = k; } void startGameForTest() { startGame(); }
     RoomHub hubForTest() { return hub; } RoomClient clientForTest() { return client; }
     void sendChatForTest(String t) { input.setText(t); sendChat(); }
+    void toggleReadyForTest() { toggleReady(); } boolean[] readyForTest() { return readyState; }
     void cycleMicForTest() { cycleMic(); } void toggleSoundForTest() { toggleSound(); }
     String[] namesForTest() { return names; }
 }

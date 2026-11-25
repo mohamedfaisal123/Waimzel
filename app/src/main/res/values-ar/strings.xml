@@ -45,6 +45,8 @@
     <string name="room_hint">شات وأزرار الصوت. شغّل المايك عشان تكلم لاعب أو الكل.</string>
     <string name="chat_hint">رسالة</string>
     <string name="room_cpu">لاعبو الكمبيوتر</string>
+    <string name="room_ready">أنا جاهز</string>
+    <string name="room_unready">جاهز &#10004; (اضغط للإلغاء)</string>
     <string name="room_start">ابدأ</string>
     <string name="settings_title">الإعدادات</string>
     <string name="language">اللغة</string>

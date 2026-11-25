@@ -45,6 +45,8 @@
     <string name="room_hint">Chat and voice controls. Turn the microphone on to talk to one player or all.</string>
     <string name="chat_hint">Message</string>
     <string name="room_cpu">Computer players</string>
+    <string name="room_ready">I am ready</string>
+    <string name="room_unready">Ready &#10004; (tap to cancel)</string>
     <string name="room_start">Start</string>
     <string name="settings_title">Settings</string>
     <string name="language">Language</string>

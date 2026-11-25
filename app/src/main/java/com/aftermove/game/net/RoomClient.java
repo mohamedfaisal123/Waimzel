@@ -11,6 +11,7 @@ public final class RoomClient {
         void onVoice(int fromSeat, byte[] frame);
         void onRejected();
         void onClosed();
+        default void onGuestReady(boolean[] ready) { }
     }
     public interface ActionListener { void onAction(int seat, String payload); }
     private final Transport t; private Events ev; private ActionListener actions;
@@ -30,6 +31,7 @@ public final class RoomClient {
     }
     public void say(String text) { t.send("C|" + text); }
     public void setMic(int target) { t.send("V|" + target); }
+    public void setReady(boolean on) { t.send("R|" + (on ? 1 : 0)); }
     public void setSound(boolean on) { t.send("S|" + (on ? 1 : 0)); }
     public void sendVoice(byte[] frame) { t.send("F|" + java.util.Base64.getEncoder().encodeToString(frame)); }
     public void action(String payload) { t.send("A|" + payload); }
@@ -52,6 +54,7 @@ public final class RoomClient {
                 case "B": { int s = Integer.parseInt(p[1]); String pl = p.length > 2 ? p[2] : ""; ev.onAction(s, pl); if (actions != null) actions.onAction(s, pl); break; }
                 case "G": ev.onGameStart(p[1], p.length > 2 ? p[2] : ""); break;
                 case "F": ev.onVoice(Integer.parseInt(p[1]), java.util.Base64.getDecoder().decode(p[2])); break;
+                case "Y": { boolean[] r = new boolean[p[1].length()]; for (int i = 0; i < r.length; i++) r[i] = p[1].charAt(i) == '1'; ev.onGuestReady(r); break; }
                 case "X": ev.onRejected(); break;
                 default: break;
             }

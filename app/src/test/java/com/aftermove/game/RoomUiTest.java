@@ -54,6 +54,15 @@ public class RoomUiTest {
         RoomActivity g2 = Robolectric.buildActivity(RoomActivity.class, new Intent(RuntimeEnvironment.getApplication(), RoomActivity.class)).setup().get();
         pump(a, b);
         host.cpuForTest(1);                         // one Easy computer: 4 players
+        host.startGameForTest(); pump(a, b);
+        assertNull("Play must not start before everyone is ready", RoomInkActivity.pendingSession);
+        host.toggleReadyForTest(); g1.toggleReadyForTest(); pump(a, b); ShadowLooper.idleMainLooper();
+        host.startGameForTest(); pump(a, b);
+        assertNull("one person still not ready", RoomInkActivity.pendingSession);
+        g2.toggleReadyForTest(); pump(a, b); ShadowLooper.idleMainLooper();
+        assertArrayEquals(new boolean[]{true, true, true, false}, host.readyForTest());
+        UiTest.save(host.getWindow().getDecorView(), 2340, 1080, "ui_room_ready_host.png");
+        UiTest.save(g2.getWindow().getDecorView(), 2340, 1080, "ui_room_ready_guest.png");
         host.startGameForTest();
         pump(a, b);
         com.aftermove.game.net.InkRoomSession guestSess = RoomInkActivity.pendingSession;   // last guest's session (static is per process)
@@ -62,6 +71,21 @@ public class RoomUiTest {
         assertNotNull(hi.sessionForTest());
         assertEquals(4, hi.sessionForTest().players);
         UiTest.save(hi.getWindow().getDecorView(), 2340, 1080, "ui_room_ink_host.png");
+    }
+
+    @Test public void readyResetsWhenSomeoneLeavesAndGuestCannotStart() throws Exception {
+        Points.reset(RuntimeEnvironment.getApplication());
+        FakeTransport[] a = FakeTransport.pair();
+        RoomActivity.pendingHost = true; RoomActivity.pendingHostLinks.clear(); RoomActivity.pendingHostLinks.add(a[0]);
+        RoomActivity host = Robolectric.buildActivity(RoomActivity.class, new Intent(RuntimeEnvironment.getApplication(), RoomActivity.class)).setup().get();
+        RoomActivity.pendingHost = false; RoomActivity.pendingGuest = a[1]; RoomActivity.pendingName = "Sara";
+        RoomActivity g1 = Robolectric.buildActivity(RoomActivity.class, new Intent(RuntimeEnvironment.getApplication(), RoomActivity.class)).setup().get();
+        pump(a);
+        host.toggleReadyForTest(); g1.toggleReadyForTest(); pump(a); ShadowLooper.idleMainLooper();
+        assertTrue(host.hubForTest().allReady());
+        g1.toggleReadyForTest(); pump(a); ShadowLooper.idleMainLooper();
+        assertFalse(host.hubForTest().allReady());
+        assertArrayEquals(new boolean[]{true, false, false, false}, host.readyForTest());
     }
 
     @Test @Config(qualifiers = "ar-w411dp-h891dp-xxhdpi")

@@ -71,6 +71,20 @@ public class WallWarProofTest {
         org.junit.Assert.assertEquals(w, b.actionForTouch(dot[0] + 3 * d, dot[1] + 2 * d));
     }
 
+    /** On the flatter projection, a tap on the centre of every legal move tile and on every legal wall dot picks exactly that action. */
+    @Test public void everyLegalTargetHitsItself() throws Exception {
+        InkActivity a = Robolectric.buildActivity(InkActivity.class, new Intent(app(), InkActivity.class)
+            .putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 0, -1, -1}).putExtra(InkActivity.EXTRA_TEMPLATE, 0)).setup().get();
+        InkUi.Board b = a.boardForTest(); InkGame.State s = a.stateForTest();
+        java.util.List<Integer> mv = InkGame.moves(s, s.placer());
+        org.junit.Assert.assertFalse(mv.isEmpty());
+        for (int m : mv) { float[] q = b.tileCentre(m / s.rows, m % s.rows); org.junit.Assert.assertEquals("move " + m, InkGame.MOVE_BASE + m, b.actionForTouch(q[0], q[1])); }
+        b.setBuild(true);
+        int n = InkGame.runs(s.cols, s.rows).size(), checked = 0;
+        for (int w = 0; w < n; w++) if (InkGame.legal(s, w)) { float[] dot = b.wallDot(w); org.junit.Assert.assertEquals("wall " + w, w, b.actionForTouch(dot[0], dot[1])); checked++; }
+        org.junit.Assert.assertTrue(checked > 0);
+    }
+
     /** While a piece hops one tile away from a spot it keeps looking at the star at every frame. */
     @Test public void facingStaysOnTheStarWhileHopping() throws Exception {
         InkActivity a = Robolectric.buildActivity(InkActivity.class, new Intent(app(), InkActivity.class)

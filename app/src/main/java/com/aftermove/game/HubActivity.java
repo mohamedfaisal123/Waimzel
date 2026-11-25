@@ -97,6 +97,28 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         return t;
     }
 
+    /** Baked card (art, chamfered corners, slab, lean) with its name band drawn on the same leaning plane: same shear as the bake (x' = x + OX - K*y + K*H/2). */
+    private Bitmap cardBitmap(int slot, String name) {
+        Bitmap src = asset("cardt" + slot + ".webp");
+        if (src == null) return null;
+        Bitmap b = src.copy(Bitmap.Config.ARGB_8888, true);
+        final float W = 360f, H = 400f, K = .05f, OX = 34f, OY = 22f;
+        android.graphics.Canvas cv = new android.graphics.Canvas(b);
+        android.graphics.Matrix m = new android.graphics.Matrix();
+        m.setValues(new float[]{1, -K, OX + K * H / 2f, 0, 1, OY, 0, 0, 1});
+        cv.concat(m);
+        android.graphics.Paint pt = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        float bx0 = 30, bx1 = W - 30, by1 = H - 30, by0 = by1 - 56;
+        pt.setColor(0xDD1C1747); cv.drawRoundRect(new android.graphics.RectF(bx0, by0, bx1, by1), 22, 22, pt);
+        pt.setColor(0x33FFFFFF); pt.setStyle(android.graphics.Paint.Style.STROKE); pt.setStrokeWidth(2); cv.drawRoundRect(new android.graphics.RectF(bx0, by0, bx1, by1), 22, 22, pt);
+        pt.setStyle(android.graphics.Paint.Style.FILL); pt.setColor(Color.WHITE); pt.setTextAlign(android.graphics.Paint.Align.CENTER);
+        pt.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+        float size = 36; pt.setTextSize(size);
+        while (pt.measureText(name) > (bx1 - bx0) - 28 && size > 14) { size -= 1; pt.setTextSize(size); }
+        cv.drawText(name, (bx0 + bx1) / 2f, (by0 + by1) / 2f + size * .35f, pt);
+        return b;
+    }
+
     private Bitmap faceOf(Bitmap src) {
         if (src == null) return null;
         int w = src.getWidth(), h = Math.min(src.getHeight(), (int) (w * 1.0f));
@@ -149,15 +171,16 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(dp(150), dp(30), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); plp.bottomMargin = dp(16);
         stage.addView(glow, plp);
         ((FrameLayout.LayoutParams) glow.getLayoutParams()).bottomMargin = dp(10);
-        View lights = new View(this) {   // pharaonic edge lights: amber and turquoise glows around the disc rim
+        View lights = new View(this) {   // pharaonic rim lights set into the disc edge: small gold and turquoise points with a faint glow, dimmer on the far side
             final android.graphics.Paint pt = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
             @Override protected void onDraw(android.graphics.Canvas cv) {
-                float w = getWidth(), h = getHeight(), rx = w / 2f - dp(5), ry = h / 2f - dp(4);
-                for (int i = 0; i < 14; i++) {
-                    double a = i * Math.PI * 2 / 14; float x = w / 2f + (float) Math.cos(a) * rx, y = h / 2f + (float) Math.sin(a) * ry;
-                    int c = (i % 2 == 0) ? 0xFFFFC83C : 0xFF3CE0D0;
-                    pt.setColor((c & 0xFFFFFF) | 0x55000000); cv.drawCircle(x, y, dp(5), pt);
-                    pt.setColor(c); cv.drawCircle(x, y, dp(2), pt);
+                float w = getWidth(), h = getHeight(), rx = w / 2f - dp(2), ry = h / 2f - dp(2);
+                for (int i = 0; i < 36; i++) {
+                    double a = i * Math.PI * 2 / 36; float x = w / 2f + (float) Math.cos(a) * rx, y = h / 2f + (float) Math.sin(a) * ry;
+                    boolean gold = i % 3 != 0; int c = gold ? 0xFFFFC83C : 0xFF3CE0D0;
+                    int far = Math.sin(a) < 0 ? 0x66 : 0xCC;
+                    pt.setColor((c & 0xFFFFFF) | (far / 3 << 24)); cv.drawCircle(x, y, 2.6f * getResources().getDisplayMetrics().density, pt);
+                    pt.setColor((c & 0xFFFFFF) | (far << 24)); cv.drawCircle(x, y, 1.1f * getResources().getDisplayMetrics().density, pt);
                 }
             }
         };
@@ -182,13 +205,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
                 final int s = slot;
                 FrameLayout card = new FrameLayout(this);
                 ImageView iv = new ImageView(this);
-                iv.setImageBitmap(asset("cardt" + slot + ".webp")); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);   // art, frame, lean and shadow are baked into cardt0..7 (cards lean toward the middle like the reference)
+                iv.setImageBitmap(cardBitmap(slot, names[slot])); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);   // art, frame, lean and shadow are baked into cardt0..7 (cards lean toward the middle like the reference)
                 iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
-                TextView label = Wz.text(this, names[slot], 11, Color.WHITE); label.setGravity(Gravity.CENTER); label.setMaxLines(1); label.setAutoSizeTextTypeUniformWithConfiguration(7, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-                label.setBackground(Wz.panel(this, 0xDD1C1747, 0, 10)); label.setPadding(dp(6), dp(4), dp(6), dp(5));
-                FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM); lp.setMargins(dp(22), 0, dp(22), dp(20));
-                card.addView(label, lp);
                 card.setTag("tile" + slot); card.setContentDescription(names[slot]);
                 card.setOnClickListener(v -> open(s));
                 LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, -1, 1f); clp.setMargins(dp(2), dp(1), dp(2), dp(1));

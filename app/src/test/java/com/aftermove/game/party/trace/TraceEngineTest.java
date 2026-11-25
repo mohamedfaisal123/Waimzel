@@ -396,5 +396,42 @@ public class TraceEngineTest {
         }
     }
 
+    private static double runnerWinRate(int players, int aiLevel, int seeds) {
+        int rw = 0;
+        for (long s = 0; s < seeds; s++) {
+            TraceEngine e = new TraceEngine();
+            e.startWithRole(players, new boolean[players], s, false, aiLevel);
+            int g = 0;
+            while (!e.isOver() && g++ < 8000) { e.tick(50); for (int i = 0; i < players; i++) e.testAiForce(i); }
+            if (e.escapedCount() > 0) rw++;
+        }
+        return rw / (double) seeds;
+    }
+
+    @Test public void balanceTwoPlayerViableAndNotOneSided() {
+        double two = runnerWinRate(2, 1, 200);
+        double four = runnerWinRate(4, 1, 200);
+        double eight = runnerWinRate(8, 1, 200);
+        System.out.println("runner win rates (AI level 1, 200 seeds): 2p=" + two + " 4p=" + four + " 8p=" + eight);
+        assertTrue("2p " + two, two >= 0.15 && two <= 0.60);
+        assertTrue("4p " + four, four >= 0.30 && four <= 0.75);
+        assertTrue("8p " + eight, eight >= 0.30 && eight <= 0.80);
+    }
+
+    @Test public void computerRunnersUseDecoyDeviceAtHigherLevels() {
+        int used = 0, usedEasy = 0;
+        for (long s = 0; s < 100; s++) {
+            for (int lvl : new int[]{0, 2}) {
+                TraceEngine e = new TraceEngine();
+                e.startWithRole(2, new boolean[2], s, false, lvl);
+                int g = 0;
+                while (!e.isOver() && g++ < 8000) { e.tick(50); for (int i = 0; i < 2; i++) e.testAiForce(i); }
+                if (e.decoyCharges(0) < TraceEngine.DECOY_CHARGES) { if (lvl == 2) used++; else usedEasy++; }
+            }
+        }
+        assertTrue("decoy used in " + used, used > 5);
+        assertEquals(0, usedEasy);
+    }
+
     @Test(expected = IllegalArgumentException.class) public void restoreRejectsGarbage() { new TraceEngine().restore("nope"); }
 }

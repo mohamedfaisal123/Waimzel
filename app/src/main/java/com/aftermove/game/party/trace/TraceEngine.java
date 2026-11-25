@@ -14,9 +14,9 @@ import java.util.List;
 public final class TraceEngine implements PartyEngine {
     public static final int W = 17, H = 11;
     public static final int MAX_PLAYERS = 8, MIN_PLAYERS = 2;
-    public static final int TIME_LIMIT_MS = 180000, HUNTER_RELEASE_MS = 4000;
+    public static final int TIME_LIMIT_MS = 180000, HUNTER_RELEASE_MS = 8000;
     public static final int PRINT_TTL_MS = 2000, SOUND_TTL_MS = 3000;
-    public static final int RUNNER_WALK_MS = 450, RUNNER_RUN_MS = 250, HUNTER_MS = 230, DOOR_EXTRA_MS = 300;
+    public static final int RUNNER_WALK_MS = 300, RUNNER_RUN_MS = 200, HUNTER_MS = 300, DOOR_EXTRA_MS = 300;
     public static final int KEY_PARTS = 3, DECOY_CHARGES = 2, FLASH_BATTERY_MS = 12000;
     public static final int BLACKOUT_MS = 20000;
     public static final int ROLE_RUNNER = 0, ROLE_HUNTER = 1;
@@ -433,28 +433,29 @@ public final class TraceEngine implements PartyEngine {
     private void runnerAi(int seat) {
         if (cd[seat] > 0) return;
         int c = cell[seat];
-        // nearest hunter by path
         int[] mine = bfsDist(c);
         int hd = Integer.MAX_VALUE, hc = -1;
         for (int i = 0; i < players; i++)
             if (role[i] == ROLE_HUNTER && mine[cell[i]] >= 0 && mine[cell[i]] < hd) { hd = mine[cell[i]]; hc = cell[i]; }
         if (hidden[seat] == 1) {
-            if (hd > 5) act(seat, TraceActions.UNHIDE, 0);
+            if (hd > (aiLevel == 0 ? 5 : 7)) act(seat, TraceActions.UNHIDE, 0);
             return;
         }
-        if (hc >= 0 && hd <= 6) {
-            if (locker[c] && act(seat, TraceActions.HIDE, 0)) return;
-            // locker within 2 steps and further from hunter than from me
+        int panic = aiLevel == 0 ? 6 : 3;          // path distance at which the runner reacts
+        int sneak = aiLevel == 0 ? 0 : 7;          // band where it keeps walking quietly but avoids the hunter
+        int[] hdist = hc >= 0 ? bfsDist(hc) : null;
+        if (hc >= 0 && hd <= (aiLevel == 0 ? 6 : 5)) {
+            if (locker[c] && !occupiedHidden(c) && act(seat, TraceActions.HIDE, 0)) return;
             int bestL = -1;
-            for (int k = 0; k < W * H; k++) if (locker[k] && mine[k] >= 0 && mine[k] <= 2 && !occupiedHidden(k)) { if (bestL < 0 || mine[k] < mine[bestL]) bestL = k; }
-            if (bestL >= 0 && bestL != c && manhattan(bestL, hc) > 1) {
-                run[seat] = 1;
+            for (int k = 0; k < W * H; k++)
+                if (locker[k] && mine[k] >= 0 && mine[k] <= 3 && hdist[k] >= 2 && !occupiedHidden(k) && (bestL < 0 || mine[k] < mine[bestL])) bestL = k;
+            if (bestL >= 0 && bestL != c) {
                 int d = stepToward(c, bestL);
-                if (d >= 0 && neighbor(c, d) != hc && act(seat, TraceActions.MOVE, d)) return;
+                if (d >= 0 && neighbor(c, d) != hc) { act(seat, TraceActions.SET_RUN, hd <= panic ? 1 : 0); if (act(seat, TraceActions.MOVE, d)) return; }
             }
-            if (decoys[seat] > 0 && hd <= 5 && nextInt(4) == 0 && act(seat, TraceActions.DECOY, 0)) return;
-            // flee: neighbour maximising distance from hunter
-            int[] hdist = bfsDist(hc);
+            if (decoys[seat] > 0 && hd <= 5 && aiLevel >= 1 && (aiLevel == 2 || nextInt(3) == 0) && act(seat, TraceActions.DECOY, 0)) return;
+        }
+        if (hc >= 0 && hd <= panic) {
             int bestD = -1, bestV = -1;
             for (int d = 0; d < 4; d++) {
                 if (!passable(c, d)) continue;
@@ -475,7 +476,20 @@ public final class TraceEngine implements PartyEngine {
         if (target < 0) return;
         int d = stepToward(c, target);
         if (d < 0) return;
-        act(seat, TraceActions.SET_RUN, (hc >= 0 && hd <= 9) ? 1 : 0);
+        if (hc >= 0 && hd <= sneak && hdist[neighbor(c, d)] < hd && hdist[neighbor(c, d)] <= 5) {
+            // the objective leads toward the hunter: pick the best quiet side step away instead
+            int bestD = -1, bestV = -1;
+            for (int q = 0; q < 4; q++) {
+                if (!passable(c, q)) continue;
+                int n = neighbor(c, q);
+                if (n == hc) continue;
+                int v = hdist[n] * 4 + nextInt(3);
+                if (v > bestV) { bestV = v; bestD = q; }
+            }
+            if (bestD >= 0) d = bestD;
+        }
+        boolean loud = hc >= 0 && aiLevel == 0 && hd <= 9;
+        act(seat, TraceActions.SET_RUN, loud ? 1 : 0);
         act(seat, TraceActions.MOVE, d);
     }
 

@@ -10,7 +10,8 @@ android {
         versionName '0.1'
     }
     testOptions { unitTests { includeAndroidResources = true } }
-    buildTypes { release { minifyEnabled false } }
+    defaultConfig.resConfigs 'en','ar','de','es','it','zh'
+    buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; signingConfig signingConfigs.debug } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }
 dependencies {

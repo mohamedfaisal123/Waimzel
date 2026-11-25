@@ -72,4 +72,5 @@
     <string name="unlock_body">شاهد إعلان وهيتفتح للأبد.</string>
     <string name="not_now">مش دلوقتي</string>
     <string name="watch_ad">شاهد إعلان</string>
+    <string name="coins_earned">+%1$d كوينز</string>
 </resources>

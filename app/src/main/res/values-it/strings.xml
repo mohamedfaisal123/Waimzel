@@ -72,4 +72,5 @@
     <string name="unlock_body">Guarda un annuncio per sbloccarlo per sempre.</string>
     <string name="not_now">Non ora</string>
     <string name="watch_ad">Guarda annuncio</string>
+    <string name="coins_earned">+%1$d Coins</string>
 </resources>

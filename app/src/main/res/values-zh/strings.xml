@@ -72,4 +72,5 @@
     <string name="unlock_body">观看一段广告，即可永久解锁。</string>
     <string name="not_now">以后再说</string>
     <string name="watch_ad">观看广告</string>
+    <string name="coins_earned">+%1$d 金币</string>
 </resources>

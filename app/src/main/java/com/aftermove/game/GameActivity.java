@@ -211,6 +211,14 @@ public class GameActivity extends BaseActivity implements BoardView.Listener {
                 
             }
         }
+        if (humans == 1 && computers >= 1) {
+            int hs = 0; for (int i = 0; i < state.players; i++) if (seatTypes[i] == 0) hs = i;
+            java.util.Map<String, Integer> f = new java.util.HashMap<>();
+            f.put("complete", 1); f.put("beacon", state.score[hs]);
+            if (state.winner == hs) f.put("win", 1); else if (state.winner == Game.DRAW) f.put("draw", 1);
+            int got = Wallet.awardMatch(this, "aftermove:" + java.util.UUID.randomUUID(), "aftermove", f, topLevel);
+            if (got > 0) body = (body.isEmpty() ? "" : body + "\n") + getString(R.string.coins_earned, got);
+        }
         StringBuilder sc = new StringBuilder();
         for (int i = 0; i < state.players; i++) sc.append(i == 0 ? "" : "  -  ").append(state.score[i]);
         Overlay.show(this, title, (body.isEmpty() ? "" : body + "\n") + sc, R.string.play_again, () -> Ads.afterMatch(this, this::newGame), R.string.menu, () -> Ads.afterMatch(this, this::finish));

@@ -138,7 +138,7 @@ public class Court404Activity extends BaseActivity {
         if (ph == Court404Engine.PH_PROSECUTION || ph == Court404Engine.PH_DEFENSE) {
             boolean pros = ph == Court404Engine.PH_PROSECUTION;
             int speaker = pros ? e.prosecutorSeat() : e.accusedSeat();
-            content.addView(text(getString(R.string.c4_speaking, seatName(speaker)), 15, Color.WHITE));
+            content.addView(text(speaker == 0 ? getString(R.string.c4_you_speaking) : getString(R.string.c4_speaking, seatName(speaker)), 15, Color.WHITE));
             int played = pros ? e.prosecutorPlayedSlot() : e.accusedPlayedSlot();
             if (played >= 0) content.addView(text(getString(R.string.c4_card_on_table) + " " + (pros ? e.prosecutorCardAr(played) : e.accusedCardAr(played)), 15, 0xFF7CE0A0));
             if (speaker == 0) {

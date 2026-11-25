@@ -167,4 +167,16 @@
     <string name="c4_bonus_given">نقاط إضافية: المتهم %1$d، المدعي %2$d</string>
     <string name="c4_next">التالي</string>
     <string name="c4_points">النقاط:</string>
+    <string name="c4_you_speaking">أنت اللي بتتكلم</string>
+    <string name="bd_no_hint">الملاح: لسه مفيش توجيه</string>
+    <string name="bd_hint">الملاح بيقول: %1$s</string>
+    <string name="bd_reversed">التحكم معكوس!</string>
+    <string name="bd_fog">ضباب على الخريطة</string>
+    <string name="bd_dropped">الطرد وقع، عدّي عليه</string>
+    <string name="bd_slow">بطيء</string>
+    <string name="bd_normal">عادي</string>
+    <string name="bd_fast">سريع</string>
+    <string name="bd_stop">وقف</string>
+    <string name="bd_win">وصّلت الطرد!</string>
+    <string name="bd_lose">الوقت خلص</string>
 </resources>

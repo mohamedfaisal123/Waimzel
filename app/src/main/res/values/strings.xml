@@ -167,4 +167,16 @@
     <string name="c4_bonus_given">Bonus points: accused %1$d, prosecutor %2$d</string>
     <string name="c4_next">Next</string>
     <string name="c4_points">Points:</string>
+    <string name="c4_you_speaking">You are speaking</string>
+    <string name="bd_no_hint">Navigator: no hint yet</string>
+    <string name="bd_hint">Navigator says: %1$s</string>
+    <string name="bd_reversed">Controls reversed!</string>
+    <string name="bd_fog">Fog on the map</string>
+    <string name="bd_dropped">Package dropped, drive over it</string>
+    <string name="bd_slow">Slow</string>
+    <string name="bd_normal">Normal</string>
+    <string name="bd_fast">Fast</string>
+    <string name="bd_stop">Stop</string>
+    <string name="bd_win">Delivered!</string>
+    <string name="bd_lose">Time is up</string>
 </resources>

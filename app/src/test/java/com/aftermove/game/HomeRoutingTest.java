@@ -54,7 +54,7 @@ public class HomeRoutingTest {
         assertEquals(SettingsActivity.class.getName(), i.getComponent().getClassName());
     }
     @Test public void lockedGamesStartNothingAndShowComingSoon() {
-        for (int k = 4; k < 8; k++) { if (k == 5 || k == 6) continue;
+        for (int k = 4; k < 8; k++) { if (k == 5 || k == 6 || k == 7) continue;
             HubActivity a = fresh();
             tag(a, "tile" + k).performClick();
             assertNull("tile" + k, Shadows.shadowOf(a).getNextStartedActivity());

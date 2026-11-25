@@ -250,7 +250,7 @@ final class InkUi {
         }
 
         /** Authored sandstone tile art mapped onto the tile's quad in perspective, tinted by the skin colour so the checker rhythm and cell edges stay clear. */
-        private boolean texturedTile(Canvas cv, int c, int r, float gp, int tint, boolean skin0) {
+        private boolean texturedTile(Canvas cv, int c, int r, float gp, int tint, boolean skin0, boolean apron) {
             int h = (c * 92821) ^ (r * 68917); h = (h ^ (h >>> 11)) & 0x7fffffff;
             Bitmap tb = sprite("tile" + h % 6);
             if (tb == null) return false;
@@ -260,6 +260,7 @@ final class InkUi {
             if (!mx.setPolyToPoly(src, 0, dst, 0, 4)) return false;
             Path cp = new Path(); cp.moveTo(dst[0], dst[1]); cp.lineTo(dst[2], dst[3]); cp.lineTo(dst[4], dst[5]); cp.lineTo(dst[6], dst[7]); cp.close();
             cv.save(); cv.clipPath(cp); cv.concat(mx); cv.drawBitmap(tb, 0, 0, null); cv.restore();
+            if (apron) { fill.setColor(0x58704818); quad(cv, c + gp, r + gp, c + 1 - gp, r + 1 - gp, 0, fill); return true; }
             fill.setColor((skin0 ? ((((c + r) & 1) == 0) ? 0x14FFFFFF : 0x22A0602A) : (tint & 0xFFFFFF) | 0x70000000));
             quad(cv, c + gp, r + gp, c + 1 - gp, r + 1 - gp, 0, fill);
             return true;
@@ -278,11 +279,12 @@ final class InkUi {
             line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(1f, dp * .8f)); line.setColor(0x44503820);
             for (int c = 0; c < n; c++) for (int r = 0; r < rn; r++) {
                 int h = (c * 73856093) ^ (r * 19349663) ^ 0x5bd1e995; h = (h ^ (h >>> 13)) & 0x7fffffff;
-                if (h % 11 == 1) {   // moss patch cut from the reference art
+                boolean edge = c == 0 || c == n - 1 || r == 0 || r == rn - 1;
+                if (edge && h % 4 == 1) {   // moss patch cut from the reference art
                     float v = r + .55f, g0 = tn * g(v);
                     putSprite(cv, (h >>> 3) % 2 == 0 ? "moss1" : "moss2", px(c + .5f, v), py(v, 0), g0 * ((h >>> 3) % 2 == 0 ? .3f : .55f), (h & 2) != 0);
                 }
-                if (h % 7 == 2 && c > 0 && r > 0) {   // grass tuft sitting in a joint
+                if (edge && h % 3 == 2 && c > 0 && r > 0) {   // grass tuft sitting in a joint at the wall base
                     float g0 = tn * g(r);
                     putSprite(cv, (h >>> 4) % 2 == 0 ? "tuft2" : "tuft5", px(c, r), py(r, 0) + g0 * .03f, g0 * .3f, (h & 4) != 0);
                 }
@@ -344,13 +346,28 @@ final class InkUi {
                     if (c >= 0 && c < n && r >= 0 && r < rn) continue;
                     boolean a = ((c + r) & 1) == 0;
                     fill.setColor(a ? 0xFFC4A173 : 0xFFB9966A);
-                    quad(cv, c - .004f, r - .004f, c + 1.004f, r + 1.004f, 0, fill);
+                    if (!texturedTile(cv, c, r, -.004f, a ? 0xFFC4A173 : 0xFFB9966A, false, true)) quad(cv, c - .004f, r - .004f, c + 1.004f, r + 1.004f, 0, fill);
                 }
             }
             fill.setColor(0x22000000); quad(cv, uL, vTop, uR, vTop + 1.2f, 0, fill);
             // far parapet: front face, top face and block joints
             float[] ff = {px(uL, vTop), py(vTop, 0), px(uR, vTop), py(vTop, 0), px(uR, vTop), py(vTop, 0) - wh * tn * g(vTop), px(uL, vTop), py(vTop, 0) - wh * tn * g(vTop)};
             poly(cv, 0xFFA98457, ff);
+            Bitmap mb = sprite("masonry");
+            if (mb != null) {
+                int k = 0;
+                for (float u0 = uL; u0 < uR; u0 += 3f, k++) {
+                    float u1 = Math.min(uR, u0 + 3f);
+                    float zt = wh * tn * g(vTop);
+                    float[] dst = {px(u0, vTop), py(vTop, 0) - zt, px(u1, vTop), py(vTop, 0) - zt, px(u1, vTop), py(vTop, 0), px(u0, vTop), py(vTop, 0)};
+                    float sx0 = (k * 310) % 1200;
+                    float[] src = {sx0, 0, sx0 + 400 * (u1 - u0) / 3f, 0, sx0 + 400 * (u1 - u0) / 3f, 56, sx0, 56};
+                    android.graphics.Matrix mx = new android.graphics.Matrix();
+                    if (!mx.setPolyToPoly(src, 0, dst, 0, 4)) continue;
+                    Path cp = new Path(); cp.moveTo(dst[0], dst[1]); cp.lineTo(dst[2], dst[3]); cp.lineTo(dst[4], dst[5]); cp.lineTo(dst[6], dst[7]); cp.close();
+                    cv.save(); cv.clipPath(cp); cv.concat(mx); cv.drawBitmap(mb, 0, 0, null); cv.restore();
+                }
+            }
             fill.setColor(0xFFD9BC8A); quad(cv, uL - .4f, vTop - .45f, uR + .4f, vTop, wh, fill);
             line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(1f, tn * .02f)); line.setColor(0x55000000);
             for (float u = uL; u < uR; u += 1.5f) cv.drawLine(px(u, vTop), py(vTop, 0), px(u, vTop), py(vTop, 0) - wh * tn * g(vTop), line);
@@ -471,7 +488,7 @@ final class InkUi {
             for (int c = 0; c < n; c++) for (int r = 0; r < rn; r++) {
                 fill.setStyle(Paint.Style.FILL); fill.setColor(wornTile(((c + r) & 1) == 0 ? tileA : tileB, c, r));
                 float gp = .02f;
-                if (!texturedTile(cv, c, r, gp, ((c + r) & 1) == 0 ? tileA : tileB, skin0)) quad(cv, c + gp, r + gp, c + 1 - gp, r + 1 - gp, 0, fill);
+                if (!texturedTile(cv, c, r, gp, ((c + r) & 1) == 0 ? tileA : tileB, skin0, false)) quad(cv, c + gp, r + gp, c + 1 - gp, r + 1 - gp, 0, fill);
                 fill.setColor(0x22FFFFFF); quad(cv, c + gp, r + gp, c + 1 - gp, r + gp + .12f, 0, fill);   // soft light on the far edge of each tile
             }
             wearDetails(cv, n, rn);

@@ -14,6 +14,8 @@ import java.util.Random;
 
 /** One INK WAR match on this phone, 2 to 4 seats (person or computer level). */
 public class InkActivity extends BaseActivity implements InkUi.Listener {
+    @Override protected boolean padForSystemBars() { return false; }
+    @Override protected void onBarsChanged() { if (screen != null) screen.applyBars(bars); }
     static final String EXTRA_SEATS = GameActivity.EXTRA_SEATS, EXTRA_TEMPLATE = GameActivity.EXTRA_TEMPLATE;
     private InkUi.Board board;
     private InkUi.Hud hud;
@@ -48,7 +50,7 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
         screen = new InkScreen(this, true, this);
         board = screen.board; hud = screen.hud;
         okBtn = null;
-        setContentView(screen.root);
+        setContentView(screen.root); screen.applyBars(bars);
         screen.wire(this::confirm, this::finish, this::newGame);
         int[] ex = getIntent().getIntArrayExtra(EXTRA_SEATS);
         if (ex != null && ex.length == 4) System.arraycopy(ex, 0, seats, 0, 4);

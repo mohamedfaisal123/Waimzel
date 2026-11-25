@@ -13,6 +13,9 @@ import java.util.List;
 
 /** INK WAR in a room, 2 to 4 phones plus host-run computers. UNVERIFIED on real Bluetooth. No points are awarded here. */
 public class RoomInkActivity extends BaseActivity implements InkUi.Listener {
+    @Override protected boolean padForSystemBars() { return false; }
+    @Override protected void onBarsChanged() { if (screen != null) screen.applyBars(bars); }
+    private InkScreen screen;
     static InkRoomSession pendingSession; static String pendingParam;
     private static InkRoomSession.Listener pendingListener;
     private static RoomInkActivity live;
@@ -42,9 +45,9 @@ public class RoomInkActivity extends BaseActivity implements InkUi.Listener {
         super.onCreate(b);
         Look.apply(Points.skin(this));
         live = this;
-        InkScreen screen = new InkScreen(this, false, this);
+        screen = new InkScreen(this, false, this);
         board = screen.board; hud = screen.hud;
-        setContentView(screen.root);
+        setContentView(screen.root); screen.applyBars(bars);
         screen.wire(() -> {
             int a = board.preview();
             if (session != null && !animating && a != -2 && InkGame.legal(session.state(), a) && !Overlay.isShowing(this)) session.local(a);

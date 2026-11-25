@@ -73,17 +73,20 @@ final class InkUi {
         private float G(float v) { return F * v + (1 - F) * v * v / (2f * bn()); }
         private float px(float u, float v) { return cx + (u - bn() / 2f) * tn * g(v); }
         private float py(float v, float z) { return y0 + K * G(v) - z * tn * g(v); }
+        private float barL, barT, barR, barB;
+        /** System bar insets in px: the ground keeps drawing under the bars, only the playable board stays clear of them. */
+        void setBarInsets(int l, int t, int r, int b) { barL = l; barT = t; barR = r; barB = b; invalidate(); }
         private void layoutBoard() {
             int n = bn(); gN = G(n); K = ROW * 1f;
             float hr = PAWN_H * g(.5f);
-            float inset = 46 * getResources().getDisplayMetrics().density;
-            float w = getWidth(), hgt = getHeight() - inset;
+            float inset = 46 * getResources().getDisplayMetrics().density + barT;
+            float w = getWidth() - barL - barR, hgt = getHeight() - inset - barB;
             float tnW = w * .96f / n;
             float tnH = hgt / (hr + ROW * gN + THICK + .15f);
             tn = Math.min(tnW, tnH);
             K = ROW * tn;
             float total = hr * tn + K * gN + THICK * tn;
-            cx = w / 2f; y0 = inset + (hgt - total) / 2f + hr * tn;
+            cx = barL + w / 2f; y0 = inset + (hgt - total) / 2f + hr * tn;
             laid = true;
         }
         float[] tileCentre(int c, int r) { layoutBoard(); return new float[]{px(c + .5f, r + .5f), py(r + .5f, 0)}; }

@@ -80,6 +80,7 @@ final class Ads {
         lp.gravity = Gravity.CENTER_HORIZONTAL;
         col.addView(ad, lp);
         content.addView(col, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (a instanceof BaseActivity) ((BaseActivity) a).bannerColumn(col);
         ad.loadAd(new AdRequest.Builder().build());
     }
 }

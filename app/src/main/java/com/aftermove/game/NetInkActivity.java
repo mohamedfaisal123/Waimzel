@@ -13,6 +13,9 @@ import java.util.Random;
 
 /** INK WAR between two phones over Bluetooth. Host is seat 1. Unverified on real devices. */
 public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkLink.Events {
+    @Override protected boolean padForSystemBars() { return false; }
+    @Override protected void onBarsChanged() { if (screen != null) screen.applyBars(bars); }
+    private InkScreen screen;
     private InkUi.Board board; private InkUi.Hud hud; private InkLink link;
     private boolean host, finished, animating;
 
@@ -29,9 +32,9 @@ public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkL
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Look.apply(Points.skin(this));
-        InkScreen screen = new InkScreen(this, false, this);
+        screen = new InkScreen(this, false, this);
         board = screen.board; hud = screen.hud;
-        setContentView(screen.root);
+        setContentView(screen.root); screen.applyBars(bars);
         screen.wire(() -> {
             int idx = board.preview();
             if (link != null && !animating && idx >= 0 && InkGame.legal(link.state(), idx) && !Overlay.isShowing(this)) link.place(idx);

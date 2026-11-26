@@ -52,7 +52,7 @@ final class StorePanel extends FrameLayout {
         nameTv.setBackground(Wz.panel(a, 0xCC10163F, 0xAAFFC93C, 12));
         rl.addRef(nameTv, 85, 208, 290, 42);
         // right panel
-        View panel = new View(a); panel.setBackground(grad(0xE6203E94, 0xE60F1C5E, 0xFF4F7CE0, 2, 16)); panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        View panel = new View(a); panel.setBackground(grad(0xFF1F3C92, 0xFF0F1C5E, 0xFF4F7CE0, 2, 16)); panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         rl.addRef(panel, 410, 174, 840, 424);
         tabO = tabView(a.getString(R.string.store_outfits), "tab_outfits", 0); tabD = tabView(a.getString(R.string.store_emotes), "tab_dances", 1); tabF = tabView(a.getString(R.string.store_featured), "tab_featured", 2);
         rl.addRef(tabO, 416, 116, 262, 50); rl.addRef(tabD, 692, 116, 262, 50); rl.addRef(tabF, 968, 116, 270, 50);
@@ -79,7 +79,7 @@ final class StorePanel extends FrameLayout {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(px(34), px(34)); ip.leftMargin = px(12); ip.rightMargin = px(6); in.addView(buyIcon, ip);
         in.addView(buyPrice, new LinearLayout.LayoutParams(-2, -2));
         bb.addView(in, new FrameLayout.LayoutParams(-1, -1)); bb.setOnClickListener(v -> confirmBuy());
-        buyBtn = bb; rl.addRef(bb, 40, 612, 290, 56);
+        buyBtn = bb; rl.addRef(bb, 40, 636, 290, 56);
         rl.setClipChildren(true);
         addView(rl, new FrameLayout.LayoutParams(-1, -1));
         rebuild();

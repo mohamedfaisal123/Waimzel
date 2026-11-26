@@ -31,11 +31,12 @@ public class SplashFlowTest {
         SplashActivity a = launch();
         Dialog d = Dlg.latest(); assertNotNull(d); assertTrue(d.isShowing());
         assertEquals("Welcome to Waimzel", Dlg.title(d));
-        assertNotNull("sign-up shown as unavailable", Dlg.find(d, "dialog_unavailable"));
-        assertFalse(Dlg.find(d, "dialog_unavailable").isClickable());
+        assertNotNull("create account offered", Dlg.find(d, "dialog_yes"));
+        assertNotNull("sign in with a code offered", Dlg.find(d, "dialog_extra"));
+        assertNull("no dead button", Dlg.find(d, "dialog_unavailable"));
         assertNull("not entered yet", Shadows.shadowOf(a).getNextStartedActivity());
         UiTest.save(d.getWindow().getDecorView(), 1560, 640, "flow_welcome.png");
-        Dlg.click(d, "dialog_yes"); ShadowLooper.idleMainLooper();
+        Dlg.click(d, "dialog_no"); ShadowLooper.idleMainLooper();
         Intent i = Shadows.shadowOf(a).getNextStartedActivity();
         assertEquals(HubActivity.class.getName(), i.getComponent().getClassName());
         assertTrue(Session.welcomed(RuntimeEnvironment.getApplication()));

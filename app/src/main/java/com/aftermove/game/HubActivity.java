@@ -239,8 +239,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         more.addView(Wz.iconButton(this, R.drawable.ic_gear, R.string.settings_title, 0xFF8A63F0, 0xFF6B3FD4, "more_settings", () -> startActivity(new Intent(this, SettingsActivity.class)), 64), new LinearLayout.LayoutParams(dp(120), -2));
         TextView who = Wz.text(this, getString(R.string.guest_name), 16, 0xFFFFE27A); who.setGravity(Gravity.CENTER); who.setTag("more_who");
         TextView cloud = Wz.text(this, getString(R.string.cloud_status_off), 13, Color.WHITE); cloud.setGravity(Gravity.CENTER); cloud.setTag("more_cloud");
-        who.setText(Session.hasAccount(this) ? "" : getString(R.string.guest_name));
-        if (CloudSync.status(this) == CloudSync.Status.NOT_CONNECTED) { LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(dp(300), -2); wl.topMargin = dp(14); more.addView(who, wl); more.addView(cloud, new LinearLayout.LayoutParams(dp(300), -2)); }
+        who.setText(Session.hasAccount(this) ? getString(R.string.acct_signed_in) : getString(R.string.guest_name));
+        cloud.setText(getString(CloudSync.status(this) == CloudSync.Status.NOT_CONNECTED ? R.string.cloud_status_off : Session.hasAccount(this) ? R.string.cloud_status_in : R.string.cloud_status_guest));
+        { LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(dp(300), -2); wl.topMargin = dp(14); more.addView(who, wl); more.addView(cloud, new LinearLayout.LayoutParams(dp(300), -2)); }
         page[PAGE_MORE] = more;
 
         for (int i = 0; i < 4; i++) { pages.addView(page[i], new FrameLayout.LayoutParams(-1, -1)); page[i].setVisibility(i == 0 ? View.VISIBLE : View.INVISIBLE); }
@@ -331,6 +332,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
     @Override protected void onResume() {
         super.onResume();
+        CloudAuth.drainAsync(this);
         boy.setOutfit(Outfits.current(this));
         { int oid = Outfits.current(this); Bitmap fb = faceOf(asset0("boy/" + (oid > 0 ? "o" + oid + "/" : "") + "front.webp")); ImageView fv = findViewById(android.R.id.content).findViewWithTag("profile_face"); if (fb != null && fv != null) fv.setImageBitmap(fb); }
         continueBtn.setVisibility(GameActivity.hasSaved(this) ? View.VISIBLE : View.GONE);

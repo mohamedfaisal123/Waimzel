@@ -24,9 +24,34 @@ public class SplashActivity extends BaseActivity implements Ui.Themed {
         if (left || offered) return;
         if (Session.hasAccount(this) || Session.welcomed(this)) { go(); return; }
         offered = true;
-        new WzDialog(this).modal().title(getString(R.string.welcome_title)).message(getString(Session.signInAvailable() ? R.string.welcome_msg : R.string.welcome_msg_nobackend))
-            .yes(getString(R.string.welcome_guest), () -> { Session.setWelcomed(this); go(); })
-            .unavailable(getString(R.string.welcome_signup)).show();
+        if (!Session.signInAvailable()) {
+            new WzDialog(this).modal().title(getString(R.string.welcome_title)).message(getString(R.string.welcome_msg_nobackend))
+                .yes(getString(R.string.welcome_guest), () -> { Session.setWelcomed(this); go(); }).show();
+            return;
+        }
+        welcome();
+    }
+    private void welcome() {
+        new WzDialog(this).modal().title(getString(R.string.welcome_title)).message(getString(R.string.welcome_msg))
+            .yes(getString(R.string.welcome_signup), this::createAccount)
+            .no(getString(R.string.welcome_guest), () -> { Session.setWelcomed(this); go(); })
+            .extra(getString(R.string.welcome_have_code), this::signInWithCode).show();
+    }
+    private void createAccount() {
+        CloudAuth.create(this, (ok, code) -> {
+            if (!ok) { new WzDialog(this).modal().title(getString(R.string.welcome_title)).message(getString(R.string.acct_failed)).yes(getString(android.R.string.ok), this::welcome).show(); return; }
+            Session.setWelcomed(this);
+            new WzDialog(this).modal().title(getString(R.string.acct_code_title)).message(getString(R.string.acct_code_msg, code)).yes(getString(R.string.acct_code_saved), this::go).show();
+        });
+    }
+    private void signInWithCode() {
+        new WzDialog(this).modal().title(getString(R.string.welcome_have_code)).message(getString(R.string.acct_enter_code)).input("XXXX-XXXX-XXXX", code -> {
+            if (code.isEmpty()) { welcome(); return; }
+            CloudAuth.signIn(this, code, (ok, ignored) -> {
+                if (ok) { Session.setWelcomed(this); CloudAuth.drainAsync(this); go(); return; }
+                new WzDialog(this).modal().title(getString(R.string.welcome_have_code)).message(getString(R.string.acct_bad_code)).yes(getString(android.R.string.ok), this::welcome).show();
+            });
+        }).yes(getString(R.string.acct_sign_in), null).no(getString(android.R.string.cancel), this::welcome).show();
     }
     private boolean offered;
     private void go() {

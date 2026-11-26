@@ -1,8 +1,8 @@
 package com.aftermove.game;
 
-/** Cloud backend settings. ENDPOINT is empty until a backend is approved and deployed, so this build has no cloud at all. */
+/** Cloud backend settings. Account service (Cloudflare Pages + D1, free plan). Empty would mean no cloud at all. */
 final class CloudConfig {
     private CloudConfig() {}
-    static final String ENDPOINT = "";
+    static final String ENDPOINT = "https://waimzel-accounts.pages.dev";
     static boolean configured() { return !ENDPOINT.isEmpty(); }
 }

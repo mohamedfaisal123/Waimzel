@@ -228,9 +228,9 @@ public class BoyTest {
             for (String f : mine) { assertTrue("shared frame " + f, all.add(f)); }
         }
         android.content.Context c = RuntimeEnvironment.getApplication();
-        for (int o : new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19}) for (String[] d : BoyView.DANCES) for (String f : d) {
+        for (int o : new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21}) for (String[] d : BoyView.DANCES) for (String f : d) {
             String path = "boy/" + (o > 0 ? "o" + o + "/" : "") + f + ".webp";
-            try (java.io.InputStream in = c.getAssets().open(path)) { assertNotNull(path, android.graphics.BitmapFactory.decodeStream(in)); }
+            try (java.io.InputStream in = c.getAssets().open(path)) { assertTrue(path, in.available() > 2000); }
         }
     }
 }

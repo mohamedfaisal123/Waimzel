@@ -50,14 +50,14 @@ final class HomeShapes {
             c.drawOval(new RectF(cx - rx * 1.06f, topY + th - ry * .95f, cx + rx * 1.06f, topY + th + ry * 1.05f), p); p.setMaskFilter(null);
             p.setStrokeWidth(1f * d); p.setColor(0xCCDFF4FF); c.drawOval(new RectF(cx - rx * 1.06f, topY + th - ry * .95f, cx + rx * 1.06f, topY + th + ry * 1.05f), p);
             // blue haze above the slab
-            p.setStyle(Paint.Style.FILL); p.setShader(new RadialGradient(cx, topY, rx * 1.1f, 0x6670C8FF, 0x0070C8FF, Shader.TileMode.CLAMP)); c.drawOval(new RectF(cx - rx * 1.15f, topY - ry * 1.5f, cx + rx * 1.15f, topY + ry * 1.3f), p); p.setShader(null);
+            p.setStyle(Paint.Style.FILL); p.setShader(new RadialGradient(cx, topY, rx * 1.1f, 0x3370C8FF, 0x0070C8FF, Shader.TileMode.CLAMP)); c.drawOval(new RectF(cx - rx * 1.15f, topY - ry * 1.5f, cx + rx * 1.15f, topY + ry * 1.3f), p); p.setShader(null);
             // slab side (stone, cool grey-lavender, lit from the upper right like the castle)
             RectF topR = new RectF(cx - rx, topY - ry, cx + rx, topY + ry), botR = new RectF(cx - rx, topY - ry + th, cx + rx, topY + ry + th);
             Path side = new Path(); side.moveTo(topR.left, topY); side.lineTo(botR.left, topY + th); side.arcTo(botR, 180, -180, false); side.lineTo(topR.right, topY); side.arcTo(topR, 0, 180, false); side.close();
-            p.setShader(new LinearGradient(cx - rx, 0, cx + rx, 0, new int[]{0xFF6D6A94, 0xFFA4A3C9, 0xFF8481AA}, null, Shader.TileMode.CLAMP)); c.drawPath(side, p); p.setShader(null);
+            p.setShader(new LinearGradient(cx - rx, 0, cx + rx, 0, new int[]{0xFF4C4A78, 0xFF7C7AA6, 0xFF5E5C8A}, null, Shader.TileMode.CLAMP)); c.drawPath(side, p); p.setShader(null);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1f * d); p.setColor(0x884A4870); c.drawPath(side, p);
             // top face
-            p.setStyle(Paint.Style.FILL); p.setShader(new LinearGradient(0, topR.top, 0, topR.bottom, 0xFFB7B6D8, 0xFF7E7CA6, Shader.TileMode.CLAMP)); c.drawOval(topR, p); p.setShader(null);
+            p.setStyle(Paint.Style.FILL); p.setShader(new LinearGradient(0, topR.top, 0, topR.bottom, 0xFF9C9BC6, 0xFF6C6A9A, Shader.TileMode.CLAMP)); c.drawOval(topR, p); p.setShader(null);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.4f * d); p.setColor(0xFFD7E3FF); c.drawOval(topR, p);
             // inner glowing ring
             RectF in = new RectF(cx - rx * .8f, topY - ry * .78f, cx + rx * .8f, topY + ry * .78f);
@@ -79,13 +79,14 @@ final class HomeShapes {
         WallCorner(Context c) { super(c); setTag("wall_corner"); }
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight(), d = getResources().getDisplayMetrics().density;
-            float cornerX = w * .78f, capH = h * .16f, wallTop = h * .10f, wallBot = h * .98f;
+            float cornerX = w * .72f, capH = h * .16f, wallTop = h * .10f, wallBot = h * .90f;
             // front face (runs left from the corner)
             Path front = new Path(); front.moveTo(0, wallTop + capH); front.lineTo(cornerX, wallTop + capH); front.lineTo(cornerX, wallBot); front.lineTo(0, wallBot - h * .04f); front.close();
             p.setStyle(Paint.Style.FILL); p.setShader(new LinearGradient(0, wallTop, 0, wallBot, 0xFFC9B79F, 0xFF9C8C7F, Shader.TileMode.CLAMP)); c.drawPath(front, p); p.setShader(null);
             // side face (receding to the right, in shade)
             Path sideP = new Path(); sideP.moveTo(cornerX, wallTop + capH); sideP.lineTo(w, wallTop + capH * .2f); sideP.lineTo(w, wallBot - h * .1f); sideP.lineTo(cornerX, wallBot); sideP.close();
             p.setShader(new LinearGradient(cornerX, 0, w, 0, 0xFF8E7F78, 0xFF6F6670, Shader.TileMode.CLAMP)); c.drawPath(sideP, p); p.setShader(null);
+            p.setStyle(Paint.Style.FILL); p.setShader(new LinearGradient(0, wallBot - h * .12f, 0, h, 0x00000000, 0x66201830, Shader.TileMode.CLAMP)); c.drawRect(0, wallBot - h * .12f, w, h, p); p.setShader(null);
             // coping stones on top
             Path cap = new Path(); cap.moveTo(0, wallTop + capH); cap.lineTo(cornerX, wallTop + capH); cap.lineTo(w, wallTop + capH * .2f); cap.lineTo(w - w * .08f, wallTop - capH * .5f); cap.lineTo(cornerX - w * .04f, wallTop); cap.lineTo(0, wallTop); cap.close();
             p.setShader(new LinearGradient(0, wallTop - capH, 0, wallTop + capH, 0xFFE9DCC6, 0xFFC7B59B, Shader.TileMode.CLAMP)); c.drawPath(cap, p); p.setShader(null);

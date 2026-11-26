@@ -249,10 +249,10 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         int oid = Outfits.current(this); Bitmap fb = faceOf(asset0("boy/" + (oid > 0 ? "o" + oid + "/" : "") + "front.webp")); if (fb != null) face.setImageBitmap(fb);
         face.setBackground(backing(0xFF2F6FD6, 0xFF2AA0FF, 20)); face.setPadding(dp(2), dp(2), dp(2), dp(2)); face.setClipToOutline(true);
         face.setOutlineProvider(new ViewOutlineProvider() { @Override public void getOutline(View v, Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); } });
-        FrameLayout faceWrap = new FrameLayout(this); faceWrap.addView(face, new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.BOTTOM));
+        FrameLayout faceWrap = new FrameLayout(this); faceWrap.addView(face, new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.BOTTOM));
         ImageView crown = new ImageView(this); crown.setImageResource(R.drawable.ic_crown); crown.setTag("crown");
         FrameLayout.LayoutParams crl = new FrameLayout.LayoutParams(dp(18), dp(14), Gravity.TOP | Gravity.END); crl.rightMargin = dp(-8); faceWrap.addView(crown, crl);
-        profile.addView(faceWrap, new LinearLayout.LayoutParams(dp(46), dp(56)));
+        profile.addView(faceWrap, new LinearLayout.LayoutParams(dp(46), dp(48)));
         LinearLayout pcol = new LinearLayout(this); pcol.setOrientation(LinearLayout.VERTICAL);
         TextView nameTv = Wz.text(this, Points.playerName(this), 13, Color.WHITE); nameTv.setTag("profile_name"); nameTv.setSingleLine(true);
         LinearLayout lrow = new LinearLayout(this); lrow.setOrientation(LinearLayout.HORIZONTAL);
@@ -306,7 +306,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         setContentView(root);
     }
 
-    private FrameLayout.LayoutParams cornerLp() { FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(dp(150), dp(70), Gravity.BOTTOM | Gravity.START); l.bottomMargin = dp(58); l.leftMargin = dp(2); return l; }
+    private FrameLayout.LayoutParams cornerLp() { FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(dp(190), dp(66), Gravity.BOTTOM | Gravity.START); l.bottomMargin = dp(30); l.leftMargin = dp(-6); return l; }
 
     private Bitmap asset0(String p) {
         try (InputStream in = getAssets().open(p)) { return BitmapFactory.decodeStream(in); } catch (Exception e) { return null; }

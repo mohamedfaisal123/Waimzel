@@ -306,6 +306,11 @@
     <string name="board_soon">Rankings come with online play. Nothing is ranked yet because there is no online service in this build.</string>
     <string name="mail_title">Mail</string>
     <string name="mail_soon">Messages come with online play. There is no mail in this build.</string>
+    <string name="welcome_title">Welcome to Waimzel</string>
+    <string name="welcome_msg">Sign up to save your coins and points in the cloud, or play as a guest.</string>
+    <string name="welcome_msg_nobackend">Sign-up is not available yet. Play as a guest: your coins and points stay on this phone.</string>
+    <string name="welcome_guest">Play as guest</string>
+    <string name="welcome_signup">Sign up (soon)</string>
     <string name="session_title">Account needed</string>
     <string name="session_no_backend">%1$s needs an account. Sign-in is not available in this build because there is no cloud service yet. You keep playing as a guest and your coins and progress stay on this phone only.</string>
     <string name="session_need_account">%1$s needs an account. Sign in to use it.</string>

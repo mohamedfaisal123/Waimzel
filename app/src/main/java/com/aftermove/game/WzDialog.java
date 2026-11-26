@@ -19,7 +19,7 @@ import android.widget.TextView;
 final class WzDialog {
     private final Activity a; private final float d;
     private String title = "", msg = ""; private int boyOutfit = -1;
-    private String yes, no; private Runnable onYes;
+    private String yes, no; private Runnable onYes; private boolean noOff, modal;
 
     WzDialog(Activity a) { this.a = a; d = a.getResources().getDisplayMetrics().density; }
     WzDialog title(String s) { title = s; return this; }
@@ -27,6 +27,9 @@ final class WzDialog {
     WzDialog boy(int outfit) { boyOutfit = outfit; return this; }
     WzDialog yes(String label, Runnable r) { yes = label; onYes = r; return this; }
     WzDialog no(String label) { no = label; return this; }
+    /** A visibly unavailable button: dimmed, does nothing. */
+    WzDialog unavailable(String label) { no = label; noOff = true; return this; }
+    WzDialog modal() { modal = true; return this; }
 
     private int px(float v) { return Math.round(v * d); }
 
@@ -58,13 +61,14 @@ final class WzDialog {
         col.addView(text(title, 22, Color.WHITE, true), new LinearLayout.LayoutParams(-1, -2));
         TextView m = text(msg, 16, 0xFFEAF0FF, false); m.setPadding(0, px(8), 0, px(14)); col.addView(m, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout row = new LinearLayout(a); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER);
-        if (no != null) { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(px(120), px(44)); l.rightMargin = px(10); row.addView(button(no, "tab_blue", Color.WHITE, dlg, null, "dialog_no"), l); }
+        if (no != null) { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(px(120), px(44)); l.rightMargin = px(10); View nb = button(no, "tab_blue", Color.WHITE, dlg, null, "dialog_no"); if (noOff) { nb.setAlpha(0.45f); nb.setOnClickListener(null); nb.setClickable(false); nb.setTag("dialog_unavailable"); } row.addView(nb, l); }
         if (yes != null) row.addView(button(yes, "tab_gold", 0xFF4A2400, dlg, onYes, "dialog_yes"), new LinearLayout.LayoutParams(px(120), px(44)));
         col.addView(row, new LinearLayout.LayoutParams(-2, -2));
         box.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
         int w = Math.min(px(boyOutfit >= 0 ? 520 : 400), Math.round(a.getResources().getDisplayMetrics().widthPixels * 0.92f));
         dlg.setContentView(box, new ViewGroup.LayoutParams(w, -2));
         if (dlg.getWindow() != null) { dlg.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT)); dlg.getWindow().setLayout(w, -2); }
+        if (modal) dlg.setCancelable(false);
         dlg.show();
         return dlg;
     }

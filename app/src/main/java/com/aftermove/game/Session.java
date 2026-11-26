@@ -19,6 +19,9 @@ public final class Session {
     public static boolean signInAvailable() { return CloudConfig.configured(); }
     /** Called only with an id a verified backend response returned. */
     static void setAccount(Context c, String uid) { sp(c).edit().putString("uid", uid == null ? "" : uid).commit(); }
+    /** Whether the optional sign-up offer was already shown. Returning players and guests go straight in. */
+    public static boolean welcomed(Context c) { return sp(c).getBoolean("welcomed", false); }
+    public static void setWelcomed(Context c) { sp(c).edit().putBoolean("welcomed", true).commit(); }
     static void signOut(Context c) { sp(c).edit().clear().commit(); }
     static void reset(Context c) { signOut(c); }
 

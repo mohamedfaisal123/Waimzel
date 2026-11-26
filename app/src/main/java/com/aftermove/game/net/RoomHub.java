@@ -26,6 +26,22 @@ public final class RoomHub {
         default void onHostReady(boolean[] ready) { }
     }
 
+    /** A seat started one of the dance routines (0..DANCES-1). Cosmetic only, never touches rules or currency. */
+    public interface DanceListener { void onDance(int seat, int dance); }
+    public static final int DANCES = 5, DANCE_GAP_MS = 2500;
+    private DanceListener danceListener; private final long[] lastDance = new long[MAX_SEATS];
+    public void setDanceListener(DanceListener d) { danceListener = d; }
+    /** The host's own dance. Same limits as a guest's. */
+    public void dance(int idx) { danceFrom(0, idx); }
+    private void danceFrom(int seat, int idx) {
+        if (idx < 0 || idx >= DANCES) return;
+        long now = clock.now();
+        if (lastDance[seat] != 0 && now - lastDance[seat] < DANCE_GAP_MS) return;   // rate limit per seat
+        lastDance[seat] = now;
+        sendAll("E|" + seat + "|" + idx);
+        if (danceListener != null) danceListener.onDance(seat, idx);
+    }
+
     public interface ActionListener { void onAction(int seat, String payload); }
     private Events ev; private final Clock clock; private final int seatLimit;
     private final Transport[] links = new Transport[MAX_SEATS];
@@ -96,6 +112,7 @@ public final class RoomHub {
                 case "C": chatFrom(s, p.length > 1 ? p[1] : ""); break;
                 case "V": { int v = Integer.parseInt(p[1]); micTarget[s] = (v == TO_ALL || v == TO_NOBODY || (v >= 0 && v < seatLimit && v != s)) ? v : TO_NOBODY; break; }
                 case "R": if (!started) { ready[s] = p[1].equals("1"); broadcastReady(); } break;
+                case "E": danceFrom(s, Integer.parseInt(p[1])); break;
                 case "S": soundOn[s] = p[1].equals("1"); break;
                 case "A": if (started) { String pl = p.length > 1 ? p[1] : ""; ev.onGuestAction(s, pl); if (actions != null) actions.onAction(s, pl); } break;
                 case "F": routeVoice(s, java.util.Base64.getDecoder().decode(p[1])); break;

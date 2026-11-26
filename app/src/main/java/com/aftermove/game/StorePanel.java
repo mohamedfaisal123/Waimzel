@@ -52,7 +52,7 @@ final class StorePanel extends FrameLayout {
         nameTv.setBackground(Wz.panel(a, 0xCC10163F, 0xAAFFC93C, 12));
         rl.addRef(nameTv, 85, 208, 290, 42);
         // right panel
-        View panel = new View(a); panel.setBackground(grad(0xFF1F3C92, 0xFF0F1C5E, 0xFF4F7CE0, 2, 16)); panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        View panel = new View(a); panel.setBackground(uiBg("panel", 1280)); panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         rl.addRef(panel, 410, 174, 840, 424);
         tabO = tabView(a.getString(R.string.store_outfits), "tab_outfits", 0); tabD = tabView(a.getString(R.string.store_emotes), "tab_dances", 1); tabF = tabView(a.getString(R.string.store_featured), "tab_featured", 2);
         rl.addRef(tabO, 416, 116, 262, 50); rl.addRef(tabD, 692, 116, 262, 50); rl.addRef(tabF, 968, 116, 270, 50);
@@ -115,7 +115,7 @@ final class StorePanel extends FrameLayout {
         int[] ico = {R.drawable.ic_hanger, R.drawable.ic_dance, R.drawable.ic_star};
         for (int t = 0; t < 3; t++) {
             TextView v = t == 0 ? tabO : t == 1 ? tabD : tabF; boolean on = tab == t;
-            v.setBackground(on ? grad(0xFFFFC93C, 0xFFF08A00, 0xFFFFE9A0, 2, 14) : t == 2 ? grad(0xFF7A38D0, 0xFF3F1C8C, 0xFFA070F0, 2, 14) : grad(0xFF2250C8, 0xFF132C86, 0xFF5C8CF0, 2, 14));
+            v.setBackground(uiBg(on ? "tab_gold" : t == 2 ? "tab_purple" : "tab_blue", 640));
             v.setTextColor(on ? 0xFF4A2400 : Color.WHITE);
             android.graphics.drawable.Drawable d = act.getDrawable(ico[t]).mutate(); d.setTint(on ? 0xFF6A3200 : t == 2 ? 0xFFFF7ADB : Color.WHITE); d.setBounds(0, 0, px(32), px(32));
             v.setCompoundDrawables(d, null, null, null);
@@ -193,6 +193,11 @@ final class StorePanel extends FrameLayout {
             .setNegativeButton(android.R.string.cancel, null).show();
     }
 
+    private android.graphics.drawable.Drawable uiBg(String n, int w) {
+        Bitmap b = Wz.asset(act, "ui/" + n + ".webp", w);
+        android.graphics.drawable.BitmapDrawable d = new android.graphics.drawable.BitmapDrawable(act.getResources(), b); d.setFilterBitmap(true); return d;
+    }
+
     private android.graphics.drawable.GradientDrawable grad(int top, int bottom, int stroke, int strokeRef, float radiusRef) {
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bottom});
         g.setCornerRadius(px(radiusRef)); g.setStroke(Math.max(1, px(strokeRef)), stroke); return g;
@@ -202,12 +207,11 @@ final class StorePanel extends FrameLayout {
         boolean equipped = state != null && priceKind == 0 && state.equals(act.getString(R.string.wearing));
         boolean owned = state != null && priceKind == 0;
         FrameLayout c = new FrameLayout(act); c.setTag(tag);
-        if (equipped) c.setBackground(grad(0xFF2FA05A, 0xFF16643A, 0xFF58F08A, 3, 14));
-        else c.setBackground(grad(0xFF4A38C4, 0xFF281C78, selected ? 0xFFFFC93C : 0xFF8C78F0, selected ? 3 : 2, 14));
+        c.setBackground(uiBg(equipped ? "card_green" : "card_purple", 300));
         ImageView iv = new ImageView(act); iv.setImageBitmap(pic); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(-1, -1); ilp.setMargins(px(6), px(8), px(6), px(36)); c.addView(iv, ilp);
+        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(-1, -1); ilp.setMargins(px(12), px(14), px(12), px(40)); c.addView(iv, ilp);
         LinearLayout bar = new LinearLayout(act); bar.setGravity(Gravity.CENTER); bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setBackground(grad(equipped ? 0xFF1E8A48 : 0xFF2A2290, equipped ? 0xFF0F5C2E : 0xFF160F5C, 0x00000000, 0, 10));
+        
         if (priceKind > 0) { ImageView ic = new ImageView(act); ic.setImageBitmap(priceKind == 1 ? coinIc() : gemIc()); ic.setScaleType(ImageView.ScaleType.FIT_CENTER); bar.addView(ic, new LinearLayout.LayoutParams(px(26), px(26))); }
         TextView s = new TextView(act); s.setText(state != null ? state : name); s.setGravity(Gravity.CENTER); s.setShadowLayer(0, 0, 0, 0); s.setMaxLines(1);
         if (state != null) s.setTag(tag + "_state");
@@ -215,7 +219,7 @@ final class StorePanel extends FrameLayout {
         if (priceKind == 0) s.setPadding(0, 0, 0, 0);
         s.setEllipsize(android.text.TextUtils.TruncateAt.END);
         bar.addView(s, new LinearLayout.LayoutParams(-2, -2));
-        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(-1, px(32), Gravity.BOTTOM); blp.setMargins(px(3), 0, px(3), px(3)); c.addView(bar, blp);
+        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(-1, px(34), Gravity.BOTTOM); blp.setMargins(px(8), 0, px(8), px(6)); c.addView(bar, blp);
         if (equipped) {
             int[] gx = {Gravity.TOP | Gravity.START, Gravity.TOP | Gravity.END, Gravity.BOTTOM | Gravity.END};
             for (int g : gx) {
@@ -223,6 +227,7 @@ final class StorePanel extends FrameLayout {
                 FrameLayout.LayoutParams k = new FrameLayout.LayoutParams(px(22), px(22), g); k.setMargins(px(5), px(5), px(5), g == (Gravity.BOTTOM | Gravity.END) ? px(40) : px(5)); c.addView(ck, k);
             }
         }
+        if (selected && !equipped) { View hl = new View(act); hl.setBackground(grad(0x00000000, 0x00000000, 0xFFFFC93C, 3, 8)); c.addView(hl, new FrameLayout.LayoutParams(-1, -1)); }
         c.setClickable(true); c.setOnClickListener(v -> r.run());
         return c;
     }

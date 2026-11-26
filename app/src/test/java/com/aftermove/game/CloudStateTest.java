@@ -40,7 +40,7 @@ public class CloudStateTest {
         final boolean[] ran = {false};
         Session.requireAccount(h, R.string.board_title, () -> ran[0] = true);
         assertFalse(ran[0]);
-        android.app.AlertDialog d = (android.app.AlertDialog) org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+        android.app.Dialog d = Dlg.latest();
         assertNotNull(d);
         UiTest.save(d.getWindow().getDecorView(), 2340, 1080, "cloud_guest_dialog.png");
         Session.setAccount(h, "acct-from-verified-backend");

@@ -64,16 +64,28 @@ public class BoyTest {
         for (int i = 0; i < 16; i++) {
             names.add(b.currentFrame() + (b.currentMirrored() ? "*" : ""));
             fr.add(shot(b, 330, 480));
-            drag(b, 25);                      // finger moves right 25 px = 22.5 degrees (0.9 deg per px)
+            drag(b, 12.5f);                   // finger moves right 12.5 px = 22.5 degrees (1.8 deg per px)
         }
         assertEquals("[front, q, m22, m67, side, m112, m135, m157, back, m157*, m135*, m112*, side*, m67*, m22*, q*]", names.toString());
         strip(fr, "boy_turn16.png");
         assertEquals("front", b.currentFrame());   // full circle
     }
+    /** Any drag amount, any direction, any starting angle: after lifting the finger the angle sits exactly on one of the 16 steps and exactly one view is drawn. */
+    @Test public void liftAlwaysSettlesOnExactlyOneOfSixteenDirections() {
+        BoyView b = boy(hub());
+        float[] starts = {0, 11, 90, 179, 181, 270, 359};
+        float[] drags = {1, 3, 6, 6.2f, 7, 12, 19, 33, 47, 71, 100, 131, -1, -6, -7, -19, -47, -100, -131};
+        for (float s0 : starts) for (float dx : drags) {
+            b.setAngle(s0); drag(b, dx);
+            float a = b.angle(); float steps = a / 22.5f;
+            assertEquals("angle " + a, Math.round(steps), steps, 0.001f);
+            assertTrue(b.facing() >= 0 && b.facing() < 16);
+        }
+    }
     @Test public void dragBothDirections() {
         BoyView b = boy(hub());
-        drag(b, 50); String right = b.currentFrame() + b.currentMirrored();
-        drag(b, -100); String left = b.currentFrame() + b.currentMirrored();
+        drag(b, 25); String right = b.currentFrame() + b.currentMirrored();
+        drag(b, -50); String left = b.currentFrame() + b.currentMirrored();
         assertEquals("m22false", right); assertEquals("m22true", left);
     }
     @Test public void waveRunsItsFramesInOrderThenReturns() throws Exception {
@@ -173,20 +185,20 @@ public class BoyTest {
         assertEquals("800", ((android.widget.TextView) root.findViewWithTag("outfit3_state")).getText().toString());
         assertEquals("Equipped", ((android.widget.TextView) root.findViewWithTag("outfit1_state")).getText().toString());
         buy.performClick();                                          // confirm dialog, nothing spent yet
-        android.app.AlertDialog dlg = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
-        assertNotNull(dlg); assertEquals(5000, Wallet.coins(app)); assertFalse(Outfits.owned(app, 3));
-        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); ShadowLooper.idleMainLooper();
+        android.app.Dialog dlg = Dlg.latest();
+        assertNotNull(dlg); assertNotNull(Dlg.find(dlg, "dialog_boy")); assertEquals(5000, Wallet.coins(app)); assertFalse(Outfits.owned(app, 3));
+        Dlg.click(dlg, "dialog_yes"); ShadowLooper.idleMainLooper();
         assertTrue(Outfits.owned(app, 3)); assertEquals(4200, Wallet.coins(app)); assertEquals(3, Outfits.current(app));
         assertEquals(View.GONE, buy.getVisibility());
         // not enough Coins: dialog that points to Rewards, nothing spent
         root.findViewWithTag("outfit19").performClick();
         assertEquals(View.VISIBLE, buy.getVisibility());
         buy.performClick();
-        org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); ShadowLooper.idleMainLooper();
+        Dlg.click(Dlg.latest(), "dialog_yes"); ShadowLooper.idleMainLooper();
         assertEquals(4200, Wallet.coins(app)); assertFalse(Outfits.owned(app, 19));
-        android.app.AlertDialog poor = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+        android.app.Dialog poor = Dlg.latest();
         assertTrue(poor.isShowing());
-        assertEquals("Not enough Coins", org.robolectric.Shadows.shadowOf(poor).getTitle().toString());
+        assertEquals("Not enough Coins", Dlg.title(poor));
         poor.dismiss();
         BoyView sbo = (BoyView) root.findViewWithTag("store_boy");
         assertEquals("unowned outfit is being previewed", 19, sbo.outfit());
@@ -211,8 +223,8 @@ public class BoyTest {
         assertEquals("300", ((android.widget.TextView) root.findViewWithTag("buy_price")).getText().toString());
         assertEquals(0, Wallet.diamonds(app));
         buy.performClick();
-        org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); ShadowLooper.idleMainLooper();
-        assertEquals("Not enough Diamonds", org.robolectric.Shadows.shadowOf(org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()).getTitle().toString());
+        Dlg.click(Dlg.latest(), "dialog_yes"); ShadowLooper.idleMainLooper();
+        assertEquals("Not enough Diamonds", Dlg.title(Dlg.latest()));
         assertFalse(Outfits.owned(app, 20));
         root.findViewWithTag("tab_outfits").performClick();
         UiTest.save(st, 2340, 1080, "store_outfits.png");
@@ -250,11 +262,11 @@ public class BoyTest {
         // drag right then back left by the same distance returns to the same facing
         b.setAngle(0);
         String start = b.currentFrame() + b.currentMirrored();
-        drag(b, 70); float mid = b.angle(); assertTrue(mid > 55 && mid < 70);
-        drag(b, -70); assertEquals(start, b.currentFrame() + b.currentMirrored());
+        drag(b, 35); float mid = b.angle(); assertTrue(mid > 55 && mid < 70);
+        drag(b, -35); assertEquals(start, b.currentFrame() + b.currentMirrored());
         // angle is monotonic while dragging right
         b.setAngle(0); float prev = b.angle();
-        for (int i = 0; i < 40; i++) { drag(b, 5); assertTrue(b.angle() > prev || b.angle() < 10); prev = b.angle(); }
+        for (int i = 0; i < 40; i++) { drag(b, 13); assertEquals(((prev + 22.5f) % 360f), b.angle(), 0.01f); prev = b.angle(); }
     }
 
     @Test public void fiveDanceRoutinesHaveDistinctDrawnFrames() throws Exception {

@@ -283,7 +283,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         TextView cont = action(getString(R.string.continue_match), 0xFF0A7FA0, () -> startActivity(new Intent(this, GameActivity.class).putExtra(GameActivity.EXTRA_RESUME, true)), "continue");
         ar(chrome, cont, 343, 84, 200, 34, HomeShapes.RefLayout.LEFT, 1.2f); continueBtn = cont;
         ImageView mail = refImg("rc_mail.webp"); mail.setTag("mail"); mail.setContentDescription(getString(R.string.mail_title));
-        mail.setOnClickListener(v -> new android.app.AlertDialog.Builder(this).setTitle(R.string.mail_title).setMessage(R.string.mail_soon).setPositiveButton(android.R.string.ok, null).show());
+        mail.setOnClickListener(v -> new WzDialog(this).title(getString(R.string.mail_title)).message(getString(R.string.mail_soon)).yes(getString(android.R.string.ok), null).show());
         ar(chrome, mail, 1078, 22, 82, 70, HomeShapes.RefLayout.RIGHT, 1.3f);
         ImageView gear = refImg("rc_chart.webp"); gear.setTag("settings"); gear.setContentDescription(getString(R.string.settings_title));
         gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));

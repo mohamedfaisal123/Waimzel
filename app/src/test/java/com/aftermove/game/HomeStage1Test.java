@@ -40,7 +40,7 @@ public class HomeStage1Test {
     @Test public void mailButtonShowsTruthfulDialog() {
         HubActivity a = fresh();
         tag(a, "mail").performClick();
-        android.app.AlertDialog d = (android.app.AlertDialog) org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+        android.app.Dialog d = Dlg.latest();
         assertNotNull(d);
         assertTrue(d.isShowing());
     }

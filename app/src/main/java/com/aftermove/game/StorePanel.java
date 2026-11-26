@@ -89,7 +89,7 @@ final class StorePanel extends FrameLayout {
         TextView v = new TextView(act); v.setText(s); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setClickable(true); v.setTextColor(Color.WHITE); v.setShadowLayer(0, 0, 0, 0);
         v.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * S); v.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
         v.setCompoundDrawablePadding(px(6)); v.setPadding(px(12), 0, px(12), 0);
-        v.setOnClickListener(x -> { endPreview(); tab = t; rebuild(); });
+        v.setOnClickListener(x -> { endPreview(); tab = t; sv.scrollTo(0, 0); rebuild(); });
         return v;
     }
 
@@ -112,6 +112,7 @@ final class StorePanel extends FrameLayout {
     private Bitmap gemIc() { return Wz.asset(act, "home/refgem.webp", 96); }
 
     void rebuild() {
+        final int keepX = sv.getScrollX();
         int[] ico = {R.drawable.ic_hanger, R.drawable.ic_dance, R.drawable.ic_star};
         for (int t = 0; t < 3; t++) {
             TextView v = t == 0 ? tabO : t == 1 ? tabD : tabF; boolean on = tab == t;
@@ -143,7 +144,7 @@ final class StorePanel extends FrameLayout {
             nameTv.setText(R.string.store_emotes);
             updateBuy();
         }
-        sv.scrollTo(0, 0);
+        sv.scrollTo(keepX, 0); sv.post(() -> sv.scrollTo(keepX, 0));
     }
 
     private View outfitCard(int id, int cur) {
@@ -189,19 +190,19 @@ final class StorePanel extends FrameLayout {
     private void confirmBuy() {
         final int id = preview; if (Outfits.owned(act, id)) return;
         final boolean dia = Outfits.featured(id); final int cost = dia ? Outfits.diamondPrice(id) : Outfits.price(id);
-        new AlertDialog.Builder(act).setTitle(R.string.store_confirm_title)
-            .setMessage(act.getString(dia ? R.string.store_confirm_gems : R.string.store_confirm_coins, outfitName(id), cost))
-            .setPositiveButton(R.string.store_buy, (d, w) -> {
+        new WzDialog(act).title(act.getString(R.string.store_confirm_title)).boy(id)
+            .message(act.getString(dia ? R.string.store_confirm_gems : R.string.store_confirm_coins, outfitName(id), cost))
+            .yes(act.getString(R.string.store_buy), () -> {
                 int r = Outfits.tryBuy(act, id);
                 if (r == Outfits.BOUGHT) { Outfits.wear(act, id); preview = id; boy.setOutfit(id); rebuild(); }
                 else if (r == Outfits.NOT_ENOUGH) notEnough(dia);
-            }).setNegativeButton(android.R.string.cancel, null).show();
+            }).no(act.getString(android.R.string.cancel)).show();
     }
 
     private void notEnough(boolean dia) {
-        new AlertDialog.Builder(act).setTitle(dia ? R.string.store_no_gems : R.string.store_no_coins).setMessage(R.string.store_go_rewards)
-            .setPositiveButton(R.string.rewards, (d, w) -> act.startActivity(new Intent(act, RewardsActivity.class)))
-            .setNegativeButton(android.R.string.cancel, null).show();
+        new WzDialog(act).title(act.getString(dia ? R.string.store_no_gems : R.string.store_no_coins)).message(act.getString(R.string.store_go_rewards))
+            .yes(act.getString(R.string.rewards), () -> act.startActivity(new Intent(act, RewardsActivity.class)))
+            .no(act.getString(android.R.string.cancel)).show();
     }
 
     private android.graphics.drawable.Drawable uiBg(String n, int w) {
@@ -243,7 +244,7 @@ final class StorePanel extends FrameLayout {
         return c;
     }
 
-    void showTab(int t) { endPreview(); tab = t; rebuild(); }
+    void showTab(int t) { endPreview(); tab = t; sv.scrollTo(0, 0); rebuild(); }
     /** A preview of an outfit you do not own ends the moment you leave it: the hero goes back to the outfit he is wearing. */
     void endPreview() {
         int cur = Outfits.current(act);

@@ -26,6 +26,6 @@ public final class Session {
     public static void requireAccount(Activity a, int featureRes, Runnable action) {
         if (hasAccount(a)) { action.run(); return; }
         String why = a.getString(signInAvailable() ? R.string.session_need_account : R.string.session_no_backend, a.getString(featureRes));
-        new android.app.AlertDialog.Builder(a).setTitle(R.string.session_title).setMessage(why).setPositiveButton(android.R.string.ok, null).show();
+        new WzDialog(a).title(a.getString(R.string.session_title)).message(String.valueOf(why)).yes(a.getString(android.R.string.ok), null).show();
     }
 }

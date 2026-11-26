@@ -99,4 +99,21 @@ final class HomeShapes {
             p.setColor(0x33000000); p.setStrokeWidth(1f * d); c.drawLine(0, wallTop + capH, cornerX, wallTop + capH, p);
         }
     }
+
+    /** Lays children out in a 1280x720 reference space scaled by screen height and centered horizontally. */
+    static final class RefLayout extends android.view.ViewGroup {
+        private final java.util.ArrayList<View> kids = new java.util.ArrayList<>(); private final java.util.ArrayList<float[]> rects = new java.util.ArrayList<>();
+        RefLayout(Context c) { super(c); setClipChildren(false); }
+        void addRef(View v, float x, float y, float w, float h) { kids.add(v); rects.add(new float[]{x, y, w, h}); addView(v); }
+        private float scale() { return getHeight() > 0 ? getHeight() / 720f : getResources().getDisplayMetrics().heightPixels / 720f; }
+        @Override protected void onMeasure(int ws, int hs) {
+            int w = MeasureSpec.getSize(ws), h = MeasureSpec.getSize(hs); setMeasuredDimension(w, h);
+            float s = h / 720f;
+            for (int i = 0; i < kids.size(); i++) { float[] r = rects.get(i); kids.get(i).measure(MeasureSpec.makeMeasureSpec(Math.round(r[2] * s), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(Math.round(r[3] * s), MeasureSpec.EXACTLY)); }
+        }
+        @Override protected void onLayout(boolean ch, int l, int t, int r, int b) {
+            float s = (b - t) / 720f, x0 = ((r - l) - 1280f * s) / 2f;
+            for (int i = 0; i < kids.size(); i++) { float[] q = rects.get(i); int x = Math.round(x0 + q[0] * s), y = Math.round(q[1] * s); kids.get(i).layout(x, y, x + Math.round(q[2] * s), y + Math.round(q[3] * s)); }
+        }
+    }
 }

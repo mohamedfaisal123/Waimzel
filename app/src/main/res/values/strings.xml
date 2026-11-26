@@ -205,7 +205,7 @@
     <string name="price_coins">%1$d Coins</string>
     <string name="buy_confirm">Tap again to buy: %1$d Coins</string>
     <string name="not_enough_coins">Not enough Coins</string>
-    <string name="hub_level">Lv %1$d</string>
+    <string name="hub_level">Lv. %1$d</string>
     <string name="hub_xp">%1$d / %2$d XP</string>
     <string name="ink_move">Move</string>
     <string name="ink_wall">Wall</string>

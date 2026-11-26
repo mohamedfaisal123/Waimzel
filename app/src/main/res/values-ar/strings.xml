@@ -335,4 +335,7 @@
     <string name="store_no_gems">الألماس مش كفاية</string>
     <string name="store_go_rewards">تقدر تكسب أكتر من المكافآت.</string>
     <string name="outfit_n">زي %1$d</string>
+    <string name="dance_btn">رقصة</string>
+    <string name="net_unavailable">غير متاح هنا حالياً</string>
+    <string name="store_items">%d عنصر</string>
 </resources>

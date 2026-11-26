@@ -48,6 +48,7 @@ public class RoomInkActivity extends BaseActivity implements InkUi.Listener {
         screen = new InkScreen(this, false, this);
         board = screen.board; hud = screen.hud;
         setContentView(screen.root); screen.applyBars(bars);
+        NetBar.attach(this);
         screen.wire(() -> {
             int a = board.preview();
             if (session != null && !animating && a != -2 && InkGame.legal(session.state(), a) && !Overlay.isShowing(this)) session.local(a);

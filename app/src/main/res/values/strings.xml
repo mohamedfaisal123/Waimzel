@@ -91,7 +91,7 @@
     <string name="bt_tap_to_pass">You have the bomb! Tap a player to pass it</string>
     <string name="boy_emotes">Emotes</string>
     <string name="wardrobe">Wardrobe</string>
-    <string name="wearing">Wearing</string>
+    <string name="wearing">Equipped</string>
     <string name="wear">Tap to wear</string>
     <string name="price_not_set">Locked - price not set</string>
     <string name="outfit_hoodie">Red hoodie</string>
@@ -335,4 +335,7 @@
     <string name="store_no_gems">Not enough Diamonds</string>
     <string name="store_go_rewards">You can earn more in Rewards.</string>
     <string name="outfit_n">Outfit %1$d</string>
+    <string name="dance_btn">Dance</string>
+    <string name="net_unavailable">Not available here yet</string>
+    <string name="store_items">%d Items</string>
 </resources>

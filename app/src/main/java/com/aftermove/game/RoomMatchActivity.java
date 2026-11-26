@@ -28,6 +28,7 @@ public class RoomMatchActivity extends BaseActivity implements BoardView.Listene
         live = this;
         setContentView(R.layout.activity_game);
         board = findViewById(R.id.board); hud = findViewById(R.id.hud);
+        NetBar.attach(this);
         board.setListener(this);
         findViewById(R.id.btn_home).setOnClickListener(v -> finish());
         findViewById(R.id.btn_help).setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.showView(this, new LegendView(this), R.string.close, null); });

@@ -29,6 +29,7 @@ final class StorePanel extends FrameLayout {
     private BoyView boy;
     private int tab, preview;
     private LinearLayout rowTop, rowBottom;
+    private ImageView hdrIcon; private TextView hdrTitle, hdrCount;
     private TextView nameTv, tabO, tabD, tabF, buyTv, buyPrice;
     private ImageView buyIcon;
     private View buyBtn;
@@ -51,16 +52,21 @@ final class StorePanel extends FrameLayout {
         nameTv.setBackground(Wz.panel(a, 0xCC10163F, 0xAAFFC93C, 12));
         rl.addRef(nameTv, 85, 208, 290, 42);
         // right panel
-        View panel = new View(a); panel.setBackground(Wz.panel(a, 0xD0141A4A, 0xCCFFC93C, 16)); panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        rl.addRef(panel, 410, 108, 840, 490);
+        View panel = new View(a); panel.setBackground(grad(0xE6203E94, 0xE60F1C5E, 0xFF4F7CE0, 2, 16)); panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        rl.addRef(panel, 410, 174, 840, 424);
         tabO = tabView(a.getString(R.string.store_outfits), "tab_outfits", 0); tabD = tabView(a.getString(R.string.store_emotes), "tab_dances", 1); tabF = tabView(a.getString(R.string.store_featured), "tab_featured", 2);
-        rl.addRef(tabO, 424, 118, 262, 46); rl.addRef(tabD, 696, 118, 262, 46); rl.addRef(tabF, 968, 118, 270, 46);
+        rl.addRef(tabO, 416, 116, 262, 50); rl.addRef(tabD, 692, 116, 262, 50); rl.addRef(tabF, 968, 116, 270, 50);
         sv = new HorizontalScrollView(a); sv.setHorizontalScrollBarEnabled(false); sv.setTag("store_scroll");
         LinearLayout col = new LinearLayout(a); col.setOrientation(LinearLayout.VERTICAL);
         rowTop = new LinearLayout(a); rowTop.setOrientation(LinearLayout.HORIZONTAL); rowBottom = new LinearLayout(a); rowBottom.setOrientation(LinearLayout.HORIZONTAL);
-        col.addView(rowTop, new LinearLayout.LayoutParams(-2, px(176))); col.addView(rowBottom, new LinearLayout.LayoutParams(-2, px(176)));
+        col.addView(rowTop, new LinearLayout.LayoutParams(-2, px(184))); col.addView(rowBottom, new LinearLayout.LayoutParams(-2, px(184)));
         sv.addView(col, new FrameLayout.LayoutParams(-2, -1));
-        rl.addRef(sv, 420, 172, 820, 356);
+        hdrIcon = new ImageView(a); hdrIcon.setImageResource(R.drawable.ic_shirt);
+        hdrTitle = new TextView(a); hdrTitle.setTag("store_header"); hdrTitle.setTextColor(Color.WHITE); hdrTitle.setShadowLayer(0, 0, 0, 0); hdrTitle.setGravity(Gravity.CENTER_VERTICAL);
+        hdrTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * S); hdrTitle.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrTitle, 466, 180, 300, 34);
+        hdrCount = new TextView(a); hdrCount.setTag("store_count"); hdrCount.setTextColor(Color.WHITE); hdrCount.setShadowLayer(0, 0, 0, 0); hdrCount.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        hdrCount.setTextSize(TypedValue.COMPLEX_UNIT_PX, 22 * S); hdrCount.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrCount, 940, 180, 290, 34);
+        rl.addRef(sv, 420, 220, 820, 372);
         // buy button (price next to it), only for an unowned outfit on the pedestal
         FrameLayout bb = new FrameLayout(a); bb.setTag("buy_button"); bb.setClickable(true);
         bb.setBackground(Wz.button(a, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 16));
@@ -73,7 +79,7 @@ final class StorePanel extends FrameLayout {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(px(34), px(34)); ip.leftMargin = px(12); ip.rightMargin = px(6); in.addView(buyIcon, ip);
         in.addView(buyPrice, new LinearLayout.LayoutParams(-2, -2));
         bb.addView(in, new FrameLayout.LayoutParams(-1, -1)); bb.setOnClickListener(v -> confirmBuy());
-        buyBtn = bb; rl.addRef(bb, 944, 534, 290, 56);
+        buyBtn = bb; rl.addRef(bb, 40, 612, 290, 56);
         rl.setClipChildren(true);
         addView(rl, new FrameLayout.LayoutParams(-1, -1));
         rebuild();
@@ -82,6 +88,7 @@ final class StorePanel extends FrameLayout {
     private TextView tabView(String s, String tag, int t) {
         TextView v = new TextView(act); v.setText(s); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setClickable(true); v.setTextColor(Color.WHITE); v.setShadowLayer(0, 0, 0, 0);
         v.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * S); v.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
+        v.setCompoundDrawablePadding(px(10)); v.setPadding(px(30), 0, px(30), 0);
         v.setOnClickListener(x -> { endPreview(); tab = t; rebuild(); });
         return v;
     }
@@ -100,11 +107,22 @@ final class StorePanel extends FrameLayout {
     }
 
     private Bitmap front(int id) { return Wz.asset(act, "boy/" + (id > 0 ? "o" + id + "/" : "") + "front.webp", 360); }
+    private Bitmap garment(int id) { return Wz.asset(act, "garment/g" + id + ".webp", 400); }
     private Bitmap coinIc() { return Wz.asset(act, "home/refcoin.webp", 96); }
     private Bitmap gemIc() { return Wz.asset(act, "home/refgem.webp", 96); }
 
     void rebuild() {
-        for (int t = 0; t < 3; t++) { TextView v = t == 0 ? tabO : t == 1 ? tabD : tabF; v.setBackground(Wz.panel(act, tab == t ? 0xFF4A25B0 : 0xAA10163F, tab == t ? 0xFFFFC93C : 0x66FFFFFF, 14)); }
+        int[] ico = {R.drawable.ic_hanger, R.drawable.ic_dance, R.drawable.ic_star};
+        for (int t = 0; t < 3; t++) {
+            TextView v = t == 0 ? tabO : t == 1 ? tabD : tabF; boolean on = tab == t;
+            v.setBackground(on ? grad(0xFFFFC93C, 0xFFF08A00, 0xFFFFE9A0, 2, 14) : t == 2 ? grad(0xFF7A38D0, 0xFF3F1C8C, 0xFFA070F0, 2, 14) : grad(0xFF2250C8, 0xFF132C86, 0xFF5C8CF0, 2, 14));
+            v.setTextColor(on ? 0xFF4A2400 : Color.WHITE);
+            android.graphics.drawable.Drawable d = act.getDrawable(ico[t]).mutate(); d.setTint(on ? 0xFF6A3200 : t == 2 ? 0xFFFF7ADB : Color.WHITE); d.setBounds(0, 0, px(32), px(32));
+            v.setCompoundDrawables(d, null, null, null);
+        }
+        hdrTitle.setText(tab == 0 ? R.string.store_outfits : tab == 1 ? R.string.store_emotes : R.string.store_featured);
+        hdrIcon.setImageResource(tab == 0 ? R.drawable.ic_shirt : ico[tab]);
+        hdrCount.setText(act.getString(R.string.store_items, tab == 0 ? ORDER.length : tab == 1 ? 7 : FEATURED.length));
         rowTop.removeAllViews(); rowBottom.removeAllViews();
         int cur = Outfits.current(act);
         if (tab == 0 || tab == 2) {
@@ -135,11 +153,11 @@ final class StorePanel extends FrameLayout {
         else if (Outfits.featured(id)) { state = String.valueOf(Outfits.diamondPrice(id)); kind = 2; }
         else { state = String.valueOf(Outfits.price(id)); kind = 1; }
         if (own && Outfits.price(id) == 0 && !Outfits.featured(id) && id != cur) state = act.getString(R.string.store_free);
-        return card(front(id), outfitName(id), state, kind, id == preview, "outfit" + id, () -> {
+        return card(garment(id), outfitName(id), state, kind, id == preview, "outfit" + id, () -> {
             preview = id; boy.setOutfit(id); if (Outfits.owned(act, id)) Outfits.wear(act, id); rebuild(); });
     }
 
-    private LinearLayout.LayoutParams cardLp() { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(112), px(168)); lp.setMargins(px(5), px(4), px(5), px(4)); return lp; }
+    private LinearLayout.LayoutParams cardLp() { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(120), px(176)); lp.setMargins(px(5), px(4), px(5), px(4)); return lp; }
 
     private void describe() {
         nameTv.setText(outfitName(preview));
@@ -175,21 +193,35 @@ final class StorePanel extends FrameLayout {
             .setNegativeButton(android.R.string.cancel, null).show();
     }
 
+    private android.graphics.drawable.GradientDrawable grad(int top, int bottom, int stroke, int strokeRef, float radiusRef) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bottom});
+        g.setCornerRadius(px(radiusRef)); g.setStroke(Math.max(1, px(strokeRef)), stroke); return g;
+    }
+
     private View card(Bitmap pic, String name, String state, int priceKind, boolean selected, String tag, Runnable r) {
-        LinearLayout c = new LinearLayout(act); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER_HORIZONTAL); c.setTag(tag);
-        c.setBackground(Wz.panel(act, 0xE62A1F6B, selected ? 0xFFFFC93C : 0x77FFFFFF, 14)); c.setPadding(px(4), px(6), px(4), px(6));
+        boolean equipped = state != null && priceKind == 0 && state.equals(act.getString(R.string.wearing));
+        boolean owned = state != null && priceKind == 0;
+        FrameLayout c = new FrameLayout(act); c.setTag(tag);
+        if (equipped) c.setBackground(grad(0xFF2FA05A, 0xFF16643A, 0xFF58F08A, 3, 14));
+        else c.setBackground(grad(0xFF4A38C4, 0xFF281C78, selected ? 0xFFFFC93C : 0xFF8C78F0, selected ? 3 : 2, 14));
         ImageView iv = new ImageView(act); iv.setImageBitmap(pic); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        c.addView(iv, new LinearLayout.LayoutParams(-1, 0, 1f));
-        TextView n = new TextView(act); n.setText(name); n.setTextColor(Color.WHITE); n.setGravity(Gravity.CENTER); n.setMaxLines(1); n.setEllipsize(android.text.TextUtils.TruncateAt.END); n.setShadowLayer(0, 0, 0, 0);
-        n.setTextSize(TypedValue.COMPLEX_UNIT_PX, 17 * S); n.setBackground(Wz.panel(act, 0xDD0E0B2B, 0, 8));
-        c.addView(n, new LinearLayout.LayoutParams(-1, px(24)));
-        if (state != null) {
-            LinearLayout pr = new LinearLayout(act); pr.setGravity(Gravity.CENTER); pr.setBackground(Wz.panel(act, 0xDD0E0B2B, 0, 8));
-            if (priceKind > 0) { ImageView ic = new ImageView(act); ic.setImageBitmap(priceKind == 1 ? coinIc() : gemIc()); ic.setScaleType(ImageView.ScaleType.FIT_CENTER); pr.addView(ic, new LinearLayout.LayoutParams(px(20), px(20))); }
-            TextView s = new TextView(act); s.setText(state); s.setTag(tag + "_state"); s.setGravity(Gravity.CENTER); s.setShadowLayer(0, 0, 0, 0); s.setMaxLines(1);
-            s.setTextColor(priceKind > 0 ? 0xFFFFE27A : 0xFF7CE0A0); s.setTextSize(TypedValue.COMPLEX_UNIT_PX, 17 * S); s.setPadding(px(4), 0, 0, 0);
-            pr.addView(s, new LinearLayout.LayoutParams(-2, -2));
-            c.addView(pr, new LinearLayout.LayoutParams(-1, px(26)));
+        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(-1, -1); ilp.setMargins(px(6), px(8), px(6), px(36)); c.addView(iv, ilp);
+        LinearLayout bar = new LinearLayout(act); bar.setGravity(Gravity.CENTER); bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setBackground(grad(equipped ? 0xFF1E8A48 : 0xFF2A2290, equipped ? 0xFF0F5C2E : 0xFF160F5C, 0x00000000, 0, 10));
+        if (priceKind > 0) { ImageView ic = new ImageView(act); ic.setImageBitmap(priceKind == 1 ? coinIc() : gemIc()); ic.setScaleType(ImageView.ScaleType.FIT_CENTER); bar.addView(ic, new LinearLayout.LayoutParams(px(26), px(26))); }
+        TextView s = new TextView(act); s.setText(state != null ? state : name); s.setGravity(Gravity.CENTER); s.setShadowLayer(0, 0, 0, 0); s.setMaxLines(1);
+        if (state != null) s.setTag(tag + "_state");
+        s.setTextColor(priceKind > 0 || equipped ? Color.WHITE : owned ? 0xFF9CF0B8 : Color.WHITE); s.setTextSize(TypedValue.COMPLEX_UNIT_PX, (priceKind > 0 ? 20 : 18) * S); s.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); s.setPadding(px(5), 0, 0, 0);
+        if (priceKind == 0) s.setPadding(0, 0, 0, 0);
+        s.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        bar.addView(s, new LinearLayout.LayoutParams(-2, -2));
+        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(-1, px(32), Gravity.BOTTOM); blp.setMargins(px(3), 0, px(3), px(3)); c.addView(bar, blp);
+        if (equipped) {
+            int[] gx = {Gravity.TOP | Gravity.START, Gravity.TOP | Gravity.END, Gravity.BOTTOM | Gravity.END};
+            for (int g : gx) {
+                ImageView ck = new ImageView(act); ck.setImageResource(R.drawable.ic_check); ck.setColorFilter(Color.WHITE); ck.setBackground(grad(0xFF2FD070, 0xFF1A9A50, 0x00000000, 0, 9)); ck.setPadding(px(2), px(2), px(2), px(2));
+                FrameLayout.LayoutParams k = new FrameLayout.LayoutParams(px(22), px(22), g); k.setMargins(px(5), px(5), px(5), g == (Gravity.BOTTOM | Gravity.END) ? px(40) : px(5)); c.addView(ck, k);
+            }
         }
         c.setClickable(true); c.setOnClickListener(v -> r.run());
         return c;

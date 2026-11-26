@@ -171,7 +171,7 @@ public class BoyTest {
         assertEquals(View.VISIBLE, buy.getVisibility());
         assertEquals("800", ((android.widget.TextView) root.findViewWithTag("buy_price")).getText().toString());
         assertEquals("800", ((android.widget.TextView) root.findViewWithTag("outfit3_state")).getText().toString());
-        assertEquals("Wearing", ((android.widget.TextView) root.findViewWithTag("outfit1_state")).getText().toString());
+        assertEquals("Equipped", ((android.widget.TextView) root.findViewWithTag("outfit1_state")).getText().toString());
         buy.performClick();                                          // confirm dialog, nothing spent yet
         android.app.AlertDialog dlg = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
         assertNotNull(dlg); assertEquals(5000, Wallet.coins(app)); assertFalse(Outfits.owned(app, 3));

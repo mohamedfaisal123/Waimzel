@@ -181,6 +181,11 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
     }
 
     /** off, then all, then each other occupied seat. */
+    static boolean voiceAvailable() { return live != null; }
+    static int gameMicMode() { RoomActivity a = live; return a == null ? RoomHub.TO_NOBODY : a.micMode; }
+    static boolean gameSoundOn() { RoomActivity a = live; return a != null && a.sound; }
+    static void gameCycleMic() { RoomActivity a = live; if (a != null) a.cycleMic(); }
+    static void gameToggleSound() { RoomActivity a = live; if (a != null) a.toggleSound(); }
     private void cycleMic() {
         List<Integer> opts = new ArrayList<>(); opts.add(RoomHub.TO_NOBODY); opts.add(RoomHub.TO_ALL);
         for (int i = 0; i < names.length; i++) if (i != mySeat && names[i] != null) opts.add(i);

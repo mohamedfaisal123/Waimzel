@@ -23,9 +23,9 @@ public class ShopProofTest {
         HubActivity a = Robolectric.buildActivity(HubActivity.class).setup().get();
         View root = a.getWindow().getDecorView();
         root.findViewWithTag("nav_shop").performClick(); ShadowLooper.idleMainLooper(600, java.util.concurrent.TimeUnit.MILLISECONDS);
-        root.findViewWithTag("outfit19").performClick();
+        ShadowLooper.idleMainLooper(600, java.util.concurrent.TimeUnit.MILLISECONDS); root.findViewWithTag("outfit19").performClick();
         UiTest.save(root, 1280, 720, "shop_outfits_full.png");
-        root.findViewWithTag("tab_dances").performClick();
+        root.findViewWithTag("tab_dances").performClick(); ShadowLooper.idleMainLooper(600, java.util.concurrent.TimeUnit.MILLISECONDS);
         UiTest.save(root, 1280, 720, "shop_emotes_full.png");
         root.findViewWithTag("tab_featured").performClick(); root.findViewWithTag("outfit20").performClick();
         UiTest.save(root, 1280, 720, "shop_featured_full.png");

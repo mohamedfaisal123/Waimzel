@@ -28,7 +28,8 @@ final class HomeShapes {
         @Override public void draw(Canvas c) {
             Rect b = getBounds(); Path q = path(b);
             if (glow != 0) { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(stroke * 3); p.setColor(glow & 0x55FFFFFF | 0x33000000); p.setMaskFilter(new BlurMaskFilter(stroke * 2.5f, BlurMaskFilter.Blur.NORMAL)); c.drawPath(q, p); p.setMaskFilter(null); }
-            p.setStyle(Paint.Style.FILL); p.setShader(new LinearGradient(0, b.top, 0, b.bottom, top, bottom, Shader.TileMode.CLAMP)); c.drawPath(q, p); p.setShader(null);
+            p.setStyle(Paint.Style.FILL); p.setShader(null); p.setColor(((top >>> 24) << 24) | ((((top >> 16 & 255) + (bottom >> 16 & 255)) / 2) << 16) | ((((top >> 8 & 255) + (bottom >> 8 & 255)) / 2) << 8) | (((top & 255) + (bottom & 255)) / 2)); c.drawPath(q, p);
+            p.setShader(new LinearGradient(0, b.top, 0, b.bottom, top, bottom, Shader.TileMode.CLAMP)); c.drawPath(q, p); p.setShader(null);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(stroke); p.setColor(rim); c.drawPath(q, p);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(stroke * .7f); p.setColor(0x33FFFFFF);
             Path hl = new Path(); hl.moveTo(b.left + slantL + radius + stroke * 3, b.top + stroke * 2.4f); hl.lineTo(b.right - slantR - radius - stroke * 3, b.top + stroke * 2.4f); c.drawPath(hl, p);

@@ -111,4 +111,22 @@ public class RoomTest {
         for (int i = 0; i < 4; i++) { late[0].pump(); late[1].pump(); }
         assertTrue("joining after start is refused", gl.rejected);
     }
+
+    @Test public void danceRelaysToEveryoneWithLimits() {
+        join(0, "Ali"); join(1, "Sara");
+        final List<String> hostSaw = new ArrayList<>(), g0 = new ArrayList<>(), g1 = new ArrayList<>();
+        hub.setDanceListener((seat, d) -> hostSaw.add(seat + ":" + d));
+        c[0].setDanceListener((seat, d) -> g0.add(seat + ":" + d));
+        c[1].setDanceListener((seat, d) -> g1.add(seat + ":" + d));
+        c[0].dance(3); pump();
+        assertEquals(java.util.Arrays.asList("1:3"), hostSaw); assertEquals(java.util.Arrays.asList("1:3"), g0); assertEquals(java.util.Arrays.asList("1:3"), g1);
+        c[0].dance(2); pump();                                   // too soon: ignored
+        assertEquals(1, hostSaw.size());
+        now[0] += RoomHub.DANCE_GAP_MS + 1; c[0].dance(9); c[0].dance(-1); pump();   // out of range: ignored
+        assertEquals(1, hostSaw.size());
+        c[0].dance(4); pump();
+        assertEquals(java.util.Arrays.asList("1:3", "1:4"), hostSaw);
+        hub.dance(0); pump();                                    // host dance reaches guests as seat 0
+        assertEquals("0:0", g1.get(g1.size() - 1));
+    }
 }

@@ -8,6 +8,9 @@ export const CFG = {
   DAILY_LOGIN_COINS: 50,               // provisional, mirrors the app default; the app's RewardConfig stays the product source
   OFFLINE_CLAIM_DAILY_CAP: 0,          // 0 = offline claims never become trusted balance (owner decision pending)
   MAX_ABS_DELTA: 100000,
+  // Rewarded ads (owner decision 16:17): the SERVER decides amount and daily count per account; the phone only says "an ad finished".
+  // Not proven by the ad network (test ads only, no server-side verification yet): a modified app can still claim up to these caps each day.
+  ADS: { coins: { amount: 200, daily: 4 }, diamonds: { amount: 10, daily: 2 } },
 };
 const enc = new TextEncoder();
 const B32 = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
@@ -127,11 +130,23 @@ export async function applyEvents(db, token, events, now) {
       await creditVerified(db, s.account, "coins", CFG.DAILY_LOGIN_COINS, "login", e.tx, now);
       res.push({ tx: e.tx, status: "applied", delta: CFG.DAILY_LOGIN_COINS }); continue;
     }
+    if (e.source === "ad" && KINDS.has(e.kind) && e.delta > 0 && e.tx.startsWith("ad:")) {      // server amount, server day, server cap
+      const r = await creditCapped(db, s.account, e.kind, CFG.ADS[e.kind], "ad_" + e.kind, e.tx, now);
+      res.push(r ? { tx: e.tx, status: "applied", delta: CFG.ADS[e.kind].amount } : { tx: e.tx, status: "cap_reached" }); continue;
+    }
     await db.prepare("INSERT INTO claims(account,tx,kind,delta,source,ts) VALUES(?,?,?,?,?,?)").bind(s.account, e.tx, e.kind, e.delta, e.source.slice(0, 20), now).run();
     res.push({ tx: e.tx, status: "unverified_claim" });
   }
   await db.prepare("UPDATE sessions SET last_seq=? WHERE hash=?").bind(last, s.hash).run();
   return { results: res, state: await state(db, s.account), lastSeq: last };
+}
+/** Credit with a per-day count cap, in ONE statement so concurrent requests cannot pass the cap together. Returns false when the cap is reached or the tx was used. */
+export async function creditCapped(db, account, kind, rule, source, tx, now) {
+  const ins = await db.prepare("INSERT INTO ledger(account,tx,kind,delta,source,day,ts) SELECT ?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM ledger WHERE account=? AND source=? AND day=?) < ? AND NOT EXISTS (SELECT 1 FROM ledger WHERE account=? AND tx=?)")
+    .bind(account, tx, kind, rule.amount, source, day(now), now, account, source, day(now), rule.daily, account, tx).run();
+  if (ins.meta.changes !== 1) return false;
+  await db.prepare(`UPDATE accounts SET ${kind}=${kind}+?, ver=ver+1 WHERE id=?`).bind(rule.amount, account).run();
+  return true;
 }
 /** Server-side credit from a source the server verified itself (ad network callback with a verified signature, a server-run online match, a verified purchase). */
 export async function creditVerified(db, account, kind, amount, source, tx, now) {

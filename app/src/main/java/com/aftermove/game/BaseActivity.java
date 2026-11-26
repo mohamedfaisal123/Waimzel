@@ -28,6 +28,15 @@ public class BaseActivity extends Activity {
     private BarScrim top, bottom;
 
     @Override protected void attachBaseContext(Context base) { lang = Lang.get(base); super.attachBaseContext(Lang.wrap(base)); }
+    /** Draw into the camera cutout in landscape (the notch side), whatever the theme says; buttons stay clear through {@link #bars}. */
+    @Override protected void onCreate(android.os.Bundle b) {
+        super.onCreate(b);
+        if (Build.VERSION.SDK_INT >= 28) {
+            android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30 ? android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS : android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
+    }
     @Override protected void onResume() { super.onResume(); if (!lang.equals(Lang.get(this))) recreate(); }
 
     /** Screens that lay out under the bars themselves (the board) return false and read {@link #bars}. */

@@ -20,9 +20,17 @@ public class CloudStateTest {
     @Test public void guestByDefaultAndNoCloud() {
         android.content.Context a = app();
         assertTrue(Session.isGuest(a));
-        assertFalse(Session.signInAvailable());
-        assertEquals(CloudSync.Status.NOT_CONNECTED, CloudSync.status(a));
+        assertTrue(Session.signInAvailable());
+        assertEquals(CloudSync.Status.GUEST, CloudSync.status(a));
         assertFalse(CloudSync.savedToCloud(a));
+    }
+    @Test public void incompleteServerAnswerNeverSignsIn() throws Exception {
+        android.content.Context a = app();
+        assertFalse(CloudAuth.accept(a, null));
+        assertFalse(CloudAuth.accept(a, new org.json.JSONObject("{\"account\":\"x\"}")));
+        assertFalse(CloudAuth.accept(a, new org.json.JSONObject("{\"token\":\"t\"}")));
+        assertTrue(Session.isGuest(a));
+        assertNull("non-https endpoint refused", CloudAuth.post("http://example.invalid", "/acct/create", "{}"));
     }
     @Test public void walletChangesGoToOutboxOncePerId() {
         android.content.Context a = app();

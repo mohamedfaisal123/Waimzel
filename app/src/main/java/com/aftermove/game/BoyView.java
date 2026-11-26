@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The official hero on the home screen. Drag sideways to turn him: 16 facing steps (9 drawn views each 22.5 degrees apart, then the mirrored ones). Wave and Dance play drawn frame loops; they turn him to the
+ * The official hero on the home screen. Drag sideways to turn him: 11 facing steps (views chosen by the user, some mirrored). Wave and Dance play drawn frame loops; they turn him to the
  * front first because the gesture frames exist only from the front.
  */
 public class BoyView extends View {
@@ -29,10 +29,11 @@ public class BoyView extends View {
     }
     /** Five dance routines: 0 = the original, then disco, robot, jump, floss (6 drawn poses each, played back and forth). */
     static final String[][] DANCES = {DANCE, seq(6), seq(12), seq(18), seq(24)};
-    private static final String[] VIEWS = {"front", "q", "m22", "m67", "side", "m112", "m135", "m157", "back", "m157", "m135", "m112", "side", "m67", "m22", "q"};
-    private static final boolean[] MIRROR = {false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true};
+    // The 11 turn steps the user chose, in order (the earlier 10 plus the mirror of step 2 between his 9th and 10th), wrapping from the last back to the first.
+    private static final String[] VIEWS = {"front", "q", "m67", "m112", "m157", "back", "m157", "m112", "side", "q", "front"};
+    private static final boolean[] MIRROR = {false, false, false, false, true, false, false, true, true, true, true};
 
-    static final float STEP_DEG = 22.5f;
+    static final int STEPS = 11; static final float STEP_DEG = 360f / STEPS;
     private final Map<String, Bitmap> cache = new java.util.concurrent.ConcurrentHashMap<>();
     private final Matrix drawMatrix = new Matrix();
     private int preloadToken;
@@ -70,7 +71,7 @@ public class BoyView extends View {
         return b;
     }
 
-    int facing() { int i = Math.round(norm(angle) / STEP_DEG) % 16; return i; }
+    int facing() { int i = Math.round(norm(angle) / STEP_DEG) % STEPS; return i; }
     private static float norm(float a) { a %= 360f; return a < 0 ? a + 360f : a; }
     String currentFrame() { return frameOverride != null ? frameOverride : VIEWS[facing()]; }
     boolean currentMirrored() { return frameOverride == null && MIRROR[facing()]; }
@@ -79,7 +80,7 @@ public class BoyView extends View {
     boolean busy() { return seq != null || spinning; }
 
     private long lastT; private float vel;      // degrees per second from the last real touch step
-    private static final float DEG_PER_PX = 1.8f;   // twice the earlier 0.9: one 22.5 degree step per 12.5 px
+    private static final float DEG_PER_PX = 1.8f;   // 1.8 degrees per px: one 32.7 degree step (of 11) per about 18 px
 
     @Override public boolean onTouchEvent(MotionEvent e) {
         switch (e.getActionMasked()) {
@@ -90,7 +91,7 @@ public class BoyView extends View {
                 lastX = e.getX(); lastT = e.getEventTime(); invalidate(); return true;
             }
             case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL:
-                angle = norm(Math.round(norm(angle) / STEP_DEG) * STEP_DEG);   // lifting the finger settles on exactly one of the 16 directions, never in between
+                angle = norm(Math.round(norm(angle) / STEP_DEG) * STEP_DEG);   // lifting the finger settles on exactly one of the 11 directions, never in between
                 invalidate(); if (e.getActionMasked() == MotionEvent.ACTION_UP) performClick(); return true;
             default: return true;
         }
@@ -120,18 +121,18 @@ public class BoyView extends View {
         if (seqPos >= seq.length) { seqPos = 0; if (--loops <= 0) { h.postDelayed(() -> { seq = null; frameOverride = null; invalidate(); }, ms); return; } }
         h.postDelayed(() -> step(ms), ms);
     }
-    /** One full turn in 16 steps. */
+    /** One full turn in 11 steps. */
     void spin() {
         stopAll(); spinning = true;
         h.post(new Runnable() { int n = 0; @Override public void run() {
             angle = norm(angle + STEP_DEG); invalidate();
-            if (++n < 16) h.postDelayed(this, 80); else spinning = false;
+            if (++n < STEPS) h.postDelayed(this, 80); else spinning = false;
         }});
     }
 
     @Override protected void onDraw(Canvas c) {
         if (frameOverride != null) { drawFrame(c, frameOverride, false, 255); return; }
-        int i = facing(); drawFrame(c, VIEWS[i], MIRROR[i], 255);   // exactly one of the 16 directions, no cross-fade between two
+        int i = facing(); drawFrame(c, VIEWS[i], MIRROR[i], 255);   // exactly one of the 11 directions, no cross-fade between two
     }
     private void drawFrame(Canvas c, String name, boolean mirrored, int alpha) {
         Bitmap b = bmp(name);

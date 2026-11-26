@@ -35,7 +35,8 @@
         <activity android:name=".NetGameActivity" android:theme="@style/GameTheme" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".NetInkActivity" android:theme="@style/GameTheme" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".RoomActivity" android:exported="false" android:screenOrientation="sensorLandscape" android:windowSoftInputMode="adjustResize"/>
-        <activity android:name=".RoomInkActivity" android:theme="@style/GameTheme" android:exported="false" android:screenOrientation="sensorLandscape"/>
+        <activity android:name=".OnlineInkActivity" android:theme="@style/GameTheme" android:exported="false" android:screenOrientation="sensorLandscape"/>
+    <activity android:name=".RoomInkActivity" android:theme="@style/GameTheme" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".RoomMatchActivity" android:theme="@style/GameTheme" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".InkActivity" android:theme="@style/GameTheme" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".GameActivity" android:theme="@style/GameTheme" android:exported="false"

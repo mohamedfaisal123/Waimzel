@@ -1,5 +1,6 @@
 // HTTP routes for accounts. Source only, NOT deployed. env: DB (D1), GOOGLE_CLIENT_ID (web client id, audience), optional jwksFetch for tests.
 import * as A from "./account.js";
+import * as M from "./wwmatch.js";
 
 const JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -16,6 +17,7 @@ async function jwks(env) {
 
 export async function handleAccount(req, env, now = Date.now()) {
   const url = new URL(req.url), db = env.DB;
+  if (url.pathname.startsWith("/ww/")) return handleMatch(req, env, now);
   if (!url.pathname.startsWith("/acct/")) return null;
   if (req.method !== "POST" && req.method !== "GET") return json({ error: "method" }, 405);
   let body = {};
@@ -32,8 +34,28 @@ export async function handleAccount(req, env, now = Date.now()) {
   const s = await A.auth(db, bearer(req), now);
   if (!s) return json({ error: "unauthorized" }, 401);
   if (req.method === "GET" && path === "/acct/state") return json({ state: await A.state(db, s.account), lastSeq: s.last_seq });
+  if (req.method === "GET" && path === "/acct/ledger") {          // credits the SERVER itself made (witnessed matches); the phone applies each once by tx id
+    const since = Math.max(0, parseInt(new URL(req.url).searchParams.get("since") || "0", 10) || 0);
+    const rows = (await db.prepare("SELECT rowid AS id, tx, kind, delta FROM ledger WHERE account=? AND source='ww_match' AND delta>0 AND rowid>? ORDER BY rowid LIMIT 100").bind(s.account, since).all()).results;
+    return json({ entries: rows });
+  }
   if (req.method === "POST" && path === "/acct/events") { const r = await A.applyEvents(db, bearer(req), body.events, now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/rotate") return json({ token: await A.rotate(db, bearer(req), now) });
   if (req.method === "POST" && path === "/acct/revoke") return json({ revoked: await A.revoke(db, bearer(req), now, body.all === true) });
+  return json({ error: "not_found" }, 404);
+}
+
+/** Server-run WALL WAR: create, join, state, move. Seats belong to accounts; the room code only names the match. */
+async function handleMatch(req, env, now) {
+  const url = new URL(req.url), db = env.DB, path = url.pathname;
+  let body = {};
+  if (req.method === "POST") { const t = await req.text(); if (t.length > 5000) return json({ error: "too_large" }, 413); try { body = t ? JSON.parse(t) : {}; } catch { return json({ error: "bad_json" }, 400); } }
+  else if (req.method !== "GET") return json({ error: "method" }, 405);
+  const out = (r) => json(r, r.error ? (r.error === "unauthorized" ? 401 : r.error === "rate_limited" ? 429 : r.error === "stale" ? 409 : 400) : 200);
+  const tok = bearer(req);
+  if (req.method === "POST" && path === "/ww/create") return out(await M.create(db, tok, body.players, body.template ?? 0, now));
+  if (req.method === "POST" && path === "/ww/join") return out(await M.join(db, tok, body.code, now));
+  if (req.method === "POST" && path === "/ww/move") return out(await M.move(db, tok, body.code, body.action, body.ver, now));
+  if (req.method === "GET" && path === "/ww/state") return out(await M.view(db, tok, url.searchParams.get("code"), now));
   return json({ error: "not_found" }, 404);
 }

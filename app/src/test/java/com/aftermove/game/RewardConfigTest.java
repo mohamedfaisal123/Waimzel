@@ -21,8 +21,8 @@ public class RewardConfigTest {
     }
     @Test public void adValuesFollowLatestOverride() throws Exception {
         RewardConfig c = cfg();
-        assertEquals(40, c.coinAdReward()); assertEquals(4, c.coinAdDaily());
-        assertEquals(1, c.diamondAdReward()); assertEquals(1, c.diamondAdDaily());
+        assertEquals(200, c.coinAdReward()); assertEquals(4, c.coinAdDaily());
+        assertEquals(10, c.diamondAdReward()); assertEquals(2, c.diamondAdDaily());
         assertEquals(25, c.dailyLogin());
     }
     @Test public void aftermoveWinAgainstPeopleIsCappedAtForty() throws Exception {

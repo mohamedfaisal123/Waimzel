@@ -36,6 +36,11 @@ public final class RoomClient {
     public void setReady(boolean on) { t.send("R|" + (on ? 1 : 0)); }
     public void setSound(boolean on) { t.send("S|" + (on ? 1 : 0)); }
     public void sendVoice(byte[] frame) { t.send("F|" + java.util.Base64.getEncoder().encodeToString(frame)); }
+    public interface DanceListener { void onDance(int seat, int dance); }
+    private DanceListener danceListener;
+    public void setDanceListener(DanceListener d) { danceListener = d; }
+    /** Asks the host to show this dance for my seat. The host applies limits and relays it. */
+    public void dance(int idx) { t.send("E|" + idx); }
     public void action(String payload) { t.send("A|" + payload); }
     public void close() { t.close(); }
 
@@ -57,6 +62,7 @@ public final class RoomClient {
                 }
                 case "T": ev.onChat(Integer.parseInt(p[1]), p.length > 2 ? p[2] : ""); break;
                 case "B": { int s = Integer.parseInt(p[1]); String pl = p.length > 2 ? p[2] : ""; ev.onAction(s, pl); if (actions != null) actions.onAction(s, pl); break; }
+                case "E": { int sd = Integer.parseInt(p[1]), d = Integer.parseInt(p[2]); if (d >= 0 && d < RoomHub.DANCES && danceListener != null) danceListener.onDance(sd, d); break; }
                 case "G": ev.onGameStart(p[1], p.length > 2 ? p[2] : ""); break;
                 case "F": ev.onVoice(Integer.parseInt(p[1]), java.util.Base64.getDecoder().decode(p[2])); break;
                 case "Y": { boolean[] r = new boolean[p[1].length()]; for (int i = 0; i < r.length; i++) r[i] = p[1].charAt(i) == '1'; ev.onGuestReady(r); break; }

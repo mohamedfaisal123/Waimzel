@@ -47,10 +47,13 @@ public class RewardsActivityTest {
             RewardedAds.provider = (act, r) -> r.onRewarded();
             RewardsActivity a = open();
             for (int i = 0; i < 6; i++) { View v = tag(a, "ad_coins"); if (v.hasOnClickListeners()) v.performClick(); }
-            assertEquals(4 * 40, Wallet.coins(a));
-            tag(a, "ad_diamond").performClick();
-            assertEquals(1, Wallet.diamonds(a));
+            assertEquals(4 * 200, Wallet.coins(a));
+            assertFalse("coin ad locks silently after the 4th", tag(a, "ad_coins").hasOnClickListeners());
+            for (int i = 0; i < 4; i++) { View v = tag(a, "ad_diamond"); if (v.hasOnClickListeners()) v.performClick(); }
+            assertEquals(2 * 10, Wallet.diamonds(a));
             assertFalse(tag(a, "ad_diamond").hasOnClickListeners());
+            assertFalse("no limit text anywhere", ((android.widget.TextView) tag(a, "status")).getText().toString().toLowerCase().contains("limit"));
+            for (String tg : new String[]{"ad_coins", "ad_diamond"}) assertFalse(((android.widget.TextView) tag(a, tg)).getText().toString().matches(".*\\d+ of \\d+.*"));
             UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "rewards_screen.png");
         } finally { RewardedAds.provider = old; }
     }

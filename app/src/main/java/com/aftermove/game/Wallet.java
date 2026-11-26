@@ -46,6 +46,17 @@ public final class Wallet {
             return true;
         }
     }
+    /** Credits an amount the SERVER already made (a match it witnessed). Once per tx id, never queued back to the server. */
+    static boolean applyServer(Context c, String kind, String txId, int n) {
+        if (n <= 0 || txId == null || txId.isEmpty() || !(kind.equals("coins") || kind.equals("diamonds"))) return false;
+        SharedPreferences s = sp(c);
+        synchronized (Wallet.class) {
+            String id = "srv:" + txId;
+            if (seen(s, id)) return false;
+            s.edit().putInt(kind, s.getInt(kind, 0) + n).putString("tx", remember(s, id)).commit();
+            return true;
+        }
+    }
     public static boolean addCoins(Context c, String txId, int n) { return n > 0 && apply(c, "coins", txId, n); }
     public static boolean addDiamonds(Context c, String txId, int n) { return n > 0 && apply(c, "diamonds", txId, n); }
     public static boolean spendCoins(Context c, String txId, int n) { return n > 0 && apply(c, "coins", txId, -n); }

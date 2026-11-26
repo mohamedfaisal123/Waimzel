@@ -58,28 +58,28 @@ public class BoyTest {
         BoyView b = boy(hub());
         assertEquals("front", b.currentFrame()); assertFalse(b.currentMirrored());
     }
-    @Test public void dragTurnsThroughAllTenFacings() throws Exception {
+    @Test public void dragTurnsThroughAllElevenFacings() throws Exception {
         BoyView b = boy(hub()); b.measure(0, 0);
         List<String> names = new ArrayList<>(); List<Bitmap> fr = new ArrayList<>();
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 11; i++) {
             names.add(b.currentFrame() + (b.currentMirrored() ? "*" : ""));
             fr.add(shot(b, 330, 480));
-            drag(b, 20f);                     // finger moves right 20 px = 36 degrees (1.8 deg per px)
+            drag(b, 18.2f);                   // finger moves right 18.2 px = one step of 32.7 degrees (1.8 deg per px)
         }
-        assertEquals("[front, q, m67, m112, m157*, back, m157, m112*, side*, m22*]", names.toString());
-        strip(fr, "boy_turn10.png");
+        assertEquals("[front, q, m67, m112, m157*, back, m157, m112*, side*, q*, m22*]", names.toString());
+        strip(fr, "boy_turn11.png");
         assertEquals("front", b.currentFrame());   // full circle
     }
     /** Any drag amount, any direction, any starting angle: after lifting the finger the angle sits exactly on one of the 16 steps and exactly one view is drawn. */
-    @Test public void liftAlwaysSettlesOnExactlyOneOfTenDirections() {
+    @Test public void liftAlwaysSettlesOnExactlyOneOfElevenDirections() {
         BoyView b = boy(hub());
         float[] starts = {0, 11, 90, 179, 181, 270, 359};
         float[] drags = {1, 3, 6, 6.2f, 7, 12, 19, 33, 47, 71, 100, 131, -1, -6, -7, -19, -47, -100, -131};
         for (float s0 : starts) for (float dx : drags) {
             b.setAngle(s0); drag(b, dx);
-            float a = b.angle(); float steps = a / 36f;
+            float a = b.angle(); float steps = a / BoyView.STEP_DEG;
             assertEquals("angle " + a, Math.round(steps), steps, 0.001f);
-            assertTrue(b.facing() >= 0 && b.facing() < 10);
+            assertTrue(b.facing() >= 0 && b.facing() < 11);
         }
     }
     @Test public void dragBothDirections() {
@@ -266,7 +266,7 @@ public class BoyTest {
         drag(b, -35); assertEquals(start, b.currentFrame() + b.currentMirrored());
         // angle is monotonic while dragging right
         b.setAngle(0); float prev = b.angle();
-        for (int i = 0; i < 40; i++) { drag(b, 20); assertEquals(((prev + 36f) % 360f), b.angle(), 0.01f); prev = b.angle(); }
+        for (int i = 0; i < 40; i++) { drag(b, 18.2f); float dd = (((b.angle() - (prev + BoyView.STEP_DEG)) % 360f) + 540f) % 360f - 180f; assertEquals(0f, dd, 0.01f); prev = b.angle(); }
     }
 
     @Test public void fiveDanceRoutinesHaveDistinctDrawnFrames() throws Exception {

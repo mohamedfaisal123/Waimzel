@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The official hero on the home screen. Drag sideways to turn him: 10 facing steps (views chosen by the user, some mirrored). Wave and Dance play drawn frame loops; they turn him to the
+ * The official hero on the home screen. Drag sideways to turn him: 11 facing steps (views chosen by the user, some mirrored). Wave and Dance play drawn frame loops; they turn him to the
  * front first because the gesture frames exist only from the front.
  */
 public class BoyView extends View {
@@ -29,11 +29,11 @@ public class BoyView extends View {
     }
     /** Five dance routines: 0 = the original, then disco, robot, jump, floss (6 drawn poses each, played back and forth). */
     static final String[][] DANCES = {DANCE, seq(6), seq(12), seq(18), seq(24)};
-    // The 10 turn steps the user chose, in order (his numbers 1, 2, 4, 6, 8, 9, 10, 12, 13, 15 of the earlier 16-step turn), wrapping from the last back to the first.
-    private static final String[] VIEWS = {"front", "q", "m67", "m112", "m157", "back", "m157", "m112", "side", "m22"};
-    private static final boolean[] MIRROR = {false, false, false, false, true, false, false, true, true, true};
+    // The 11 turn steps the user chose, in order (the earlier 10 plus the mirror of step 2 between his 9th and 10th), wrapping from the last back to the first.
+    private static final String[] VIEWS = {"front", "q", "m67", "m112", "m157", "back", "m157", "m112", "side", "q", "m22"};
+    private static final boolean[] MIRROR = {false, false, false, false, true, false, false, true, true, true, true};
 
-    static final int STEPS = 10; static final float STEP_DEG = 360f / STEPS;
+    static final int STEPS = 11; static final float STEP_DEG = 360f / STEPS;
     private final Map<String, Bitmap> cache = new java.util.concurrent.ConcurrentHashMap<>();
     private final Matrix drawMatrix = new Matrix();
     private int preloadToken;
@@ -91,7 +91,7 @@ public class BoyView extends View {
                 lastX = e.getX(); lastT = e.getEventTime(); invalidate(); return true;
             }
             case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL:
-                angle = norm(Math.round(norm(angle) / STEP_DEG) * STEP_DEG);   // lifting the finger settles on exactly one of the 10 directions, never in between
+                angle = norm(Math.round(norm(angle) / STEP_DEG) * STEP_DEG);   // lifting the finger settles on exactly one of the 11 directions, never in between
                 invalidate(); if (e.getActionMasked() == MotionEvent.ACTION_UP) performClick(); return true;
             default: return true;
         }
@@ -121,7 +121,7 @@ public class BoyView extends View {
         if (seqPos >= seq.length) { seqPos = 0; if (--loops <= 0) { h.postDelayed(() -> { seq = null; frameOverride = null; invalidate(); }, ms); return; } }
         h.postDelayed(() -> step(ms), ms);
     }
-    /** One full turn in 10 steps. */
+    /** One full turn in 11 steps. */
     void spin() {
         stopAll(); spinning = true;
         h.post(new Runnable() { int n = 0; @Override public void run() {
@@ -132,7 +132,7 @@ public class BoyView extends View {
 
     @Override protected void onDraw(Canvas c) {
         if (frameOverride != null) { drawFrame(c, frameOverride, false, 255); return; }
-        int i = facing(); drawFrame(c, VIEWS[i], MIRROR[i], 255);   // exactly one of the 10 directions, no cross-fade between two
+        int i = facing(); drawFrame(c, VIEWS[i], MIRROR[i], 255);   // exactly one of the 11 directions, no cross-fade between two
     }
     private void drawFrame(Canvas c, String name, boolean mirrored, int alpha) {
         Bitmap b = bmp(name);

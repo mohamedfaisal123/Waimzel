@@ -1,0 +1,2 @@
+bc0b47e2ef5d30b9f46f3f165f5a080f749974d695d6c0415e6738ef9b0516d4  Waimzel-v0.35.apk
+Simulation-tested only (Robolectric), not tested on a device. Debug-cert signed (SHA-1 6e49d0eb...cc5), installs over v0.34.

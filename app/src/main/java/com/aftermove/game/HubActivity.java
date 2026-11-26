@@ -63,6 +63,8 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     private static final int PAGE_HOME = 0, PAGE_SHOP = 1, PAGE_BOARD = 2, PAGE_MORE = 3;
 
     /** Bottom tab: slides the whole page sideways to its neighbour. */
+    int pageForTest() { return cur; }
+    void swipeForTest(float x0, float y0, float x1, float y1) { ((SwipePages) pages).swipeForTest(x0, y0, x1, y1); }
     private void goTo(int to) {
         if (to == cur || Overlay.isShowing(this)) return;
         final View out = page[cur], in = page[to];
@@ -138,7 +140,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         root.addView(art, new FrameLayout.LayoutParams(-1, -1));
 
         // pages sit between the top bar and the bottom tabs
-        pages = new FrameLayout(this); pages.setTag("pages");
+        pages = new SwipePages(this, step -> goTo(Math.max(0, Math.min(3, cur + step)))); pages.setTag("pages");
         FrameLayout.LayoutParams pagesLp = new FrameLayout.LayoutParams(-1, -1); pagesLp.topMargin = dp(56); pagesLp.bottomMargin = dp(42);
         root.addView(pages, pagesLp);
 

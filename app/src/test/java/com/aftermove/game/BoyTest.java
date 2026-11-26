@@ -111,6 +111,33 @@ public class BoyTest {
         drag(b, 30);
         assertFalse(b.busy());
     }
+    @Test public void swipeMovesAcrossPagesAndNeverStealsHeroOrLists() {
+        HubActivity a = hub();
+        View pages = a.getWindow().getDecorView().findViewWithTag("pages");
+        int w = pages.getWidth(), h = pages.getHeight();
+        assertTrue(w > 0 && h > 0);
+        float x0 = w * .25f, x1 = w * .85f, y = 6;                  // top strip: not over the hero, cards or lists
+        assertEquals(0, a.pageForTest());
+        a.swipeForTest(x0, y, x1, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+        assertEquals("finger right goes Home to Shop", 1, a.pageForTest());
+        a.swipeForTest(x0, y, x1, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+        assertEquals("then Leaderboard", 2, a.pageForTest());
+        a.swipeForTest(x0, y, x1, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+        assertEquals("then More", 3, a.pageForTest());
+        a.swipeForTest(x0, y, x1, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+        assertEquals("last page stays", 3, a.pageForTest());
+        a.swipeForTest(x1, y, x0, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+        assertEquals("finger left goes back", 2, a.pageForTest());
+        a.swipeForTest(x0, y, x0 + 20, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+        assertEquals("a tiny drag is not a swipe", 2, a.pageForTest());
+        // a drag that starts on the hero turns him and does not change page
+        HubActivity b = hub();
+        View boy = b.getWindow().getDecorView().findViewWithTag("boy");
+        int[] bp = new int[2], pp = new int[2]; boy.getLocationInWindow(bp); b.getWindow().getDecorView().findViewWithTag("pages").getLocationInWindow(pp);
+        float bx = bp[0] - pp[0] + boy.getWidth() / 2f, by = bp[1] - pp[1] + boy.getHeight() / 2f;
+        b.swipeForTest(bx - 40, by, bx + 160, by); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+        assertEquals("drag on the hero does not change page", 0, b.pageForTest());
+    }
     @Test public void storeButtonsStartGestures() {
         HubActivity a = hub();
         View root = a.getWindow().getDecorView();

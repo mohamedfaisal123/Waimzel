@@ -10,6 +10,7 @@
     <string name="restart">Restart</string>
     <string name="start">Start</string>
     <string name="player_n">Player %1$d</string>
+    <string name="you">You</string>
     <string name="winner_is">%1$s wins!</string>
     <string name="draw">Draw</string>
     <string name="play_again">Play again</string>

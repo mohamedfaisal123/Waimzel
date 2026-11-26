@@ -22,13 +22,38 @@ final class NetBar {
         boolean voice = RoomActivity.voiceAvailable();
         mic.setOnClickListener(v -> { if (RoomActivity.voiceAvailable()) { RoomActivity.gameCycleMic(); paint(mic, snd); } else unavailable(a); });
         snd.setOnClickListener(v -> { if (RoomActivity.voiceAvailable()) { RoomActivity.gameToggleSound(); paint(mic, snd); } else unavailable(a); });
-        // Room play has no dance message between phones yet, so this button is drawn unavailable.
-        dance.setAlpha(.3f); dance.setOnClickListener(v -> unavailable(a));
+        wireDance(a, dance);
         paint(mic, snd);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
         lp.setMargins(0, (int) (6 * d), (int) (8 * d), 0);
         a.addContentView(row, lp);
         return row;
+    }
+
+    /** Dance shows a short routine of the sender's hero at the bottom left for everyone in the room. Cosmetic only. Cycles through the 5 routines. */
+    private static void wireDance(Activity a, ImageButton dance) {
+        final com.aftermove.game.net.RoomHub hub = RoomActivity.liveHub; final com.aftermove.game.net.RoomClient client = RoomActivity.liveClient;
+        if (hub == null && client == null) { dance.setAlpha(.3f); dance.setOnClickListener(v -> unavailable(a)); return; }
+        float d = a.getResources().getDisplayMetrics().density;
+        final BoyView boy = new BoyView(a); boy.setTag("dance_boy");
+        final android.widget.TextView who = new android.widget.TextView(a); who.setTag("dance_who"); who.setTextColor(0xFFFFFFFF); who.setTextSize(12); who.setGravity(Gravity.CENTER);
+        final LinearLayout stage = new LinearLayout(a); stage.setTag("dance_stage"); stage.setOrientation(LinearLayout.VERTICAL); stage.setVisibility(View.GONE);
+        stage.addView(boy, new LinearLayout.LayoutParams((int) (90 * d), (int) (130 * d))); stage.addView(who, new LinearLayout.LayoutParams((int) (90 * d), -2));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START); lp.setMargins((int) (8 * d), 0, 0, (int) (8 * d));
+        a.addContentView(stage, lp);
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        final int me = hub != null ? 0 : client.seat;
+        com.aftermove.game.net.RoomClient.DanceListener cl = (seat, idx) -> h.post(() -> show(a, boy, who, stage, h, seat, idx, me, hub));
+        if (hub != null) hub.setDanceListener((seat, idx) -> h.post(() -> show(a, boy, who, stage, h, seat, idx, me, hub))); else client.setDanceListener(cl);
+        final int[] next = {0};
+        dance.setOnClickListener(v -> { int i = next[0]++ % com.aftermove.game.net.RoomHub.DANCES; if (hub != null) hub.dance(i); else client.dance(i); });
+    }
+    private static void show(Activity a, BoyView boy, android.widget.TextView who, LinearLayout stage, android.os.Handler h, int seat, int idx, int me, com.aftermove.game.net.RoomHub hub) {
+        if (a.isFinishing() || idx < 0 || idx >= BoyView.DANCES.length) return;
+        int outfit = seat == me ? Outfits.current(a) : hub != null && seat < hub.outfits().length ? hub.outfits()[seat] : Outfits.DEFAULT;
+        boy.setOutfit(outfit); who.setText(seat == me ? a.getString(R.string.you) : a.getString(R.string.player_n, seat + 1));
+        stage.setVisibility(View.VISIBLE); boy.play(BoyView.DANCES[idx], 1, 140);
+        h.removeCallbacksAndMessages(null); h.postDelayed(() -> { boy.stopAll(); stage.setVisibility(View.GONE); }, 2500);
     }
 
     private static void paint(ImageButton mic, ImageButton snd) {

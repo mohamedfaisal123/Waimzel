@@ -195,7 +195,7 @@ final class StorePanel extends FrameLayout {
 
     private android.graphics.drawable.Drawable uiBg(String n, int w) {
         Bitmap b = Wz.asset(act, "ui/" + n + ".webp", w);
-        android.graphics.drawable.BitmapDrawable d = new android.graphics.drawable.BitmapDrawable(act.getResources(), b); d.setFilterBitmap(true); return d;
+        android.graphics.drawable.BitmapDrawable d = new android.graphics.drawable.BitmapDrawable(act.getResources(), b); d.setFilterBitmap(true); if (n.equals("panel") || n.startsWith("card")) d.setAlpha(204); return d;
     }
 
     private android.graphics.drawable.GradientDrawable grad(int top, int bottom, int stroke, int strokeRef, float radiusRef) {

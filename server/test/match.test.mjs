@@ -78,4 +78,12 @@ await t("farming limits: the same pair is paid at most PAIR_DAILY matches per da
   T += 86400e3;                                   // next server day: allowed again
   await play(a, b, runner); assert.ok((await coins(a.token)) + (await coins(b.token)) > prev);
 });
+await t("ledger feed: server-witnessed rewards only, readable by the owner only, resumable by id", async () => {
+  const a = await acct(), b = await acct(); await play(a, b, runner);
+  let [st, r] = await call("GET", "/acct/ledger?since=0", null, a.token); assert.equal(st, 200);
+  const ents = r.entries; assert.ok(ents.length >= 1 && ents.every((e) => e.tx.startsWith("ww:") && e.kind === "coins" && e.delta > 0));
+  [st, r] = await call("GET", "/acct/ledger?since=" + ents[ents.length - 1].id, null, a.token); assert.equal(r.entries.length, 0);
+  [st] = await call("GET", "/acct/ledger?since=0", null, "bad"); assert.equal(st, 401);
+  const c = await acct(); [st, r] = await call("GET", "/acct/ledger?since=0", null, c.token); assert.equal(r.entries.length, 0);   // others' rewards never show up
+});
 console.log(n, "match tests passed");

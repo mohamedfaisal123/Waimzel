@@ -110,7 +110,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     @Override protected boolean padForSystemBars() { return false; }
     @Override protected void onBarsChanged() { View d = getWindow().getDecorView(); if (d != null) applyInsets(d); }
     private void applyInsets(View v) {
-        if (v instanceof HomeShapes.RefLayout) ((HomeShapes.RefLayout) v).setInsets(bars[0] + dp(31), bars[1], bars[2] + dp(31), bars[3]);
+        if (v instanceof HomeShapes.RefLayout) ((HomeShapes.RefLayout) v).setInsets(bars[0] + Math.round(12.5f * getResources().getDisplayMetrics().density), bars[1], bars[2] + Math.round(10f * getResources().getDisplayMetrics().density), bars[3]);
         if (v instanceof ViewGroup) { ViewGroup g = (ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) applyInsets(g.getChildAt(i)); }
     }
 
@@ -226,6 +226,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         TextView bm = Wz.text(this, getString(R.string.board_soon), 14, Color.WHITE); bm.setGravity(Gravity.CENTER); bm.setTag("board_soon");
         board.setBackground(Wz.panel(this, 0xE61C1747, 0xAAFFC93C, 22)); board.setPadding(dp(24), dp(16), dp(24), dp(16));
         FrameLayout.LayoutParams boardLp = null;
+        board.setMinimumWidth((getResources().getDisplayMetrics().widthPixels + dp(408)) / 2);   // side distance halved (was a 408 dp wide card)
         board.addView(bt, new LinearLayout.LayoutParams(-2, -2)); board.addView(bm, new LinearLayout.LayoutParams(dp(360), -2));
         FrameLayout boardWrap = new FrameLayout(this); boardWrap.setTag("board_wrap");
         boardWrap.addView(board, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
@@ -330,6 +331,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     @Override protected void onResume() {
         super.onResume();
         CloudAuth.drainAsync(this);
+        CloudAuth.pullAsync(this, () -> { coinsTv.setText(String.valueOf(Wallet.coins(this))); diamondsTv.setText(String.valueOf(Wallet.diamonds(this))); });
         boy.setOutfit(Outfits.current(this));
         { int oid = Outfits.current(this); Bitmap fb = faceOf(asset0("boy/" + (oid > 0 ? "o" + oid + "/" : "") + "front.webp")); ImageView fv = findViewById(android.R.id.content).findViewWithTag("profile_face"); if (fb != null && fv != null) fv.setImageBitmap(fb); }
         continueBtn.setVisibility(GameActivity.hasSaved(this) ? View.VISIBLE : View.GONE);

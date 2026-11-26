@@ -102,6 +102,7 @@ public class OnlineInkActivity extends BaseActivity implements InkUi.Listener {
         int reward = r.optInt("reward", 0);
         String body = reward > 0 ? getString(R.string.ww_reward_server, reward) : getString(R.string.ww_no_reward);
         Overlay.show(this, title, body, R.string.menu, this::finish, 0, null);
+        CloudAuth.pullAsync(this, null);   // the server credit joins the one balance on this phone
     }
 
     @Override protected void onDestroy() { super.onDestroy(); stopped = true; main.removeCallbacksAndMessages(null); }

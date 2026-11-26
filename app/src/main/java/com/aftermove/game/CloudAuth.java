@@ -60,4 +60,29 @@ final class CloudAuth {
         if (!CloudConfig.configured() || !Session.hasAccount(app)) return;
         new Thread(() -> { try { CloudSync.drain(app, new HttpTransport(CloudConfig.ENDPOINT), TokenStore.get(app)); } catch (Exception ignored) {} }).start();
     }
+
+    /**
+     * Pulls the credits the server made itself (online Wall War rewards) into the one balance on the phone. Everything else stays local and is never
+     * pulled back, so nothing is counted twice: ads, login and offline play are already in the local balance. Does nothing as a guest or offline.
+     */
+    static void pullAsync(Context c, Runnable onChanged) {
+        final Context app = c.getApplicationContext();
+        if (!CloudConfig.configured() || !Session.hasAccount(app)) return;
+        new Thread(() -> {
+            try {
+                android.content.SharedPreferences sp = app.getSharedPreferences("waimzel_ledger", Context.MODE_PRIVATE);
+                long since = sp.getLong("since", 0);
+                org.json.JSONObject r = WwApi.call(app, "GET", "/acct/ledger?since=" + since, null);
+                org.json.JSONArray a = r.optJSONArray("entries"); if (a == null) return;
+                boolean changed = false; long max = since;
+                for (int i = 0; i < a.length(); i++) {
+                    org.json.JSONObject e = a.getJSONObject(i);
+                    if (Wallet.applyServer(app, e.optString("kind"), e.optString("tx"), e.optInt("delta"))) changed = true;
+                    max = Math.max(max, e.optLong("id"));
+                }
+                sp.edit().putLong("since", max).commit();
+                if (changed && onChanged != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(onChanged);
+            } catch (Exception ignored) { }
+        }).start();
+    }
 }

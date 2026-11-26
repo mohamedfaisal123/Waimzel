@@ -45,7 +45,7 @@ final class StorePanel extends FrameLayout {
         boy = new BoyView(a); boy.setTag("store_boy"); boy.setOutfit(preview);
         rl.addRef(boy, 187, 277, 210, 289, HomeShapes.RefLayout.SCENE);
         nameTv = new TextView(a); nameTv.setTag("store_name"); nameTv.setGravity(Gravity.CENTER); nameTv.setTextColor(Color.WHITE); nameTv.setSingleLine(false);
-        nameTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * S); nameTv.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
+        nameTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * S); nameTv.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
         nameTv.setBackground(Wz.panel(a, 0xCC10163F, 0xAAFFC93C, 12));
         rl.addRef(nameTv, 145, 208, 290, 42, HomeShapes.RefLayout.SCENE);
         // right panel
@@ -60,31 +60,32 @@ final class StorePanel extends FrameLayout {
         sv.addView(col, new FrameLayout.LayoutParams(-2, -1));
         hdrIcon = new ImageView(a); hdrIcon.setImageResource(R.drawable.ic_shirt);
         hdrTitle = new TextView(a); hdrTitle.setTag("store_header"); hdrTitle.setTextColor(Color.WHITE); hdrTitle.setShadowLayer(0, 0, 0, 0); hdrTitle.setGravity(Gravity.CENTER_VERTICAL);
-        hdrTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * S); hdrTitle.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrTitle, 466, 180, 300, 34, HomeShapes.RefLayout.RIGHT);
+        hdrTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * S); hdrTitle.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrTitle, 466, 180, 300, 34, HomeShapes.RefLayout.RIGHT);
         hdrCount = new TextView(a); hdrCount.setTag("store_count"); hdrCount.setTextColor(Color.WHITE); hdrCount.setShadowLayer(0, 0, 0, 0); hdrCount.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        hdrCount.setTextSize(TypedValue.COMPLEX_UNIT_PX, 22 * S); hdrCount.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrCount, 940, 180, 290, 34, HomeShapes.RefLayout.RIGHT);
+        hdrCount.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 22 * S); hdrCount.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrCount, 940, 180, 290, 34, HomeShapes.RefLayout.RIGHT);
         rl.addRef(sv, 420, 220, 820, 372, HomeShapes.RefLayout.RIGHT);
         // buy button (price next to it), only for an unowned outfit on the pedestal
         FrameLayout bb = new FrameLayout(a); bb.setTag("buy_button"); bb.setClickable(true);
         bb.setBackground(Wz.button(a, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 16));
         LinearLayout in = new LinearLayout(a); in.setGravity(Gravity.CENTER); in.setOrientation(LinearLayout.HORIZONTAL);
-        buyTv = new TextView(a); buyTv.setText(R.string.store_buy); buyTv.setTextColor(0xFF3A2200); buyTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, 28 * S); buyTv.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
+        buyTv = new TextView(a); buyTv.setText(R.string.store_buy); buyTv.setTextColor(0xFF3A2200); buyTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 28 * S); buyTv.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
         buyTv.setShadowLayer(0, 0, 0, 0);
         buyIcon = new ImageView(a); buyIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        buyPrice = new TextView(a); buyPrice.setTag("buy_price"); buyPrice.setTextColor(0xFF3A2200); buyPrice.setTextSize(TypedValue.COMPLEX_UNIT_PX, 26 * S); buyPrice.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); buyPrice.setShadowLayer(0, 0, 0, 0);
+        buyPrice = new TextView(a); buyPrice.setTag("buy_price"); buyPrice.setTextColor(0xFF3A2200); buyPrice.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 26 * S); buyPrice.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); buyPrice.setShadowLayer(0, 0, 0, 0);
         in.addView(buyTv, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(px(34), px(34)); ip.leftMargin = px(12); ip.rightMargin = px(6); in.addView(buyIcon, ip);
         in.addView(buyPrice, new LinearLayout.LayoutParams(-2, -2));
         bb.addView(in, new FrameLayout.LayoutParams(-1, -1)); bb.setOnClickListener(v -> confirmBuy());
         buyBtn = bb; rl.addRef(bb, 40, 636, 290, 56, HomeShapes.RefLayout.LEFT);
         rl.setClipChildren(true);
+        sv.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or2, ob) -> { if (b - t != ob - ot) fitCards(); });
         addView(rl, new FrameLayout.LayoutParams(-1, -1));
-        rebuild();
+        rebuild(); sv.post(this::fitCards);
     }
 
     private TextView tabView(String s, String tag, int t) {
         TextView v = new TextView(act); v.setText(s); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setClickable(true); v.setTextColor(Color.WHITE); v.setShadowLayer(0, 0, 0, 0);
-        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * S); v.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * S); v.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
         v.setCompoundDrawablePadding(px(10)); v.setPadding(px(30), 0, px(30), 0);
         v.setOnClickListener(x -> { endPreview(); tab = t; rebuild(); });
         return v;
@@ -154,7 +155,17 @@ final class StorePanel extends FrameLayout {
             preview = id; boy.setOutfit(id); if (Outfits.owned(act, id)) Outfits.wear(act, id); rebuild(); });
     }
 
-    private LinearLayout.LayoutParams cardLp() { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(120), px(176)); lp.setMargins(px(5), px(4), px(5), px(4)); return lp; }
+    private int cardH = 0;
+    /** Two rows share the real height of the scroll area, so both rows always show whole. */
+    private void fitCards() {
+        int h = sv.getHeight(); if (h <= 0) return; int rowH = h / 2; cardH = rowH - px(8);
+        for (LinearLayout row : new LinearLayout[]{rowTop, rowBottom}) {
+            ((LinearLayout.LayoutParams) row.getLayoutParams()).height = rowH;
+            for (int i = 0; i < row.getChildCount(); i++) { View c = row.getChildAt(i); LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) c.getLayoutParams(); lp.height = cardH; lp.width = Math.round(cardH * 120f / 176f); c.setLayoutParams(lp); }
+            row.requestLayout();
+        }
+    }
+    private LinearLayout.LayoutParams cardLp() { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cardH > 0 ? Math.round(cardH * 120f / 176f) : px(120), cardH > 0 ? cardH : px(176)); lp.setMargins(px(5), px(4), px(5), px(4)); return lp; }
 
     private void describe() {
         nameTv.setText(outfitName(preview));
@@ -212,7 +223,7 @@ final class StorePanel extends FrameLayout {
         if (priceKind > 0) { ImageView ic = new ImageView(act); ic.setImageBitmap(priceKind == 1 ? coinIc() : gemIc()); ic.setScaleType(ImageView.ScaleType.FIT_CENTER); bar.addView(ic, new LinearLayout.LayoutParams(px(26), px(26))); }
         TextView s = new TextView(act); s.setText(state != null ? state : name); s.setGravity(Gravity.CENTER); s.setShadowLayer(0, 0, 0, 0); s.setMaxLines(1);
         if (state != null) s.setTag(tag + "_state");
-        s.setTextColor(priceKind > 0 || equipped ? Color.WHITE : owned ? 0xFF9CF0B8 : Color.WHITE); s.setTextSize(TypedValue.COMPLEX_UNIT_PX, (priceKind > 0 ? 20 : 18) * S); s.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); s.setPadding(px(5), 0, 0, 0);
+        s.setTextColor(priceKind > 0 || equipped ? Color.WHITE : owned ? 0xFF9CF0B8 : Color.WHITE); s.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * (priceKind > 0 ? 20 : 18) * S); s.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); s.setPadding(px(5), 0, 0, 0);
         if (priceKind == 0) s.setPadding(0, 0, 0, 0);
         s.setEllipsize(android.text.TextUtils.TruncateAt.END);
         bar.addView(s, new LinearLayout.LayoutParams(-2, -2));

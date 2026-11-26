@@ -118,16 +118,16 @@ public class BoyTest {
         assertTrue(w > 0 && h > 0);
         float x0 = w * .25f, x1 = w * .85f, y = 6;                  // top strip: not over the hero, cards or lists
         assertEquals(0, a.pageForTest());
-        a.swipeForTest(x0, y, x1, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
-        assertEquals("finger right goes Home to Leaderboard", 1, a.pageForTest());
-        a.swipeForTest(x0, y, x1, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
-        assertEquals("then Shop", 2, a.pageForTest());
-        a.swipeForTest(x0, y, x1, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
-        assertEquals("then More", 3, a.pageForTest());
-        a.swipeForTest(x0, y, x1, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
-        assertEquals("last page stays", 3, a.pageForTest());
         a.swipeForTest(x1, y, x0, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
-        assertEquals("finger left goes back", 2, a.pageForTest());
+        assertEquals("finger left goes Home to Leaderboard", 1, a.pageForTest());
+        a.swipeForTest(x1, y, x0, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+        assertEquals("then Shop", 2, a.pageForTest());
+        a.swipeForTest(x1, y, x0, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+        assertEquals("then More", 3, a.pageForTest());
+        a.swipeForTest(x1, y, x0, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+        assertEquals("last page stays", 3, a.pageForTest());
+        a.swipeForTest(x0, y, x1, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+        assertEquals("finger right goes back", 2, a.pageForTest());
         a.swipeForTest(x0, y, x0 + 20, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
         assertEquals("a tiny drag is not a swipe", 2, a.pageForTest());
         // a drag that starts on the hero turns him and does not change page

@@ -10,7 +10,7 @@ import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 
 /**
- * Page container for the home tabs. A clear sideways finger swipe asks for the next page (finger moving right: next page, moving left: previous),
+ * Page container for the home tabs. A clear sideways finger swipe asks for the next page (finger moving left: next page, moving right: previous),
  * but only when the touch did not start on the hero (which turns with the finger) or on a sideways list (which scrolls). Test hook: {@link #swipeForTest}.
  */
 final class SwipePages extends FrameLayout {
@@ -72,7 +72,7 @@ final class SwipePages extends FrameLayout {
             case MotionEvent.ACTION_UP: {
                 boolean t = taken; taken = false;
                 float dx = e.getX() - downX;
-                if (t && Math.abs(dx) >= trigger) listener.onSwipe(dx > 0 ? 1 : -1);
+                if (t && Math.abs(dx) >= trigger) listener.onSwipe(dx > 0 ? -1 : 1);
                 return tracking;
             }
             default: taken = false; return tracking;

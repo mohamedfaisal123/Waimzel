@@ -114,6 +114,7 @@ final class HomeShapes {
         }
     }
 
+    static final float TB = 1.2f;
     static final class RefLayout extends android.view.ViewGroup {
         /** 0 = centered 16:9 area, 1 = pinned to the left safe edge, 2 = pinned to the right safe edge, 3 = bound to the scene picture (cover-scaled like the background). */
         static final int CENTER = 0, LEFT = 1, RIGHT = 2, SCENE = 3;

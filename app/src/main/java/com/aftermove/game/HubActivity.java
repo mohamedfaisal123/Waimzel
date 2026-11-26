@@ -102,7 +102,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             .withEndAction(() -> { if (page[cur] != out) out.setVisibility(View.INVISIBLE); }).start();
         cur = to;
         for (int i = 0; i < 4; i++) navTab[i].setSelected(i == cur);
-        styleNav();
+        styleNav(); updateArrows();
     }
 
     /** The tab bar picture shows Home selected. For any other page a gold frame is drawn over the chosen tab and Home's gold is covered. */
@@ -126,9 +126,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             TextView h = navTab[i];
             if (!live) { h.setBackground(new android.graphics.drawable.ColorDrawable(0)); h.setText(""); h.setCompoundDrawables(null, null, null, null); continue; }
             h.setBackground(new android.graphics.drawable.ColorDrawable(0));
-            h.setText(lbl[i]); h.setTextColor(on ? 0xFFFFC24A : 0xFFE8EEFF); h.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 15.5f * S); h.setGravity(Gravity.CENTER);
+            h.setText(lbl[i]); h.setTextColor(on ? 0xFFFFC24A : 0xFFE8EEFF); h.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 15.5f * S * 1.0f); h.setGravity(Gravity.CENTER);
             h.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)); h.setShadowLayer(0, 0, 0, 0);
-            android.graphics.drawable.Drawable ic = getDrawable(icn[i]).mutate(); ic.setTint(on ? 0xFFFFC24A : 0xFFE8EEFF); int isz = Math.round(44 * S); ic.setBounds(0, 0, isz, isz);
+            android.graphics.drawable.Drawable ic = getDrawable(icn[i]).mutate(); ic.setTint(on ? 0xFFFFC24A : 0xFFE8EEFF); int isz = Math.round(44 * S * 1.25f); ic.setBounds(0, 0, isz, isz);
             h.setCompoundDrawables(null, ic, null, null); h.setCompoundDrawablePadding(Math.round(2 * S)); h.setPadding(0, Math.round(1 * S), 0, 0);
         }
     }
@@ -195,7 +195,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         HomeShapes.RefLayout home = new HomeShapes.RefLayout(this);
         ImageView wm = new ImageView(this); wm.setImageBitmap(asset("reflogo.webp")); wm.setScaleType(ImageView.ScaleType.FIT_CENTER);
         wm.setTag("wordmark"); wm.setContentDescription("Waimzel");
-        home.addRef(wm, 108, 138, 310, 130, HomeShapes.RefLayout.SCENE);
+        home.addRef(wm, 140, 166, 270, 112, HomeShapes.RefLayout.SCENE);
         boy = new BoyView(this); boy.setTag("boy");
         home.addRef(boy, 187, 277, 210, 289, HomeShapes.RefLayout.SCENE);
         boy.setOutfit(Outfits.current(this));
@@ -215,7 +215,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
         ImageView rw = new ImageView(this); rw.setImageBitmap(asset("refrewards.webp")); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
         rw.setClickable(true); rw.setOnClickListener(v -> startActivity(new Intent(this, RewardsActivity.class)));
-        home.addRef(rw, 12, 470, 96, 96, HomeShapes.RefLayout.LEFT);
+        home.addRef(rw, 12, 424, 132, 132, HomeShapes.RefLayout.LEFT);
         page[PAGE_HOME] = home;
 
         // ---- page 1: Store (outfit preview, dances; nothing can be bought until the owner sets prices)
@@ -245,64 +245,70 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
         // ---- chrome in the 1280x720 reference space: pieces cut from the reference image (text and icons removed where they are live) plus live content
         HomeShapes.RefLayout chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome");
-        View cardBg = refImg("rc_profile.webp"); cardBg.setTag("levelbar"); chrome.addRef(cardBg, 100, 28, 210, 76, HomeShapes.RefLayout.LEFT);
+        View cardBg = refImg("rc_profile.webp"); cardBg.setTag("levelbar"); ar(chrome, cardBg, 100, 28, 210, 76, HomeShapes.RefLayout.LEFT, 1.25f);
         ImageView face = new ImageView(this); face.setTag("profile_face"); face.setScaleType(ImageView.ScaleType.CENTER_CROP);
         int oid = Outfits.current(this); Bitmap fb = faceOf(asset0("boy/" + (oid > 0 ? "o" + oid + "/" : "") + "front.webp")); if (fb != null) face.setImageBitmap(fb);
         face.setBackgroundColor(0xFF2A78E0); face.setClipToOutline(true);
         face.setOutlineProvider(new ViewOutlineProvider() { @Override public void getOutline(View v, Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); } });
-        chrome.addRef(face, 31, 25, 78, 78, HomeShapes.RefLayout.LEFT);
-        chrome.addRef(refImg("rc_ring.webp"), 18, 14, 104, 102, HomeShapes.RefLayout.LEFT);
-        ImageView crown = refImg("rc_crown.webp"); crown.setTag("crown"); chrome.addRef(crown, 126, 16, 48, 34, HomeShapes.RefLayout.LEFT);
+        ar(chrome, face, 31, 25, 78, 78, HomeShapes.RefLayout.LEFT, 1.25f);
+        ar(chrome, refImg("rc_ring.webp"), 18, 14, 104, 102, HomeShapes.RefLayout.LEFT, 1.25f);
+        ImageView crown = refImg("rc_crown.webp"); crown.setTag("crown"); ar(chrome, crown, 126, 16, 48, 34, HomeShapes.RefLayout.LEFT, 1.25f);
         TextView nameTv = Wz.text(this, Points.playerName(this), 13, Color.WHITE); nameTv.setTag("profile_name"); nameTv.setSingleLine(true);
-        nameTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 28 * S); nameTv.setGravity(Gravity.CENTER_VERTICAL); nameTv.setShadowLayer(0, 0, 0, 0);
-        chrome.addRef(nameTv, 135, 42, 165, 32, HomeShapes.RefLayout.LEFT);
-        levelTv = Wz.text(this, "", 11, Color.WHITE); levelTv.setTag("level"); levelTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 20 * S); levelTv.setGravity(Gravity.CENTER_VERTICAL); levelTv.setShadowLayer(0, 0, 0, 0);
-        chrome.addRef(levelTv, 135, 70, 48, 24, HomeShapes.RefLayout.LEFT);
+        nameTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 28 * S); nameTv.setGravity(Gravity.CENTER_VERTICAL); nameTv.setShadowLayer(0, 0, 0, 0);
+        ar(chrome, nameTv, 135, 42, 165, 32, HomeShapes.RefLayout.LEFT, 1.25f);
+        levelTv = Wz.text(this, "", 11, Color.WHITE); levelTv.setTag("level"); levelTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 20 * S); levelTv.setGravity(Gravity.CENTER_VERTICAL); levelTv.setShadowLayer(0, 0, 0, 0);
+        ar(chrome, levelTv, 135, 70, 48, 24, HomeShapes.RefLayout.LEFT, 1.25f);
         xpTv = Wz.text(this, "", 10, 0xFFD6CCFF); xpTv.setTag("xp"); xpTv.setVisibility(View.GONE);
         chrome.addRef(xpTv, 0, 0, 1, 1);
         FrameLayout track = new FrameLayout(this); track.setBackground(rg(0xFF0C1446, 0xFF0C1446, 0xFF0C1446, 7 * S, 1)); xpTrack = track;
         xpFill = new View(this); xpFill.setBackground(rg(0xFFFFC93C, 0xFFE8861A, 0xFFFFC93C, 7 * S, 1));
         track.addView(xpFill, new FrameLayout.LayoutParams(0, -1));
-        chrome.addRef(track, 183, 74, 102, 13, HomeShapes.RefLayout.LEFT);
+        ar(chrome, track, 183, 74, 102, 13, HomeShapes.RefLayout.LEFT, 1.25f);
         coinsTv = new TextView(this); diamondsTv = new TextView(this);
-        for (TextView t : new TextView[]{coinsTv, diamondsTv}) { t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 24 * S); t.setGravity(Gravity.CENTER); t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)); }
+        for (TextView t : new TextView[]{coinsTv, diamondsTv}) { t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * S); t.setGravity(Gravity.CENTER); t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)); }
         coinsTv.setTag("coins"); diamondsTv.setTag("diamonds"); coinsTv.setContentDescription("Coins"); diamondsTv.setContentDescription("Diamonds");
-        chrome.addRef(refImg("rc_coinpill.webp"), 358, 36, 152, 44);
-        chrome.addRef(refImg("refcoin.webp"), 343, 34, 46, 46);
-        chrome.addRef(coinsTv, 392, 40, 76, 36);
-        chrome.addRef(refImg("rc_gempill.webp"), 556, 36, 134, 44);
-        chrome.addRef(refImg("refgem.webp"), 533, 32, 56, 50);
-        chrome.addRef(diamondsTv, 592, 40, 56, 36);
+        ar(chrome, refImg("rc_coinpill.webp"), 358, 36, 152, 44, HomeShapes.RefLayout.LEFT, 1.2f);
+        ar(chrome, refImg("refcoin.webp"), 343, 34, 46, 46, HomeShapes.RefLayout.LEFT, 1.2f);
+        ar(chrome, coinsTv, 392, 40, 76, 36, HomeShapes.RefLayout.LEFT, 1.2f);
+        ar(chrome, refImg("rc_gempill.webp"), 558, 36, 152, 44, HomeShapes.RefLayout.LEFT, 1.2f);
+        ar(chrome, refImg("refgem.webp"), 541, 32, 52, 50, HomeShapes.RefLayout.LEFT, 1.2f);
+        ar(chrome, diamondsTv, 592, 40, 76, 36, HomeShapes.RefLayout.LEFT, 1.2f);
         for (int k = 0; k < 2; k++) {
             View plus = new View(this); plus.setContentDescription(getString(R.string.rewards)); plus.setTag(k == 0 ? "coins_plus" : "diamonds_plus");
             plus.setOnClickListener(v -> startActivity(new Intent(this, RewardsActivity.class)));
-            chrome.addRef(plus, k == 0 ? 470 : 650, 38, 36, 38);
+            ar(chrome, plus, k == 0 ? 470 : 670, 38, 36, 38, HomeShapes.RefLayout.LEFT, 1.2f);
         }
         TextView cont = action(getString(R.string.continue_match), 0xFF0A7FA0, () -> startActivity(new Intent(this, GameActivity.class).putExtra(GameActivity.EXTRA_RESUME, true)), "continue");
-        chrome.addRef(cont, 700, 42, 160, 34); continueBtn = cont;
+        ar(chrome, cont, 343, 84, 200, 34, HomeShapes.RefLayout.LEFT, 1.2f); continueBtn = cont;
         ImageView mail = refImg("rc_mail.webp"); mail.setTag("mail"); mail.setContentDescription(getString(R.string.mail_title));
         mail.setOnClickListener(v -> new android.app.AlertDialog.Builder(this).setTitle(R.string.mail_title).setMessage(R.string.mail_soon).setPositiveButton(android.R.string.ok, null).show());
-        chrome.addRef(mail, 1078, 22, 82, 70, HomeShapes.RefLayout.RIGHT);
+        ar(chrome, mail, 1078, 22, 82, 70, HomeShapes.RefLayout.RIGHT, 1.3f);
         ImageView gear = refImg("rc_chart.webp"); gear.setTag("settings"); gear.setContentDescription(getString(R.string.settings_title));
         gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        chrome.addRef(gear, 1172, 28, 74, 64, HomeShapes.RefLayout.RIGHT);
+        ar(chrome, gear, 1172, 28, 74, 64, HomeShapes.RefLayout.RIGHT, 1.3f);
         ImageView gearIc = new ImageView(this); gearIc.setImageResource(R.drawable.ic_gear); gearIc.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFF2F6FF)); gearIc.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        gearIc.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); chrome.addRef(gearIc, 1190, 41, 38, 38, HomeShapes.RefLayout.RIGHT);
-        ImageView arrow = refImg("rc_arrow.webp"); arrow.setTag("shelf_arrow"); arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        chrome.addRef(arrow, 1248, 262, 32, 88, HomeShapes.RefLayout.RIGHT);
-        navBg = refImg("rc_nav.webp"); navBg.setTag("nav"); chrome.addRef(navBg, 372, 612, 546, 102);
+        gearIc.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); ar(chrome, gearIc, 1190, 41, 38, 38, HomeShapes.RefLayout.RIGHT, 1.3f);
+        navBg = refImg("rc_nav.webp"); navBg.setTag("nav"); ar(chrome, navBg, 372, 612, 546, 102, 0, 1.25f);
         navPlain = refImg("nav_plain.webp"); navPlain.setTag("nav_plain");
-        chrome.addRef(navPlain, 372, 612, 546, 102);
+        ar(chrome, navPlain, 372, 612, 546, 102, 0, 1.25f);
         String[] gl = {"nav_glow_board.webp", "nav_glow_shop.webp", "nav_glow_more.webp"}; int[][] gp = {{147, 150}, {297, 122}, {419, 127}};
-        for (int k = 0; k < 3; k++) { ImageView gv = refImg(gl[k]); gv.setTag("nav_glow" + (k + 1)); navGlow[k] = gv; chrome.addRef(gv, 372 + gp[k][0], 612, gp[k][1], 102); }
+        for (int k = 0; k < 3; k++) { ImageView gv = refImg(gl[k]); gv.setTag("nav_glow" + (k + 1)); navGlow[k] = gv; ar(chrome, gv, 372 + gp[k][0], 612, gp[k][1], 102, 0, 1.25f); }
         float[][] tabs = {{380, 138}, {520, 148}, {668, 122}, {790, 118}};
         int[] ids = {R.string.nav_home, R.string.nav_board, R.string.nav_shop, R.string.nav_more};
         int[] idx = {PAGE_HOME, PAGE_BOARD, PAGE_SHOP, PAGE_MORE}; String[] tg = {"nav_home", "nav_board", "nav_shop", "nav_more"};
-        for (int i = 0; i < 4; i++) { TextView t = navTab(ids[i], 0, idx[i], tg[i], S); chrome.addRef(t, tabs[i][0], 627, tabs[i][1], 73); }
+        for (int i = 0; i < 4; i++) { TextView t = navTab(ids[i], 0, idx[i], tg[i], S); ar(chrome, t, tabs[i][0], 627, tabs[i][1], 73, 0, 1.25f); }
         root.addView(chrome, new FrameLayout.LayoutParams(-1, -1));
-        styleNav();
+        styleNav(); updateArrows();
         setContentView(root);
     }
+
+    /** Adds a reference-space item scaled by k about its edge anchor (left edge, right edge, or bottom centre). */
+    private void ar(HomeShapes.RefLayout c, View v, float x, float y, float w, float h, int mode, float k) {
+        if (mode == HomeShapes.RefLayout.RIGHT) c.addRef(v, 1280 - (1280 - x) * k, y * k, w * k, h * k, mode);
+        else if (mode == HomeShapes.RefLayout.LEFT) c.addRef(v, x * k, y * k, w * k, h * k, mode);
+        else c.addRef(v, 640 + (x - 640) * k, 720 - (720 - y) * k, w * k, h * k, mode);
+    }
+    private void updateArrows() { }
 
     private FrameLayout.LayoutParams cornerLp() { FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(dp(190), dp(66), Gravity.BOTTOM | Gravity.START); l.bottomMargin = dp(30); l.leftMargin = dp(-6); return l; }
 

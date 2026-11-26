@@ -34,6 +34,25 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         return g;
     }
 
+    /** Reference frame: deep navy gradient with a light-blue rim, used for every Home panel and button. */
+    private GradientDrawable navy(int radiusDp) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF244590, 0xFF11235E});
+        g.setCornerRadius(dp(radiusDp)); g.setStroke(dp(2), 0xFF4B90E0);
+        return g;
+    }
+
+    /** Small square button on the Home chrome: tinted icon (and optional label) on the navy frame. */
+    private LinearLayout chromeButton(int iconRes, int tint, String label, String tag, Runnable r, boolean dot) {
+        FrameLayout wrap = null;
+        LinearLayout b = new LinearLayout(this); b.setOrientation(LinearLayout.VERTICAL); b.setGravity(Gravity.CENTER); b.setTag(tag);
+        b.setBackground(navy(12)); b.setPadding(dp(2), dp(4), dp(2), dp(3));
+        ImageView ic = new ImageView(this); ic.setImageResource(iconRes); ic.setImageTintList(android.content.res.ColorStateList.valueOf(tint)); ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        b.addView(ic, new LinearLayout.LayoutParams(dp(26), dp(24)));
+        if (label != null) { TextView t = Wz.text(this, label, 8.5f, Color.WHITE); t.setGravity(Gravity.CENTER); t.setShadowLayer(0, 0, 0, 0); b.addView(t, new LinearLayout.LayoutParams(-2, -2)); }
+        b.setClickable(true); b.setOnClickListener(v -> r.run());
+        return b;
+    }
+
     private Bitmap asset(String n) {
         try (InputStream in = getAssets().open("home/" + n)) { return BitmapFactory.decodeStream(in); } catch (Exception e) { return null; }
     }
@@ -44,7 +63,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD));
         android.graphics.drawable.Drawable ic = getDrawable(iconRes); ic.setBounds(0, 0, dp(19), dp(19));
         t.setCompoundDrawables(ic, null, null, null); t.setCompoundDrawablePadding(dp(6));
-        t.setBackground(Wz.panel(this, 0xE61C1747, 0xAAFFC93C, 20)); t.setPadding(dp(8), dp(3), dp(16), dp(3));
+        t.setBackground(navy(20)); t.setPadding(dp(8), dp(3), dp(16), dp(3));
         return t;
     }
 
@@ -57,7 +76,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         return t;
     }
 
-    private TextView levelTv, xpTv; private View xpFill, xpTrack;
+    private TextView levelTv, xpTv, levelTv2, xpTv2; private View xpFill, xpTrack, xpFill2, xpTrack2, levelPanel;
 
     private FrameLayout pages; private View[] page = new View[4]; private TextView[] navTab = new TextView[4]; private int cur = 0;
     private static final int PAGE_HOME = 0, PAGE_SHOP = 1, PAGE_BOARD = 2, PAGE_MORE = 3;
@@ -75,6 +94,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         out.animate().translationX(-dir * w).setDuration(260).setInterpolator(new android.view.animation.DecelerateInterpolator())
             .withEndAction(() -> { if (page[cur] != out) out.setVisibility(View.INVISIBLE); }).start();
         cur = to;
+        if (levelPanel != null) levelPanel.setVisibility(cur == PAGE_HOME ? View.VISIBLE : View.GONE);
         for (int i = 0; i < 4; i++) navTab[i].setSelected(i == cur);
         styleNav();
     }
@@ -82,7 +102,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     private void styleNav() {
         for (int i = 0; i < 4; i++) {
             boolean on = i == cur;
-            navTab[i].setBackground(on ? Wz.fill(this, 0xFFFFE27A, 0xFFFFA81C, 18) : backing(0x00000000, 0, 18));
+            navTab[i].setBackground(on ? Wz.button(this, 0xFFF9DF6E, 0xFFDD9235, 0xFF8A4A10, 18) : backing(0x00000000, 0, 18));
             navTab[i].setTextColor(on ? 0xFF2A1450 : Color.WHITE);
         }
     }
@@ -222,9 +242,14 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         body.addView(grid, glp);
         FrameLayout home = new FrameLayout(this); home.addView(body, new FrameLayout.LayoutParams(-1, -1));
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
-        LinearLayout rw = Wz.iconButton(this, R.drawable.ic_gift, R.string.rewards, 0xFF5BD68C, 0xFF1C8A4C, "rewards", () -> startActivity(new Intent(this, RewardsActivity.class)), 46);
-        FrameLayout.LayoutParams rwl = new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.BOTTOM); rwl.leftMargin = dp(10); rwl.bottomMargin = dp(8);
-        home.addView(rw, rwl);
+        LinearLayout stack = new LinearLayout(this); stack.setOrientation(LinearLayout.VERTICAL); stack.setTag("left_stack");
+        LinearLayout.LayoutParams sbp = new LinearLayout.LayoutParams(dp(50), dp(52)); sbp.bottomMargin = dp(7);
+        stack.addView(chromeButton(R.drawable.ic_shirt, 0xFFFFC93C, getString(R.string.wardrobe), "wardrobe", () -> { goTo(PAGE_SHOP); ((StorePanel) page[PAGE_SHOP]).showTab(0); }, false), sbp);
+        LinearLayout rw = chromeButton(R.drawable.ic_gift, 0xFFFF5A7A, getString(R.string.rewards), "rewards", () -> startActivity(new Intent(this, RewardsActivity.class)), true);
+        stack.addView(rw, sbp);
+        stack.addView(chromeButton(R.drawable.ic_smile, 0xFFFFD84A, getString(R.string.boy_emotes), "emotes", () -> { goTo(PAGE_SHOP); ((StorePanel) page[PAGE_SHOP]).showTab(1); }, false), new LinearLayout.LayoutParams(dp(50), dp(52)));
+        FrameLayout.LayoutParams rwl = new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.CENTER_VERTICAL); rwl.leftMargin = dp(2);
+        home.addView(stack, rwl);
         page[PAGE_HOME] = home;
 
         // ---- page 1: Store (outfit preview, dances; nothing can be bought until the owner sets prices)
@@ -256,7 +281,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL); top.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout profile = new LinearLayout(this); profile.setOrientation(LinearLayout.HORIZONTAL); profile.setGravity(Gravity.CENTER_VERTICAL); profile.setTag("levelbar");
-        profile.setBackground(Wz.panel(this, 0xE61C1747, 0xAAFFC93C, 22)); profile.setPadding(dp(6), dp(4), dp(14), dp(4));
+        profile.setBackground(navy(22)); profile.setPadding(dp(6), dp(4), dp(14), dp(4));
         ImageView face = new ImageView(this); face.setTag("profile_face"); face.setScaleType(ImageView.ScaleType.CENTER_CROP);
         int oid = Outfits.current(this); Bitmap fb = faceOf(asset0("boy/" + (oid > 0 ? "o" + oid + "/" : "") + "front.webp")); if (fb != null) face.setImageBitmap(fb);
         face.setBackground(backing(0xFF2F6FD6, 0xFFFFE27A, 20)); face.setClipToOutline(true);
@@ -289,11 +314,11 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         View spacer = new View(this); top.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
         ImageView gear = new ImageView(this); gear.setImageResource(R.drawable.ic_gear); gear.setPadding(dp(8), dp(8), dp(8), dp(10));
         gear.setTag("settings"); gear.setContentDescription(getString(R.string.settings_title));
-        gear.setBackground(Wz.button(this, 0xFF6B3FD4, 0xFF3F1E96, 0xFF241060, 20));
+        gear.setBackground(navy(12)); gear.setImageTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
         gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         ImageView mail = new ImageView(this); mail.setImageResource(R.drawable.ic_mail); mail.setScaleType(ImageView.ScaleType.CENTER_INSIDE); mail.setPadding(dp(10), dp(10), dp(10), dp(10));
         mail.setTag("mail"); mail.setContentDescription(getString(R.string.mail_title));
-        mail.setBackground(Wz.button(this, 0xFF6B3FD4, 0xFF3F1E96, 0xFF241060, 20));
+        mail.setBackground(navy(12)); mail.setImageTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
         mail.setOnClickListener(v -> new android.app.AlertDialog.Builder(this).setTitle(R.string.mail_title).setMessage(R.string.mail_soon).setPositiveButton(android.R.string.ok, null).show());
         LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(dp(42), dp(42)); mlp.rightMargin = dp(8);
         top.addView(mail, mlp);
@@ -304,13 +329,28 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
         // ---- bottom tabs
         LinearLayout nav = new LinearLayout(this); nav.setOrientation(LinearLayout.HORIZONTAL); nav.setGravity(Gravity.CENTER); nav.setTag("nav");
-        nav.setBackground(Wz.panel(this, 0xE61C1747, 0xAAFFC93C, 24)); nav.setPadding(dp(8), dp(4), dp(8), dp(4));
+        nav.setBackground(navy(24)); nav.setPadding(dp(8), dp(4), dp(8), dp(4));
         nav.addView(navTab(R.string.nav_home, R.drawable.ic_star, PAGE_HOME, "nav_home"));
         nav.addView(navTab(R.string.nav_shop, R.drawable.ic_shirt, PAGE_SHOP, "nav_shop"));
         nav.addView(navTab(R.string.nav_board, R.drawable.ic_star, PAGE_BOARD, "nav_board"));
         nav.addView(navTab(R.string.nav_more, R.drawable.ic_gear, PAGE_MORE, "nav_more"));
         FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(-2, dp(34), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); nlp.bottomMargin = dp(3);
         root.addView(nav, nlp);
+        // bottom-left level and XP panel (Home only), same data as the profile card
+        LinearLayout lvPanel = new LinearLayout(this); lvPanel.setOrientation(LinearLayout.HORIZONTAL); lvPanel.setGravity(Gravity.CENTER_VERTICAL); lvPanel.setTag("level_panel");
+        lvPanel.setBackground(navy(18)); lvPanel.setPadding(dp(8), dp(3), dp(10), dp(3)); levelPanel = lvPanel;
+        ImageView lstar = new ImageView(this); lstar.setImageResource(R.drawable.ic_star); lstar.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFC93C));
+        lvPanel.addView(lstar, new LinearLayout.LayoutParams(dp(22), dp(22)));
+        LinearLayout lcol = new LinearLayout(this); lcol.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout lrow2 = new LinearLayout(this);
+        levelTv2 = Wz.text(this, "", 11, Color.WHITE); levelTv2.setTag("level2"); xpTv2 = Wz.text(this, "", 9.5f, 0xFFB8C8F0); xpTv2.setTag("xp2");
+        lrow2.addView(levelTv2, new LinearLayout.LayoutParams(0, -2, 1f)); lrow2.addView(xpTv2);
+        FrameLayout track2 = new FrameLayout(this); track2.setBackground(Wz.panel(this, 0xFF0A1440, 0, 6)); xpTrack2 = track2;
+        xpFill2 = new View(this); xpFill2.setBackground(Wz.fill(this, 0xFFFFC93C, 0xFFE8861A, 6)); track2.addView(xpFill2, new FrameLayout.LayoutParams(0, -1));
+        lcol.addView(lrow2, new LinearLayout.LayoutParams(-1, -2)); LinearLayout.LayoutParams t2 = new LinearLayout.LayoutParams(-1, dp(7)); t2.topMargin = dp(2); lcol.addView(track2, t2);
+        LinearLayout.LayoutParams lcp = new LinearLayout.LayoutParams(dp(120), -2); lcp.leftMargin = dp(6); lvPanel.addView(lcol, lcp);
+        FrameLayout.LayoutParams lvl = new FrameLayout.LayoutParams(-2, dp(36), Gravity.BOTTOM | Gravity.START); lvl.leftMargin = dp(10); lvl.bottomMargin = dp(3);
+        root.addView(lvPanel, lvl);
         styleNav();
         setContentView(root);
     }
@@ -340,6 +380,8 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         diamondsTv.setText(String.valueOf(Wallet.diamonds(this)));
         int lv = Account.level(this), in = Account.xpInLevel(this), need = Account.need(lv);
         levelTv.setText(getString(R.string.hub_level, lv)); xpTv.setText(getString(R.string.hub_xp, in, need));
+        levelTv2.setText(getString(R.string.hub_level, lv)); xpTv2.setText(getString(R.string.hub_xp, in, need));
+        xpTrack2.post(() -> { android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) xpFill2.getLayoutParams(); lp.width = xpTrack2.getWidth() * in / Math.max(1, need); xpFill2.setLayoutParams(lp); });
         final int frac = in, nd = need;
         xpTrack.post(() -> { android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) xpFill.getLayoutParams(); lp.width = xpTrack.getWidth() * frac / nd; xpFill.setLayoutParams(lp); });
     }

@@ -119,6 +119,7 @@ final class StorePanel extends FrameLayout {
         return c;
     }
 
+    void showTab(int t) { tab = t; rebuild(); }
     void stop() { if (boy != null) boy.stopAll(); }
     void refreshOutfit() { preview = Outfits.current(act); boy.setOutfit(preview); rebuild(); }
 }

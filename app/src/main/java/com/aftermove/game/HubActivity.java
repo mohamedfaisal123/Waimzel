@@ -209,7 +209,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
             card.setTag("tile" + s); card.setContentDescription(names[s]);
             card.setOnClickListener(v -> open(s));
-            home.addRef(card, q[1], q[2], q[3] - q[1], q[4] - q[2], HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
+            home.addRef(card, q[1] + 14, q[2], q[3] - q[1], q[4] - q[2], HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         }
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
         ImageView rw = new ImageView(this); rw.setImageBitmap(asset("refrewards.webp")); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));

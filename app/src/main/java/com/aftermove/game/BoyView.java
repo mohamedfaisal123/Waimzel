@@ -80,7 +80,7 @@ public class BoyView extends View {
     boolean busy() { return seq != null || spinning; }
 
     private long lastT; private float vel;      // degrees per second from the last real touch step
-    private static final float DEG_PER_PX = 1.8f;   // twice the earlier 0.9: one 22.5 degree step per 12.5 px
+    private static final float DEG_PER_PX = 1.8f;   // 1.8 degrees per px: one 32.7 degree step (of 11) per about 18 px
 
     @Override public boolean onTouchEvent(MotionEvent e) {
         switch (e.getActionMasked()) {

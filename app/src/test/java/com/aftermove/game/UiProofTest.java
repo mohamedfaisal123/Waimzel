@@ -27,5 +27,9 @@ public class UiProofTest {
         ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS); UiTest.save(root, 2340, 1080, "ui_home.png");
         root.findViewWithTag("nav_shop").performClick(); ShadowLooper.idleMainLooper(700, TimeUnit.MILLISECONDS);
         UiTest.save(root, 2340, 1080, "ui_shop.png"); ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS); UiTest.save(root, 2340, 1080, "ui_shop.png");
+        for (String pg : new String[]{"board", "more"}) {
+            root.findViewWithTag("nav_" + pg).performClick(); ShadowLooper.idleMainLooper(700, TimeUnit.MILLISECONDS);
+            UiTest.save(root, 2340, 1080, "ui_" + pg + ".png"); ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS); UiTest.save(root, 2340, 1080, "ui_" + pg + ".png");
+        }
     }
 }

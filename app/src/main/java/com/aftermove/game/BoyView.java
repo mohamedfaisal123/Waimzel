@@ -22,6 +22,13 @@ public class BoyView extends View {
     static final String[] WAVE = {"wave0", "wave1", "wave2", "wave3", "wave2", "wave3", "wave4", "wave5"};
     static final String[] DANCE = {"dance0", "dance1", "dance2", "dance3", "dance4", "dance5", "dance4", "dance3", "dance2", "dance1",
             "dance0", "dance1", "dance2", "dance3", "dance4", "dance5"};
+    private static String[] seq(int a) {
+        String[] r = new String[12]; int[] o = {0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3};
+        for (int i = 0; i < 12; i++) r[i] = "dance" + (a + o[i]);
+        return r;
+    }
+    /** Five dance routines: 0 = the original, then disco, robot, jump, floss (6 drawn poses each, played back and forth). */
+    static final String[][] DANCES = {DANCE, seq(6), seq(12), seq(18), seq(24)};
     private static final String[] VIEWS = {"front", "q", "m22", "m67", "side", "m112", "m135", "m157", "back", "m157", "m135", "m112", "side", "m67", "m22", "q"};
     private static final boolean[] MIRROR = {false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true};
 

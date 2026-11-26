@@ -312,6 +312,11 @@
     <string name="cloud_status_off">الحفظ السحابي: غير متصل. العملات والتقدم على الموبايل ده بس.</string>
     <string name="guest_name">ضيف</string>
     <string name="loading_castle">جاري التحميل</string>
+    <string name="dance_1">رقصة 1</string>
+    <string name="dance_2">ديسكو</string>
+    <string name="dance_3">روبوت</string>
+    <string name="dance_4">قفز</string>
+    <string name="dance_5">فلوس</string>
     <string name="store_outfits">اللبس</string>
     <string name="store_dances">الرقصات</string>
     <string name="store_locked">مقفول</string>

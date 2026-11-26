@@ -103,9 +103,11 @@ final class StorePanel extends FrameLayout {
             describe();
         } else {
             preview = cur; boy.setOutfit(cur);
-            String[] n = {act.getString(R.string.boy_wave), act.getString(R.string.boy_dance), act.getString(R.string.boy_spin)};
-            Runnable[] go = {() -> boy.play(BoyView.WAVE, 2, 120), () -> boy.play(BoyView.DANCE, 2, 140), () -> boy.spin()};
-            for (int i = 0; i < 3; i++) { final int k = i; items.addView(card(front(Outfits.current(act)), n[i], act.getString(R.string.store_open), false, false, "dance" + i, () -> go[k].run()), cardLp()); }
+            String[] n = {act.getString(R.string.dance_1), act.getString(R.string.dance_2), act.getString(R.string.dance_3), act.getString(R.string.dance_4), act.getString(R.string.dance_5), act.getString(R.string.boy_wave), act.getString(R.string.boy_spin)};
+            Runnable[] go = new Runnable[7];
+            for (int d = 0; d < 5; d++) { final int dd = d; go[d] = () -> boy.play(BoyView.DANCES[dd], 2, 140); }
+            go[5] = () -> boy.play(BoyView.WAVE, 2, 120); go[6] = () -> boy.spin();
+            for (int i = 0; i < 7; i++) { final int k = i; items.addView(card(front(Outfits.current(act)), n[i], act.getString(R.string.store_open), false, false, "dance" + i, () -> go[k].run()), cardLp()); }
             nameTv.setText(R.string.store_dances); stateTv.setText(R.string.store_dance_hint);
         }
     }

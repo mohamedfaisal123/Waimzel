@@ -143,10 +143,10 @@ public class BoyTest {
         View root = a.getWindow().getDecorView();
         BoyView sb = (BoyView) root.findViewWithTag("store_boy");
         root.findViewWithTag("tab_dances").performClick();
-        root.findViewWithTag("dance0").performClick();     // wave
+        root.findViewWithTag("dance5").performClick();     // wave
         ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS);
         assertTrue(sb.busy());
-        root.findViewWithTag("dance2").performClick();     // spin
+        root.findViewWithTag("dance6").performClick();     // spin
         ShadowLooper.idleMainLooper(2000, TimeUnit.MILLISECONDS);
         assertEquals("front", sb.currentFrame());
     }
@@ -172,6 +172,7 @@ public class BoyTest {
         assertEquals(5000, Wallet.coins(app));
         root.findViewWithTag("tab_dances").performClick();
         assertNotNull(root.findViewWithTag("dance0")); assertNotNull(root.findViewWithTag("dance1")); assertNotNull(root.findViewWithTag("dance2"));
+        for (int d = 0; d < 7; d++) assertNotNull("dance tile " + d, root.findViewWithTag("dance" + d));
         root.findViewWithTag("tab_outfits").performClick();
         UiTest.save(st, 2340, 1080, "store_outfits.png");
         root.findViewWithTag("tab_dances").performClick();
@@ -216,5 +217,20 @@ public class BoyTest {
         // angle is monotonic while dragging right
         b.setAngle(0); float prev = b.angle();
         for (int i = 0; i < 40; i++) { drag(b, 5); assertTrue(b.angle() > prev || b.angle() < 10); prev = b.angle(); }
+    }
+
+    @Test public void fiveDanceRoutinesHaveDistinctDrawnFrames() throws Exception {
+        assertEquals(5, BoyView.DANCES.length);
+        java.util.Set<String> all = new java.util.HashSet<>();
+        for (String[] d : BoyView.DANCES) {
+            java.util.Set<String> mine = new java.util.HashSet<>(java.util.Arrays.asList(d));
+            assertTrue(mine.size() >= 6);
+            for (String f : mine) { assertTrue("shared frame " + f, all.add(f)); }
+        }
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        for (int o : new int[]{0, 1, 2, 3, 4, 5, 6, 9, 11, 12, 15, 18}) for (String[] d : BoyView.DANCES) for (String f : d) {
+            String path = "boy/" + (o > 0 ? "o" + o + "/" : "") + f + ".webp";
+            try (java.io.InputStream in = c.getAssets().open(path)) { assertNotNull(path, android.graphics.BitmapFactory.decodeStream(in)); }
+        }
     }
 }

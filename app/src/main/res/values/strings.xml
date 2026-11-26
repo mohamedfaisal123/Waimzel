@@ -312,6 +312,11 @@
     <string name="cloud_status_off">Cloud save: not connected. Coins and progress are on this phone only.</string>
     <string name="guest_name">Guest</string>
     <string name="loading_castle">Loading</string>
+    <string name="dance_1">Dance 1</string>
+    <string name="dance_2">Disco</string>
+    <string name="dance_3">Robot</string>
+    <string name="dance_4">Jump</string>
+    <string name="dance_5">Floss</string>
     <string name="store_outfits">Outfits</string>
     <string name="store_dances">Dances</string>
     <string name="store_locked">Locked</string>

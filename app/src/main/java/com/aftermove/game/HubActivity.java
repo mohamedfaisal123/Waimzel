@@ -225,24 +225,8 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         home.addView(rw, rwl);
         page[PAGE_HOME] = home;
 
-        // ---- page 1: Shop. For now it holds the wardrobe and the emotes; the full store replaces it in a later part
-        LinearLayout shop = new LinearLayout(this); shop.setOrientation(LinearLayout.HORIZONTAL); shop.setGravity(Gravity.CENTER_VERTICAL); shop.setTag("shop_page");
-        shop.setPadding(dp(24), dp(8), dp(24), dp(8));
-        LinearLayout menu = new LinearLayout(this); menu.setOrientation(LinearLayout.VERTICAL); menu.setTag("emote_menu");
-        menu.setBackground(Wz.panel(this, 0xE61C1747, 0x88FFFFFF, 14)); menu.setPadding(dp(10), dp(8), dp(10), dp(8));
-        TextView wave = action(getString(R.string.boy_wave), 0xFF2A9D5C, () -> { goTo(PAGE_HOME); boy.play(BoyView.WAVE, 2, 120); }, "wave");
-        TextView dance = action(getString(R.string.boy_dance), 0xFFB5338A, () -> { goTo(PAGE_HOME); boy.play(BoyView.DANCE, 2, 140); }, "dance");
-        TextView spin = action(getString(R.string.boy_spin), 0xFF2F6FD6, () -> { goTo(PAGE_HOME); boy.spin(); }, "spin");
-        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-1, -2); ml.setMargins(0, dp(4), 0, dp(4));
-        menu.addView(wave, ml); menu.addView(dance, ml); menu.addView(spin, ml);
-        LinearLayout shelf = new LinearLayout(this); shelf.setOrientation(LinearLayout.VERTICAL);
-        shelf.addView(Wz.iconButton(this, R.drawable.ic_shirt, R.string.wardrobe, 0xFFFFB347, 0xFFE0701A, "wardrobe", () -> startActivity(new Intent(this, WardrobeActivity.class)), 64), new LinearLayout.LayoutParams(dp(100), -2));
-        TextView emotesLabel = Wz.text(this, getString(R.string.boy_emotes), 14, Color.WHITE); emotesLabel.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams ell = new LinearLayout.LayoutParams(-2, -2); ell.topMargin = dp(16);
-        shelf.addView(emotesLabel, ell);
-        shop.addView(shelf, new LinearLayout.LayoutParams(0, -2, 1f));
-        shop.addView(menu, new LinearLayout.LayoutParams(dp(180), -2));
-        page[PAGE_SHOP] = shop;
+        // ---- page 1: Store (outfit preview, dances; nothing can be bought until the owner sets prices)
+        page[PAGE_SHOP] = new StorePanel(this);
 
         // ---- page 2: Leaderboard (needs online; nothing is faked)
         LinearLayout board = new LinearLayout(this); board.setOrientation(LinearLayout.VERTICAL); board.setGravity(Gravity.CENTER); board.setTag("board_page");

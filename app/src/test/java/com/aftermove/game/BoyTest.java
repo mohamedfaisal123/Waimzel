@@ -111,52 +111,46 @@ public class BoyTest {
         drag(b, 30);
         assertFalse(b.busy());
     }
-    @Test public void buttonsStartGestures() {
+    @Test public void storeButtonsStartGestures() {
         HubActivity a = hub();
-        a.getWindow().getDecorView().findViewWithTag("wave").performClick();
+        View root = a.getWindow().getDecorView();
+        BoyView sb = (BoyView) root.findViewWithTag("store_boy");
+        root.findViewWithTag("tab_dances").performClick();
+        root.findViewWithTag("dance0").performClick();     // wave
         ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS);
-        assertTrue(boy(a).busy());
-        a.getWindow().getDecorView().findViewWithTag("spin").performClick();
+        assertTrue(sb.busy());
+        root.findViewWithTag("dance2").performClick();     // spin
         ShadowLooper.idleMainLooper(2000, TimeUnit.MILLISECONDS);
-        assertEquals("front", boy(a).currentFrame());   // 8 steps of 45 degrees = full turn
+        assertEquals("front", sb.currentFrame());
     }
-
-    @Test public void wardrobeWearsOwnedAndRefusesLockedOutfits() throws Exception {
+    @Test public void storeOpensOnlyBasicOutfitAndCannotBuyAnything() throws Exception {
         android.content.Context app = RuntimeEnvironment.getApplication();
         app.getSharedPreferences("waimzel_outfit", android.content.Context.MODE_PRIVATE).edit().clear().commit();
+        Wallet.reset(app); assertTrue(Wallet.addCoins(app, "test-fund", 5000));
         assertEquals(Outfits.DEFAULT, Outfits.current(app));
-        assertTrue(Outfits.owned(app, 1) && Outfits.owned(app, 2) && Outfits.owned(app, 6));
-        assertFalse(Outfits.owned(app, 0) || Outfits.owned(app, 3) || Outfits.owned(app, 4) || Outfits.owned(app, 5));
-        assertTrue(Outfits.purchasable());
-        WardrobeActivity w = Robolectric.buildActivity(WardrobeActivity.class).setup().get();
-        View root = w.getWindow().getDecorView();
-        root.findViewWithTag("outfit2").performClick();
-        assertEquals(2, Outfits.current(app));
-        Wallet.reset(app);
-        assertEquals("500 Coins", ((android.widget.TextView) root.findViewWithTag("state3")).getText().toString());
-        root.findViewWithTag("outfit3").performClick();           // first tap only asks to confirm
-        assertEquals("Tap again to buy: 500 Coins", ((android.widget.TextView) root.findViewWithTag("state3")).getText().toString());
-        root.findViewWithTag("outfit3").performClick();           // second tap with no Coins: refused, nothing deducted
-        assertFalse(Outfits.owned(app, 3));
-        assertEquals(2, Outfits.current(app));
-        assertEquals(0, Wallet.coins(app));
-        assertEquals("Wearing", ((android.widget.TextView) root.findViewWithTag("state2")).getText().toString());
-        assertTrue(Wallet.addCoins(app, "test-fund", 1300));
-        root.findViewWithTag("outfit3").performClick(); root.findViewWithTag("outfit3").performClick();
-        assertTrue(Outfits.owned(app, 3));
-        assertEquals(3, Outfits.current(app));
-        assertEquals(800, Wallet.coins(app));
-        assertFalse(Outfits.buy(app, 3));                          // a repeat never charges again
-        assertEquals(800, Wallet.coins(app));
-        root.findViewWithTag("outfit5").performClick(); root.findViewWithTag("outfit5").performClick();
-        assertEquals(100, Wallet.coins(app));                      // 700 Coins outfit
-        root.findViewWithTag("outfit0").performClick(); root.findViewWithTag("outfit0").performClick();
-        assertFalse(Outfits.owned(app, 0));                        // 100 Coins is not enough for 700
-        assertEquals(100, Wallet.coins(app));
-        UiTest.save(root, 2340, 1080, "wardrobe.png");
+        assertTrue(Outfits.owned(app, 1));
+        for (int id : new int[]{0, 2, 3, 4, 5, 6}) assertFalse("outfit " + id, Outfits.owned(app, id));
+        assertFalse(Outfits.purchasable());
         HubActivity a = Robolectric.buildActivity(HubActivity.class).setup().get();
-        assertEquals(Outfits.current(app), boy(a).outfit());
-        assertEquals(5, Outfits.current(app));
+        View root = a.getWindow().getDecorView();
+        StorePanel st = (StorePanel) root.findViewWithTag("store_panel");
+        assertNotNull(st);
+        root.findViewWithTag("outfit3").performClick();             // locked: previewed only, never worn, never bought
+        assertEquals(Outfits.DEFAULT, Outfits.current(app));
+        assertFalse(Outfits.owned(app, 3));
+        assertEquals(5000, Wallet.coins(app));
+        assertEquals("Locked", ((android.widget.TextView) root.findViewWithTag("outfit3_state")).getText().toString());
+        assertEquals("Wearing", ((android.widget.TextView) root.findViewWithTag("outfit1_state")).getText().toString());
+        assertFalse(Outfits.buy(app, 3));
+        assertEquals(5000, Wallet.coins(app));
+        root.findViewWithTag("tab_dances").performClick();
+        assertNotNull(root.findViewWithTag("dance0")); assertNotNull(root.findViewWithTag("dance1")); assertNotNull(root.findViewWithTag("dance2"));
+        root.findViewWithTag("tab_outfits").performClick();
+        UiTest.save(st, 2340, 1080, "store_outfits.png");
+        root.findViewWithTag("tab_dances").performClick();
+        UiTest.save(st, 2340, 1080, "store_dances.png");
+        HubActivity a2 = a;
+        assertEquals(Outfits.current(app), boy(a2).outfit());
         // the 6 outfits drawn by the real BoyView
         List<Bitmap> looks = new ArrayList<>();
         for (int id = 1; id <= 6; id++) { boy(a).setOutfit(id); looks.add(shot(boy(a), 300, 440)); }

@@ -22,7 +22,6 @@
         </activity>
         <activity android:name=".HubActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".BombTagActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
-        <activity android:name=".WardrobeActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".CaseZeroActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".RooftopActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".Court404Activity" android:exported="false" android:screenOrientation="sensorLandscape"/>

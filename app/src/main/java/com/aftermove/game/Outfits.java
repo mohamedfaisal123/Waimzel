@@ -10,7 +10,7 @@ import android.content.Context;
 final class Outfits {
     static final int COUNT = 6;
     static final int DEFAULT = 1;
-    private static final boolean[] STARTER = {false, true, true, false, false, false, true};
+    private static final boolean[] STARTER = {false, true, false, false, false, false, false};
     private Outfits() {}
     /** Virtual Coins prices, inside the spec's suggested 500-900 range for Basic Character Skin. Plain recolours 500, the two with extra pieces 700. */
     private static final int[] PRICE = {700, 0, 0, 500, 500, 700, 0};
@@ -19,7 +19,7 @@ final class Outfits {
     static boolean owned(Context c, int id) { return id >= 0 && id <= COUNT && (STARTER[id] || (","+bought(c)+",").contains(","+id+",")); }
     /** Buys a locked outfit once with Coins (tx id makes a repeat free of charge). Returns true only when the purchase went through now. */
     static boolean buy(Context c, int id) {
-        if (id < 0 || id > COUNT || owned(c, id) || PRICE[id] <= 0) return false;
+        if (!purchasable() || id < 0 || id > COUNT || owned(c, id) || PRICE[id] <= 0) return false;   // off until the owner sets prices and the method
         if (!Wallet.spendCoins(c, "outfit:" + id, PRICE[id])) return false;
         String b = bought(c);
         c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).edit().putString("bought", b.isEmpty() ? String.valueOf(id) : b + "," + id).commit();
@@ -35,5 +35,5 @@ final class Outfits {
         c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).edit().putInt("current", id).apply();
         return true;
     }
-    static boolean purchasable() { return true; }
+    static boolean purchasable() { return false; }
 }

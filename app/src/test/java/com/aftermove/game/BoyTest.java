@@ -119,9 +119,9 @@ public class BoyTest {
         float x0 = w * .25f, x1 = w * .85f, y = 6;                  // top strip: not over the hero, cards or lists
         assertEquals(0, a.pageForTest());
         a.swipeForTest(x0, y, x1, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
-        assertEquals("finger right goes Home to Shop", 1, a.pageForTest());
+        assertEquals("finger right goes Home to Leaderboard", 1, a.pageForTest());
         a.swipeForTest(x0, y, x1, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
-        assertEquals("then Leaderboard", 2, a.pageForTest());
+        assertEquals("then Shop", 2, a.pageForTest());
         a.swipeForTest(x0, y, x1, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
         assertEquals("then More", 3, a.pageForTest());
         a.swipeForTest(x0, y, x1, y); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);

@@ -49,7 +49,7 @@ public class HomeStage1Test {
     @Test public void slideStartsOffscreenAndEndsAtRest() throws Exception {
         HubActivity a = fresh();
         View board = tag(a, "board_wrap");
-        View home = tag(a, "pedestal");
+        View home = tag(a, "boy");
         View homePage = (View) home.getParent();
         while (homePage.getParent() != board.getParent()) homePage = (View) homePage.getParent();
         tag(a, "nav_board").performClick();

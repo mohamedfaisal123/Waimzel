@@ -60,8 +60,8 @@ public class RewardsActivity extends BaseActivity {
         String login = Wallet.dailyLoginClaimed(this) ? getString(R.string.login_claimed) : Wallet.dailyLoginReady(this) ? getString(R.string.login_claim, rc.dailyLogin()) : getString(R.string.login_locked, rc.dailyLogin());
         col.addView(card(login, 0xFF2A9D5C, "login", Wallet.dailyLoginReady(this), () -> { int g = Wallet.claimDailyLogin(this); say(g > 0 ? getString(R.string.coins_earned, g) : ""); build(); }));
         int ca = Wallet.coinAdsLeft(this), da = Wallet.diamondAdsLeft(this);
-        col.addView(card(getString(R.string.ad_coins, rc.coinAdReward(), ca, rc.coinAdDaily()), 0xFFC27A1A, "ad_coins", ca > 0, () -> watch(true)));
-        col.addView(card(getString(R.string.ad_diamond, rc.diamondAdReward(), da, rc.diamondAdDaily()), 0xFF2F6FD6, "ad_diamond", da > 0, () -> watch(false)));
+        col.addView(card(getString(R.string.ad_coins, rc.coinAdReward()), 0xFFC27A1A, "ad_coins", ca > 0, () -> watch(true)));
+        col.addView(card(getString(R.string.ad_diamond, rc.diamondAdReward()), 0xFF2F6FD6, "ad_diamond", da > 0, () -> watch(false)));
         status = new TextView(this); status.setTag("status"); status.setTextColor(0xFF7CE0A0); status.setTextSize(16); status.setGravity(Gravity.CENTER); status.setPadding(0, dp(8), 0, 0);
         col.addView(status);
         TextView note = new TextView(this);
@@ -75,7 +75,7 @@ public class RewardsActivity extends BaseActivity {
         RewardedAds.provider.show(this, new RewardedAds.Result() {
             @Override public void onRewarded() {
                 int g = coins ? Wallet.grantCoinAd(RewardsActivity.this, tx) : Wallet.grantDiamondAd(RewardsActivity.this, tx);
-                build(); say(g > 0 ? (coins ? getString(R.string.coins_earned, g) : getString(R.string.diamonds_earned, g)) : getString(R.string.ad_limit));
+                build(); say(g > 0 ? (coins ? getString(R.string.coins_earned, g) : getString(R.string.diamonds_earned, g)) : "");
             }
             @Override public void onUnavailable() { say(getString(R.string.ad_unavailable)); }
         });

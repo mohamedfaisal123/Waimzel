@@ -28,17 +28,18 @@ public class WalletTest {
     @Test public void coinAdsCapAtFourPerDay() {
         int total = 0;
         for (int i = 0; i < 6; i++) total += Wallet.grantCoinAd(c, "ad" + i);
-        assertEquals(160, total);
-        assertEquals(160, Wallet.coins(c));
+        assertEquals(800, total);
+        assertEquals(800, Wallet.coins(c));
         assertEquals(0, Wallet.coinAdsLeft(c));
         Wallet.setTestDay(c, Wallet.today() + 1);
         assertEquals(4, Wallet.coinAdsLeft(c));
-        assertEquals(40, Wallet.grantCoinAd(c, "adNext"));
+        assertEquals(200, Wallet.grantCoinAd(c, "adNext"));
     }
     @Test public void diamondAdOncePerDayAndRepeatIdIgnored() {
-        assertEquals(1, Wallet.grantDiamondAd(c, "d1"));
-        assertEquals(0, Wallet.grantDiamondAd(c, "d2"));
-        assertEquals(1, Wallet.diamonds(c));
+        assertEquals(10, Wallet.grantDiamondAd(c, "d1"));
+        assertEquals(10, Wallet.grantDiamondAd(c, "d2"));
+        assertEquals(0, Wallet.grantDiamondAd(c, "d3"));
+        assertEquals(20, Wallet.diamonds(c));
     }
     @Test public void balanceSurvivesNewReads() {
         Wallet.addDiamonds(c, "x", 3);

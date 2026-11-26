@@ -55,10 +55,26 @@ await t("sessions: expiry, rotation, revocation", async () => {
 });
 await t("events: phone claims never change the trusted balance", async () => {
   const db = d1(), c = await A.createWithRecoveryCode(db, IP, T0);
-  const r = await A.applyEvents(db, c.token, [{ seq: 1, tx: "match:1", kind: "coins", delta: 99999, source: "match" }, { seq: 2, tx: "ad:1", kind: "diamonds", delta: 5, source: "ad" }], T0);
+  const r = await A.applyEvents(db, c.token, [{ seq: 1, tx: "match:1", kind: "coins", delta: 99999, source: "match" }, { seq: 2, tx: "xp:1", kind: "diamonds", delta: 5, source: "level" }], T0);
   assert.deepEqual(r.results.map((x) => x.status), ["unverified_claim", "unverified_claim"]);
   assert.equal(r.state.coins, 0); assert.equal(r.state.diamonds, 0);
 });
+await t("ads: server amount and daily cap per account, client amount ignored, next day resets", async () => {
+  const db = d1(), c = await A.createWithRecoveryCode(db, IP, T0); let seq = 0; const ev = (tx, kind, delta) => ({ seq: ++seq, tx, kind, delta, source: "ad" });
+  let r = await A.applyEvents(db, c.token, [1, 2, 3, 4, 5].map((i) => ev("ad:c" + i, "coins", 99999)), T0);
+  assert.deepEqual(r.results.map((x) => x.status), ["applied", "applied", "applied", "applied", "cap_reached"]);
+  assert.equal(r.state.coins, 800);
+  r = await A.applyEvents(db, c.token, [1, 2, 3].map((i) => ev("ad:d" + i, "diamonds", 1)), T0);
+  assert.deepEqual(r.results.map((x) => x.status), ["applied", "applied", "cap_reached"]); assert.equal(r.state.diamonds, 20);
+  r = await A.applyEvents(db, c.token, [ev("ad:c1", "coins", 5)], T0);                    // same tx twice
+  assert.equal(r.results[0].status, "duplicate"); assert.equal(r.state.coins, 800);
+  r = await A.applyEvents(db, c.token, [ev("ad:c9", "coins", 5)], T0 + 86400e3);          // next server day
+  assert.equal(r.results[0].status, "applied"); assert.equal(r.state.coins, 1000);
+  const other = await A.createWithRecoveryCode(db, IP, T0);                                // caps are per account
+  r = await A.applyEvents(db, other.token, [{ seq: 1, tx: "ad:x", kind: "coins", delta: 1, source: "ad" }], T0);
+  assert.equal(r.results[0].status, "applied");
+});
+
 await t("events: daily login is the server's amount, once per server day; replay, gap and order checks", async () => {
   const db = d1(), c = await A.createWithRecoveryCode(db, IP, T0), d = Math.floor(T0 / 86400e3);
   let r = await A.applyEvents(db, c.token, [{ seq: 1, tx: "login:" + d, kind: "coins", delta: 5, source: "login" }], T0);

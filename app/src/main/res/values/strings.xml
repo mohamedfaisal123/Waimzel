@@ -211,8 +211,8 @@
     <string name="login_claim">Daily login: claim %1$d Coins</string>
     <string name="login_locked">Daily login (%1$d Coins): finish one match today to unlock</string>
     <string name="login_claimed">Daily login claimed today</string>
-    <string name="ad_coins">Watch a test ad: +%1$d Coins (%2$d of %3$d left today)</string>
-    <string name="ad_diamond">Watch a test ad: +%1$d Diamond (%2$d of %3$d left today)</string>
+    <string name="ad_coins">Watch a test ad: +%1$d Coins</string>
+    <string name="ad_diamond">Watch a test ad: +%1$d Diamonds</string>
     <string name="diamonds_earned">+%1$d Diamonds</string>
     <string name="ad_unavailable">No ad available right now</string>
     <string name="ads_test_note">Test ads only. No real money is used.</string>

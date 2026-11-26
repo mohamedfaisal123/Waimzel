@@ -30,7 +30,8 @@ public class BoyView extends View {
     /** Five dance routines: 0 = the original, then disco, robot, jump, floss (6 drawn poses each, played back and forth). */
     static final String[][] DANCES = {DANCE, seq(6), seq(12), seq(18), seq(24)};
     private static final String[] VIEWS = {"front", "q", "m22", "m67", "side", "m112", "m135", "m157", "back", "m157", "m135", "m112", "side", "m67", "m22", "q"};
-    private static final boolean[] MIRROR = {false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true};
+    // steps 7 and 9 (the two views either side of the back) swapped on the user's report from the real phone: step 7 is the mirrored one, step 9 the plain one
+    private static final boolean[] MIRROR = {false, false, false, false, false, false, false, true, false, false, true, true, true, true, true, true};
 
     static final float STEP_DEG = 22.5f;
     private final Map<String, Bitmap> cache = new java.util.concurrent.ConcurrentHashMap<>();

@@ -92,7 +92,7 @@ final class StorePanel extends FrameLayout {
             preview = cur; boy.setOutfit(cur);
             String[] n = {act.getString(R.string.boy_wave), act.getString(R.string.boy_dance), act.getString(R.string.boy_spin)};
             Runnable[] go = {() -> boy.play(BoyView.WAVE, 2, 120), () -> boy.play(BoyView.DANCE, 2, 140), () -> boy.spin()};
-            for (int i = 0; i < 3; i++) { final int k = i; items.addView(card(front(Outfits.current(act)), n[i], act.getString(R.string.store_open), false, true, "dance" + i, () -> go[k].run()), cardLp()); }
+            for (int i = 0; i < 3; i++) { final int k = i; items.addView(card(front(Outfits.current(act)), n[i], act.getString(R.string.store_open), false, false, "dance" + i, () -> go[k].run()), cardLp()); }
             nameTv.setText(R.string.store_dances); stateTv.setText(R.string.store_dance_hint);
         }
     }

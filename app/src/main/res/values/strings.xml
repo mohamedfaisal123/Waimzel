@@ -303,6 +303,6 @@
     <string name="store_dances">Dances</string>
     <string name="store_locked">Locked</string>
     <string name="store_locked_long">Locked: price and unlock method not set yet</string>
-    <string name="store_open">Free</string>
+    <string name="store_open">Preview</string>
     <string name="store_dance_hint">Tap a dance to see him do it</string>
 </resources>

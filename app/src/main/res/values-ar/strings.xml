@@ -303,6 +303,6 @@
     <string name="store_dances">الرقصات</string>
     <string name="store_locked">مقفول</string>
     <string name="store_locked_long">مقفول: السعر وطريقة الفتح لسه مش محددين</string>
-    <string name="store_open">مفتوح</string>
+    <string name="store_open">معاينة</string>
     <string name="store_dance_hint">دوس على رقصة تشوفه بيعملها</string>
 </resources>

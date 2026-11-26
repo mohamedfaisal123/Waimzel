@@ -1,8 +1,12 @@
 package com.aftermove.game;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -12,57 +16,73 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Store page: the hero on the left (drag to turn him, tap an outfit to preview it), items on the right in two tabs (outfits, dances).
- * Only the basic outfit is open at the start. There is NO way to buy anything here: the price and payment method wait for the owner,
- * so a locked item says so and stays locked. Emotes shown are only the ones that exist as art.
+ * Shop page in the 1280x720 reference space, same scene and hero spot as Home. Left: the hero on the Home pedestal (drag to turn him, he animates
+ * like Home). Right: three tabs, Outfits, Emotes, Featured; only one list shows at a time. Previewing is free. The Buy button (with the price) shows
+ * only while an outfit you do not own is on the pedestal; it asks for confirmation, then buys with in-game Coins (Diamonds for Featured). Not enough
+ * currency opens a dialog that points to Rewards. Virtual currency only: there is no real-money path.
  */
 final class StorePanel extends FrameLayout {
-    static final int[] ORDER = {1, 2, 6, 0, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
+    static final int[] ORDER = {1, 2, 6, 0, 3, 4, 5, 9, 11, 12, 15, 18, 16, 8, 10, 13, 14, 17, 7, 19};
+    static final int[] FEATURED = {20, 21};
     private final Activity act;
+    private final float S;
     private BoyView boy;
     private int tab, preview;
-    private LinearLayout items;
-    private TextView nameTv, stateTv, tabO, tabD;
-    private int dp(float v) { return Wz.dp(act, v); }
+    private LinearLayout rowTop, rowBottom;
+    private TextView nameTv, tabO, tabD, tabF, buyTv, buyPrice;
+    private ImageView buyIcon;
+    private View buyBtn;
+    private HorizontalScrollView sv;
+    private int px(float ref) { return Math.round(ref * S); }
 
     StorePanel(Activity a) {
         super(a); act = a; setTag("store_panel"); preview = Outfits.current(a);
+        S = a.getResources().getDisplayMetrics().heightPixels / 720f;
         setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        ImageView bg = new ImageView(a); bg.setImageBitmap(Wz.asset(a, "home/bg_blur.webp", 1280)); bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        HomeShapes.RefLayout rl = new HomeShapes.RefLayout(a);
+        ImageView bg = new ImageView(a); bg.setImageBitmap(Wz.asset(a, "home/plate.webp", 1600)); bg.setScaleType(ImageView.ScaleType.FIT_XY);
         bg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        addView(bg, new FrameLayout.LayoutParams(-1, -1));
-        LinearLayout row = new LinearLayout(a); row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(dp(16), dp(8), dp(16), dp(8));
-        addView(row, new FrameLayout.LayoutParams(-1, -1));
-        // left: hero on a panel
-        LinearLayout left = new LinearLayout(a); left.setOrientation(LinearLayout.VERTICAL); left.setGravity(Gravity.CENTER_HORIZONTAL);
-        left.setBackground(Wz.panel(a, 0xCC1C1747, 0xAAFFC93C, 22)); left.setPadding(dp(8), dp(8), dp(8), dp(10));
+        rl.addRef(bg, 0, 0, 1280, 720);
+        // hero: same rectangle and class as Home
         boy = new BoyView(a); boy.setTag("store_boy"); boy.setOutfit(preview);
-        left.addView(boy, new LinearLayout.LayoutParams(-1, 0, 1f));
-        nameTv = Wz.text(a, "", 16, Color.WHITE); nameTv.setGravity(Gravity.CENTER); nameTv.setTag("store_name");
-        left.addView(nameTv, new LinearLayout.LayoutParams(-1, -2));
-        stateTv = Wz.text(a, "", 13, 0xFFFFD84A); stateTv.setGravity(Gravity.CENTER); stateTv.setTag("store_state"); stateTv.setPadding(dp(8), dp(4), dp(8), dp(6));
-        left.addView(stateTv, new LinearLayout.LayoutParams(-1, -2));
-        row.addView(left, new LinearLayout.LayoutParams(0, -1, 36f));
-        // right: tabs and items
-        LinearLayout right = new LinearLayout(a); right.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout tabs = new LinearLayout(a); tabs.setOrientation(LinearLayout.HORIZONTAL);
-        tabO = tabView(a.getString(R.string.store_outfits), "tab_outfits", 0); tabD = tabView(a.getString(R.string.store_dances), "tab_dances", 1);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f); tp.setMargins(0, 0, dp(8), dp(6));
-        tabs.addView(tabO, tp); tabs.addView(tabD, new LinearLayout.LayoutParams(0, -2, 1f));
-        right.addView(tabs, new LinearLayout.LayoutParams(-1, -2));
-        HorizontalScrollView sv = new HorizontalScrollView(a); sv.setHorizontalScrollBarEnabled(false);
-        items = new LinearLayout(a); items.setOrientation(LinearLayout.HORIZONTAL); items.setGravity(Gravity.CENTER_VERTICAL);
-        sv.addView(items, new FrameLayout.LayoutParams(-2, -1));
-        right.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
-        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, -1, 64f); rp.leftMargin = dp(14);
-        row.addView(right, rp);
+        rl.addRef(boy, 127, 277, 210, 289);
+        nameTv = new TextView(a); nameTv.setTag("store_name"); nameTv.setGravity(Gravity.CENTER); nameTv.setTextColor(Color.WHITE); nameTv.setSingleLine(false);
+        nameTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * S); nameTv.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
+        nameTv.setBackground(Wz.panel(a, 0xCC10163F, 0xAAFFC93C, 12));
+        rl.addRef(nameTv, 85, 208, 290, 42);
+        // right panel
+        View panel = new View(a); panel.setBackground(Wz.panel(a, 0xD0141A4A, 0xCCFFC93C, 16)); panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        rl.addRef(panel, 410, 108, 840, 490);
+        tabO = tabView(a.getString(R.string.store_outfits), "tab_outfits", 0); tabD = tabView(a.getString(R.string.store_emotes), "tab_dances", 1); tabF = tabView(a.getString(R.string.store_featured), "tab_featured", 2);
+        rl.addRef(tabO, 424, 118, 262, 46); rl.addRef(tabD, 696, 118, 262, 46); rl.addRef(tabF, 968, 118, 270, 46);
+        sv = new HorizontalScrollView(a); sv.setHorizontalScrollBarEnabled(false); sv.setTag("store_scroll");
+        LinearLayout col = new LinearLayout(a); col.setOrientation(LinearLayout.VERTICAL);
+        rowTop = new LinearLayout(a); rowTop.setOrientation(LinearLayout.HORIZONTAL); rowBottom = new LinearLayout(a); rowBottom.setOrientation(LinearLayout.HORIZONTAL);
+        col.addView(rowTop, new LinearLayout.LayoutParams(-2, px(176))); col.addView(rowBottom, new LinearLayout.LayoutParams(-2, px(176)));
+        sv.addView(col, new FrameLayout.LayoutParams(-2, -1));
+        rl.addRef(sv, 420, 172, 820, 356);
+        // buy button (price next to it), only for an unowned outfit on the pedestal
+        FrameLayout bb = new FrameLayout(a); bb.setTag("buy_button"); bb.setClickable(true);
+        bb.setBackground(Wz.button(a, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 16));
+        LinearLayout in = new LinearLayout(a); in.setGravity(Gravity.CENTER); in.setOrientation(LinearLayout.HORIZONTAL);
+        buyTv = new TextView(a); buyTv.setText(R.string.store_buy); buyTv.setTextColor(0xFF3A2200); buyTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, 28 * S); buyTv.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
+        buyTv.setShadowLayer(0, 0, 0, 0);
+        buyIcon = new ImageView(a); buyIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        buyPrice = new TextView(a); buyPrice.setTag("buy_price"); buyPrice.setTextColor(0xFF3A2200); buyPrice.setTextSize(TypedValue.COMPLEX_UNIT_PX, 26 * S); buyPrice.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); buyPrice.setShadowLayer(0, 0, 0, 0);
+        in.addView(buyTv, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(px(34), px(34)); ip.leftMargin = px(12); ip.rightMargin = px(6); in.addView(buyIcon, ip);
+        in.addView(buyPrice, new LinearLayout.LayoutParams(-2, -2));
+        bb.addView(in, new FrameLayout.LayoutParams(-1, -1)); bb.setOnClickListener(v -> confirmBuy());
+        buyBtn = bb; rl.addRef(bb, 944, 534, 290, 56);
+        rl.setClipChildren(true);
+        addView(rl, new FrameLayout.LayoutParams(-1, -1));
         rebuild();
     }
 
     private TextView tabView(String s, String tag, int t) {
-        TextView v = Wz.text(act, s, 15, Color.WHITE); v.setGravity(Gravity.CENTER); v.setTag(tag); v.setClickable(true);
-        v.setPadding(dp(8), dp(8), dp(8), dp(9)); v.setOnClickListener(x -> { tab = t; rebuild(); });
+        TextView v = new TextView(act); v.setText(s); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setClickable(true); v.setTextColor(Color.WHITE); v.setShadowLayer(0, 0, 0, 0);
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * S); v.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
+        v.setOnClickListener(x -> { endPreview(); tab = t; rebuild(); });
         return v;
     }
 
@@ -74,32 +94,26 @@ final class StorePanel extends FrameLayout {
             case 3: return act.getString(R.string.outfit_track);
             case 4: return act.getString(R.string.outfit_jersey);
             case 5: return act.getString(R.string.outfit_cap);
-            case 7: return act.getString(R.string.outfit_astro);
-            case 8: return act.getString(R.string.outfit_ninja);
-            case 9: return act.getString(R.string.outfit_pirate);
-            case 10: return act.getString(R.string.outfit_soccer);
-            case 11: return act.getString(R.string.outfit_camo);
-            case 12: return act.getString(R.string.outfit_neon);
-            case 13: return act.getString(R.string.outfit_royal);
-            case 14: return act.getString(R.string.outfit_chef);
-            case 15: return act.getString(R.string.outfit_racer);
-            case 16: return act.getString(R.string.outfit_beach);
-            case 17: return act.getString(R.string.outfit_winter);
-            case 18: return act.getString(R.string.outfit_hero);
-            case 19: return act.getString(R.string.outfit_skater);
-            default: return act.getString(R.string.outfit_white);
+            case 6: return act.getString(R.string.outfit_white);
+            default: return act.getString(R.string.outfit_n, id + 1);
         }
     }
 
     private Bitmap front(int id) { return Wz.asset(act, "boy/" + (id > 0 ? "o" + id + "/" : "") + "front.webp", 360); }
+    private Bitmap coinIc() { return Wz.asset(act, "home/refcoin.webp", 96); }
+    private Bitmap gemIc() { return Wz.asset(act, "home/refgem.webp", 96); }
 
     void rebuild() {
-        tabO.setBackground(Wz.panel(act, tab == 0 ? 0xFF3F1E96 : 0x99100C30, tab == 0 ? 0xFFFFC93C : 0x55FFFFFF, 14));
-        tabD.setBackground(Wz.panel(act, tab == 1 ? 0xFF3F1E96 : 0x99100C30, tab == 1 ? 0xFFFFC93C : 0x55FFFFFF, 14));
-        items.removeAllViews();
+        for (int t = 0; t < 3; t++) { TextView v = t == 0 ? tabO : t == 1 ? tabD : tabF; v.setBackground(Wz.panel(act, tab == t ? 0xFF4A25B0 : 0xAA10163F, tab == t ? 0xFFFFC93C : 0x66FFFFFF, 14)); }
+        rowTop.removeAllViews(); rowBottom.removeAllViews();
         int cur = Outfits.current(act);
-        if (tab == 0) {
-            for (int id : ORDER) items.addView(card(front(id), outfitName(id), Outfits.owned(act, id) ? (id == cur ? act.getString(R.string.wearing) : act.getString(R.string.wear)) : act.getString(R.string.store_locked), id == preview, Outfits.owned(act, id), "outfit" + id, () -> { preview = id; boy.setOutfit(id); if (Outfits.owned(act, id)) Outfits.wear(act, id); rebuild(); }), cardLp());
+        if (tab == 0 || tab == 2) {
+            int[] ids = tab == 0 ? ORDER : FEATURED;
+            for (int i = 0; i < ids.length; i++) {
+                final int id = ids[i];
+                LinearLayout row = (tab == 2 || i % 2 == 0) ? rowTop : rowBottom;
+                row.addView(outfitCard(id, cur), cardLp());
+            }
             describe();
         } else {
             preview = cur; boy.setOutfit(cur);
@@ -107,34 +121,88 @@ final class StorePanel extends FrameLayout {
             Runnable[] go = new Runnable[7];
             for (int d = 0; d < 5; d++) { final int dd = d; go[d] = () -> boy.play(BoyView.DANCES[dd], 2, 140); }
             go[5] = () -> boy.play(BoyView.WAVE, 2, 120); go[6] = () -> boy.spin();
-            for (int i = 0; i < 7; i++) { final int k = i; items.addView(card(front(Outfits.current(act)), n[i], act.getString(R.string.store_open), false, false, "dance" + i, () -> go[k].run()), cardLp()); }
-            nameTv.setText(R.string.store_dances); stateTv.setText(R.string.store_dance_hint);
+            for (int i = 0; i < 7; i++) { final int k = i; (i % 2 == 0 ? rowTop : rowBottom).addView(card(front(cur), n[i], null, 0, false, "dance" + i, () -> go[k].run()), cardLp()); }
+            nameTv.setText(R.string.store_emotes);
+            updateBuy();
         }
+        sv.scrollTo(0, 0);
     }
 
-    private LinearLayout.LayoutParams cardLp() { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(120), dp(236)); lp.setMargins(dp(5), dp(2), dp(5), dp(2)); return lp; }
+    private View outfitCard(int id, int cur) {
+        boolean own = Outfits.owned(act, id);
+        String state; int kind;   // kind 0 none, 1 coins, 2 diamonds
+        if (own) { state = id == cur ? act.getString(R.string.wearing) : act.getString(R.string.store_owned); kind = 0; }
+        else if (Outfits.featured(id)) { state = String.valueOf(Outfits.diamondPrice(id)); kind = 2; }
+        else { state = String.valueOf(Outfits.price(id)); kind = 1; }
+        if (own && Outfits.price(id) == 0 && !Outfits.featured(id) && id != cur) state = act.getString(R.string.store_free);
+        return card(front(id), outfitName(id), state, kind, id == preview, "outfit" + id, () -> {
+            preview = id; boy.setOutfit(id); if (Outfits.owned(act, id)) Outfits.wear(act, id); rebuild(); });
+    }
+
+    private LinearLayout.LayoutParams cardLp() { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(112), px(168)); lp.setMargins(px(5), px(4), px(5), px(4)); return lp; }
 
     private void describe() {
         nameTv.setText(outfitName(preview));
-        boolean own = Outfits.owned(act, preview);
-        stateTv.setText(own ? (preview == Outfits.current(act) ? R.string.wearing : R.string.wear) : R.string.store_locked_long);
+        updateBuy();
     }
 
-    private View card(Bitmap pic, String name, String state, boolean selected, boolean open, String tag, Runnable r) {
+    /** The Buy button exists only for an outfit that is not owned. */
+    private void updateBuy() {
+        boolean show = tab != 1 && !Outfits.owned(act, preview) && Outfits.price(preview) + Outfits.diamondPrice(preview) > 0;
+        buyBtn.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) {
+            boolean dia = Outfits.featured(preview);
+            buyIcon.setImageBitmap(dia ? gemIc() : coinIc());
+            buyPrice.setText(String.valueOf(dia ? Outfits.diamondPrice(preview) : Outfits.price(preview)));
+        }
+    }
+
+    private void confirmBuy() {
+        final int id = preview; if (Outfits.owned(act, id)) return;
+        final boolean dia = Outfits.featured(id); final int cost = dia ? Outfits.diamondPrice(id) : Outfits.price(id);
+        new AlertDialog.Builder(act).setTitle(R.string.store_confirm_title)
+            .setMessage(act.getString(dia ? R.string.store_confirm_gems : R.string.store_confirm_coins, outfitName(id), cost))
+            .setPositiveButton(R.string.store_buy, (d, w) -> {
+                int r = Outfits.tryBuy(act, id);
+                if (r == Outfits.BOUGHT) { Outfits.wear(act, id); preview = id; boy.setOutfit(id); rebuild(); }
+                else if (r == Outfits.NOT_ENOUGH) notEnough(dia);
+            }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void notEnough(boolean dia) {
+        new AlertDialog.Builder(act).setTitle(dia ? R.string.store_no_gems : R.string.store_no_coins).setMessage(R.string.store_go_rewards)
+            .setPositiveButton(R.string.rewards, (d, w) -> act.startActivity(new Intent(act, RewardsActivity.class)))
+            .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private View card(Bitmap pic, String name, String state, int priceKind, boolean selected, String tag, Runnable r) {
         LinearLayout c = new LinearLayout(act); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER_HORIZONTAL); c.setTag(tag);
-        c.setBackground(Wz.panel(act, open ? 0xE62A1F6B : 0xAA1A1440, selected ? 0xFFFFC93C : 0x66FFFFFF, 18)); c.setPadding(dp(6), dp(8), dp(6), dp(8));
+        c.setBackground(Wz.panel(act, 0xE62A1F6B, selected ? 0xFFFFC93C : 0x77FFFFFF, 14)); c.setPadding(px(4), px(6), px(4), px(6));
         ImageView iv = new ImageView(act); iv.setImageBitmap(pic); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        if (!open) iv.setColorFilter(0x88000000, android.graphics.PorterDuff.Mode.SRC_ATOP);
         c.addView(iv, new LinearLayout.LayoutParams(-1, 0, 1f));
-        TextView n = Wz.text(act, name, 12, Color.WHITE); n.setShadowLayer(0, 0, 0, 0); n.setGravity(Gravity.CENTER); n.setBackground(Wz.panel(act, 0xDD0E0B2B, 0, 10)); n.setPadding(dp(4), dp(3), dp(4), dp(4));
-        c.addView(n, new LinearLayout.LayoutParams(-1, -2));
-        TextView s = Wz.text(act, state, 11, open ? 0xFF7CE0A0 : 0xFFB8B0D8); s.setShadowLayer(0, 0, 0, 0); s.setGravity(Gravity.CENTER); s.setTag(tag + "_state"); s.setBackground(Wz.panel(act, 0xDD0E0B2B, 0, 10)); s.setPadding(dp(4), dp(3), dp(4), dp(4));
-        c.addView(s, new LinearLayout.LayoutParams(-1, -2));
+        TextView n = new TextView(act); n.setText(name); n.setTextColor(Color.WHITE); n.setGravity(Gravity.CENTER); n.setMaxLines(1); n.setEllipsize(android.text.TextUtils.TruncateAt.END); n.setShadowLayer(0, 0, 0, 0);
+        n.setTextSize(TypedValue.COMPLEX_UNIT_PX, 17 * S); n.setBackground(Wz.panel(act, 0xDD0E0B2B, 0, 8));
+        c.addView(n, new LinearLayout.LayoutParams(-1, px(24)));
+        if (state != null) {
+            LinearLayout pr = new LinearLayout(act); pr.setGravity(Gravity.CENTER); pr.setBackground(Wz.panel(act, 0xDD0E0B2B, 0, 8));
+            if (priceKind > 0) { ImageView ic = new ImageView(act); ic.setImageBitmap(priceKind == 1 ? coinIc() : gemIc()); ic.setScaleType(ImageView.ScaleType.FIT_CENTER); pr.addView(ic, new LinearLayout.LayoutParams(px(20), px(20))); }
+            TextView s = new TextView(act); s.setText(state); s.setTag(tag + "_state"); s.setGravity(Gravity.CENTER); s.setShadowLayer(0, 0, 0, 0); s.setMaxLines(1);
+            s.setTextColor(priceKind > 0 ? 0xFFFFE27A : 0xFF7CE0A0); s.setTextSize(TypedValue.COMPLEX_UNIT_PX, 17 * S); s.setPadding(px(4), 0, 0, 0);
+            pr.addView(s, new LinearLayout.LayoutParams(-2, -2));
+            c.addView(pr, new LinearLayout.LayoutParams(-1, px(26)));
+        }
         c.setClickable(true); c.setOnClickListener(v -> r.run());
         return c;
     }
 
-    void showTab(int t) { tab = t; rebuild(); }
-    void stop() { if (boy != null) boy.stopAll(); }
+    void showTab(int t) { endPreview(); tab = t; rebuild(); }
+    /** A preview of an outfit you do not own ends the moment you leave it: the hero goes back to the outfit he is wearing. */
+    void endPreview() {
+        int cur = Outfits.current(act);
+        if (preview != cur) { preview = cur; boy.setOutfit(cur); }
+        if (boy != null) boy.stopAll();
+        if (buyBtn != null) updateBuy();
+    }
+    void stop() { endPreview(); }
     void refreshOutfit() { preview = Outfits.current(act); boy.setOutfit(preview); rebuild(); }
 }

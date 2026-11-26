@@ -323,4 +323,16 @@
     <string name="store_locked_long">مقفول: السعر وطريقة الفتح لسه مش محددين</string>
     <string name="store_open">معاينة</string>
     <string name="store_dance_hint">دوس على رقصة تشوفه بيعملها</string>
+    <string name="store_emotes">الحركات</string>
+    <string name="store_featured">مميز</string>
+    <string name="store_buy">شراء</string>
+    <string name="store_owned">متاح</string>
+    <string name="store_free">مجاني</string>
+    <string name="store_confirm_title">تأكيد الشراء</string>
+    <string name="store_confirm_coins">شراء %1$s مقابل %2$d كوينز؟</string>
+    <string name="store_confirm_gems">شراء %1$s مقابل %2$d ألماس؟</string>
+    <string name="store_no_coins">الكوينز مش كفاية</string>
+    <string name="store_no_gems">الألماس مش كفاية</string>
+    <string name="store_go_rewards">تقدر تكسب أكتر من المكافآت.</string>
+    <string name="outfit_n">زي %1$d</string>
 </resources>

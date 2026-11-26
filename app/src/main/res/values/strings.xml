@@ -323,4 +323,16 @@
     <string name="store_locked_long">Locked: price and unlock method not set yet</string>
     <string name="store_open">Preview</string>
     <string name="store_dance_hint">Tap a dance to see him do it</string>
+    <string name="store_emotes">Emotes</string>
+    <string name="store_featured">Featured</string>
+    <string name="store_buy">Buy</string>
+    <string name="store_owned">Owned</string>
+    <string name="store_free">Free</string>
+    <string name="store_confirm_title">Confirm purchase</string>
+    <string name="store_confirm_coins">Buy %1$s for %2$d Coins?</string>
+    <string name="store_confirm_gems">Buy %1$s for %2$d Diamonds?</string>
+    <string name="store_no_coins">Not enough Coins</string>
+    <string name="store_no_gems">Not enough Diamonds</string>
+    <string name="store_go_rewards">You can earn more in Rewards.</string>
+    <string name="outfit_n">Outfit %1$d</string>
 </resources>

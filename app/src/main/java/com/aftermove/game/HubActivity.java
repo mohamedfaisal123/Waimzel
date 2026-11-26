@@ -91,6 +91,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     void swipeForTest(float x0, float y0, float x1, float y1) { ((SwipePages) pages).swipeForTest(x0, y0, x1, y1); }
     private void goTo(int to) {
         if (to == cur || Overlay.isShowing(this)) return;
+        if (cur == PAGE_SHOP && page[PAGE_SHOP] instanceof StorePanel) { StorePanel sp = (StorePanel) page[PAGE_SHOP]; sp.endPreview(); sp.rebuild(); }
         final View out = page[cur], in = page[to];
         final int w = pages.getWidth() > 0 ? pages.getWidth() : dp(800);
         final int dir = to > cur ? 1 : -1;
@@ -113,6 +114,14 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             else d = on ? new HomeShapes.Slant(0x335E3A16, 0x332D1B0E, 0xFFFFB02E, 0xFFFF9A1A, 0, 0, 8 * S, 1.8f * S) : new android.graphics.drawable.ColorDrawable(0);
             navTab[i].setBackground(d);
         }
+        // Home's label and icon are in the picture only while Home is selected; draw them live when another tab is selected
+        TextView h = navTab[PAGE_HOME];
+        if (cur != PAGE_HOME) {
+            h.setText(R.string.nav_home); h.setTextColor(0xFFE8EEFF); h.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * S); h.setGravity(Gravity.CENTER);
+            h.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)); h.setShadowLayer(0, 0, 0, 0);
+            android.graphics.drawable.Drawable ic = getDrawable(R.drawable.ic_home).mutate(); ic.setTint(0xFFE8EEFF); int isz = Math.round(34 * S); ic.setBounds(0, 0, isz, isz);
+            h.setCompoundDrawables(null, ic, null, null); h.setCompoundDrawablePadding(Math.round(2 * S)); h.setPadding(0, Math.round(4 * S), 0, 0);
+        } else { h.setText(""); h.setCompoundDrawables(null, null, null, null); }
     }
 
     private TextView navTab(int label, int iconRes, int idx, String tag, float S) {
@@ -316,7 +325,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         xpTrack.post(() -> { android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) xpFill.getLayoutParams(); lp.width = xpTrack.getWidth() * frac / nd; xpFill.setLayoutParams(lp); });
     }
 
-    @Override protected void onPause() { super.onPause(); if (boy != null) boy.stopAll(); }
+    @Override protected void onPause() { super.onPause(); if (boy != null) boy.stopAll(); if (page[PAGE_SHOP] instanceof StorePanel) ((StorePanel) page[PAGE_SHOP]).endPreview(); }
 
     private void open(int slot) {
         if (Overlay.isShowing(this)) return;

@@ -150,39 +150,76 @@ public class BoyTest {
         ShadowLooper.idleMainLooper(2000, TimeUnit.MILLISECONDS);
         assertEquals("front", sb.currentFrame());
     }
-    @Test public void storeOpensOnlyBasicOutfitAndCannotBuyAnything() throws Exception {
+    @Test public void storeFreeThreeBuyConfirmAndNotEnough() throws Exception {
         android.content.Context app = RuntimeEnvironment.getApplication();
         app.getSharedPreferences("waimzel_outfit", android.content.Context.MODE_PRIVATE).edit().clear().commit();
         Wallet.reset(app); assertTrue(Wallet.addCoins(app, "test-fund", 5000));
         assertEquals(Outfits.DEFAULT, Outfits.current(app));
-        assertTrue(Outfits.owned(app, 1));
-        for (int id : new int[]{0, 2, 3, 4, 5, 6}) assertFalse("outfit " + id, Outfits.owned(app, id));
-        assertFalse(Outfits.purchasable());
+        for (int id : new int[]{1, 2, 6}) assertTrue("free " + id, Outfits.owned(app, id));
+        for (int id : new int[]{0, 3, 4, 5, 7, 19, 20, 21}) assertFalse("outfit " + id, Outfits.owned(app, id));
+        assertEquals(100000, Outfits.price(19));
+        assertTrue(Outfits.featured(20) && Outfits.featured(21) && Outfits.price(20) == 0);
         HubActivity a = Robolectric.buildActivity(HubActivity.class).setup().get();
         View root = a.getWindow().getDecorView();
         StorePanel st = (StorePanel) root.findViewWithTag("store_panel");
         assertNotNull(st);
-        root.findViewWithTag("outfit3").performClick();             // locked: previewed only, never worn, never bought
+        View buy = root.findViewWithTag("buy_button");
+        assertEquals("buy hidden while the owned outfit is on the pedestal", View.GONE, buy.getVisibility());
+        root.findViewWithTag("outfit3").performClick();             // preview only
         assertEquals(Outfits.DEFAULT, Outfits.current(app));
-        assertFalse(Outfits.owned(app, 3));
-        assertEquals(5000, Wallet.coins(app));
-        assertEquals("Locked", ((android.widget.TextView) root.findViewWithTag("outfit3_state")).getText().toString());
+        assertFalse(Outfits.owned(app, 3)); assertEquals(5000, Wallet.coins(app));
+        assertEquals(View.VISIBLE, buy.getVisibility());
+        assertEquals("800", ((android.widget.TextView) root.findViewWithTag("buy_price")).getText().toString());
+        assertEquals("800", ((android.widget.TextView) root.findViewWithTag("outfit3_state")).getText().toString());
         assertEquals("Wearing", ((android.widget.TextView) root.findViewWithTag("outfit1_state")).getText().toString());
-        assertFalse(Outfits.buy(app, 3));
-        assertEquals(5000, Wallet.coins(app));
+        buy.performClick();                                          // confirm dialog, nothing spent yet
+        android.app.AlertDialog dlg = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull(dlg); assertEquals(5000, Wallet.coins(app)); assertFalse(Outfits.owned(app, 3));
+        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); ShadowLooper.idleMainLooper();
+        assertTrue(Outfits.owned(app, 3)); assertEquals(4200, Wallet.coins(app)); assertEquals(3, Outfits.current(app));
+        assertEquals(View.GONE, buy.getVisibility());
+        // not enough Coins: dialog that points to Rewards, nothing spent
+        root.findViewWithTag("outfit19").performClick();
+        assertEquals(View.VISIBLE, buy.getVisibility());
+        buy.performClick();
+        org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); ShadowLooper.idleMainLooper();
+        assertEquals(4200, Wallet.coins(app)); assertFalse(Outfits.owned(app, 19));
+        android.app.AlertDialog poor = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(poor.isShowing());
+        assertEquals("Not enough Coins", org.robolectric.Shadows.shadowOf(poor).getTitle().toString());
+        poor.dismiss();
+        BoyView sbo = (BoyView) root.findViewWithTag("store_boy");
+        assertEquals("unowned outfit is being previewed", 19, sbo.outfit());
         root.findViewWithTag("tab_dances").performClick();
-        assertNotNull(root.findViewWithTag("dance0")); assertNotNull(root.findViewWithTag("dance1")); assertNotNull(root.findViewWithTag("dance2"));
+        assertEquals("preview ends on tab switch", Outfits.current(app), sbo.outfit());
+        root.findViewWithTag("tab_outfits").performClick(); root.findViewWithTag("outfit14").performClick();
+        assertEquals(14, sbo.outfit());
+        root.findViewWithTag("tab_featured").performClick();
+        assertEquals("preview ends on another item type", Outfits.current(app), sbo.outfit());
+        root.findViewWithTag("nav_shop").performClick(); ShadowLooper.idleMainLooper(600, TimeUnit.MILLISECONDS);
+        root.findViewWithTag("outfit21").performClick(); assertEquals(21, sbo.outfit());
+        root.findViewWithTag("nav_home").performClick(); ShadowLooper.idleMainLooper(600, TimeUnit.MILLISECONDS);
+        assertEquals("preview ends when leaving the Shop", Outfits.current(app), sbo.outfit());
+        root.findViewWithTag("nav_shop").performClick(); ShadowLooper.idleMainLooper(600, TimeUnit.MILLISECONDS);
+        // one list at a time
+        root.findViewWithTag("tab_dances").performClick();
         for (int d = 0; d < 7; d++) assertNotNull("dance tile " + d, root.findViewWithTag("dance" + d));
+        assertNull(root.findViewWithTag("outfit3")); assertEquals(View.GONE, buy.getVisibility());
+        root.findViewWithTag("tab_featured").performClick();
+        assertNotNull(root.findViewWithTag("outfit20")); assertNotNull(root.findViewWithTag("outfit21")); assertNull(root.findViewWithTag("outfit3")); assertNull(root.findViewWithTag("dance0"));
+        root.findViewWithTag("outfit20").performClick();
+        assertEquals("300", ((android.widget.TextView) root.findViewWithTag("buy_price")).getText().toString());
+        assertEquals(0, Wallet.diamonds(app));
+        buy.performClick();
+        org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); ShadowLooper.idleMainLooper();
+        assertEquals("Not enough Diamonds", org.robolectric.Shadows.shadowOf(org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()).getTitle().toString());
+        assertFalse(Outfits.owned(app, 20));
         root.findViewWithTag("tab_outfits").performClick();
         UiTest.save(st, 2340, 1080, "store_outfits.png");
+        root.findViewWithTag("tab_featured").performClick();
+        UiTest.save(st, 2340, 1080, "store_featured.png");
         root.findViewWithTag("tab_dances").performClick();
         UiTest.save(st, 2340, 1080, "store_dances.png");
-        HubActivity a2 = a;
-        assertEquals(Outfits.current(app), boy(a2).outfit());
-        // the 6 outfits drawn by the real BoyView
-        List<Bitmap> looks = new ArrayList<>();
-        for (int id = 1; id <= 6; id++) { boy(a).setOutfit(id); looks.add(shot(boy(a), 300, 440)); }
-        strip(looks, "boy_outfits6.png");
     }
     @Test public void everyOutfitHasAllSeventeenFrames() throws Exception {
         String[] names = {"front", "q", "m22", "m67", "side", "m112", "m135", "m157", "bq", "back", "wave0", "wave1", "wave2", "wave3", "wave4", "wave5",
@@ -197,6 +234,7 @@ public class BoyTest {
                     assertEquals(dir + n, 352, b.getWidth()); assertEquals(dir + n, 520, b.getHeight());
                     assertTrue(dir + n, b.hasAlpha());
                     assertEquals(dir + n + " corner transparent", 0, android.graphics.Color.alpha(b.getPixel(2, 2)));
+                    b.recycle();
                 }
             }
         }

@@ -1,0 +1,2 @@
+411b87db0bf19a06720ff627eed252e59c66bcff8ea4c215ca9c9df4f7448402  Waimzel-v0.34.apk
+Simulation-tested only (Robolectric), not tested on a device. Debug-cert signed, installs over v0.33.

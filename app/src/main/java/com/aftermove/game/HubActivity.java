@@ -173,8 +173,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         root.setBackgroundColor(0xFF1C1747);
 
-        ImageView art = new ImageView(this);
-        art.setImageBitmap(Wz.asset(this, "home/plate.webp", 1920)); art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        View art = new HomeShapes.WideBg(this, Wz.asset(this, "home/plate.webp", 1920)); art.setTag("wide_bg");
         art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         root.addView(art, new FrameLayout.LayoutParams(-1, -1));
 

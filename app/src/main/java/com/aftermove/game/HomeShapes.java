@@ -102,6 +102,33 @@ final class HomeShapes {
     }
 
     /** Lays children out in a 1280x720 reference space scaled by screen height and centered horizontally. */
+    /** Full-screen scene: the 16:9 picture fitted to the height in the middle, with mirrored copies of itself filling any extra width on both sides (continuous at the seam). */
+    static final class WideBg extends View {
+        private final android.graphics.Bitmap bm; private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
+        WideBg(Context c, android.graphics.Bitmap b) { super(c); bm = b; }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            if (bm == null) return;
+            float h = getHeight(), w = getWidth(), s = h / bm.getHeight(), pw = bm.getWidth() * s, x0 = (w - pw) / 2f;
+            c.drawBitmap(bm, new android.graphics.Matrix() {{ setScale(s, s); postTranslate(x0, 0); }}, p);
+            // left: bands cut from the picture's own left edge (kept narrow so the hero pedestal is never repeated); right: the right edge
+            float bwL = bm.getWidth() * 100f / 1280f, bwR = bm.getWidth() * 150f / 1280f;
+            side(c, s, h, x0, bwL, true); side(c, s, h, x0 + pw, bwR, false);
+        }
+        private void side(android.graphics.Canvas c, float s, float h, float edge, float bw, boolean left) {
+            float dw = bw * s;
+            android.graphics.Rect src = left ? new android.graphics.Rect(0, 0, Math.round(bw), bm.getHeight()) : new android.graphics.Rect(Math.round(bm.getWidth() - bw), 0, bm.getWidth(), bm.getHeight());
+            float limit = left ? 0 : getWidth();
+            for (int k = 1; left ? edge - (k - 1) * dw > limit : edge + (k - 1) * dw < limit; k++) {
+                float dx0 = left ? edge - k * dw : edge + (k - 1) * dw;
+                android.graphics.RectF dst = new android.graphics.RectF(dx0, 0, dx0 + dw, h);
+                c.save();
+                if (k % 2 == 1) c.scale(-1, 1, dst.centerX(), 0);
+                c.drawBitmap(bm, src, dst, p);
+                c.restore();
+            }
+        }
+    }
+
     static final class RefLayout extends android.view.ViewGroup {
         private final java.util.ArrayList<View> kids = new java.util.ArrayList<>(); private final java.util.ArrayList<float[]> rects = new java.util.ArrayList<>();
         RefLayout(Context c) { super(c); setClipChildren(false); }

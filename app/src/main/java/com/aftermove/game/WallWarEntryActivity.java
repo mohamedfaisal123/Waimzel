@@ -117,12 +117,11 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
     private LinearLayout.LayoutParams cardLp() { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2); l.bottomMargin = dp(6); return l; }
 
     private void setMode(int m) {
-        if (m == ONLINE) { if (!Overlay.isShowing(this)) Overlay.show(this, getString(R.string.ww_mode_online), getString(R.string.ww_online_body), R.string.close, null, 0, null); return; }
         mode = m;
         for (int i = 1; i < 4; i++) { TextView c = modeChips[i]; boolean on = i == m; c.setTextColor(on ? 0xFF3A2200 : Color.WHITE); c.setShadowLayer(on ? 0 : dp(1.5f), 0, dp(1.2f), 0xAA000000);
             c.setBackground(on ? Wz.button(this, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 14) : Wz.button(this, 0xFF5A47B8, 0xFF3B2B8A, 0xFF1E1450, 14)); c.setPadding(dp(10), dp(6), dp(10), dp(9)); }
         options.removeAllViews();
-        TextView t = Wz.text(this, getString(m == BT ? R.string.ww_bt_hint : R.string.ww_local_hint), 12, Color.WHITE); t.setShadowLayer(0, 0, 0, 0); t.setTag("mode_hint");
+        TextView t = Wz.text(this, getString(m == BT ? R.string.ww_bt_hint : m == ONLINE ? R.string.ww_online_hint : R.string.ww_local_hint), 12, Color.WHITE); t.setShadowLayer(0, 0, 0, 0); t.setTag("mode_hint");
         options.addView(t, new LinearLayout.LayoutParams(-1, -2));
         boardCard.setVisibility(m == BT ? View.GONE : View.VISIBLE);
         refreshBoards();
@@ -167,7 +166,23 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
     }
     private void play() {
         if (Overlay.isShowing(this)) return;
+        if (mode == ONLINE) { Session.requireAccount(this, R.string.ww_mode_online, this::onlineMenu); return; }
         if (mode == BT) { startActivity(new Intent(this, BluetoothActivity.class).putExtra("game", 1)); return; }
         startActivity(new Intent(this, LobbyActivity.class).putExtra(LobbyActivity.EXTRA_TEMPLATE, chosenTemplate()).putExtra(LobbyActivity.EXTRA_MODE, mode));
+    }
+
+    private void onlineMenu() {
+        new WzDialog(this).title(getString(R.string.ww_mode_online)).message(getString(R.string.ww_online_menu))
+            .yes(getString(R.string.ww_create_room), () -> startActivity(new Intent(this, OnlineInkActivity.class).putExtra(OnlineInkActivity.EXTRA_CREATE, true).putExtra(OnlineInkActivity.EXTRA_TEMPLATE, chosenTemplate())))
+            .extra(getString(R.string.ww_join_room), () -> new WzDialog(this).title(getString(R.string.ww_join_room)).message(getString(R.string.ww_join_msg)).input("ABC123", code -> {
+                String c = code == null ? "" : code.trim().toUpperCase(java.util.Locale.ROOT);
+                if (!c.isEmpty()) joinRoom(c); }).yes(getString(android.R.string.ok), null).show())
+            .no(getString(R.string.not_now), null).show();
+    }
+
+    private void joinRoom(final String c) {
+        new Thread(() -> { org.json.JSONObject r = WwApi.join(this, c); runOnUiThread(() -> {
+            if (r.has("error")) { new WzDialog(this).title(getString(R.string.ww_mode_online)).message(getString(R.string.ww_join_failed)).yes(getString(android.R.string.ok), null).show(); return; }
+            startActivity(new Intent(this, OnlineInkActivity.class).putExtra(OnlineInkActivity.EXTRA_CODE, c)); }); }).start();
     }
 }

@@ -355,4 +355,20 @@
     <string name="dance_btn">Dance</string>
     <string name="net_unavailable">Not available here yet</string>
     <string name="store_items">%d Items</string>
+    <string name="ww_online_hint">Play over the internet. The server runs the match and pays the rewards. Needs an account.</string>
+    <string name="ww_online_menu">Create a room and share its code, or join a friend\'s room.</string>
+    <string name="ww_create_room">Create room</string>
+    <string name="ww_join_room">Join with code</string>
+    <string name="ww_join_msg">Enter the room code.</string>
+    <string name="ww_join_failed">Could not join that room. Check the code, or the room is full or closed.</string>
+    <string name="ww_wait_title">Waiting for a player</string>
+    <string name="ww_wait_body">Room code: %1$s</string>
+    <string name="ww_net_down">Cannot reach the server. Check your connection.</string>
+    <string name="ww_net_signin">Sign in again to play online.</string>
+    <string name="ww_net_room">This room is not available.</string>
+    <string name="ww_net_failed">Something went wrong with the online match.</string>
+    <string name="ww_net_expired">This room expired.</string>
+    <string name="ww_you_won">You won</string>
+    <string name="ww_reward_server">Reward recorded on your account: %1$d coins.</string>
+    <string name="ww_no_reward">No reward for this match.</string>
 </resources>

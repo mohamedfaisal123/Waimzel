@@ -41,21 +41,18 @@ final class StorePanel extends FrameLayout {
         S = a.getResources().getDisplayMetrics().heightPixels / 720f;
         setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         HomeShapes.RefLayout rl = new HomeShapes.RefLayout(a);
-        ImageView bg = new ImageView(a); bg.setImageBitmap(Wz.asset(a, "home/plate.webp", 1600)); bg.setScaleType(ImageView.ScaleType.FIT_XY);
-        bg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        rl.addRef(bg, 0, 0, 1280, 720);
         // hero: same rectangle and class as Home
         boy = new BoyView(a); boy.setTag("store_boy"); boy.setOutfit(preview);
-        rl.addRef(boy, 127, 277, 210, 289);
+        rl.addRef(boy, 127, 277, 210, 289, HomeShapes.RefLayout.SCENE);
         nameTv = new TextView(a); nameTv.setTag("store_name"); nameTv.setGravity(Gravity.CENTER); nameTv.setTextColor(Color.WHITE); nameTv.setSingleLine(false);
         nameTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * S); nameTv.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
         nameTv.setBackground(Wz.panel(a, 0xCC10163F, 0xAAFFC93C, 12));
-        rl.addRef(nameTv, 85, 208, 290, 42);
+        rl.addRef(nameTv, 85, 208, 290, 42, HomeShapes.RefLayout.SCENE);
         // right panel
         View panel = new View(a); panel.setBackground(uiBg("panel", 1280)); panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        rl.addRef(panel, 410, 174, 840, 424);
+        rl.addRef(panel, 410, 174, 840, 424, HomeShapes.RefLayout.RIGHT);
         tabO = tabView(a.getString(R.string.store_outfits), "tab_outfits", 0); tabD = tabView(a.getString(R.string.store_emotes), "tab_dances", 1); tabF = tabView(a.getString(R.string.store_featured), "tab_featured", 2);
-        rl.addRef(tabO, 416, 116, 262, 50); rl.addRef(tabD, 692, 116, 262, 50); rl.addRef(tabF, 968, 116, 270, 50);
+        rl.addRef(tabO, 416, 116, 262, 50, HomeShapes.RefLayout.RIGHT); rl.addRef(tabD, 692, 116, 262, 50, HomeShapes.RefLayout.RIGHT); rl.addRef(tabF, 968, 116, 270, 50, HomeShapes.RefLayout.RIGHT);
         sv = new HorizontalScrollView(a); sv.setHorizontalScrollBarEnabled(false); sv.setTag("store_scroll");
         LinearLayout col = new LinearLayout(a); col.setOrientation(LinearLayout.VERTICAL);
         rowTop = new LinearLayout(a); rowTop.setOrientation(LinearLayout.HORIZONTAL); rowBottom = new LinearLayout(a); rowBottom.setOrientation(LinearLayout.HORIZONTAL);
@@ -63,10 +60,10 @@ final class StorePanel extends FrameLayout {
         sv.addView(col, new FrameLayout.LayoutParams(-2, -1));
         hdrIcon = new ImageView(a); hdrIcon.setImageResource(R.drawable.ic_shirt);
         hdrTitle = new TextView(a); hdrTitle.setTag("store_header"); hdrTitle.setTextColor(Color.WHITE); hdrTitle.setShadowLayer(0, 0, 0, 0); hdrTitle.setGravity(Gravity.CENTER_VERTICAL);
-        hdrTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * S); hdrTitle.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrTitle, 466, 180, 300, 34);
+        hdrTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * S); hdrTitle.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrTitle, 466, 180, 300, 34, HomeShapes.RefLayout.RIGHT);
         hdrCount = new TextView(a); hdrCount.setTag("store_count"); hdrCount.setTextColor(Color.WHITE); hdrCount.setShadowLayer(0, 0, 0, 0); hdrCount.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        hdrCount.setTextSize(TypedValue.COMPLEX_UNIT_PX, 22 * S); hdrCount.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrCount, 940, 180, 290, 34);
-        rl.addRef(sv, 420, 220, 820, 372);
+        hdrCount.setTextSize(TypedValue.COMPLEX_UNIT_PX, 22 * S); hdrCount.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrCount, 940, 180, 290, 34, HomeShapes.RefLayout.RIGHT);
+        rl.addRef(sv, 420, 220, 820, 372, HomeShapes.RefLayout.RIGHT);
         // buy button (price next to it), only for an unowned outfit on the pedestal
         FrameLayout bb = new FrameLayout(a); bb.setTag("buy_button"); bb.setClickable(true);
         bb.setBackground(Wz.button(a, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 16));
@@ -79,7 +76,7 @@ final class StorePanel extends FrameLayout {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(px(34), px(34)); ip.leftMargin = px(12); ip.rightMargin = px(6); in.addView(buyIcon, ip);
         in.addView(buyPrice, new LinearLayout.LayoutParams(-2, -2));
         bb.addView(in, new FrameLayout.LayoutParams(-1, -1)); bb.setOnClickListener(v -> confirmBuy());
-        buyBtn = bb; rl.addRef(bb, 40, 636, 290, 56);
+        buyBtn = bb; rl.addRef(bb, 40, 636, 290, 56, HomeShapes.RefLayout.LEFT);
         rl.setClipChildren(true);
         addView(rl, new FrameLayout.LayoutParams(-1, -1));
         rebuild();

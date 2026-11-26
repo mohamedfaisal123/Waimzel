@@ -102,46 +102,49 @@ final class HomeShapes {
     }
 
     /** Lays children out in a 1280x720 reference space scaled by screen height and centered horizontally. */
-    /** Full-screen scene: the 16:9 picture fitted to the height in the middle, with mirrored copies of itself filling any extra width on both sides (continuous at the seam). */
+    /** Full-screen scene: the picture scaled to cover the whole screen, centered (same transform as RefLayout.SCENE items). */
     static final class WideBg extends View {
         private final android.graphics.Bitmap bm; private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
         WideBg(Context c, android.graphics.Bitmap b) { super(c); bm = b; }
         @Override protected void onDraw(android.graphics.Canvas c) {
             if (bm == null) return;
-            float h = getHeight(), w = getWidth(), s = h / bm.getHeight(), pw = bm.getWidth() * s, x0 = (w - pw) / 2f;
-            c.drawBitmap(bm, new android.graphics.Matrix() {{ setScale(s, s); postTranslate(x0, 0); }}, p);
-            // left: bands cut from the picture's own left edge (kept narrow so the hero pedestal is never repeated); right: the right edge
-            float bwL = bm.getWidth() * 100f / 1280f, bwR = bm.getWidth() * 150f / 1280f;
-            side(c, s, h, x0, bwL, true); side(c, s, h, x0 + pw, bwR, false);
-        }
-        private void side(android.graphics.Canvas c, float s, float h, float edge, float bw, boolean left) {
-            float dw = bw * s;
-            android.graphics.Rect src = left ? new android.graphics.Rect(0, 0, Math.round(bw), bm.getHeight()) : new android.graphics.Rect(Math.round(bm.getWidth() - bw), 0, bm.getWidth(), bm.getHeight());
-            float limit = left ? 0 : getWidth();
-            for (int k = 1; left ? edge - (k - 1) * dw > limit : edge + (k - 1) * dw < limit; k++) {
-                float dx0 = left ? edge - k * dw : edge + (k - 1) * dw;
-                android.graphics.RectF dst = new android.graphics.RectF(dx0, 0, dx0 + dw, h);
-                c.save();
-                if (k % 2 == 1) c.scale(-1, 1, dst.centerX(), 0);
-                c.drawBitmap(bm, src, dst, p);
-                c.restore();
-            }
+            float w = getWidth(), h = getHeight(), s = Math.max(w / bm.getWidth(), h / bm.getHeight());
+            android.graphics.Matrix m = new android.graphics.Matrix(); m.setScale(s, s); m.postTranslate((w - bm.getWidth() * s) / 2f, (h - bm.getHeight() * s) / 2f);
+            c.drawBitmap(bm, m, p);
         }
     }
 
     static final class RefLayout extends android.view.ViewGroup {
-        private final java.util.ArrayList<View> kids = new java.util.ArrayList<>(); private final java.util.ArrayList<float[]> rects = new java.util.ArrayList<>();
+        /** 0 = centered 16:9 area, 1 = pinned to the left safe edge, 2 = pinned to the right safe edge, 3 = bound to the scene picture (cover-scaled like the background). */
+        static final int CENTER = 0, LEFT = 1, RIGHT = 2, SCENE = 3;
+        private final java.util.ArrayList<View> kids = new java.util.ArrayList<>(); private final java.util.ArrayList<float[]> rects = new java.util.ArrayList<>(); private final java.util.ArrayList<Integer> modes = new java.util.ArrayList<>();
+        private int insL, insT, insR, insB;
         RefLayout(Context c) { super(c); setClipChildren(false); }
-        void addRef(View v, float x, float y, float w, float h) { kids.add(v); rects.add(new float[]{x, y, w, h}); addView(v); }
-        private float scale() { return getHeight() > 0 ? getHeight() / 720f : getResources().getDisplayMetrics().heightPixels / 720f; }
+        void addRef(View v, float x, float y, float w, float h) { addRef(v, x, y, w, h, CENTER); }
+        void addRef(View v, float x, float y, float w, float h, int mode) { kids.add(v); rects.add(new float[]{x, y, w, h}); modes.add(mode); addView(v); }
+        void setInsets(int l, int t, int r, int b) { if (l != insL || t != insT || r != insR || b != insB) { insL = l; insT = t; insR = r; insB = b; requestLayout(); } }
+        private float sc(int h, int mode) { return mode == SCENE ? Math.max(getWidth() / 1280f, h / 720f) : Math.max(1, h - insT - insB) / 720f; }
         @Override protected void onMeasure(int ws, int hs) {
             int w = MeasureSpec.getSize(ws), h = MeasureSpec.getSize(hs); setMeasuredDimension(w, h);
-            float s = h / 720f;
-            for (int i = 0; i < kids.size(); i++) { float[] r = rects.get(i); kids.get(i).measure(MeasureSpec.makeMeasureSpec(Math.round(r[2] * s), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(Math.round(r[3] * s), MeasureSpec.EXACTLY)); }
+            for (int i = 0; i < kids.size(); i++) {
+                float[] r = rects.get(i); float s = mode(i) == SCENE ? Math.max(w / 1280f, h / 720f) : Math.max(1, h - insT - insB) / 720f;
+                kids.get(i).measure(MeasureSpec.makeMeasureSpec(Math.round(r[2] * s), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(Math.round(r[3] * s), MeasureSpec.EXACTLY));
+            }
         }
+        private int mode(int i) { return modes.get(i); }
         @Override protected void onLayout(boolean ch, int l, int t, int r, int b) {
-            float s = (b - t) / 720f, x0 = ((r - l) - 1280f * s) / 2f;
-            for (int i = 0; i < kids.size(); i++) { float[] q = rects.get(i); int x = Math.round(x0 + q[0] * s), y = Math.round(q[1] * s); kids.get(i).layout(x, y, x + Math.round(q[2] * s), y + Math.round(q[3] * s)); }
+            int W = r - l, H = b - t;
+            float s = Math.max(1, H - insT - insB) / 720f, kc = Math.max(W / 1280f, H / 720f);
+            float cx = ((W - insL - insR) - 1280f * s) / 2f + insL;
+            for (int i = 0; i < kids.size(); i++) {
+                float[] q = rects.get(i); int m = mode(i); float x, y, w, h;
+                if (m == SCENE) { x = (W - 1280f * kc) / 2f + q[0] * kc; y = (H - 720f * kc) / 2f + q[1] * kc; w = q[2] * kc; h = q[3] * kc; }
+                else {
+                    w = q[2] * s; h = q[3] * s; y = insT + q[1] * s;
+                    x = m == LEFT ? insL + q[0] * s : m == RIGHT ? W - insR - (1280f - q[0]) * s : cx + q[0] * s;
+                }
+                kids.get(i).layout(Math.round(x), Math.round(y), Math.round(x) + Math.round(w), Math.round(y) + Math.round(h));
+            }
         }
     }
 }

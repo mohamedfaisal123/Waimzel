@@ -9,6 +9,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -106,6 +107,13 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
     /** The tab bar picture shows Home selected. For any other page a gold frame is drawn over the chosen tab and Home's gold is covered. */
     private ImageView navBg; private View navPlain; private final View[] navGlow = new View[3];
+    @Override protected boolean padForSystemBars() { return false; }
+    @Override protected void onBarsChanged() { View d = getWindow().getDecorView(); if (d != null) applyInsets(d); }
+    private void applyInsets(View v) {
+        if (v instanceof HomeShapes.RefLayout) ((HomeShapes.RefLayout) v).setInsets(bars[0], bars[1], bars[2], bars[3]);
+        if (v instanceof ViewGroup) { ViewGroup g = (ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) applyInsets(g.getChildAt(i)); }
+    }
+
     private void styleNav() {
         float S = getResources().getDisplayMetrics().heightPixels / 720f;
         int[] lbl = {R.string.nav_home, R.string.nav_board, R.string.nav_shop, R.string.nav_more};
@@ -177,8 +185,6 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         root.addView(art, new FrameLayout.LayoutParams(-1, -1));
 
-        ImageView plateFit = new ImageView(this); plateFit.setImageBitmap(Wz.asset(this, "home/plate.webp", 1920)); plateFit.setScaleType(ImageView.ScaleType.FIT_CENTER); plateFit.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        HomeShapes.RefLayout plateLayer = new HomeShapes.RefLayout(this); plateLayer.addRef(plateFit, 0, 0, 1280, 720); root.addView(plateLayer, new FrameLayout.LayoutParams(-1, -1));
         // pages sit between the top bar and the bottom tabs
         pages = new SwipePages(this, step -> goTo(Math.max(0, Math.min(3, cur + step)))); pages.setTag("pages");
         FrameLayout.LayoutParams pagesLp = new FrameLayout.LayoutParams(-1, -1); pagesLp.topMargin = 0; pagesLp.bottomMargin = 0;
@@ -189,9 +195,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         HomeShapes.RefLayout home = new HomeShapes.RefLayout(this);
         ImageView wm = new ImageView(this); wm.setImageBitmap(asset("reflogo.webp")); wm.setScaleType(ImageView.ScaleType.FIT_CENTER);
         wm.setTag("wordmark"); wm.setContentDescription("Waimzel");
-        home.addRef(wm, 75, 122, 310, 130);
+        home.addRef(wm, 75, 122, 310, 130, HomeShapes.RefLayout.SCENE);
         boy = new BoyView(this); boy.setTag("boy");
-        home.addRef(boy, 127, 277, 210, 289);
+        home.addRef(boy, 127, 277, 210, 289, HomeShapes.RefLayout.SCENE);
         boy.setOutfit(Outfits.current(this));
         String[] names = {getString(R.string.game_aftermove), getString(R.string.game_inkwar), "BOMB TAG", "CASE ZERO", "TRACE", "ROOFTOP RUMBLE", "COURT 404", "BLIND DRIVER"};
         int[][] cr = {{2,423,176,614,367},{3,626,176,832,367},{4,843,176,1042,367},{5,1053,174,1252,367},{6,423,378,619,567},{7,626,378,832,567},{0,843,378,1042,567},{1,1053,376,1252,567}};
@@ -204,12 +210,12 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
             card.setTag("tile" + s); card.setContentDescription(names[s]);
             card.setOnClickListener(v -> open(s));
-            home.addRef(card, q[1], q[2], q[3] - q[1], q[4] - q[2]);
+            home.addRef(card, q[1], q[2], q[3] - q[1], q[4] - q[2], HomeShapes.RefLayout.RIGHT);
         }
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
         ImageView rw = new ImageView(this); rw.setImageBitmap(asset("refrewards.webp")); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
         rw.setClickable(true); rw.setOnClickListener(v -> startActivity(new Intent(this, RewardsActivity.class)));
-        home.addRef(rw, 12, 470, 96, 96);
+        home.addRef(rw, 12, 470, 96, 96, HomeShapes.RefLayout.SCENE);
         page[PAGE_HOME] = home;
 
         // ---- page 1: Store (outfit preview, dances; nothing can be bought until the owner sets prices)
@@ -239,25 +245,25 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
         // ---- chrome in the 1280x720 reference space: pieces cut from the reference image (text and icons removed where they are live) plus live content
         HomeShapes.RefLayout chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome");
-        View cardBg = refImg("rc_profile.webp"); cardBg.setTag("levelbar"); chrome.addRef(cardBg, 100, 28, 210, 76);
+        View cardBg = refImg("rc_profile.webp"); cardBg.setTag("levelbar"); chrome.addRef(cardBg, 100, 28, 210, 76, HomeShapes.RefLayout.LEFT);
         ImageView face = new ImageView(this); face.setTag("profile_face"); face.setScaleType(ImageView.ScaleType.CENTER_CROP);
         int oid = Outfits.current(this); Bitmap fb = faceOf(asset0("boy/" + (oid > 0 ? "o" + oid + "/" : "") + "front.webp")); if (fb != null) face.setImageBitmap(fb);
         face.setBackgroundColor(0xFF2A78E0); face.setClipToOutline(true);
         face.setOutlineProvider(new ViewOutlineProvider() { @Override public void getOutline(View v, Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); } });
-        chrome.addRef(face, 31, 25, 78, 78);
-        chrome.addRef(refImg("rc_ring.webp"), 18, 14, 104, 102);
-        ImageView crown = refImg("rc_crown.webp"); crown.setTag("crown"); chrome.addRef(crown, 126, 16, 48, 34);
+        chrome.addRef(face, 31, 25, 78, 78, HomeShapes.RefLayout.LEFT);
+        chrome.addRef(refImg("rc_ring.webp"), 18, 14, 104, 102, HomeShapes.RefLayout.LEFT);
+        ImageView crown = refImg("rc_crown.webp"); crown.setTag("crown"); chrome.addRef(crown, 126, 16, 48, 34, HomeShapes.RefLayout.LEFT);
         TextView nameTv = Wz.text(this, Points.playerName(this), 13, Color.WHITE); nameTv.setTag("profile_name"); nameTv.setSingleLine(true);
         nameTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 28 * S); nameTv.setGravity(Gravity.CENTER_VERTICAL); nameTv.setShadowLayer(0, 0, 0, 0);
-        chrome.addRef(nameTv, 135, 42, 165, 32);
+        chrome.addRef(nameTv, 135, 42, 165, 32, HomeShapes.RefLayout.LEFT);
         levelTv = Wz.text(this, "", 11, Color.WHITE); levelTv.setTag("level"); levelTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 20 * S); levelTv.setGravity(Gravity.CENTER_VERTICAL); levelTv.setShadowLayer(0, 0, 0, 0);
-        chrome.addRef(levelTv, 135, 70, 48, 24);
+        chrome.addRef(levelTv, 135, 70, 48, 24, HomeShapes.RefLayout.LEFT);
         xpTv = Wz.text(this, "", 10, 0xFFD6CCFF); xpTv.setTag("xp"); xpTv.setVisibility(View.GONE);
         chrome.addRef(xpTv, 0, 0, 1, 1);
         FrameLayout track = new FrameLayout(this); track.setBackground(rg(0xFF0C1446, 0xFF0C1446, 0xFF0C1446, 7 * S, 1)); xpTrack = track;
         xpFill = new View(this); xpFill.setBackground(rg(0xFFFFC93C, 0xFFE8861A, 0xFFFFC93C, 7 * S, 1));
         track.addView(xpFill, new FrameLayout.LayoutParams(0, -1));
-        chrome.addRef(track, 183, 74, 102, 13);
+        chrome.addRef(track, 183, 74, 102, 13, HomeShapes.RefLayout.LEFT);
         coinsTv = new TextView(this); diamondsTv = new TextView(this);
         for (TextView t : new TextView[]{coinsTv, diamondsTv}) { t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 24 * S); t.setGravity(Gravity.CENTER); t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)); }
         coinsTv.setTag("coins"); diamondsTv.setTag("diamonds"); coinsTv.setContentDescription("Coins"); diamondsTv.setContentDescription("Diamonds");
@@ -276,14 +282,14 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         chrome.addRef(cont, 700, 42, 160, 34); continueBtn = cont;
         ImageView mail = refImg("rc_mail.webp"); mail.setTag("mail"); mail.setContentDescription(getString(R.string.mail_title));
         mail.setOnClickListener(v -> new android.app.AlertDialog.Builder(this).setTitle(R.string.mail_title).setMessage(R.string.mail_soon).setPositiveButton(android.R.string.ok, null).show());
-        chrome.addRef(mail, 1078, 22, 82, 70);
+        chrome.addRef(mail, 1078, 22, 82, 70, HomeShapes.RefLayout.RIGHT);
         ImageView gear = refImg("rc_chart.webp"); gear.setTag("settings"); gear.setContentDescription(getString(R.string.settings_title));
         gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        chrome.addRef(gear, 1172, 28, 74, 64);
+        chrome.addRef(gear, 1172, 28, 74, 64, HomeShapes.RefLayout.RIGHT);
         ImageView gearIc = new ImageView(this); gearIc.setImageResource(R.drawable.ic_gear); gearIc.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFF2F6FF)); gearIc.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        gearIc.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); chrome.addRef(gearIc, 1190, 41, 38, 38);
+        gearIc.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); chrome.addRef(gearIc, 1190, 41, 38, 38, HomeShapes.RefLayout.RIGHT);
         ImageView arrow = refImg("rc_arrow.webp"); arrow.setTag("shelf_arrow"); arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        chrome.addRef(arrow, 1248, 262, 32, 88);
+        chrome.addRef(arrow, 1248, 262, 32, 88, HomeShapes.RefLayout.RIGHT);
         navBg = refImg("rc_nav.webp"); navBg.setTag("nav"); chrome.addRef(navBg, 372, 612, 546, 102);
         navPlain = refImg("nav_plain.webp"); navPlain.setTag("nav_plain");
         chrome.addRef(navPlain, 372, 612, 546, 102);

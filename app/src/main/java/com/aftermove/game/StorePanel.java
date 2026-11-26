@@ -61,8 +61,6 @@ final class StorePanel extends FrameLayout {
         rowTop = new LinearLayout(a); rowTop.setOrientation(LinearLayout.HORIZONTAL); rowBottom = new LinearLayout(a); rowBottom.setOrientation(LinearLayout.HORIZONTAL);
         col.addView(rowTop, new LinearLayout.LayoutParams(-2, px(184))); col.addView(rowBottom, new LinearLayout.LayoutParams(-2, px(184)));
         sv.addView(col, new FrameLayout.LayoutParams(-2, -1));
-        View hdrBar = new View(a); hdrBar.setTag("store_header_bar"); hdrBar.setBackground(grad(0xFF123A9A, 0xFF0B2468, 0xFF3C74E0, 2, 8)); hdrBar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        rl.addRef(hdrBar, 416, 178, 828, 38);
         hdrIcon = new ImageView(a); hdrIcon.setImageResource(R.drawable.ic_shirt);
         hdrTitle = new TextView(a); hdrTitle.setTag("store_header"); hdrTitle.setTextColor(Color.WHITE); hdrTitle.setShadowLayer(0, 0, 0, 0); hdrTitle.setGravity(Gravity.CENTER_VERTICAL);
         hdrTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * S); hdrTitle.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrTitle, 466, 180, 300, 34);

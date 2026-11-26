@@ -52,7 +52,7 @@ final class StorePanel extends FrameLayout {
         rl.addRef(nameTv, 145, 208, 290, 42, HomeShapes.RefLayout.SCENE);
         // right panel
         View panel = new View(a); panel.setBackground(uiBg("panel", 1280)); panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        rl.addRef(panel, 410, 174, 840, 424, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
+        rl.addRef(panel, 410, 174, 840, 402, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         tabO = tabView(a.getString(R.string.store_outfits), "tab_outfits", 0); tabD = tabView(a.getString(R.string.store_emotes), "tab_dances", 1); tabF = tabView(a.getString(R.string.store_featured), "tab_featured", 2);
         rl.addRef(tabO, 416, 116, 262, 50, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS); rl.addRef(tabD, 692, 116, 262, 50, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS); rl.addRef(tabF, 968, 116, 270, 50, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         sv = new HorizontalScrollView(a); sv.setHorizontalScrollBarEnabled(false); sv.setTag("store_scroll");
@@ -65,7 +65,7 @@ final class StorePanel extends FrameLayout {
         hdrTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * S); hdrTitle.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrTitle, 466, 180, 300, 34, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         hdrCount = new TextView(a); hdrCount.setTag("store_count"); hdrCount.setTextColor(Color.WHITE); hdrCount.setShadowLayer(0, 0, 0, 0); hdrCount.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
         hdrCount.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 22 * S); hdrCount.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrCount, 940, 180, 290, 34, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
-        rl.addRef(sv, 420, 220, 820, 372, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
+        rl.addRef(sv, 420, 220, 820, 350, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         // buy button (price next to it), only for an unowned outfit on the pedestal
         FrameLayout bb = new FrameLayout(a); bb.setTag("buy_button"); bb.setClickable(true);
         bb.setBackground(Wz.button(a, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 16));

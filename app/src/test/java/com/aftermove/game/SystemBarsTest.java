@@ -80,12 +80,11 @@ public class SystemBarsTest {
         Points.reset(app); Wallet.reset(app); Lang.set(app, "en");
         HubActivity a = Robolectric.buildActivity(HubActivity.class).setup().get();
         bars(a, 72, 72);
-        View content = a.contentForTest();
-        assertTrue("content padded below the status bar", content.getPaddingTop() >= 72);
-        // with the ad banner column the nav bar inset sits on the column that holds content + banner
-        int bottom = content.getPaddingBottom(); android.view.ViewParent par = content.getParent();
-        for (int i = 0; i < 3 && par instanceof View; i++, par = par.getParent()) bottom = Math.max(bottom, ((View) par).getPaddingBottom());
-        assertTrue("content and banner sit above the nav bar", bottom >= 72);
+        // the Hub places its own controls clear of the bars (reference layout, insets built in)
+        View root = a.getWindow().getDecorView(); root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY)); root.layout(0, 0, W, H);
+        View face = root.findViewWithTag("profile_face"), nav = root.findViewWithTag("nav_plain");
+        assertTrue("controls below the status bar", ((View) face.getParent()).getTop() + face.getTop() >= 72);
+        assertTrue("nav above the nav bar", ((View) nav.getParent()).getTop() + nav.getBottom() <= H - 72);
         save(a, false, "bars_home_gesture.png");
     }
 }

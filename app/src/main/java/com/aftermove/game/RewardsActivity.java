@@ -179,4 +179,6 @@ public class RewardsActivity extends BaseActivity {
             @Override public void onUnavailable() { say(getString(R.string.ad_unavailable)); }
         });
     }
+
+    @Override public void finish() { super.finish(); overridePendingTransition(R.anim.page_back_in, R.anim.page_out); }
 }

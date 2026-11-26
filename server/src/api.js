@@ -29,6 +29,15 @@ export async function handleAccount(req, env, now = Date.now()) {
     const r = await A.signInGoogle(db, body.idToken, await jwks(env), env.GOOGLE_CLIENT_ID, ip, now);
     return r.error ? json({ error: r.error }, r.error === "rate_limited" ? 429 : 401) : json(r);
   }
+  if (req.method === "POST" && path === "/acct/email/register") { const r = await A.registerEmail(db, body.email, body.password, ip, now); return r.error ? json({ error: r.error }, r.error === "rate_limited" ? 429 : r.error === "email_taken" ? 409 : 400) : json(r); }
+  const mailErr = (r) => json({ error: r.error }, r.error === "rate_limited" ? 429 : r.error === "unauthorized" ? 401 : r.error === "mail_unavailable" ? 503 : r.error === "mail_failed" ? 502 : 400);
+  if (req.method === "GET" && path === "/acct/mail/status") return json({ available: A.mailAvailable(env) });
+  if (req.method === "GET" && path === "/acct/email/status") { const r = await A.emailStatus(db, bearer(req), now); return r.error ? mailErr(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/email/verify/send") { const r = await A.sendVerify(db, env, bearer(req), ip, now); return r.error ? mailErr(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/email/verify") { const r = await A.confirmVerify(db, bearer(req), body.code, now); return r.error ? mailErr(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/email/reset/send") { const r = await A.sendReset(db, env, body.email, ip, now); return r.error ? mailErr(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/email/reset") { const r = await A.confirmReset(db, body.email, body.code, body.password, ip, now); return r.error ? mailErr(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/email/login") { const r = await A.signInEmail(db, body.email, body.password, ip, now); return r.error ? json({ error: r.error }, r.error === "rate_limited" ? 429 : 401) : json(r); }
   if (req.method === "POST" && path === "/acct/create") { const r = await A.createWithRecoveryCode(db, ip, now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/login") { const r = await A.signInRecoveryCode(db, body.recoveryCode, ip, now); return r.error ? json({ error: r.error }, r.error === "rate_limited" ? 429 : 401) : json(r); }
   const s = await A.auth(db, bearer(req), now);

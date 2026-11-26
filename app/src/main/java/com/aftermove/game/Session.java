@@ -14,6 +14,7 @@ public final class Session {
     private static final String PREFS = "waimzel_session";
     private static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
     public static boolean hasAccount(Context c) { return !sp(c).getString("uid", "").isEmpty(); }
+    public static String accountId(Context c) { return sp(c).getString("uid", ""); }
     public static boolean isGuest(Context c) { return !hasAccount(c); }
     /** Whether the player can sign in at all in this build. */
     public static boolean signInAvailable() { return CloudConfig.configured(); }
@@ -23,6 +24,8 @@ public final class Session {
     public static boolean welcomed(Context c) { return sp(c).getBoolean("welcomed", false); }
     public static void setWelcomed(Context c) { sp(c).edit().putBoolean("welcomed", true).commit(); }
     static void signOut(Context c) { sp(c).edit().clear().commit(); }
+    /** Player sign-out: forgets the account and token, keeps the one-time welcome flag so the offer does not return. */
+    public static void logout(Context c) { signOut(c); setWelcomed(c); }
     static void reset(Context c) { signOut(c); }
 
     /** Runs the action for an account, or tells a guest what is missing. Guests keep every offline feature. */

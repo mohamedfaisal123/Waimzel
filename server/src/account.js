@@ -156,3 +156,135 @@ export async function creditVerified(db, account, kind, amount, source, tx, now)
   await db.prepare(`UPDATE accounts SET ${kind}=${kind}+?, ver=ver+1 WHERE id=?`).bind(amount, account).run();
   return true;
 }
+
+// ---- email + password. The password is never stored: only a random salt and a PBKDF2-SHA256 hash. The email is NOT verified (no mail service is connected),
+// so there is no password reset, and anyone can register any address that is still free.
+const PBKDF2_ITER = 100000;
+let credsReady = false;
+async function ensureCreds(db) {
+  if (credsReady) return;
+  await db.prepare("CREATE TABLE IF NOT EXISTS creds (email TEXT PRIMARY KEY, account TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL, iter INTEGER NOT NULL, created INTEGER NOT NULL)").run();
+  credsReady = true;
+}
+async function pbkdf2(password, saltHex, iter) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const salt = Uint8Array.from(saltHex.match(/.{2}/g).map((h) => parseInt(h, 16)));
+  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iter }, key, 256));
+}
+const normEmail = (e) => (typeof e === "string" ? e.trim().toLowerCase() : "");
+const validEmail = (e) => e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+const sameHex = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+export async function registerEmail(db, email, password, ip, now) {
+  const e = normEmail(email);
+  if (!validEmail(e)) return { error: "bad_email" };
+  if (typeof password !== "string" || password.length < 8 || password.length > 128) return { error: "bad_password" };
+  if (await limited(db, "create:" + ip, 3600e3, 10, now)) return { error: "rate_limited" };
+  await ensureCreds(db);
+  if (await db.prepare("SELECT 1 x FROM creds WHERE email=?").bind(e).first()) return { error: "email_taken" };
+  const salt = hex(rand(16)), hash = await pbkdf2(password, salt, PBKDF2_ITER);
+  const id = hex(rand(12));
+  await db.prepare("INSERT INTO accounts(id,created) VALUES(?,?)").bind(id, now).run();
+  await db.prepare("INSERT INTO creds(email,account,salt,hash,iter,created) VALUES(?,?,?,?,?,?)").bind(e, id, salt, hash, PBKDF2_ITER, now).run();
+  return { account: id, token: await issueSession(db, id, now) };
+}
+export async function signInEmail(db, email, password, ip, now) {
+  const e = normEmail(email);
+  if (await limited(db, "login:" + ip, 600e3, CFG.LOGIN_PER_10MIN, now)) return { error: "rate_limited" };
+  if (!validEmail(e) || typeof password !== "string" || password.length > 128) return { error: "bad_login" };
+  if (await limited(db, "loginE:" + (await sha256(e)), 600e3, 10, now)) return { error: "rate_limited" };
+  await ensureCreds(db);
+  const c = await db.prepare("SELECT account,salt,hash,iter FROM creds WHERE email=?").bind(e).first();
+  const h = await pbkdf2(password, c ? c.salt : "00".repeat(16), c ? c.iter : PBKDF2_ITER);   // same work whether the email exists or not
+  if (!c || !sameHex(h, c.hash)) return { error: "bad_login" };
+  return { account: c.account, token: await issueSession(db, c.account, now) };
+}
+
+// ---- email codes: verification and password reset. A 6-digit code is mailed, only its salted hash is stored. 15 minutes, 5 tries, rate limited.
+// The mail itself goes through mailSend(env, to, subject, text); without a configured key mail is unavailable and these calls return mail_unavailable.
+const CODE_TTL = 15 * 60e3, CODE_TRIES = 5;
+let codesReady = false;
+async function ensureCodes(db) {
+  if (codesReady) return;
+  await ensureCreds(db);
+  await db.prepare("CREATE TABLE IF NOT EXISTS mailcodes (email TEXT NOT NULL, purpose TEXT NOT NULL, hash TEXT NOT NULL, expires INTEGER NOT NULL, tries INTEGER NOT NULL, PRIMARY KEY(email,purpose))").run();
+  try { await db.prepare("ALTER TABLE creds ADD COLUMN verified INTEGER NOT NULL DEFAULT 0").run(); } catch { /* column already there */ }
+  codesReady = true;
+}
+export function mailAvailable(env) { return !!env.mailFetch || !!(env.MAIL_WEBHOOK_URL && env.MAIL_WEBHOOK_SECRET) || !!(env.BREVO_API_KEY && env.MAIL_SENDER); }
+export async function mailSend(env, to, subject, text) {
+  if (env.mailFetch) return env.mailFetch(to, subject, text);
+  if (env.MAIL_WEBHOOK_URL && env.MAIL_WEBHOOK_SECRET) {   // Google Apps Script web app that sends from the owner's Gmail (answers with a redirect that fetch follows)
+    const r = await fetch(env.MAIL_WEBHOOK_URL, { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ secret: env.MAIL_WEBHOOK_SECRET, to, subject, text }), redirect: "follow" });
+    if (!r.ok) return false;
+    try { return (await r.json()).ok === true; } catch { return false; }
+  }
+  const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ sender: { name: "Waimzel", email: env.MAIL_SENDER }, to: [{ email: to }], subject, textContent: text }) });
+  return r.ok;
+}
+async function issueCode(db, env, e, purpose, subject, now) {
+  const code = String(1e5 + (new DataView(rand(4).buffer).getUint32(0) % 9e5));
+  const salt = hex(rand(8));
+  await db.prepare("INSERT OR REPLACE INTO mailcodes(email,purpose,hash,expires,tries) VALUES(?,?,?,?,0)").bind(e, purpose, salt + ":" + await sha256(salt + code), now + CODE_TTL).run();
+  const ok = await mailSend(env, e, subject, `Your Waimzel code is ${code}. It works for 15 minutes. If you did not ask for it, ignore this email.`);
+  if (!ok) { await db.prepare("DELETE FROM mailcodes WHERE email=? AND purpose=?").bind(e, purpose).run(); return false; }
+  return true;
+}
+async function checkCode(db, e, purpose, code, now) {
+  const row = await db.prepare("SELECT hash,expires,tries FROM mailcodes WHERE email=? AND purpose=?").bind(e, purpose).first();
+  if (!row || row.expires < now || row.tries >= CODE_TRIES) return false;
+  await db.prepare("UPDATE mailcodes SET tries=tries+1 WHERE email=? AND purpose=?").bind(e, purpose).run();
+  const [salt, h] = row.hash.split(":");
+  if (typeof code !== "string" || !/^\d{6}$/.test(code) || !sameHex(await sha256(salt + code), h)) return false;
+  await db.prepare("DELETE FROM mailcodes WHERE email=? AND purpose=?").bind(e, purpose).run();
+  return true;
+}
+export async function sendVerify(db, env, token, ip, now) {
+  const ses = await auth(db, token, now); if (!ses) return { error: "unauthorized" }; const acc = ses.account;
+  if (!mailAvailable(env)) return { error: "mail_unavailable" };
+  await ensureCodes(db);
+  const c = await db.prepare("SELECT email,verified FROM creds WHERE account=?").bind(acc).first();
+  if (!c) return { error: "no_email" };
+  if (c.verified) return { ok: true, already: true };
+  if (await limited(db, "vsend:" + (await sha256(c.email)), 3600e3, 5, now)) return { error: "rate_limited" };
+  return (await issueCode(db, env, c.email, "verify", "Verify your Waimzel email", now)) ? { ok: true } : { error: "mail_failed" };
+}
+export async function confirmVerify(db, token, code, now) {
+  const ses = await auth(db, token, now); if (!ses) return { error: "unauthorized" }; const acc = ses.account;
+  await ensureCodes(db);
+  const c = await db.prepare("SELECT email FROM creds WHERE account=?").bind(acc).first();
+  if (!c) return { error: "no_email" };
+  if (!(await checkCode(db, c.email, "verify", code, now))) return { error: "bad_code" };
+  await db.prepare("UPDATE creds SET verified=1 WHERE account=?").bind(acc).run();
+  return { ok: true, verified: true };
+}
+export async function emailStatus(db, token, now) {
+  const ses = await auth(db, token, now); if (!ses) return { error: "unauthorized" }; const acc = ses.account;
+  await ensureCodes(db);
+  const c = await db.prepare("SELECT email,verified FROM creds WHERE account=?").bind(acc).first();
+  return c ? { email: c.email, verified: !!c.verified } : { email: null, verified: false };
+}
+// Always answers ok for a valid-looking address, so the call cannot be used to find out which emails have accounts.
+export async function sendReset(db, env, email, ip, now) {
+  const e = normEmail(email);
+  if (!validEmail(e)) return { error: "bad_email" };
+  if (!mailAvailable(env)) return { error: "mail_unavailable" };
+  if (await limited(db, "rsendIp:" + ip, 3600e3, 10, now) || await limited(db, "rsend:" + (await sha256(e)), 3600e3, 5, now)) return { error: "rate_limited" };
+  await ensureCodes(db);
+  if (await db.prepare("SELECT 1 x FROM creds WHERE email=?").bind(e).first()) await issueCode(db, env, e, "reset", "Reset your Waimzel password", now);
+  return { ok: true };
+}
+export async function confirmReset(db, email, code, password, ip, now) {
+  const e = normEmail(email);
+  if (!validEmail(e)) return { error: "bad_email" };
+  if (typeof password !== "string" || password.length < 8 || password.length > 128) return { error: "bad_password" };
+  if (await limited(db, "rconf:" + ip, 3600e3, 20, now)) return { error: "rate_limited" };
+  await ensureCodes(db);
+  if (!(await checkCode(db, e, "reset", code, now))) return { error: "bad_code" };
+  const c = await db.prepare("SELECT account FROM creds WHERE email=?").bind(e).first();
+  if (!c) return { error: "bad_code" };
+  const salt = hex(rand(16)), hash = await pbkdf2(password, salt, PBKDF2_ITER);
+  await db.prepare("UPDATE creds SET salt=?,hash=?,iter=?,verified=1 WHERE email=?").bind(salt, hash, PBKDF2_ITER, e).run();   // the code proves control of the inbox
+  await db.prepare("UPDATE sessions SET revoked=1 WHERE account=?").bind(c.account).run();   // old logins die
+  return { account: c.account, token: await issueSession(db, c.account, now) };
+}

@@ -54,6 +54,80 @@ final class CloudAuth {
         }).start();
     }
 
+
+    interface EmailResult { void done(boolean ok, String error); }
+    /** Email + password sign-up or sign-in. error is a short code from the server (email_taken, bad_login, bad_password, bad_email, rate_limited) or "network". */
+    static void email(Activity a, boolean register, String email, String password, EmailResult cb) {
+        final Context app = a.getApplicationContext();
+        new Thread(() -> {
+            String err = "network"; boolean ok = false;
+            try {
+                if (CloudConfig.configured()) {
+                    org.json.JSONObject o = new org.json.JSONObject(); o.put("email", email); o.put("password", password);
+                    HttpURLConnection c = (HttpURLConnection) new URL(CloudConfig.ENDPOINT + (register ? "/acct/email/register" : "/acct/email/login")).openConnection();
+                    c.setConnectTimeout(8000); c.setReadTimeout(12000); c.setRequestMethod("POST"); c.setDoOutput(true);
+                    c.setRequestProperty("content-type", "application/json"); c.getOutputStream().write(o.toString().getBytes("UTF-8"));
+                    int code = c.getResponseCode();
+                    InputStream in = code == 200 ? c.getInputStream() : c.getErrorStream();
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] b = new byte[4096]; int n; while (in != null && (n = in.read(b)) > 0) bo.write(b, 0, n);
+                    org.json.JSONObject r = new org.json.JSONObject(bo.toString("UTF-8"));
+                    if (code == 200) { ok = accept(app, r); err = ok ? null : "network"; } else err = r.optString("error", "network");
+                }
+            } catch (Exception e) { err = "network"; ok = false; }
+            final boolean fo = ok; final String fe = err;
+            a.runOnUiThread(() -> cb.done(fo, fe));
+        }).start();
+    }
+
+
+
+    interface JsonResult { void done(boolean ok, String error, org.json.JSONObject body); }
+    /** Generic call to the account server. bearer: send the stored session token. takeSession: the answer carries a new session (password reset), store it. */
+    static void call(Activity a, String method, String path, org.json.JSONObject body, boolean bearer, boolean takeSession, JsonResult cb) {
+        final Context app = a.getApplicationContext();
+        new Thread(() -> {
+            String err = "network"; boolean ok = false; org.json.JSONObject res = null;
+            try {
+                if (CloudConfig.configured()) {
+                    HttpURLConnection c = (HttpURLConnection) new URL(CloudConfig.ENDPOINT + path).openConnection();
+                    c.setConnectTimeout(8000); c.setReadTimeout(12000); c.setRequestMethod(method);
+                    if (bearer) c.setRequestProperty("authorization", "Bearer " + TokenStore.get(app));
+                    if ("POST".equals(method)) { c.setDoOutput(true); c.setRequestProperty("content-type", "application/json"); c.getOutputStream().write((body == null ? "{}" : body.toString()).getBytes("UTF-8")); }
+                    int code = c.getResponseCode();
+                    InputStream in = code == 200 ? c.getInputStream() : c.getErrorStream();
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] b = new byte[4096]; int n; while (in != null && (n = in.read(b)) > 0) bo.write(b, 0, n);
+                    res = new org.json.JSONObject(bo.toString("UTF-8"));
+                    if (code == 200) { ok = !takeSession || accept(app, res); err = ok ? null : "network"; } else err = res.optString("error", "network");
+                }
+            } catch (Exception e) { err = "network"; ok = false; }
+            final boolean fo = ok; final String fe = err; final org.json.JSONObject fr = res;
+            a.runOnUiThread(() -> cb.done(fo, fe, fr));
+        }).start();
+    }
+
+    /** Google sign-in: sends the Google ID token to the server, which verifies it (signature, issuer, our client id, expiry) and returns the account. */
+    static void google(Activity a, String idToken, EmailResult cb) {
+        final Context app = a.getApplicationContext();
+        new Thread(() -> {
+            String err = "network"; boolean ok = false;
+            try {
+                if (CloudConfig.configured()) {
+                    org.json.JSONObject o = new org.json.JSONObject(); o.put("idToken", idToken);
+                    HttpURLConnection c = (HttpURLConnection) new URL(CloudConfig.ENDPOINT + "/acct/google").openConnection();
+                    c.setConnectTimeout(8000); c.setReadTimeout(12000); c.setRequestMethod("POST"); c.setDoOutput(true);
+                    c.setRequestProperty("content-type", "application/json"); c.getOutputStream().write(o.toString().getBytes("UTF-8"));
+                    int code = c.getResponseCode();
+                    InputStream in = code == 200 ? c.getInputStream() : c.getErrorStream();
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] b = new byte[4096]; int n; while (in != null && (n = in.read(b)) > 0) bo.write(b, 0, n);
+                    org.json.JSONObject r = new org.json.JSONObject(bo.toString("UTF-8"));
+                    if (code == 200) { ok = accept(app, r); err = ok ? null : "network"; } else err = r.optString("error", "network");
+                }
+            } catch (Exception e) { err = "network"; ok = false; }
+            final boolean fo = ok; final String fe = err;
+            a.runOnUiThread(() -> cb.done(fo, fe));
+        }).start();
+    }
+
     /** Uploads waiting events for a signed-in player. Safe to call often; does nothing as a guest. */
     static void drainAsync(Context c) {
         final Context app = c.getApplicationContext();

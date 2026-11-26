@@ -4,5 +4,8 @@ package com.aftermove.game;
 final class CloudConfig {
     private CloudConfig() {}
     static final String ENDPOINT = "https://waimzel-accounts.pages.dev";
+    /** Google Web client id (public, not a secret). Empty until the owner creates it in his Google Cloud project; Google sign-in is shown as unavailable until then. */
+    static final String GOOGLE_WEB_CLIENT_ID = "288472066568-13jteeqmfkeegl626ha1dmestobjjovf.apps.googleusercontent.com";
+    static boolean googleConfigured() { return !GOOGLE_WEB_CLIENT_ID.isEmpty(); }
     static boolean configured() { return !ENDPOINT.isEmpty(); }
 }

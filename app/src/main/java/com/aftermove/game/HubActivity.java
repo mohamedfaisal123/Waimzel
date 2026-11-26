@@ -96,10 +96,12 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         final View out = page[cur], in = page[to];
         final int w = pages.getWidth() > 0 ? pages.getWidth() : dp(800);
         final int dir = to > cur ? 1 : -1;
-        in.setVisibility(View.VISIBLE); in.setTranslationX(dir * w); in.setAlpha(1f);
-        in.animate().translationX(0).setDuration(260).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
-        out.animate().translationX(-dir * w).setDuration(260).setInterpolator(new android.view.animation.DecelerateInterpolator())
-            .withEndAction(() -> { if (page[cur] != out) out.setVisibility(View.INVISIBLE); }).start();
+        // PUBG-style change: the new page sweeps in from the side while it fades up and settles from a slightly smaller size; the old one slides away, fades and shrinks a little.
+        Sfx.tab(this);
+        in.setVisibility(View.VISIBLE); in.setTranslationX(dir * w * 0.6f); in.setAlpha(0f); in.setScaleX(0.94f); in.setScaleY(0.94f);
+        in.animate().translationX(0).alpha(1f).scaleX(1f).scaleY(1f).setDuration(320).setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
+        out.animate().translationX(-dir * w * 0.35f).alpha(0f).scaleX(0.94f).scaleY(0.94f).setDuration(260).setInterpolator(new android.view.animation.AccelerateInterpolator(1.2f))
+            .withEndAction(() -> { out.setTranslationX(0); out.setAlpha(1f); out.setScaleX(1f); out.setScaleY(1f); if (page[cur] != out) out.setVisibility(View.INVISIBLE); }).start();
         cur = to;
         for (int i = 0; i < 4; i++) navTab[i].setSelected(i == cur);
         styleNav(); updateArrows();
@@ -209,7 +211,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         }
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
         ImageView rw = new ImageView(this); rw.setImageBitmap(asset("refrewards.webp")); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
-        rw.setClickable(true); rw.setOnClickListener(v -> startActivity(new Intent(this, RewardsActivity.class)));
+        rw.setClickable(true); rw.setOnClickListener(v -> Sfx.open(this, new Intent(this, RewardsActivity.class), false));
         home.addRef(rw, 12, 424, 132, 132, HomeShapes.RefLayout.LEFT);
         page[PAGE_HOME] = home;
 
@@ -255,6 +257,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         ar(chrome, nameTv, 126, 33, 165, 32, HomeShapes.RefLayout.LEFT, 1.15f);
         levelTv = Wz.text(this, "", 11, Color.WHITE); levelTv.setTag("level"); levelTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 20 * 0.92f * S); levelTv.setGravity(Gravity.CENTER_VERTICAL); levelTv.setShadowLayer(0, 0, 0, 0);
         ar(chrome, levelTv, 126, 61, 48, 24, HomeShapes.RefLayout.LEFT, 1.15f);
+        View profileTap = new View(this); profileTap.setTag("profile_tap"); profileTap.setContentDescription(getString(R.string.profile_title)); profileTap.setClickable(true);
+        profileTap.setOnClickListener(v -> Sfx.open(this, new Intent(this, ProfileActivity.class), true));
+        ar(chrome, profileTap, 9, 5, 292, 102, HomeShapes.RefLayout.LEFT, 1.15f);
         xpTv = Wz.text(this, "", 10, 0xFFD6CCFF); xpTv.setTag("xp"); xpTv.setVisibility(View.GONE);
         chrome.addRef(xpTv, 0, 0, 1, 1);
         FrameLayout track = new FrameLayout(this); track.setBackground(rg(0xFF0C1446, 0xFF0C1446, 0xFF0C1446, 7 * S, 1)); xpTrack = track;
@@ -324,8 +329,18 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         return row;
     }
 
+    /** First install only: offer sign-in once when Home opens. Declining (or any later launch) leaves the player a guest and never asks again. */
+    private void offerSignInOnce() {
+        if (Session.welcomed(this) || Session.hasAccount(this)) return;
+        Session.setWelcomed(this);
+        new WzDialog(this).modal().title(getString(R.string.offer_title)).message(getString(R.string.offer_msg))
+            .yes(getString(R.string.offer_sign_in), () -> Sfx.open(this, new Intent(this, ProfileActivity.class), true))
+            .no(getString(R.string.offer_guest), null).show();
+    }
+
     @Override protected void onResume() {
         super.onResume();
+        offerSignInOnce();
         CloudAuth.drainAsync(this);
         CloudAuth.pullAsync(this, () -> { coinsTv.setText(String.valueOf(Wallet.coins(this))); diamondsTv.setText(String.valueOf(Wallet.diamonds(this))); });
         boy.setOutfit(Outfits.current(this));

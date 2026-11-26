@@ -2,7 +2,8 @@
 import { handleAccount } from "./api.js";
 export default {
   async fetch(req, env) {
-    const r = await handleAccount(req, env);
+    // The Google Web client id is public (it is the audience the server checks), so it can live in the code. env can override it.
+    const r = await handleAccount(req, { ...env, GOOGLE_CLIENT_ID: env.GOOGLE_CLIENT_ID || "288472066568-13jteeqmfkeegl626ha1dmestobjjovf.apps.googleusercontent.com", MAIL_SENDER: env.MAIL_SENDER || "waimzelgame@gmail.com" });
     if (r) return r;
     const u = new URL(req.url);
     if (u.pathname === "/health") return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json" } });

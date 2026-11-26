@@ -1,0 +1,260 @@
+package com.aftermove.game;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+/**
+ * Profile page. A guest sees Sign in, Create account (email + password) and Continue with Google; a signed-in player sees the account ID and is
+ * never asked again. Google is drawn unavailable until a Google client id is configured. The email is not verified and there is no password reset.
+ */
+public class ProfileActivity extends BaseActivity {
+    private static final int MENU = 0, SIGN_IN = 1, CREATE = 2, FORGOT = 3, RESET = 4;
+    private Boolean mailOk = null;       // null until the server says whether it can send mail
+    private Boolean verified = null;     // null until the server says
+    private String verifyEmail = null;
+    private boolean codeSent = false;
+    private EditText codeEt;
+    private LinearLayout box;
+    private int mode = MENU;
+    private boolean busy;
+    private EditText emailEt, passEt;
+    private TextView errTv, submitTv;
+    private int dp(float v) { return Ui.dp(this, v); }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Look.apply(Points.skin(this));
+        FrameLayout root = new FrameLayout(this); root.setBackgroundColor(0xFF14122A);
+        android.graphics.Bitmap bg = Wz.asset(this, "home/bg_blur.webp", 1400);
+        if (bg != null) { android.widget.ImageView iv = new android.widget.ImageView(this); iv.setImageBitmap(bg); iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); root.addView(iv, new FrameLayout.LayoutParams(-1, -1)); }
+        TextView title = Wz.text(this, getString(R.string.profile_title), 24, Color.WHITE);
+        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); tl.topMargin = dp(18); tl.rightMargin = dp(18);
+        root.addView(title, tl);
+        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(46), dp(42), Gravity.TOP | Gravity.START); bl.setMargins(dp(12), dp(10), 0, 0);
+        root.addView(Wz.back(this), bl);
+        box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setGravity(Gravity.CENTER_HORIZONTAL); box.setTag("profile_box");
+        android.graphics.Bitmap card = Wz.asset(this, "ui/card_purple.webp", 1000);
+        if (card != null) { android.graphics.drawable.BitmapDrawable bd = new android.graphics.drawable.BitmapDrawable(getResources(), card); bd.setFilterBitmap(true); bd.setAlpha(230); box.setBackground(bd); }
+        box.setPadding(dp(26), dp(18), dp(26), dp(18));
+        root.addView(box, new FrameLayout.LayoutParams(dp(380), -2, Gravity.CENTER));
+        setContentView(root);
+        render();
+    }
+
+    private TextView glossy(String label, boolean on, int tagRes, String tag) {
+        TextView v = Wz.text(this, label, 17, on ? 0xFF3A2200 : 0xFF5A4A2A); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setShadowLayer(0, 0, 0, 0);
+        v.setBackground(on ? Wz.button(this, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 16) : Wz.button(this, 0xFFB7A66E, 0xFF8C7A48, 0xFF5E5030, 16));
+        v.setAlpha(on ? 1f : 0.75f); v.setPadding(dp(12), dp(8), dp(12), dp(10)); return v;
+    }
+    private TextView purple(String label, String tag, Runnable r) {
+        TextView v = Wz.text(this, label, 17, Color.WHITE); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setShadowLayer(0, 0, 0, 0);
+        v.setBackground(Wz.button(this, Wz.PURPLE, Wz.PURPLE_D, 0xFF241060, 16)); v.setPadding(dp(12), dp(8), dp(12), dp(10));
+        v.setClickable(true); v.setOnClickListener(x -> r.run()); return v;
+    }
+    private LinearLayout.LayoutParams row() { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2); l.topMargin = dp(10); return l; }
+    private EditText field(String hint, String tag, boolean pw) {
+        EditText e = new EditText(this); e.setHint(hint); e.setTag(tag); e.setSingleLine(true); e.setTextColor(Color.WHITE); e.setHintTextColor(0xFFB9B2E0); e.setTextSize(16);
+        e.setInputType(pw ? (InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD) : (InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS));
+        e.setBackground(Wz.panel(this, 0xCC0C1446, 0xFF6A5BD8, 12)); e.setPadding(dp(12), dp(8), dp(12), dp(8)); e.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); return e;
+    }
+
+    private void render() {
+        box.removeAllViews(); busy = false;
+        if (Session.hasAccount(this)) {
+            TextView h = Wz.text(this, getString(R.string.profile_signed_in), 22, 0xFFFFE27A); h.setTag("profile_state"); h.setGravity(Gravity.CENTER); box.addView(h);
+            TextView id = Wz.text(this, getString(R.string.profile_id, Session.accountId(this)), 14, Color.WHITE); id.setTag("profile_id"); id.setGravity(Gravity.CENTER); id.setSingleLine(false);
+            box.addView(id, row());
+            addVerifyBlock();
+            box.addView(purple(getString(R.string.profile_sign_out), "profile_sign_out", () -> { Session.logout(this); mode = MENU; render(); }), row());
+            return;
+        }
+        if (mode == MENU) {
+            TextView h = Wz.text(this, getString(R.string.profile_guest), 22, 0xFFFFE27A); h.setTag("profile_state"); h.setGravity(Gravity.CENTER); box.addView(h);
+            TextView n = Wz.text(this, getString(R.string.profile_guest_note), 13, Color.WHITE); n.setGravity(Gravity.CENTER); box.addView(n, row());
+            TextView si = glossy(getString(R.string.profile_sign_in), true, 0, "profile_signin"); si.setClickable(true); si.setOnClickListener(x -> { mode = SIGN_IN; render(); }); box.addView(si, row());
+            box.addView(purple(getString(R.string.profile_create), "profile_create", () -> { mode = CREATE; render(); }), row());
+            boolean g = CloudConfig.googleConfigured();
+            TextView gb = glossy(getString(R.string.profile_google), g, 0, "profile_google"); gb.setClickable(true);
+            gb.setOnClickListener(x -> { if (g) startGoogle(); else Toast.makeText(this, getString(R.string.profile_google_na), Toast.LENGTH_SHORT).show(); });
+            box.addView(gb, row());
+            if (!g) { TextView na = Wz.text(this, getString(R.string.profile_google_na), 11, 0xFFD6CCFF); na.setGravity(Gravity.CENTER); na.setTag("profile_google_na"); box.addView(na); }
+            return;
+        }
+        if (mode == FORGOT || mode == RESET) { renderReset(); return; }
+        boolean create = mode == CREATE;
+        TextView h = Wz.text(this, getString(create ? R.string.profile_create : R.string.profile_sign_in), 20, 0xFFFFE27A); h.setGravity(Gravity.CENTER); box.addView(h);
+        emailEt = field(getString(R.string.profile_email), "profile_email", false); box.addView(emailEt, row());
+        passEt = field(getString(R.string.profile_password), "profile_password", true); box.addView(passEt, row());
+        errTv = Wz.text(this, "", 12, 0xFFFF9A9A); errTv.setTag("profile_error"); errTv.setGravity(Gravity.CENTER); box.addView(errTv, row());
+        submitTv = glossy(getString(create ? R.string.profile_submit_create : R.string.profile_submit_in), true, 0, "profile_submit"); submitTv.setClickable(true);
+        submitTv.setOnClickListener(x -> submit(create)); box.addView(submitTv, row());
+        if (!create) addMailButton(getString(R.string.profile_forgot), "profile_forgot", () -> { mode = FORGOT; codeSent = false; render(); });
+        if (create) { TextView u = Wz.text(this, getString(R.string.profile_unverified), 11, 0xFFD6CCFF); u.setGravity(Gravity.CENTER); u.setTag("profile_unverified"); box.addView(u, row()); }
+        box.addView(purple(getString(R.string.profile_cancel), "profile_back_menu", () -> { mode = MENU; render(); }), row());
+    }
+
+    /** A mail button: drawn faded and not clickable-through until the server reports that it can send mail. */
+    private void addMailButton(String label, String tag, Runnable r) {
+        fetchMailStatus();
+        boolean on = Boolean.TRUE.equals(mailOk);
+        TextView b = glossy(label, on, 0, tag); b.setClickable(true);
+        b.setOnClickListener(x -> { if (Boolean.TRUE.equals(mailOk)) r.run(); else Toast.makeText(this, getString(R.string.profile_mail_na), Toast.LENGTH_SHORT).show(); });
+        box.addView(b, row());
+        if (!on) { TextView na = Wz.text(this, getString(R.string.profile_mail_na), 11, 0xFFD6CCFF); na.setGravity(Gravity.CENTER); na.setTag(tag + "_na"); box.addView(na); }
+    }
+    private boolean mailAsked = false;
+    private void fetchMailStatus() {
+        if (mailAsked) return; mailAsked = true;
+        CloudAuth.call(this, "GET", "/acct/mail/status", null, false, false, (ok, err, r) -> {
+            boolean was = Boolean.TRUE.equals(mailOk); mailOk = ok && r != null && r.optBoolean("available"); if (mailOk != was) render();
+        });
+    }
+    private String mailErr(String err) {
+        return getString("bad_code".equals(err) ? R.string.profile_err_code : "rate_limited".equals(err) ? R.string.profile_err_rate : "bad_password".equals(err) ? R.string.profile_err_pw
+            : "bad_email".equals(err) ? R.string.profile_err_email : "mail_unavailable".equals(err) ? R.string.profile_mail_na : "mail_failed".equals(err) ? R.string.profile_err_mailfail : R.string.profile_err_net);
+    }
+    private void renderReset() {
+        TextView h = Wz.text(this, getString(R.string.profile_forgot_title), 20, 0xFFFFE27A); h.setGravity(Gravity.CENTER); box.addView(h);
+        emailEt = field(getString(R.string.profile_email), "profile_email", false); box.addView(emailEt, row());
+        errTv = Wz.text(this, "", 12, 0xFFFF9A9A); errTv.setTag("profile_error"); errTv.setGravity(Gravity.CENTER);
+        if (codeSent) {
+            codeEt = field(getString(R.string.profile_code), "profile_code", false); box.addView(codeEt, row());
+            passEt = field(getString(R.string.profile_new_password), "profile_password", true); box.addView(passEt, row());
+            box.addView(errTv, row());
+            TextView ok = glossy(getString(R.string.profile_reset_do), true, 0, "profile_reset_do"); ok.setClickable(true);
+            ok.setOnClickListener(x -> {
+                if (busy) return;
+                String e = emailEt.getText().toString().trim(), c = codeEt.getText().toString().trim(), p = passEt.getText().toString();
+                if (!c.matches("\\d{6}")) { errTv.setText(R.string.profile_err_code); return; }
+                if (p.length() < 8 || p.length() > 128) { errTv.setText(R.string.profile_err_pw); return; }
+                busy = true; errTv.setText(R.string.profile_wait);
+                try {
+                    org.json.JSONObject o = new org.json.JSONObject(); o.put("email", e); o.put("code", c); o.put("password", p);
+                    CloudAuth.call(this, "POST", "/acct/email/reset", o, false, true, (done, err, r) -> {
+                        busy = false;
+                        if (done) { Session.setWelcomed(this); CloudAuth.drainAsync(this); mode = MENU; render(); } else errTv.setText(mailErr(err));
+                    });
+                } catch (org.json.JSONException ex) { busy = false; }
+            });
+            box.addView(ok, row());
+        } else {
+            box.addView(errTv, row());
+            TextView send = glossy(getString(R.string.profile_send_code), Boolean.TRUE.equals(mailOk), 0, "profile_send_code"); send.setClickable(true);
+            send.setOnClickListener(x -> {
+                if (busy) return;
+                if (!Boolean.TRUE.equals(mailOk)) { errTv.setText(R.string.profile_mail_na); return; }
+                String e = emailEt.getText().toString().trim();
+                if (!e.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")) { errTv.setText(R.string.profile_err_email); return; }
+                busy = true; errTv.setText(R.string.profile_wait);
+                try {
+                    org.json.JSONObject o = new org.json.JSONObject(); o.put("email", e);
+                    CloudAuth.call(this, "POST", "/acct/email/reset/send", o, false, false, (done, err, r) -> {
+                        busy = false;
+                        if (done) { codeSent = true; String keep = e; render(); emailEt.setText(keep); errTv.setText(R.string.profile_code_sent); } else errTv.setText(mailErr(err));
+                    });
+                } catch (org.json.JSONException ex) { busy = false; }
+            });
+            box.addView(send, row());
+            fetchMailStatus();
+        }
+        box.addView(purple(getString(R.string.profile_cancel), "profile_back_menu", () -> { mode = SIGN_IN; codeSent = false; render(); }), row());
+    }
+    /** Signed-in: email state, and a Verify email step for accounts that registered with an email. */
+    private void addVerifyBlock() {
+        if (verified == null) {
+            CloudAuth.call(this, "GET", "/acct/email/status", null, true, false, (ok, err, r) -> {
+                if (!ok || r == null) { verified = Boolean.FALSE; verifyEmail = ""; }
+                else { verified = r.optBoolean("verified"); verifyEmail = r.optString("email", ""); if ("null".equals(verifyEmail)) verifyEmail = ""; }
+                render();
+            });
+            return;
+        }
+        if (verifyEmail == null || verifyEmail.isEmpty()) return;   // Google or recovery-code account: no email to verify here
+        TextView st = Wz.text(this, getString(verified ? R.string.profile_verified : R.string.profile_not_verified, verifyEmail), 13, Color.WHITE); st.setTag("profile_verify_state"); st.setGravity(Gravity.CENTER); st.setSingleLine(false); box.addView(st, row());
+        if (verified) return;
+        fetchMailStatus();
+        errTv = Wz.text(this, "", 12, 0xFFFF9A9A); errTv.setTag("profile_error"); errTv.setGravity(Gravity.CENTER);
+        if (codeSent) {
+            codeEt = field(getString(R.string.profile_code), "profile_code", false); box.addView(codeEt, row()); box.addView(errTv, row());
+            TextView ok = glossy(getString(R.string.profile_verify_do), true, 0, "profile_verify_do"); ok.setClickable(true);
+            ok.setOnClickListener(x -> {
+                if (busy) return;
+                String c = codeEt.getText().toString().trim();
+                if (!c.matches("\\d{6}")) { errTv.setText(R.string.profile_err_code); return; }
+                busy = true; errTv.setText(R.string.profile_wait);
+                try {
+                    org.json.JSONObject o = new org.json.JSONObject(); o.put("code", c);
+                    CloudAuth.call(this, "POST", "/acct/email/verify", o, true, false, (done, err, r) -> {
+                        busy = false;
+                        if (done) { verified = Boolean.TRUE; codeSent = false; render(); } else errTv.setText(mailErr(err));
+                    });
+                } catch (org.json.JSONException ex) { busy = false; }
+            });
+            box.addView(ok, row());
+        } else {
+            addMailButton(getString(R.string.profile_verify_send), "profile_verify_send", () -> {
+                if (busy) return; busy = true;
+                CloudAuth.call(this, "POST", "/acct/email/verify/send", null, true, false, (done, err, r) -> {
+                    busy = false;
+                    if (done) { codeSent = true; render(); if (errTv != null) errTv.setText(R.string.profile_code_sent); } else Toast.makeText(this, mailErr(err), Toast.LENGTH_LONG).show();
+                });
+            });
+        }
+    }
+
+    private static final int RC_GOOGLE = 4711;
+    private void startGoogle() {
+        if (busy) return;
+        try {
+            com.google.android.gms.auth.api.signin.GoogleSignInOptions gso = new com.google.android.gms.auth.api.signin.GoogleSignInOptions.Builder(com.google.android.gms.auth.api.signin.GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(CloudConfig.GOOGLE_WEB_CLIENT_ID).requestEmail().build();
+            com.google.android.gms.auth.api.signin.GoogleSignInClient c = com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(this, gso);
+            busy = true;
+            c.signOut().addOnCompleteListener(t -> startActivityForResult(c.getSignInIntent(), RC_GOOGLE));   // always shows the account picker
+        } catch (RuntimeException e) { busy = false; Toast.makeText(this, getString(R.string.profile_google_fail, "x"), Toast.LENGTH_LONG).show(); }
+    }
+
+    @Override protected void onActivityResult(int req, int res, android.content.Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != RC_GOOGLE) return;
+        busy = false;
+        try {
+            com.google.android.gms.auth.api.signin.GoogleSignInAccount acc = com.google.android.gms.auth.api.signin.GoogleSignIn.getSignedInAccountFromIntent(data).getResult(com.google.android.gms.common.api.ApiException.class);
+            String tok = acc.getIdToken();
+            if (tok == null) { Toast.makeText(this, getString(R.string.profile_google_fail, "no token"), Toast.LENGTH_LONG).show(); return; }
+            busy = true;
+            CloudAuth.google(this, tok, (ok, err) -> {
+                busy = false;
+                if (ok) { Session.setWelcomed(this); CloudAuth.drainAsync(this); mode = MENU; render(); }
+                else Toast.makeText(this, getString(R.string.profile_google_fail, String.valueOf(err)), Toast.LENGTH_LONG).show();
+            });
+        } catch (com.google.android.gms.common.api.ApiException e) {
+            if (e.getStatusCode() != 12501) Toast.makeText(this, getString(R.string.profile_google_fail, "code " + e.getStatusCode()), Toast.LENGTH_LONG).show();   // 12501 = the player closed the picker
+        } catch (RuntimeException e) { Toast.makeText(this, getString(R.string.profile_google_fail, "error"), Toast.LENGTH_LONG).show(); }
+    }
+
+    private void submit(boolean create) {
+        if (busy) return;
+        String e = emailEt.getText().toString().trim(), p = passEt.getText().toString();
+        if (!e.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")) { errTv.setText(R.string.profile_err_email); return; }
+        if (p.length() < 8 || p.length() > 128) { errTv.setText(R.string.profile_err_pw); return; }
+        busy = true; errTv.setText(R.string.profile_wait);
+        CloudAuth.email(this, create, e, p, (ok, err) -> {
+            busy = false;
+            if (ok) { Session.setWelcomed(this); CloudAuth.drainAsync(this); mode = MENU; render(); return; }
+            int m = "bad_login".equals(err) ? R.string.profile_err_login : "email_taken".equals(err) ? R.string.profile_err_taken : "bad_email".equals(err) ? R.string.profile_err_email
+                : "bad_password".equals(err) ? R.string.profile_err_pw : "rate_limited".equals(err) ? R.string.profile_err_rate : R.string.profile_err_net;
+            errTv.setText(m);
+        });
+    }
+
+    @Override public void finish() { super.finish(); overridePendingTransition(R.anim.page_back_in, R.anim.page_out); }
+}

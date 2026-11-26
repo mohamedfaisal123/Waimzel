@@ -46,7 +46,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         FrameLayout wrap = null;
         LinearLayout b = new LinearLayout(this); b.setOrientation(LinearLayout.VERTICAL); b.setGravity(Gravity.CENTER); b.setTag(tag);
         b.setBackground(navy(12)); b.setPadding(dp(2), dp(4), dp(2), dp(3));
-        ImageView ic = new ImageView(this); ic.setImageResource(iconRes); ic.setImageTintList(android.content.res.ColorStateList.valueOf(tint)); ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        ImageView ic = new ImageView(this); ic.setImageResource(iconRes); if (tint != 0) ic.setImageTintList(android.content.res.ColorStateList.valueOf(tint)); ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
         b.addView(ic, new LinearLayout.LayoutParams(dp(26), dp(24)));
         if (label != null) { TextView t = Wz.text(this, label, 8.5f, Color.WHITE); t.setGravity(Gravity.CENTER); t.setShadowLayer(0, 0, 0, 0); b.addView(t, new LinearLayout.LayoutParams(-2, -2)); }
         b.setClickable(true); b.setOnClickListener(v -> r.run());
@@ -59,11 +59,11 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
     private TextView pill(int iconRes) {
         TextView t = new TextView(this);
-        t.setTextColor(Color.WHITE); t.setTextSize(14); t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setTextColor(Color.WHITE); t.setTextSize(15); t.setGravity(Gravity.CENTER);
         t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD));
-        android.graphics.drawable.Drawable ic = getDrawable(iconRes); ic.setBounds(0, 0, dp(19), dp(19));
-        t.setCompoundDrawables(ic, null, null, null); t.setCompoundDrawablePadding(dp(6));
-        t.setBackground(navy(20)); t.setPadding(dp(8), dp(3), dp(16), dp(3));
+        android.graphics.drawable.Drawable ic = getDrawable(iconRes); ic.setBounds(0, 0, dp(30), dp(30));
+        t.setCompoundDrawables(ic, null, null, null); t.setCompoundDrawablePadding(dp(2));
+        t.setBackground(new HomeShapes.Slant(0xFF1E3C80, 0xFF0F2260, 0xFF3B85DC, 0, 0, 0, dp(9), 1.2f * getResources().getDisplayMetrics().density)); t.setPadding(dp(2), dp(3), dp(14), dp(3));
         return t;
     }
 
@@ -76,7 +76,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         return t;
     }
 
-    private TextView levelTv, xpTv, levelTv2, xpTv2; private View xpFill, xpTrack, xpFill2, xpTrack2, levelPanel;
+    private TextView levelTv, xpTv; private View xpFill, xpTrack;
 
     private FrameLayout pages; private View[] page = new View[4]; private TextView[] navTab = new TextView[4]; private int cur = 0;
     private static final int PAGE_HOME = 0, PAGE_SHOP = 1, PAGE_BOARD = 2, PAGE_MORE = 3;
@@ -94,7 +94,6 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         out.animate().translationX(-dir * w).setDuration(260).setInterpolator(new android.view.animation.DecelerateInterpolator())
             .withEndAction(() -> { if (page[cur] != out) out.setVisibility(View.INVISIBLE); }).start();
         cur = to;
-        if (levelPanel != null) levelPanel.setVisibility(cur == PAGE_HOME ? View.VISIBLE : View.GONE);
         for (int i = 0; i < 4; i++) navTab[i].setSelected(i == cur);
         styleNav();
     }
@@ -102,8 +101,10 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     private void styleNav() {
         for (int i = 0; i < 4; i++) {
             boolean on = i == cur;
-            navTab[i].setBackground(on ? Wz.button(this, 0xFFF9DF6E, 0xFFDD9235, 0xFF8A4A10, 18) : backing(0x00000000, 0, 18));
-            navTab[i].setTextColor(on ? 0xFF2A1450 : Color.WHITE);
+            navTab[i].setBackground(on ? new HomeShapes.Slant(0xFF6A4318, 0xFF33200F, 0xFFFFB02E, 0xFFFF9A1A, dp(12), 0, dp(6), 1.5f * getResources().getDisplayMetrics().density) : new android.graphics.drawable.ColorDrawable(0));
+            navTab[i].setTextColor(on ? Color.WHITE : 0xFFD0D4F5);
+            android.graphics.drawable.Drawable[] d = navTab[i].getCompoundDrawables();
+            if (d[1] != null) d[1].setTint(on ? 0xFFFFD84A : 0xFFC4C9EE);
         }
     }
 
@@ -111,9 +112,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         TextView t = new TextView(this);
         t.setText(label); t.setTextSize(10.5f); t.setGravity(Gravity.CENTER); t.setSingleLine(true); t.setTag(tag);
         t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD));
-        android.graphics.drawable.Drawable ic = getDrawable(iconRes).mutate(); ic.setBounds(0, 0, dp(15), dp(15));
-        t.setCompoundDrawables(ic, null, null, null); t.setCompoundDrawablePadding(dp(4));
-        t.setPadding(dp(11), dp(4), dp(13), dp(4));
+        android.graphics.drawable.Drawable ic = getDrawable(iconRes).mutate(); ic.setBounds(0, 0, dp(17), dp(17));
+        t.setCompoundDrawables(null, ic, null, null); t.setCompoundDrawablePadding(dp(1));
+        t.setPadding(dp(16), dp(3), dp(16), dp(3));
         t.setOnClickListener(v -> goTo(idx));
         navTab[idx] = t;
         return t;
@@ -172,43 +173,10 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, dp(72)); wlp.leftMargin = dp(8);
         left.addView(wm, wlp);
         FrameLayout stage = new FrameLayout(this);
-        View glow = new View(this); glow.setTag("pedestal");
-        GradientDrawable ped = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFFEBD093, 0xFFC99A52});
-        ped.setShape(GradientDrawable.OVAL); ped.setStroke(dp(3), 0xFFFFE27A);
-        glow.setBackground(ped);
-        GradientDrawable halo = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x66FFE27A, 0x00FFE27A});
-        halo.setShape(GradientDrawable.OVAL);
-        View haloV = new View(this); haloV.setBackground(halo);
-        stage.addView(haloV, new FrameLayout.LayoutParams(dp(190), dp(46), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
-        ((FrameLayout.LayoutParams) haloV.getLayoutParams()).bottomMargin = dp(2);
-        GradientDrawable base = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFFB88A48, 0xFF6E4A22});
-        base.setShape(GradientDrawable.OVAL); base.setStroke(dp(2), 0xFFFFD27A);
-        View baseV = new View(this); baseV.setBackground(base); baseV.setTag("pedestal_base");
-        stage.addView(baseV, new FrameLayout.LayoutParams(dp(178), dp(36), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
-        GradientDrawable side = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFFC9A05A, 0xFF7A5424});
-        side.setCornerRadius(dp(6));
-        View sideV = new View(this); sideV.setBackground(side); sideV.setTag("pedestal_side");
-        FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(dp(146), dp(14), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); slp.bottomMargin = dp(10);
-        stage.addView(sideV, slp);
-        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(dp(150), dp(30), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); plp.bottomMargin = dp(16);
-        stage.addView(glow, plp);
-        ((FrameLayout.LayoutParams) glow.getLayoutParams()).bottomMargin = dp(10);
-        View lights = new View(this) {   // pharaonic rim lights set into the disc edge: small gold and turquoise points with a faint glow, dimmer on the far side
-            final android.graphics.Paint pt = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            @Override protected void onDraw(android.graphics.Canvas cv) {
-                float w = getWidth(), h = getHeight(), rx = w / 2f - dp(2), ry = h / 2f - dp(2);
-                for (int i = 0; i < 36; i++) {
-                    double a = i * Math.PI * 2 / 36; float x = w / 2f + (float) Math.cos(a) * rx, y = h / 2f + (float) Math.sin(a) * ry;
-                    boolean gold = i % 3 != 0; int c = gold ? 0xFFFFC83C : 0xFF3CE0D0;
-                    int far = Math.sin(a) < 0 ? 0x66 : 0xCC;
-                    pt.setColor((c & 0xFFFFFF) | (far / 3 << 24)); cv.drawCircle(x, y, 2.6f * getResources().getDisplayMetrics().density, pt);
-                    pt.setColor((c & 0xFFFFFF) | (far << 24)); cv.drawCircle(x, y, 1.1f * getResources().getDisplayMetrics().density, pt);
-                }
-            }
-        };
-        lights.setTag("pedestal_lights");
-        FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(dp(150), dp(30), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); llp.bottomMargin = dp(16);
-        stage.addView(lights, llp);
+        stage.addView(new HomeShapes.WallCorner(this), cornerLp());
+        View ped = new HomeShapes.Pedestal(this);
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(dp(190), dp(64), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); plp.bottomMargin = dp(4);
+        stage.addView(ped, plp);
         boy = new BoyView(this); boy.setTag("boy");
         FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(-1, -1); blp.bottomMargin = dp(22);
         stage.addView(boy, blp);
@@ -242,14 +210,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         body.addView(grid, glp);
         FrameLayout home = new FrameLayout(this); home.addView(body, new FrameLayout.LayoutParams(-1, -1));
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
-        LinearLayout stack = new LinearLayout(this); stack.setOrientation(LinearLayout.VERTICAL); stack.setTag("left_stack");
-        LinearLayout.LayoutParams sbp = new LinearLayout.LayoutParams(dp(50), dp(52)); sbp.bottomMargin = dp(7);
-        stack.addView(chromeButton(R.drawable.ic_shirt, 0xFFFFC93C, getString(R.string.wardrobe), "wardrobe", () -> { goTo(PAGE_SHOP); ((StorePanel) page[PAGE_SHOP]).showTab(0); }, false), sbp);
         LinearLayout rw = chromeButton(R.drawable.ic_gift, 0xFFFF5A7A, getString(R.string.rewards), "rewards", () -> startActivity(new Intent(this, RewardsActivity.class)), true);
-        stack.addView(rw, sbp);
-        stack.addView(chromeButton(R.drawable.ic_smile, 0xFFFFD84A, getString(R.string.boy_emotes), "emotes", () -> { goTo(PAGE_SHOP); ((StorePanel) page[PAGE_SHOP]).showTab(1); }, false), new LinearLayout.LayoutParams(dp(50), dp(52)));
-        FrameLayout.LayoutParams rwl = new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.CENTER_VERTICAL); rwl.leftMargin = dp(2);
-        home.addView(stack, rwl);
+        FrameLayout.LayoutParams rwl = new FrameLayout.LayoutParams(dp(50), dp(52), Gravity.START | Gravity.CENTER_VERTICAL); rwl.leftMargin = dp(2);
+        home.addView(rw, rwl);
         page[PAGE_HOME] = home;
 
         // ---- page 1: Store (outfit preview, dances; nothing can be bought until the owner sets prices)
@@ -281,17 +244,20 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL); top.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout profile = new LinearLayout(this); profile.setOrientation(LinearLayout.HORIZONTAL); profile.setGravity(Gravity.CENTER_VERTICAL); profile.setTag("levelbar");
-        profile.setBackground(navy(22)); profile.setPadding(dp(6), dp(4), dp(14), dp(4));
+        profile.setBackground(new HomeShapes.Slant(0xFF27478F, 0xFF14275F, 0xFF4B90E0, 0, 0, dp(4), dp(10), 1.5f * getResources().getDisplayMetrics().density)); profile.setPadding(dp(4), dp(5), dp(16), dp(5));
         ImageView face = new ImageView(this); face.setTag("profile_face"); face.setScaleType(ImageView.ScaleType.CENTER_CROP);
         int oid = Outfits.current(this); Bitmap fb = faceOf(asset0("boy/" + (oid > 0 ? "o" + oid + "/" : "") + "front.webp")); if (fb != null) face.setImageBitmap(fb);
-        face.setBackground(backing(0xFF2F6FD6, 0xFFFFE27A, 20)); face.setClipToOutline(true);
+        face.setBackground(backing(0xFF2F6FD6, 0xFF2AA0FF, 20)); face.setPadding(dp(2), dp(2), dp(2), dp(2)); face.setClipToOutline(true);
         face.setOutlineProvider(new ViewOutlineProvider() { @Override public void getOutline(View v, Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); } });
-        profile.addView(face, new LinearLayout.LayoutParams(dp(36), dp(36)));
+        FrameLayout faceWrap = new FrameLayout(this); faceWrap.addView(face, new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.BOTTOM));
+        ImageView crown = new ImageView(this); crown.setImageResource(R.drawable.ic_crown); crown.setTag("crown");
+        FrameLayout.LayoutParams crl = new FrameLayout.LayoutParams(dp(18), dp(14), Gravity.TOP | Gravity.END); crl.rightMargin = dp(-8); faceWrap.addView(crown, crl);
+        profile.addView(faceWrap, new LinearLayout.LayoutParams(dp(46), dp(56)));
         LinearLayout pcol = new LinearLayout(this); pcol.setOrientation(LinearLayout.VERTICAL);
         TextView nameTv = Wz.text(this, Points.playerName(this), 13, Color.WHITE); nameTv.setTag("profile_name"); nameTv.setSingleLine(true);
         LinearLayout lrow = new LinearLayout(this); lrow.setOrientation(LinearLayout.HORIZONTAL);
         levelTv = Wz.text(this, "", 11, 0xFFFFE27A); levelTv.setTag("level");
-        xpTv = Wz.text(this, "", 10, 0xFFD6CCFF); xpTv.setTag("xp");
+        xpTv = Wz.text(this, "", 10, 0xFFD6CCFF); xpTv.setTag("xp"); xpTv.setVisibility(View.GONE);
         lrow.addView(levelTv, new LinearLayout.LayoutParams(0, -2, 1f)); lrow.addView(xpTv);
         FrameLayout track = new FrameLayout(this); track.setBackground(Wz.panel(this, 0xFF0E0B2B, 0, 6)); xpTrack = track;
         xpFill = new View(this); xpFill.setBackground(Wz.fill(this, 0xFFFFE27A, 0xFFFFA81C, 6));
@@ -329,31 +295,18 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
         // ---- bottom tabs
         LinearLayout nav = new LinearLayout(this); nav.setOrientation(LinearLayout.HORIZONTAL); nav.setGravity(Gravity.CENTER); nav.setTag("nav");
-        nav.setBackground(navy(24)); nav.setPadding(dp(8), dp(4), dp(8), dp(4));
-        nav.addView(navTab(R.string.nav_home, R.drawable.ic_star, PAGE_HOME, "nav_home"));
-        nav.addView(navTab(R.string.nav_shop, R.drawable.ic_shirt, PAGE_SHOP, "nav_shop"));
-        nav.addView(navTab(R.string.nav_board, R.drawable.ic_star, PAGE_BOARD, "nav_board"));
-        nav.addView(navTab(R.string.nav_more, R.drawable.ic_gear, PAGE_MORE, "nav_more"));
-        FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(-2, dp(34), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); nlp.bottomMargin = dp(3);
+        nav.setBackground(new HomeShapes.Slant(0xFF222C6C, 0xFF121A4C, 0xFF3A4590, 0, dp(14), dp(14), dp(7), 1.5f * getResources().getDisplayMetrics().density)); nav.setPadding(dp(12), dp(4), dp(14), dp(4));
+        nav.addView(navTab(R.string.nav_home, R.drawable.ic_home, PAGE_HOME, "nav_home"));
+        nav.addView(navTab(R.string.nav_shop, R.drawable.ic_cart, PAGE_SHOP, "nav_shop"));
+        nav.addView(navTab(R.string.nav_board, R.drawable.ic_trophy, PAGE_BOARD, "nav_board"));
+        nav.addView(navTab(R.string.nav_more, R.drawable.ic_grid, PAGE_MORE, "nav_more"));
+        FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(-2, dp(46), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); nlp.bottomMargin = dp(3);
         root.addView(nav, nlp);
-        // bottom-left level and XP panel (Home only), same data as the profile card
-        LinearLayout lvPanel = new LinearLayout(this); lvPanel.setOrientation(LinearLayout.HORIZONTAL); lvPanel.setGravity(Gravity.CENTER_VERTICAL); lvPanel.setTag("level_panel");
-        lvPanel.setBackground(navy(18)); lvPanel.setPadding(dp(8), dp(3), dp(10), dp(3)); levelPanel = lvPanel;
-        ImageView lstar = new ImageView(this); lstar.setImageResource(R.drawable.ic_star); lstar.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFC93C));
-        lvPanel.addView(lstar, new LinearLayout.LayoutParams(dp(22), dp(22)));
-        LinearLayout lcol = new LinearLayout(this); lcol.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout lrow2 = new LinearLayout(this);
-        levelTv2 = Wz.text(this, "", 11, Color.WHITE); levelTv2.setTag("level2"); xpTv2 = Wz.text(this, "", 9.5f, 0xFFB8C8F0); xpTv2.setTag("xp2");
-        lrow2.addView(levelTv2, new LinearLayout.LayoutParams(0, -2, 1f)); lrow2.addView(xpTv2);
-        FrameLayout track2 = new FrameLayout(this); track2.setBackground(Wz.panel(this, 0xFF0A1440, 0, 6)); xpTrack2 = track2;
-        xpFill2 = new View(this); xpFill2.setBackground(Wz.fill(this, 0xFFFFC93C, 0xFFE8861A, 6)); track2.addView(xpFill2, new FrameLayout.LayoutParams(0, -1));
-        lcol.addView(lrow2, new LinearLayout.LayoutParams(-1, -2)); LinearLayout.LayoutParams t2 = new LinearLayout.LayoutParams(-1, dp(7)); t2.topMargin = dp(2); lcol.addView(track2, t2);
-        LinearLayout.LayoutParams lcp = new LinearLayout.LayoutParams(dp(120), -2); lcp.leftMargin = dp(6); lvPanel.addView(lcol, lcp);
-        FrameLayout.LayoutParams lvl = new FrameLayout.LayoutParams(-2, dp(36), Gravity.BOTTOM | Gravity.START); lvl.leftMargin = dp(10); lvl.bottomMargin = dp(3);
-        root.addView(lvPanel, lvl);
         styleNav();
         setContentView(root);
     }
+
+    private FrameLayout.LayoutParams cornerLp() { FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(dp(150), dp(70), Gravity.BOTTOM | Gravity.START); l.bottomMargin = dp(58); l.leftMargin = dp(2); return l; }
 
     private Bitmap asset0(String p) {
         try (InputStream in = getAssets().open(p)) { return BitmapFactory.decodeStream(in); } catch (Exception e) { return null; }
@@ -362,11 +315,11 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     /** Wallet pill with a plus that opens Rewards (where Coins and Diamonds can be earned with test ads). */
     private View plusPill(TextView pill) {
         LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
-        row.addView(pill, new LinearLayout.LayoutParams(dp(88), -2));
+        row.addView(pill, new LinearLayout.LayoutParams(dp(92), dp(28)));
         ImageView plus = new ImageView(this); plus.setImageResource(R.drawable.ic_plus); plus.setPadding(dp(4), dp(4), dp(4), dp(5));
-        plus.setBackground(Wz.button(this, 0xFF5BD68C, 0xFF1C8A4C, 0xFF0E5A30, 14)); plus.setContentDescription(getString(R.string.rewards));
+        plus.setBackground(Wz.button(this, 0xFF67E05F, 0xFF1F9A30, 0xFF126B1E, 8)); plus.setContentDescription(getString(R.string.rewards));
         plus.setOnClickListener(v -> startActivity(new Intent(this, RewardsActivity.class)));
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(23), dp(23)); plp.leftMargin = dp(-12);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(26), dp(26)); plp.leftMargin = dp(-14);
         row.addView(plus, plp);
         return row;
     }
@@ -380,8 +333,6 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         diamondsTv.setText(String.valueOf(Wallet.diamonds(this)));
         int lv = Account.level(this), in = Account.xpInLevel(this), need = Account.need(lv);
         levelTv.setText(getString(R.string.hub_level, lv)); xpTv.setText(getString(R.string.hub_xp, in, need));
-        levelTv2.setText(getString(R.string.hub_level, lv)); xpTv2.setText(getString(R.string.hub_xp, in, need));
-        xpTrack2.post(() -> { android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) xpFill2.getLayoutParams(); lp.width = xpTrack2.getWidth() * in / Math.max(1, need); xpFill2.setLayoutParams(lp); });
         final int frac = in, nd = need;
         xpTrack.post(() -> { android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) xpFill.getLayoutParams(); lp.width = xpTrack.getWidth() * frac / nd; xpFill.setLayoutParams(lp); });
     }

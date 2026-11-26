@@ -18,6 +18,13 @@ public class WideProofTest {
         android.content.Context app = RuntimeEnvironment.getApplication();
         Points.reset(app); Wallet.reset(app); Lang.set(app, "en");
         HubActivity a = Robolectric.buildActivity(HubActivity.class).setup().get();
-        UiTest.save(a.getWindow().getDecorView(), 2400, 1080, "home_wide.png");
+        Wallet.addCoins(app, "t1", 1250); Wallet.addDiamonds(app, "t2", 7);
+        View root = a.getWindow().getDecorView();
+        String[] tags = {"nav_home", "nav_board", "nav_shop", "nav_more"}; String[] names = {"home", "board", "shop", "more"};
+        for (int k = 0; k < 4; k++) {
+            root.findViewWithTag(tags[k]).performClick(); org.robolectric.shadows.ShadowLooper.idleMainLooper(700, java.util.concurrent.TimeUnit.MILLISECONDS);
+            UiTest.save(root, 2400, 1080, "wide_" + names[k] + ".png");
+        }
+        UiTest.save(root, 2400, 1080, "home_wide.png");
     }
 }

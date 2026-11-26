@@ -110,7 +110,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     @Override protected boolean padForSystemBars() { return false; }
     @Override protected void onBarsChanged() { View d = getWindow().getDecorView(); if (d != null) applyInsets(d); }
     private void applyInsets(View v) {
-        if (v instanceof HomeShapes.RefLayout) ((HomeShapes.RefLayout) v).setInsets(bars[0], bars[1], bars[2], bars[3]);
+        if (v instanceof HomeShapes.RefLayout) ((HomeShapes.RefLayout) v).setInsets(bars[0] + dp(31), bars[1], bars[2] + dp(31), bars[3]);
         if (v instanceof ViewGroup) { ViewGroup g = (ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) applyInsets(g.getChildAt(i)); }
     }
 
@@ -195,9 +195,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         HomeShapes.RefLayout home = new HomeShapes.RefLayout(this);
         ImageView wm = new ImageView(this); wm.setImageBitmap(asset("reflogo.webp")); wm.setScaleType(ImageView.ScaleType.FIT_CENTER);
         wm.setTag("wordmark"); wm.setContentDescription("Waimzel");
-        home.addRef(wm, 75, 122, 310, 130, HomeShapes.RefLayout.SCENE);
+        home.addRef(wm, 108, 138, 310, 130, HomeShapes.RefLayout.SCENE);
         boy = new BoyView(this); boy.setTag("boy");
-        home.addRef(boy, 127, 277, 210, 289, HomeShapes.RefLayout.SCENE);
+        home.addRef(boy, 187, 277, 210, 289, HomeShapes.RefLayout.SCENE);
         boy.setOutfit(Outfits.current(this));
         String[] names = {getString(R.string.game_aftermove), getString(R.string.game_inkwar), "BOMB TAG", "CASE ZERO", "TRACE", "ROOFTOP RUMBLE", "COURT 404", "BLIND DRIVER"};
         int[][] cr = {{2,423,176,614,367},{3,626,176,832,367},{4,843,176,1042,367},{5,1053,174,1252,367},{6,423,378,619,567},{7,626,378,832,567},{0,843,378,1042,567},{1,1053,376,1252,567}};
@@ -215,7 +215,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
         ImageView rw = new ImageView(this); rw.setImageBitmap(asset("refrewards.webp")); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
         rw.setClickable(true); rw.setOnClickListener(v -> startActivity(new Intent(this, RewardsActivity.class)));
-        home.addRef(rw, 12, 470, 96, 96, HomeShapes.RefLayout.SCENE);
+        home.addRef(rw, 12, 470, 96, 96, HomeShapes.RefLayout.LEFT);
         page[PAGE_HOME] = home;
 
         // ---- page 1: Store (outfit preview, dances; nothing can be bought until the owner sets prices)

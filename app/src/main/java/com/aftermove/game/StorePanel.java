@@ -43,11 +43,11 @@ final class StorePanel extends FrameLayout {
         HomeShapes.RefLayout rl = new HomeShapes.RefLayout(a);
         // hero: same rectangle and class as Home
         boy = new BoyView(a); boy.setTag("store_boy"); boy.setOutfit(preview);
-        rl.addRef(boy, 127, 277, 210, 289, HomeShapes.RefLayout.SCENE);
+        rl.addRef(boy, 187, 277, 210, 289, HomeShapes.RefLayout.SCENE);
         nameTv = new TextView(a); nameTv.setTag("store_name"); nameTv.setGravity(Gravity.CENTER); nameTv.setTextColor(Color.WHITE); nameTv.setSingleLine(false);
         nameTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * S); nameTv.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
         nameTv.setBackground(Wz.panel(a, 0xCC10163F, 0xAAFFC93C, 12));
-        rl.addRef(nameTv, 85, 208, 290, 42, HomeShapes.RefLayout.SCENE);
+        rl.addRef(nameTv, 145, 208, 290, 42, HomeShapes.RefLayout.SCENE);
         // right panel
         View panel = new View(a); panel.setBackground(uiBg("panel", 1280)); panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         rl.addRef(panel, 410, 174, 840, 424, HomeShapes.RefLayout.RIGHT);

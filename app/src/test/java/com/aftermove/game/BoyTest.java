@@ -66,7 +66,7 @@ public class BoyTest {
             fr.add(shot(b, 330, 480));
             drag(b, 18.2f);                   // finger moves right 18.2 px = one step of 32.7 degrees (1.8 deg per px)
         }
-        assertEquals("[front, q, m67, m112, m157*, back, m157, m112*, side*, q*, m22*]", names.toString());
+        assertEquals("[front, q, m67, m112, m157*, back, m157, m112*, side*, q*, front*]", names.toString());
         strip(fr, "boy_turn11.png");
         assertEquals("front", b.currentFrame());   // full circle
     }
@@ -86,7 +86,7 @@ public class BoyTest {
         BoyView b = boy(hub());
         drag(b, 20); String right = b.currentFrame() + b.currentMirrored();
         drag(b, -40); String left = b.currentFrame() + b.currentMirrored();
-        assertEquals("qfalse", right); assertEquals("m22true", left);
+        assertEquals("qfalse", right); assertEquals("fronttrue", left);
     }
     @Test public void waveRunsItsFramesInOrderThenReturns() throws Exception {
         BoyView b = boy(hub());

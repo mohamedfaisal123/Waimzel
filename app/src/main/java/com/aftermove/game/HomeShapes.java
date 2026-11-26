@@ -102,49 +102,85 @@ final class HomeShapes {
     }
 
     /** Lays children out in a 1280x720 reference space scaled by screen height and centered horizontally. */
-    /** Full-screen scene: the picture scaled to cover the whole screen, centered (same transform as RefLayout.SCENE items). */
+    static final float TB = 1.2f;
+    /** Shared scene transform: cover scale, centered, but never crops more than 60 reference px off the left so the hero stays on screen. Returns {scale, offsetX, offsetY}. */
+    static float[] sceneXform(float W, float H) {
+        float kc = Math.max(W / 1280f, H / 720f);
+        float ox = Math.max((W - 1280f * kc) / 2f, -60f * kc); if (ox > 0) ox = (W - 1280f * kc) / 2f;
+        return new float[]{kc, ox, (H - 720f * kc) / 2f};
+    }
+
+    /** Full-screen scene: the picture scaled to cover the whole screen with the shared transform. */
     static final class WideBg extends View {
         private final android.graphics.Bitmap bm; private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
         WideBg(Context c, android.graphics.Bitmap b) { super(c); bm = b; }
         @Override protected void onDraw(android.graphics.Canvas c) {
             if (bm == null) return;
-            float w = getWidth(), h = getHeight(), s = Math.max(w / bm.getWidth(), h / bm.getHeight());
-            android.graphics.Matrix m = new android.graphics.Matrix(); m.setScale(s, s); m.postTranslate((w - bm.getWidth() * s) / 2f, (h - bm.getHeight() * s) / 2f);
+            float[] t = sceneXform(getWidth(), getHeight()); float s = t[0] * 1280f / bm.getWidth();
+            android.graphics.Matrix m = new android.graphics.Matrix(); m.setScale(s, s); m.postTranslate(t[1], t[2]);
             c.drawBitmap(bm, m, p);
         }
     }
 
-    static final float TB = 1.2f;
     static final class RefLayout extends android.view.ViewGroup {
-        /** 0 = centered 16:9 area, 1 = pinned to the left safe edge, 2 = pinned to the right safe edge, 3 = bound to the scene picture (cover-scaled like the background). */
+        /** Placement: CENTER = centered 16:9 area, LEFT / RIGHT = pinned to a safe edge, SCENE = bound to the scene picture. */
         static final int CENTER = 0, LEFT = 1, RIGHT = 2, SCENE = 3;
-        private final java.util.ArrayList<View> kids = new java.util.ArrayList<>(); private final java.util.ArrayList<float[]> rects = new java.util.ArrayList<>(); private final java.util.ArrayList<Integer> modes = new java.util.ArrayList<>();
+        /** Fit: NONE keeps its size; CHROME shrinks with the width budget (profile, coins, mail, nav); CARDS shrinks the right-hand block (game cards, Shop panel) so it clears the hero. */
+        static final int NONE = 0, CHROME = 1, CARDS = 2;
+        private final java.util.ArrayList<View> kids = new java.util.ArrayList<>(); private final java.util.ArrayList<float[]> rects = new java.util.ArrayList<>();
+        private final java.util.ArrayList<int[]> modes = new java.util.ArrayList<>(); private final java.util.ArrayList<Float> baseText = new java.util.ArrayList<>();
         private int insL, insT, insR, insB;
         RefLayout(Context c) { super(c); setClipChildren(false); }
-        void addRef(View v, float x, float y, float w, float h) { addRef(v, x, y, w, h, CENTER); }
-        void addRef(View v, float x, float y, float w, float h, int mode) { kids.add(v); rects.add(new float[]{x, y, w, h}); modes.add(mode); addView(v); }
+        void addRef(View v, float x, float y, float w, float h) { addRef(v, x, y, w, h, CENTER, 1f, NONE); }
+        void addRef(View v, float x, float y, float w, float h, int mode) { addRef(v, x, y, w, h, mode, 1f, NONE); }
+        /** k = design scale of this item about its anchor (left edge, right edge, bottom centre); fit = how it reacts to narrow screens. */
+        void addRef(View v, float x, float y, float w, float h, int mode, float k, int fit) {
+            kids.add(v); rects.add(new float[]{x, y, w, h, k}); modes.add(new int[]{mode, fit});
+            baseText.add(v instanceof android.widget.TextView ? ((android.widget.TextView) v).getTextSize() : 0f); addView(v);
+        }
         void setInsets(int l, int t, int r, int b) { if (l != insL || t != insT || r != insR || b != insB) { insL = l; insT = t; insR = r; insB = b; requestLayout(); } }
-        private float sc(int h, int mode) { return mode == SCENE ? Math.max(getWidth() / 1280f, h / 720f) : Math.max(1, h - insT - insB) / 720f; }
+        private float unit(int H) { return Math.max(1, H - insT - insB) / 720f; }
+        private float fit(int fit, int W, int H) {
+            float avail = (W - insL - insR) / unit(H);
+            if (fit == CHROME) return Math.max(0.7f, Math.min(1f, avail / 1120f));
+            if (fit == CARDS) {
+                float[] t = sceneXform(W, H); float heroRight = (t[1] + 445f * t[0]) / unit(H);   // right edge of the hero / wordmark / name pill zone, in ref units
+                float room = (W - insR) / unit(H) - heroRight;
+                return Math.max(0.5f, Math.min(1f, room / 870f));
+            }
+            return 1f;
+        }
+        /** Final rect in pixels: {x, y, w, h, factor}. */
+        private float[] place(int i, int W, int H) {
+            float[] q = rects.get(i); int m = modes.get(i)[0], f = modes.get(i)[1]; float s = unit(H), u = q[4] * fit(f, W, H), x, y, w, h;
+            if (m == SCENE) { float[] t = sceneXform(W, H); x = t[1] + q[0] * t[0]; y = t[2] + q[1] * t[0]; w = q[2] * t[0]; h = q[3] * t[0]; return new float[]{x, y, w, h, 1f}; }
+            float cx = ((W - insL - insR) - 1280f * s) / 2f + insL;
+            if (f == CARDS) {            // scale about the right edge and the vertical middle of the block
+                float xr = 1280f - (1280f - q[0]) * u, yy = 380f + (q[1] - 380f) * u;
+                x = W - insR - (1280f - xr) * s; y = insT + yy * s; w = q[2] * u * s; h = q[3] * u * s; return new float[]{x, y, w, h, u};
+            }
+            w = q[2] * u * s; h = q[3] * u * s;
+            if (m == LEFT) { x = insL + q[0] * u * s; y = insT + q[1] * u * s; }
+            else if (m == RIGHT) { x = W - insR - (1280f - q[0]) * u * s; y = insT + q[1] * u * s; }
+            else { x = cx + (640f + (q[0] - 640f) * u) * s; y = insT + (720f - (720f - q[1]) * u) * s; }
+            return new float[]{x, y, w, h, u};
+        }
         @Override protected void onMeasure(int ws, int hs) {
-            int w = MeasureSpec.getSize(ws), h = MeasureSpec.getSize(hs); setMeasuredDimension(w, h);
+            int W = MeasureSpec.getSize(ws), H = MeasureSpec.getSize(hs); setMeasuredDimension(W, H);
             for (int i = 0; i < kids.size(); i++) {
-                float[] r = rects.get(i); float s = mode(i) == SCENE ? Math.max(w / 1280f, h / 720f) : Math.max(1, h - insT - insB) / 720f;
-                kids.get(i).measure(MeasureSpec.makeMeasureSpec(Math.round(r[2] * s), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(Math.round(r[3] * s), MeasureSpec.EXACTLY));
+                float[] r = place(i, W, H);
+                kids.get(i).measure(MeasureSpec.makeMeasureSpec(Math.round(r[2]), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(Math.round(r[3]), MeasureSpec.EXACTLY));
             }
         }
-        private int mode(int i) { return modes.get(i); }
         @Override protected void onLayout(boolean ch, int l, int t, int r, int b) {
             int W = r - l, H = b - t;
-            float s = Math.max(1, H - insT - insB) / 720f, kc = Math.max(W / 1280f, H / 720f);
-            float cx = ((W - insL - insR) - 1280f * s) / 2f + insL;
             for (int i = 0; i < kids.size(); i++) {
-                float[] q = rects.get(i); int m = mode(i); float x, y, w, h;
-                if (m == SCENE) { x = (W - 1280f * kc) / 2f + q[0] * kc; y = (H - 720f * kc) / 2f + q[1] * kc; w = q[2] * kc; h = q[3] * kc; }
-                else {
-                    w = q[2] * s; h = q[3] * s; y = insT + q[1] * s;
-                    x = m == LEFT ? insL + q[0] * s : m == RIGHT ? W - insR - (1280f - q[0]) * s : cx + q[0] * s;
+                float[] q = place(i, W, H); View v = kids.get(i);
+                if (baseText.get(i) > 0 && modes.get(i)[1] != NONE && v instanceof android.widget.TextView && !(v.getTag() instanceof String && ((String) v.getTag()).startsWith("nav_"))) {
+                    float want = baseText.get(i) * fit(modes.get(i)[1], W, H);
+                    if (Math.abs(((android.widget.TextView) v).getTextSize() - want) > 0.5f) ((android.widget.TextView) v).setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, want);
                 }
-                kids.get(i).layout(Math.round(x), Math.round(y), Math.round(x) + Math.round(w), Math.round(y) + Math.round(h));
+                v.layout(Math.round(q[0]), Math.round(q[1]), Math.round(q[0]) + Math.round(q[2]), Math.round(q[1]) + Math.round(q[3]));
             }
         }
     }

@@ -34,6 +34,8 @@ final class StorePanel extends FrameLayout {
     private ImageView buyIcon;
     private View buyBtn;
     private HorizontalScrollView sv;
+    private float cardK() { return cardH > 0 ? cardH / 176f : S; }
+    private int cpx(float ref) { return Math.round(ref * cardK()); }
     private int px(float ref) { return Math.round(ref * S); }
 
     StorePanel(Activity a) {
@@ -50,9 +52,9 @@ final class StorePanel extends FrameLayout {
         rl.addRef(nameTv, 145, 208, 290, 42, HomeShapes.RefLayout.SCENE);
         // right panel
         View panel = new View(a); panel.setBackground(uiBg("panel", 1280)); panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        rl.addRef(panel, 410, 174, 840, 424, HomeShapes.RefLayout.RIGHT);
+        rl.addRef(panel, 410, 174, 840, 424, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         tabO = tabView(a.getString(R.string.store_outfits), "tab_outfits", 0); tabD = tabView(a.getString(R.string.store_emotes), "tab_dances", 1); tabF = tabView(a.getString(R.string.store_featured), "tab_featured", 2);
-        rl.addRef(tabO, 416, 116, 262, 50, HomeShapes.RefLayout.RIGHT); rl.addRef(tabD, 692, 116, 262, 50, HomeShapes.RefLayout.RIGHT); rl.addRef(tabF, 968, 116, 270, 50, HomeShapes.RefLayout.RIGHT);
+        rl.addRef(tabO, 416, 116, 262, 50, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS); rl.addRef(tabD, 692, 116, 262, 50, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS); rl.addRef(tabF, 968, 116, 270, 50, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         sv = new HorizontalScrollView(a); sv.setHorizontalScrollBarEnabled(false); sv.setTag("store_scroll");
         LinearLayout col = new LinearLayout(a); col.setOrientation(LinearLayout.VERTICAL);
         rowTop = new LinearLayout(a); rowTop.setOrientation(LinearLayout.HORIZONTAL); rowBottom = new LinearLayout(a); rowBottom.setOrientation(LinearLayout.HORIZONTAL);
@@ -60,10 +62,10 @@ final class StorePanel extends FrameLayout {
         sv.addView(col, new FrameLayout.LayoutParams(-2, -1));
         hdrIcon = new ImageView(a); hdrIcon.setImageResource(R.drawable.ic_shirt);
         hdrTitle = new TextView(a); hdrTitle.setTag("store_header"); hdrTitle.setTextColor(Color.WHITE); hdrTitle.setShadowLayer(0, 0, 0, 0); hdrTitle.setGravity(Gravity.CENTER_VERTICAL);
-        hdrTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * S); hdrTitle.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrTitle, 466, 180, 300, 34, HomeShapes.RefLayout.RIGHT);
+        hdrTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * S); hdrTitle.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrTitle, 466, 180, 300, 34, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         hdrCount = new TextView(a); hdrCount.setTag("store_count"); hdrCount.setTextColor(Color.WHITE); hdrCount.setShadowLayer(0, 0, 0, 0); hdrCount.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        hdrCount.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 22 * S); hdrCount.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrCount, 940, 180, 290, 34, HomeShapes.RefLayout.RIGHT);
-        rl.addRef(sv, 420, 220, 820, 372, HomeShapes.RefLayout.RIGHT);
+        hdrCount.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 22 * S); hdrCount.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrCount, 940, 180, 290, 34, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
+        rl.addRef(sv, 420, 220, 820, 372, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         // buy button (price next to it), only for an unowned outfit on the pedestal
         FrameLayout bb = new FrameLayout(a); bb.setTag("buy_button"); bb.setClickable(true);
         bb.setBackground(Wz.button(a, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 16));
@@ -86,7 +88,7 @@ final class StorePanel extends FrameLayout {
     private TextView tabView(String s, String tag, int t) {
         TextView v = new TextView(act); v.setText(s); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setClickable(true); v.setTextColor(Color.WHITE); v.setShadowLayer(0, 0, 0, 0);
         v.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * S); v.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
-        v.setCompoundDrawablePadding(px(10)); v.setPadding(px(30), 0, px(30), 0);
+        v.setCompoundDrawablePadding(px(6)); v.setPadding(px(12), 0, px(12), 0);
         v.setOnClickListener(x -> { endPreview(); tab = t; rebuild(); });
         return v;
     }
@@ -158,12 +160,13 @@ final class StorePanel extends FrameLayout {
     private int cardH = 0;
     /** Two rows share the real height of the scroll area, so both rows always show whole. */
     private void fitCards() {
-        int h = sv.getHeight(); if (h <= 0) return; int rowH = h / 2; cardH = rowH - px(8);
+        int h = sv.getHeight(); if (h <= 0) return; int rowH = h / 2; int nh = rowH - px(8); boolean redo = cardH == 0 || Math.abs(nh - cardH) > 2; cardH = nh;
         for (LinearLayout row : new LinearLayout[]{rowTop, rowBottom}) {
             ((LinearLayout.LayoutParams) row.getLayoutParams()).height = rowH;
             for (int i = 0; i < row.getChildCount(); i++) { View c = row.getChildAt(i); LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) c.getLayoutParams(); lp.height = cardH; lp.width = Math.round(cardH * 120f / 176f); c.setLayoutParams(lp); }
             row.requestLayout();
         }
+        if (redo) rebuild();
     }
     private LinearLayout.LayoutParams cardLp() { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cardH > 0 ? Math.round(cardH * 120f / 176f) : px(120), cardH > 0 ? cardH : px(176)); lp.setMargins(px(5), px(4), px(5), px(4)); return lp; }
 
@@ -217,22 +220,22 @@ final class StorePanel extends FrameLayout {
         FrameLayout c = new FrameLayout(act); c.setTag(tag);
         c.setBackground(uiBg(equipped ? "card_green" : "card_purple", 300));
         ImageView iv = new ImageView(act); iv.setImageBitmap(pic); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(-1, -1); ilp.setMargins(px(12), px(14), px(12), px(40)); c.addView(iv, ilp);
+        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(-1, -1); ilp.setMargins(cpx(12), cpx(14), cpx(12), cpx(40)); c.addView(iv, ilp);
         LinearLayout bar = new LinearLayout(act); bar.setGravity(Gravity.CENTER); bar.setOrientation(LinearLayout.HORIZONTAL);
         
-        if (priceKind > 0) { ImageView ic = new ImageView(act); ic.setImageBitmap(priceKind == 1 ? coinIc() : gemIc()); ic.setScaleType(ImageView.ScaleType.FIT_CENTER); bar.addView(ic, new LinearLayout.LayoutParams(px(26), px(26))); }
+        if (priceKind > 0) { ImageView ic = new ImageView(act); ic.setImageBitmap(priceKind == 1 ? coinIc() : gemIc()); ic.setScaleType(ImageView.ScaleType.FIT_CENTER); bar.addView(ic, new LinearLayout.LayoutParams(cpx(26), cpx(26))); }
         TextView s = new TextView(act); s.setText(state != null ? state : name); s.setGravity(Gravity.CENTER); s.setShadowLayer(0, 0, 0, 0); s.setMaxLines(1);
         if (state != null) s.setTag(tag + "_state");
-        s.setTextColor(priceKind > 0 || equipped ? Color.WHITE : owned ? 0xFF9CF0B8 : Color.WHITE); s.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * (priceKind > 0 ? 20 : 18) * S); s.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); s.setPadding(px(5), 0, 0, 0);
+        s.setTextColor(priceKind > 0 || equipped ? Color.WHITE : owned ? 0xFF9CF0B8 : Color.WHITE); s.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * (priceKind > 0 ? 20 : 18) * cardK()); s.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); s.setPadding(cpx(5), 0, 0, 0);
         if (priceKind == 0) s.setPadding(0, 0, 0, 0);
         s.setEllipsize(android.text.TextUtils.TruncateAt.END);
         bar.addView(s, new LinearLayout.LayoutParams(-2, -2));
-        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(-1, px(34), Gravity.BOTTOM); blp.setMargins(px(8), 0, px(8), px(6)); c.addView(bar, blp);
+        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(-1, cpx(34), Gravity.BOTTOM); blp.setMargins(cpx(8), 0, cpx(8), cpx(6)); c.addView(bar, blp);
         if (equipped) {
             int[] gx = {Gravity.TOP | Gravity.START, Gravity.TOP | Gravity.END, Gravity.BOTTOM | Gravity.END};
             for (int g : gx) {
-                ImageView ck = new ImageView(act); ck.setImageResource(R.drawable.ic_check); ck.setColorFilter(Color.WHITE); ck.setBackground(grad(0xFF2FD070, 0xFF1A9A50, 0x00000000, 0, 9)); ck.setPadding(px(2), px(2), px(2), px(2));
-                FrameLayout.LayoutParams k = new FrameLayout.LayoutParams(px(22), px(22), g); k.setMargins(px(5), px(5), px(5), g == (Gravity.BOTTOM | Gravity.END) ? px(40) : px(5)); c.addView(ck, k);
+                ImageView ck = new ImageView(act); ck.setImageResource(R.drawable.ic_check); ck.setColorFilter(Color.WHITE); ck.setBackground(grad(0xFF2FD070, 0xFF1A9A50, 0x00000000, 0, 9)); ck.setPadding(cpx(2), cpx(2), cpx(2), cpx(2));
+                FrameLayout.LayoutParams k = new FrameLayout.LayoutParams(cpx(22), cpx(22), g); k.setMargins(cpx(5), cpx(5), cpx(5), g == (Gravity.BOTTOM | Gravity.END) ? cpx(40) : cpx(5)); c.addView(ck, k);
             }
         }
         if (selected && !equipped) { View hl = new View(act); hl.setBackground(grad(0x00000000, 0x00000000, 0xFFFFC93C, 3, 8)); c.addView(hl, new FrameLayout.LayoutParams(-1, -1)); }

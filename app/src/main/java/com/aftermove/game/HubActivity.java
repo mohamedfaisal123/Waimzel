@@ -114,7 +114,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         if (v instanceof ViewGroup) { ViewGroup g = (ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) applyInsets(g.getChildAt(i)); }
     }
 
+    private float lastNf = 1f;
     private void styleNav() {
+        float nf = navPlain != null && navPlain.getWidth() > 0 ? Math.min(1f, navPlain.getWidth() / (546f * (getResources().getDisplayMetrics().heightPixels / 720f) * 1.25f)) : 1f; lastNf = nf;
         float S = getResources().getDisplayMetrics().heightPixels / 720f;
         int[] lbl = {R.string.nav_home, R.string.nav_board, R.string.nav_shop, R.string.nav_more};
         int[] icn = {R.drawable.ic_home, R.drawable.ic_trophy, R.drawable.ic_cart, R.drawable.ic_grid};
@@ -126,9 +128,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             TextView h = navTab[i];
             if (!live) { h.setBackground(new android.graphics.drawable.ColorDrawable(0)); h.setText(""); h.setCompoundDrawables(null, null, null, null); continue; }
             h.setBackground(new android.graphics.drawable.ColorDrawable(0));
-            h.setText(lbl[i]); h.setTextColor(on ? 0xFFFFC24A : 0xFFE8EEFF); h.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 15.5f * S * 1.0f); h.setGravity(Gravity.CENTER);
+            h.setText(lbl[i]); h.setTextColor(on ? 0xFFFFC24A : 0xFFE8EEFF); h.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 15.5f * S * nf); h.setGravity(Gravity.CENTER);
             h.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)); h.setShadowLayer(0, 0, 0, 0);
-            android.graphics.drawable.Drawable ic = getDrawable(icn[i]).mutate(); ic.setTint(on ? 0xFFFFC24A : 0xFFE8EEFF); int isz = Math.round(44 * S * 1.25f); ic.setBounds(0, 0, isz, isz);
+            android.graphics.drawable.Drawable ic = getDrawable(icn[i]).mutate(); ic.setTint(on ? 0xFFFFC24A : 0xFFE8EEFF); int isz = Math.round(44 * S * 1.25f * nf); ic.setBounds(0, 0, isz, isz);
             h.setCompoundDrawables(null, ic, null, null); h.setCompoundDrawablePadding(Math.round(2 * S)); h.setPadding(0, Math.round(1 * S), 0, 0);
         }
     }
@@ -210,7 +212,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
             card.setTag("tile" + s); card.setContentDescription(names[s]);
             card.setOnClickListener(v -> open(s));
-            home.addRef(card, q[1], q[2], q[3] - q[1], q[4] - q[2], HomeShapes.RefLayout.RIGHT);
+            home.addRef(card, q[1], q[2], q[3] - q[1], q[4] - q[2], HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         }
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
         ImageView rw = new ImageView(this); rw.setImageBitmap(asset("refrewards.webp")); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
@@ -291,6 +293,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         navBg = refImg("rc_nav.webp"); navBg.setTag("nav"); ar(chrome, navBg, 372, 612, 546, 102, 0, 1.25f);
         navPlain = refImg("nav_plain.webp"); navPlain.setTag("nav_plain");
         ar(chrome, navPlain, 372, 612, 546, 102, 0, 1.25f);
+        navPlain.addOnLayoutChangeListener((nv, n1, n2, n3, n4, n5, n6, n7, n8) -> { if (n3 - n1 != n7 - n5) { float f = Math.min(1f, (n3 - n1) / (546f * (getResources().getDisplayMetrics().heightPixels / 720f) * 1.25f)); if (Math.abs(f - lastNf) > 0.01f) styleNav(); } });
         String[] gl = {"nav_glow_board.webp", "nav_glow_shop.webp", "nav_glow_more.webp"}; int[][] gp = {{147, 150}, {297, 122}, {419, 127}};
         for (int k = 0; k < 3; k++) { ImageView gv = refImg(gl[k]); gv.setTag("nav_glow" + (k + 1)); navGlow[k] = gv; ar(chrome, gv, 372 + gp[k][0], 612, gp[k][1], 102, 0, 1.25f); }
         float[][] tabs = {{380, 138}, {520, 148}, {668, 122}, {790, 118}};
@@ -304,9 +307,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
     /** Adds a reference-space item scaled by k about its edge anchor (left edge, right edge, or bottom centre). */
     private void ar(HomeShapes.RefLayout c, View v, float x, float y, float w, float h, int mode, float k) {
-        if (mode == HomeShapes.RefLayout.RIGHT) c.addRef(v, 1280 - (1280 - x) * k, y * k, w * k, h * k, mode);
-        else if (mode == HomeShapes.RefLayout.LEFT) c.addRef(v, x * k, y * k, w * k, h * k, mode);
-        else c.addRef(v, 640 + (x - 640) * k, 720 - (720 - y) * k, w * k, h * k, mode);
+        c.addRef(v, x, y, w, h, mode, k, HomeShapes.RefLayout.CHROME);
     }
     private void updateArrows() { }
 

@@ -204,8 +204,8 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
             card.setTag("tile" + s); card.setContentDescription(names[s]);
             card.setOnClickListener(v -> open(s));
-            // grid box in ref units was x437-1266, y174-567; then 6 dp shorter, 8 dp wider, 2 dp up and left; then 5 dp more left and 6 dp wider (widened on the left side, so the right edge sits 10 ref units further from the screen edge). 1 dp = 2 ref units
-            final float ox = 437f, oy = 174f, ow = 829f, oh = 393f, nx = 411f, ny = 170f, nw = 857f, nh = 381f;
+            // grid box in ref units was x437-1266, y174-567; then 6 dp shorter, 8 dp wider, 2 dp up and left; then 5 dp more left and 6 dp wider; then 14 dp wider and 7 dp more left (x397-1282) (widened on the left side, so the right edge sits 10 ref units further from the screen edge). 1 dp = 2 ref units
+            final float ox = 437f, oy = 174f, ow = 829f, oh = 393f, nx = 397f, ny = 170f, nw = 885f, nh = 381f;
             float fx = nw / ow, fy = nh / oh;
             home.addRef(card, nx + (q[1] + 14 - ox) * fx, ny + (q[2] - oy) * fy, (q[3] - q[1]) * fx, (q[4] - q[2]) * fy, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         }

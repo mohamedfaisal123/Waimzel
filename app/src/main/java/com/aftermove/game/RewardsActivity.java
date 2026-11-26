@@ -72,7 +72,7 @@ public class RewardsActivity extends BaseActivity {
         HorizontalScrollView hs = new HorizontalScrollView(this); offers = hs; hs.setHorizontalScrollBarEnabled(false); hs.setTag("offers"); hs.setClipToPadding(false);
         row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(16), 0, dp(16), 0);
         hs.addView(row, new FrameLayout.LayoutParams(-2, -1));
-        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-1, dp(250), Gravity.TOP); hl.topMargin = dp(54);
+        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-1, dp(250), Gravity.CENTER_VERTICAL);   // vertically centred on the screen
         root.addView(hs, hl);
         status = Wz.text(this, "", 14, 0xFF7CE0A0); status.setTag("status"); status.setGravity(Gravity.CENTER);
         FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); sl.bottomMargin = dp(30);

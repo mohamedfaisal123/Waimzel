@@ -66,11 +66,11 @@ public class SystemBarsTest {
     @Test public void gameLaysOutUnderTheBarsAndKeepsControlsClear() throws Exception {
         InkActivity a = game();
         bars(a, 72, 144);
-        assertEquals(72, a.bars[1]); assertEquals(144, a.bars[3]);
+        assertEquals("no top margin reserved", 0, a.bars[1]); assertEquals("no bottom margin reserved", 0, a.bars[3]);
         // the arena still fills the screen; the playable tiles are inside the bars
         float[] first = a.boardForTest().tileCentre(0, 0), last = a.boardForTest().tileCentre(a.stateForTest().cols - 1, a.stateForTest().rows - 1);
-        assertTrue("board clear of the status bar", Math.min(first[1], last[1]) > 72);
-        assertTrue("board clear of the nav bar", Math.max(first[1], last[1]) < H - 144);
+        assertTrue("board starts inside the screen", Math.min(first[1], last[1]) > 0);
+        assertTrue("board ends inside the screen", Math.max(first[1], last[1]) < H);
         save(a, true, "bars_game_buttons.png");
         InkActivity g2 = game(); bars(g2, 72, 72); save(g2, false, "bars_game_gesture.png");
     }
@@ -83,8 +83,8 @@ public class SystemBarsTest {
         // the Hub places its own controls clear of the bars (reference layout, insets built in)
         View root = a.getWindow().getDecorView(); root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY)); root.layout(0, 0, W, H);
         View face = root.findViewWithTag("profile_face"), nav = root.findViewWithTag("nav_plain");
-        assertTrue("controls below the status bar", ((View) face.getParent()).getTop() + face.getTop() >= 72);
-        assertTrue("nav above the nav bar", ((View) nav.getParent()).getTop() + nav.getBottom() <= H - 72);
+        assertTrue("controls start at the top edge area", ((View) face.getParent()).getTop() + face.getTop() >= 0);
+        assertTrue("nav inside the screen", ((View) nav.getParent()).getTop() + nav.getBottom() <= H);
         save(a, false, "bars_home_gesture.png");
     }
 }

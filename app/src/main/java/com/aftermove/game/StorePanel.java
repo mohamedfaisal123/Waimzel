@@ -52,7 +52,7 @@ final class StorePanel extends FrameLayout {
         rl.addRef(nameTv, 145, 208, 290, 42, HomeShapes.RefLayout.SCENE);
         // right panel
         View panel = new View(a); panel.setBackground(uiBg("panel", 1280)); panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        rl.addRef(panel, 425, 174, 840, 402, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);
+        rl.addRef(panel, 425, 174, 840, 418, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);
         tabO = tabView(a.getString(R.string.store_outfits), "tab_outfits", 0); tabD = tabView(a.getString(R.string.store_emotes), "tab_dances", 1); tabF = tabView(a.getString(R.string.store_featured), "tab_featured", 2);
         rl.addRef(tabO, 431, 116, 262, 50, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS); rl.addRef(tabD, 707, 116, 262, 50, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS); rl.addRef(tabF, 983, 116, 270, 50, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);
         sv = new HorizontalScrollView(a); sv.setHorizontalScrollBarEnabled(false); sv.setTag("store_scroll");
@@ -62,10 +62,10 @@ final class StorePanel extends FrameLayout {
         sv.addView(col, new FrameLayout.LayoutParams(-2, -1));
         hdrIcon = new ImageView(a); hdrIcon.setImageResource(R.drawable.ic_shirt);
         hdrTitle = new TextView(a); hdrTitle.setTag("store_header"); hdrTitle.setTextColor(Color.WHITE); hdrTitle.setShadowLayer(0, 0, 0, 0); hdrTitle.setGravity(Gravity.CENTER_VERTICAL);
-        hdrTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.9f * S); hdrTitle.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrTitle, 481, 180, 300, 34, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);
+        hdrTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.9f * S); hdrTitle.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); /* top bar removed: title and count are not shown */
         hdrCount = new TextView(a); hdrCount.setTag("store_count"); hdrCount.setTextColor(Color.WHITE); hdrCount.setShadowLayer(0, 0, 0, 0); hdrCount.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        hdrCount.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 22 * 0.9f * S); hdrCount.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); rl.addRef(hdrCount, 955, 180, 290, 34, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);
-        rl.addRef(sv, 435, 220, 820, 350, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);
+        hdrCount.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 22 * 0.9f * S); hdrCount.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); /* top bar removed */
+        rl.addRef(sv, 435, 184, 820, 402, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);
         // buy button (price next to it), only for an unowned outfit on the pedestal
         FrameLayout bb = new FrameLayout(a); bb.setTag("buy_button"); bb.setClickable(true);
         bb.setBackground(Wz.button(a, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 16));

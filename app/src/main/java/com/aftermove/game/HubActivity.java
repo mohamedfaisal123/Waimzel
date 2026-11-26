@@ -105,23 +105,23 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     }
 
     /** The tab bar picture shows Home selected. For any other page a gold frame is drawn over the chosen tab and Home's gold is covered. */
-    private ImageView navBg; private View navPlain; private final View[] navDiv = new View[3];
+    private ImageView navBg; private View navPlain; private final View[] navGlow = new View[3];
     private void styleNav() {
         float S = getResources().getDisplayMetrics().heightPixels / 720f;
         int[] lbl = {R.string.nav_home, R.string.nav_board, R.string.nav_shop, R.string.nav_more};
         int[] icn = {R.drawable.ic_home, R.drawable.ic_trophy, R.drawable.ic_cart, R.drawable.ic_grid};
         boolean live = cur != PAGE_HOME;   // on Home the bar is the picture; on every other page the whole bar is drawn live in the same style
         navBg.setVisibility(live ? View.INVISIBLE : View.VISIBLE); navPlain.setVisibility(live ? View.VISIBLE : View.INVISIBLE);
-        for (View dv : navDiv) dv.setVisibility(live ? View.VISIBLE : View.INVISIBLE);
+        for (int k = 0; k < 3; k++) navGlow[k].setVisibility(live && cur == k + 1 ? View.VISIBLE : View.INVISIBLE);
         for (int i = 0; i < 4; i++) {
             boolean on = i == cur;
             TextView h = navTab[i];
             if (!live) { h.setBackground(new android.graphics.drawable.ColorDrawable(0)); h.setText(""); h.setCompoundDrawables(null, null, null, null); continue; }
-            h.setBackground(on ? new HomeShapes.Slant(0xFF7C4B12, 0xFF3C2308, 0xFFFFB02E, 0xFFFF9A1A, i == PAGE_HOME ? 14 * S : 0, i == PAGE_MORE ? 14 * S : 0, 8 * S, 2.2f * S) : new android.graphics.drawable.ColorDrawable(0));
-            h.setText(lbl[i]); h.setTextColor(on ? 0xFFFFC24A : 0xFFE8EEFF); h.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * S); h.setGravity(Gravity.CENTER);
+            h.setBackground(new android.graphics.drawable.ColorDrawable(0));
+            h.setText(lbl[i]); h.setTextColor(on ? 0xFFFFC24A : 0xFFE8EEFF); h.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 15.5f * S); h.setGravity(Gravity.CENTER);
             h.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)); h.setShadowLayer(0, 0, 0, 0);
-            android.graphics.drawable.Drawable ic = getDrawable(icn[i]).mutate(); ic.setTint(on ? 0xFFFFC24A : 0xFFE8EEFF); int isz = Math.round(34 * S); ic.setBounds(0, 0, isz, isz);
-            h.setCompoundDrawables(null, ic, null, null); h.setCompoundDrawablePadding(Math.round(2 * S)); h.setPadding(0, Math.round(4 * S), 0, 0);
+            android.graphics.drawable.Drawable ic = getDrawable(icn[i]).mutate(); ic.setTint(on ? 0xFFFFC24A : 0xFFE8EEFF); int isz = Math.round(44 * S); ic.setBounds(0, 0, isz, isz);
+            h.setCompoundDrawables(null, ic, null, null); h.setCompoundDrawablePadding(Math.round(2 * S)); h.setPadding(0, Math.round(1 * S), 0, 0);
         }
     }
 
@@ -286,11 +286,10 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         ImageView arrow = refImg("rc_arrow.webp"); arrow.setTag("shelf_arrow"); arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         chrome.addRef(arrow, 1248, 262, 32, 88);
         navBg = refImg("rc_nav.webp"); navBg.setTag("nav"); chrome.addRef(navBg, 372, 612, 546, 102);
-        navPlain = new View(this); navPlain.setTag("nav_plain");
-        navPlain.setBackground(new HomeShapes.Slant(0xFF2A3266, 0xFF161B4C, 0xFF6C7CC8, 0, 14 * S, 14 * S, 14 * S, 1.6f * S));
+        navPlain = refImg("nav_plain.webp"); navPlain.setTag("nav_plain");
         chrome.addRef(navPlain, 372, 612, 546, 102);
-        int[] dx = {520, 668, 790};
-        for (int k = 0; k < 3; k++) { View dv = new View(this); dv.setBackgroundColor(0x33AFC0FF); navDiv[k] = dv; chrome.addRef(dv, dx[k] - 1, 634, 2, 60); }
+        String[] gl = {"nav_glow_board.webp", "nav_glow_shop.webp", "nav_glow_more.webp"}; int[][] gp = {{147, 150}, {297, 122}, {419, 127}};
+        for (int k = 0; k < 3; k++) { ImageView gv = refImg(gl[k]); gv.setTag("nav_glow" + (k + 1)); navGlow[k] = gv; chrome.addRef(gv, 372 + gp[k][0], 612, gp[k][1], 102); }
         float[][] tabs = {{380, 138}, {520, 148}, {668, 122}, {790, 118}};
         int[] ids = {R.string.nav_home, R.string.nav_board, R.string.nav_shop, R.string.nav_more};
         int[] idx = {PAGE_HOME, PAGE_BOARD, PAGE_SHOP, PAGE_MORE}; String[] tg = {"nav_home", "nav_board", "nav_shop", "nav_more"};

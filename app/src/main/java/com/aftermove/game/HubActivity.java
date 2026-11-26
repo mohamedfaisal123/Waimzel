@@ -180,7 +180,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         HomeShapes.RefLayout home = new HomeShapes.RefLayout(this);
         ImageView wm = new ImageView(this); wm.setImageBitmap(asset("reflogo.webp")); wm.setScaleType(ImageView.ScaleType.FIT_CENTER);
         wm.setTag("wordmark"); wm.setContentDescription("Waimzel");
-        home.addRef(wm, 85, 95, 310, 195);
+        home.addRef(wm, 75, 122, 310, 130);
         boy = new BoyView(this); boy.setTag("boy");
         home.addRef(boy, 127, 277, 210, 289);
         boy.setOutfit(Outfits.current(this));

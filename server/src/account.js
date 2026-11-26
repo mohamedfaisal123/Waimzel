@@ -10,7 +10,7 @@ export const CFG = {
   MAX_ABS_DELTA: 100000,
   // Rewarded ads (owner decision 16:17): the SERVER decides amount and daily count per account; the phone only says "an ad finished".
   // Not proven by the ad network (test ads only, no server-side verification yet): a modified app can still claim up to these caps each day.
-  ADS: { coins: { amount: 200, daily: 4 }, diamonds: { amount: 10, daily: 2 } },
+  ADS: { coins: { amount: 100, daily: 4 }, diamonds: { amount: 1, daily: 4 } },
 };
 const enc = new TextEncoder();
 const B32 = "ABCDEFGHJKMNPQRSTVWXYZ23456789";

@@ -70,11 +70,21 @@ public class BaseActivity extends Activity {
         top.setSource(scene); bottom.setSource(scene);
         shell.addView(top, new FrameLayout.LayoutParams(-1, 0));
         shell.addView(bottom, new FrameLayout.LayoutParams(-1, 0, android.view.Gravity.BOTTOM));
-        shell.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        shell.setSystemUiVisibility(IMMERSIVE_FLAGS);
         shell.setOnApplyWindowInsetsListener((view, in) -> { applyBars(in); return in; });
         super.setContentView(shell);
         shell.requestApplyInsets();
+    }
+
+    /** Sticky immersive: status bar and navigation buttons stay hidden; a swipe from the edge shows them for a moment, then they hide again. */
+    @SuppressWarnings("deprecation")
+    static final int IMMERSIVE_FLAGS = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+
+    @SuppressWarnings("deprecation")
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && getWindow() != null) getWindow().getDecorView().setSystemUiVisibility(IMMERSIVE_FLAGS);
     }
 
     @SuppressWarnings("deprecation")

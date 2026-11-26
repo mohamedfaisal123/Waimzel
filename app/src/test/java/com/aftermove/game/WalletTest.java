@@ -25,21 +25,18 @@ public class WalletTest {
         assertFalse(Wallet.spendCoins(c, "s1", 60));
         assertEquals(40, Wallet.coins(c));
     }
-    @Test public void coinAdsCapAtFourPerDay() {
+    @Test public void adPaysCoinsAndDiamondTogetherAndCapsAtFourPerDay() {
         int total = 0;
-        for (int i = 0; i < 6; i++) total += Wallet.grantCoinAd(c, "ad" + i);
-        assertEquals(800, total);
-        assertEquals(800, Wallet.coins(c));
+        for (int i = 0; i < 6; i++) total += Wallet.grantAd(c, "ad" + i);
+        assertEquals(400, total); assertEquals(400, Wallet.coins(c)); assertEquals(4, Wallet.diamonds(c));
         assertEquals(0, Wallet.coinAdsLeft(c));
         Wallet.setTestDay(c, Wallet.today() + 1);
         assertEquals(4, Wallet.coinAdsLeft(c));
-        assertEquals(200, Wallet.grantCoinAd(c, "adNext"));
+        assertEquals(100, Wallet.grantAd(c, "adNext")); assertEquals(5, Wallet.diamonds(c));
     }
-    @Test public void diamondAdOncePerDayAndRepeatIdIgnored() {
-        assertEquals(10, Wallet.grantDiamondAd(c, "d1"));
-        assertEquals(10, Wallet.grantDiamondAd(c, "d2"));
-        assertEquals(0, Wallet.grantDiamondAd(c, "d3"));
-        assertEquals(20, Wallet.diamonds(c));
+    @Test public void repeatedAdIdPaysOnce() {
+        assertEquals(100, Wallet.grantAd(c, "same")); assertEquals(0, Wallet.grantAd(c, "same"));
+        assertEquals(100, Wallet.coins(c)); assertEquals(1, Wallet.diamonds(c));
     }
     @Test public void balanceSurvivesNewReads() {
         Wallet.addDiamonds(c, "x", 3);

@@ -14,7 +14,7 @@ import org.robolectric.shadows.ShadowLooper;
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class NavProofTest {
-    @Config(sdk = 34, qualifiers = "w640dp-h360dp-notnight-xhdpi")
+    @Config(sdk = 34, qualifiers = "w780dp-h360dp-notnight-xxhdpi")
     @Test public void fourScreens() throws Exception {
         android.content.Context app = RuntimeEnvironment.getApplication();
         Points.reset(app); Wallet.reset(app); Lang.set(app, "en");
@@ -26,7 +26,7 @@ public class NavProofTest {
         // visit every page first so the order of visits cannot change what the bar looks like
         for (int k = 0; k < 4; k++) {
             root.findViewWithTag(tags[k]).performClick(); ShadowLooper.idleMainLooper(700, java.util.concurrent.TimeUnit.MILLISECONDS);
-            UiTest.save(root, 1280, 720, "nav4_" + names[k] + ".png");
+            UiTest.save(root, 2340, 1080, "nav4_" + names[k] + ".png");
         }
     }
 }

@@ -1,12 +1,12 @@
 {
  "ads": {
   "coin": {
-   "reward": 200,
+   "reward": 100,
    "daily": 4
   },
   "diamond": {
-   "reward": 10,
-   "daily": 2
+   "reward": 1,
+   "daily": 4
   }
  },
  "solo": {

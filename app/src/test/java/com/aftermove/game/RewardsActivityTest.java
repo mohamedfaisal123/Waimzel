@@ -41,20 +41,38 @@ public class RewardsActivityTest {
         assertEquals(0, Wallet.claimDailyLogin(a));
         assertEquals(before + 25, Wallet.coins(a));
     }
-    @Test public void testAdsPayAndStopAtTheDailyLimit() throws Exception {
+    @Test public void offersAreCardsBuyIsUnavailableAndAdPaysCoinsAndGemOnFourPerDay() throws Exception {
         RewardedAds.Provider old = RewardedAds.provider;
         try {
             RewardedAds.provider = (act, r) -> r.onRewarded();
             RewardsActivity a = open();
-            for (int i = 0; i < 6; i++) { View v = tag(a, "ad_coins"); if (v.hasOnClickListeners()) v.performClick(); }
-            assertEquals(4 * 200, Wallet.coins(a));
-            assertFalse("coin ad locks silently after the 4th", tag(a, "ad_coins").hasOnClickListeners());
-            for (int i = 0; i < 4; i++) { View v = tag(a, "ad_diamond"); if (v.hasOnClickListeners()) v.performClick(); }
-            assertEquals(2 * 10, Wallet.diamonds(a));
-            assertFalse(tag(a, "ad_diamond").hasOnClickListeners());
-            assertFalse("no limit text anywhere", ((android.widget.TextView) tag(a, "status")).getText().toString().toLowerCase().contains("limit"));
-            for (String tg : new String[]{"ad_coins", "ad_diamond"}) assertFalse(((android.widget.TextView) tag(a, tg)).getText().toString().matches(".*\\d+ of \\d+.*"));
+            for (int i = 0; i < 4; i++) assertNotNull("coin pack " + i, tag(a, "coin_pack_" + i));
+            for (int i = 0; i < 2; i++) assertNotNull("gem pack " + i, tag(a, "gem_pack_" + i));
+            String[] prices = {"49 EGP", "99 EGP", "199 EGP", "499 EGP"};
+            for (int i = 0; i < 4; i++) assertEquals(prices[i], ((android.widget.TextView) tag(a, "coin_pack_" + i + "_price")).getText().toString());
+            assertEquals("299 EGP", ((android.widget.TextView) tag(a, "gem_pack_0_price")).getText().toString());
+            assertEquals("999 EGP", ((android.widget.TextView) tag(a, "gem_pack_1_price")).getText().toString());
+            assertNull("base pack has no bonus", tag(a, "coin_pack_0_bonus"));
+            String[] bonus = {"+24% BONUS", "+146% BONUS", "+391% BONUS"};
+            for (int i = 1; i < 4; i++) assertNotNull(tag(a, "coin_pack_" + i + "_bonus"));
+            assertNull(tag(a, "gem_pack_0_bonus")); assertNotNull(tag(a, "gem_pack_1_bonus"));
+            assertFalse("billing not connected", Billing.provider.available());
+            tag(a, "coin_pack_3_buy").performClick();
+            assertEquals(0, Wallet.coins(a)); assertEquals(0, Wallet.diamonds(a));
+            assertTrue(((android.widget.TextView) tag(a, "status")).getText().toString().contains("Nothing was charged"));
+            assertTrue("buy buttons drawn unavailable", tag(a, "coin_pack_0_buy").getAlpha() < 1f);
             UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "rewards_screen.png");
+            ((android.widget.HorizontalScrollView) tag(a, "offers")).scrollTo(100000, 0);
+            UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "rewards_scrolled.png");
+            ((android.widget.HorizontalScrollView) tag(a, "offers")).scrollTo(0, 0);
+            for (int i = 0; i < 6; i++) { View v = tag(a, "ad_watch"); if (v.hasOnClickListeners()) v.performClick(); }
+            assertEquals(400, Wallet.coins(a)); assertEquals(4, Wallet.diamonds(a));
+            assertFalse("ad locks after the 4th", tag(a, "ad_watch").hasOnClickListeners());
+            assertFalse("no limit text", ((android.widget.TextView) tag(a, "status")).getText().toString().toLowerCase().contains("limit"));
+            assertFalse(((android.widget.TextView) tag(a, "ad_watch")).getText().toString().matches(".*\\d+ of \\d+.*"));
+            assertEquals("balance pill follows", "400", ((android.widget.TextView) tag(a, "coins")).getText().toString());
+            assertEquals("4", ((android.widget.TextView) tag(a, "diamonds")).getText().toString());
+            UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "rewards_after_ads.png");
         } finally { RewardedAds.provider = old; }
     }
 }

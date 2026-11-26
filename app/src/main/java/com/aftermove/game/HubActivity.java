@@ -120,19 +120,12 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         float S = getResources().getDisplayMetrics().heightPixels / 720f;
         int[] lbl = {R.string.nav_home, R.string.nav_board, R.string.nav_shop, R.string.nav_more};
         int[] icn = {R.drawable.ic_home, R.drawable.ic_trophy, R.drawable.ic_cart, R.drawable.ic_grid};
-        boolean live = cur != PAGE_HOME;   // on Home the bar is the picture; on every other page the whole bar is drawn live in the same style
-        navBg.setVisibility(live ? View.INVISIBLE : View.VISIBLE); navPlain.setVisibility(live ? View.VISIBLE : View.INVISIBLE);
-        for (int k = 0; k < 3; k++) navGlow[k].setVisibility(live && cur == k + 1 ? View.VISIBLE : View.INVISIBLE);
-        for (int i = 0; i < 4; i++) {
-            boolean on = i == cur;
-            TextView h = navTab[i];
-            if (!live) { h.setBackground(new android.graphics.drawable.ColorDrawable(0)); h.setText(""); h.setCompoundDrawables(null, null, null, null); continue; }
-            h.setBackground(new android.graphics.drawable.ColorDrawable(0));
-            h.setText(lbl[i]); h.setTextColor(on ? 0xFFFFC24A : 0xFFE8EEFF); h.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 15.5f * S * nf); h.setGravity(Gravity.CENTER);
-            h.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)); h.setShadowLayer(0, 0, 0, 0);
-            android.graphics.drawable.Drawable ic = getDrawable(icn[i]).mutate(); ic.setTint(on ? 0xFFFFC24A : 0xFFE8EEFF); int isz = Math.round(44 * S * 1.25f * nf); ic.setBounds(0, 0, isz, isz);
-            h.setCompoundDrawables(null, ic, null, null); h.setCompoundDrawablePadding(Math.round(2 * S)); h.setPadding(0, Math.round(1 * S), 0, 0);
-        }
+        // every state of the bar is one picture in Home's own style: Home uses rc_nav, the others are composed from the same icons, labels and glow
+        String[] st = {"rc_nav.webp", "nav_state_board.webp", "nav_state_shop.webp", "nav_state_more.webp"};
+        navBg.setImageBitmap(asset(st[Math.max(0, Math.min(3, cur))]));
+        navBg.setVisibility(View.VISIBLE); navPlain.setVisibility(View.INVISIBLE);
+        for (int k = 0; k < 3; k++) navGlow[k].setVisibility(View.INVISIBLE);
+        for (int i = 0; i < 4; i++) { TextView h = navTab[i]; h.setBackground(new android.graphics.drawable.ColorDrawable(0)); h.setText(""); h.setCompoundDrawables(null, null, null, null); }
     }
 
     private TextView navTab(int label, int iconRes, int idx, String tag, float S) {
@@ -209,7 +202,10 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
             card.setTag("tile" + s); card.setContentDescription(names[s]);
             card.setOnClickListener(v -> open(s));
-            home.addRef(card, q[1] + 14, q[2], q[3] - q[1], q[4] - q[2], HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
+            // grid box in ref units was x437-1266, y174-567; then 6 dp shorter, 8 dp wider, 2 dp up and left; then 5 dp more left and 6 dp wider (widened on the left side, so the right edge sits 10 ref units further from the screen edge). 1 dp = 2 ref units
+            final float ox = 437f, oy = 174f, ow = 829f, oh = 393f, nx = 411f, ny = 170f, nw = 857f, nh = 381f;
+            float fx = nw / ow, fy = nh / oh;
+            home.addRef(card, nx + (q[1] + 14 - ox) * fx, ny + (q[2] - oy) * fy, (q[3] - q[1]) * fx, (q[4] - q[2]) * fy, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         }
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
         ImageView rw = new ImageView(this); rw.setImageBitmap(asset("refrewards.webp")); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));

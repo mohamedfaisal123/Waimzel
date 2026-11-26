@@ -338,4 +338,16 @@
     <string name="dance_btn">رقصة</string>
     <string name="net_unavailable">غير متاح هنا حالياً</string>
     <string name="store_items">%d عنصر</string>
+    <string name="rewards_note">إعلانات تجريبية بس. الباقات لسه مش متاحة ومفيش فلوس بتتسحب.</string>
+    <string name="price_egp">%1$d جنيه</string>
+    <string name="buy_unavailable">الشراء لسه مش متاح. مفيش حاجة اتسحبت.</string>
+    <string name="buy_soon">قريبا</string>
+    <string name="ad_card_amount">+%1$d كوينز\n+%2$d ألماسة</string>
+    <string name="ad_card_title">شوف إعلان تجريبي</string>
+    <string name="ad_card_got">+%1$d كوينز +%2$d ألماسة</string>
+    <string name="watch">شوف</string>
+    <string name="pack_coins">كوينز</string>
+    <string name="pack_gems">ألماس</string>
+    <string name="bonus_pct">+%1$d%% بونص</string>
+    <string name="free_tag">مجانا</string>
 </resources>

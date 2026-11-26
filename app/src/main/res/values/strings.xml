@@ -371,4 +371,16 @@
     <string name="ww_you_won">You won</string>
     <string name="ww_reward_server">Reward recorded on your account: %1$d coins.</string>
     <string name="ww_no_reward">No reward for this match.</string>
+    <string name="rewards_note">Test ads only. Packs cannot be bought yet and no money is ever charged.</string>
+    <string name="price_egp">%1$d EGP</string>
+    <string name="buy_unavailable">Buying is not available yet. Nothing was charged.</string>
+    <string name="buy_soon">Coming soon</string>
+    <string name="ad_card_amount">+%1$d Coins\n+%2$d Diamond</string>
+    <string name="ad_card_title">Watch a test ad</string>
+    <string name="ad_card_got">+%1$d Coins +%2$d Diamond</string>
+    <string name="watch">Watch</string>
+    <string name="pack_coins">Coins</string>
+    <string name="pack_gems">Diamonds</string>
+    <string name="bonus_pct">+%1$d%% BONUS</string>
+    <string name="free_tag">FREE</string>
 </resources>

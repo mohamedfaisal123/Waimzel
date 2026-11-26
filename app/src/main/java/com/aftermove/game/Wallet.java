@@ -72,22 +72,17 @@ public final class Wallet {
 
     // ---- rewarded ad limits (per calendar day on this phone)
     public static int coinAdsLeft(Context c) { return Math.max(0, RewardConfig.get(c).coinAdDaily() - used(c, "cad")); }
-    public static int diamondAdsLeft(Context c) { return Math.max(0, RewardConfig.get(c).diamondAdDaily() - used(c, "dad")); }
     private static int used(Context c, String k) { SharedPreferences s = sp(c); return s.getLong(k + "_day", -1) == today(c) ? s.getInt(k, 0) : 0; }
     private static void markUsed(Context c, String k) { SharedPreferences s = sp(c); s.edit().putInt(k, used(c, k) + 1).putLong(k + "_day", today(c)).commit(); }
 
-    /** One finished rewarded ad for Coins. Returns Coins added (0 when the daily limit is reached or the id repeats). */
-    public static int grantCoinAd(Context c, String adTxId) {
-        int r = RewardConfig.get(c).coinAdReward();
-        if (coinAdsLeft(c) <= 0 || !addCoins(c, adTxId, r)) return 0;
+    /** One finished rewarded ad pays its Coins and its Diamond together and counts once toward the daily limit. Returns Coins added (0 when blocked). */
+    public static int grantAd(Context c, String adTxId) {
+        RewardConfig rc = RewardConfig.get(c);
+        if (coinAdsLeft(c) <= 0) return 0;
+        if (!addCoins(c, adTxId, rc.coinAdReward())) return 0;
+        addDiamonds(c, adTxId + ":g", rc.diamondAdReward());
         markUsed(c, "cad");
-        return r;
-    }
-    public static int grantDiamondAd(Context c, String adTxId) {
-        int r = RewardConfig.get(c).diamondAdReward();
-        if (diamondAdsLeft(c) <= 0 || !addDiamonds(c, adTxId, r)) return 0;
-        markUsed(c, "dad");
-        return r;
+        return rc.coinAdReward();
     }
 
     // ---- daily login: available after the first completed match of the day, once per day

@@ -8,12 +8,12 @@ import android.content.Context;
  * is set (suggested range 500 to 900 Coins in the user's spec); there is NO purchase path yet, so nothing can be bought or deducted.
  */
 final class Outfits {
-    static final int COUNT = 6;
+    static final int COUNT = 19;
     static final int DEFAULT = 1;
-    private static final boolean[] STARTER = {false, true, false, false, false, false, false};
+    private static final boolean[] STARTER = {false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false};
     private Outfits() {}
     /** Virtual Coins prices, inside the spec's suggested 500-900 range for Basic Character Skin. Plain recolours 500, the two with extra pieces 700. */
-    private static final int[] PRICE = {700, 0, 0, 500, 500, 700, 0};
+    private static final int[] PRICE = {700, 0, 0, 500, 500, 700, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};   // ids 7..19 have no price: not for sale until the owner sets one
     static int price(int id) { return id >= 0 && id <= COUNT ? PRICE[id] : 0; }
     private static String bought(Context c) { return c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).getString("bought", ""); }
     static boolean owned(Context c, int id) { return id >= 0 && id <= COUNT && (STARTER[id] || (","+bought(c)+",").contains(","+id+",")); }

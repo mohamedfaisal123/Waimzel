@@ -17,7 +17,7 @@ import android.widget.TextView;
  * so a locked item says so and stays locked. Emotes shown are only the ones that exist as art.
  */
 final class StorePanel extends FrameLayout {
-    static final int[] ORDER = {1, 2, 6, 0, 3, 4, 5};
+    static final int[] ORDER = {1, 2, 6, 0, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
     private final Activity act;
     private BoyView boy;
     private int tab, preview;
@@ -74,6 +74,19 @@ final class StorePanel extends FrameLayout {
             case 3: return act.getString(R.string.outfit_track);
             case 4: return act.getString(R.string.outfit_jersey);
             case 5: return act.getString(R.string.outfit_cap);
+            case 7: return act.getString(R.string.outfit_astro);
+            case 8: return act.getString(R.string.outfit_ninja);
+            case 9: return act.getString(R.string.outfit_pirate);
+            case 10: return act.getString(R.string.outfit_soccer);
+            case 11: return act.getString(R.string.outfit_camo);
+            case 12: return act.getString(R.string.outfit_neon);
+            case 13: return act.getString(R.string.outfit_royal);
+            case 14: return act.getString(R.string.outfit_chef);
+            case 15: return act.getString(R.string.outfit_racer);
+            case 16: return act.getString(R.string.outfit_beach);
+            case 17: return act.getString(R.string.outfit_winter);
+            case 18: return act.getString(R.string.outfit_hero);
+            case 19: return act.getString(R.string.outfit_skater);
             default: return act.getString(R.string.outfit_white);
         }
     }

@@ -26,6 +26,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class StageView extends View {
     public interface Me { void changed(int x, int y, int face, int dance); }
+    /** A tap on another player's character (not a drag). */
+    public interface Tap { void on(int seat, String name); }
+    private Tap tap; public void setTap(Tap t) { tap = t; }
+    private synchronized P hit(float x, float y) { for (P p : players) if (!p.me && p.size > 0 && Math.abs(x - p.cx) <= p.size * .45f && y <= p.base + p.size * .1f && y >= p.base - p.size * 1.1f) return p; return null; }
 
     static final class P {
         int seat, outfit, level, face, dance = -1; String name = "";
@@ -51,6 +55,7 @@ public class StageView extends View {
     void setClockForTest(long ms) { clock = ms; }
     private long now() { return clock >= 0 ? clock : android.os.SystemClock.uptimeMillis(); }
 
+    synchronized String nameOf(int seat) { P p = find(seat); return p == null ? "" : p.name; }
     synchronized P find(int seat) { for (P p : players) if (p.seat == seat) return p; return null; }
     public synchronized void join(int seat, String name, int outfit, int level, boolean me) {
         P p = find(seat); if (p == null) { p = new P(); p.seat = seat; players.add(p); }
@@ -162,7 +167,7 @@ public class StageView extends View {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN: downX = e.getX(); turnAcc = 0; moved = false; return true;
             case MotionEvent.ACTION_MOVE: { float dx = e.getX() - downX; int steps = (int) (dx / (w * .035f)) - (int) turnAcc; if (steps != 0) { turnAcc += steps; turnMe(steps); moved = true; } return true; }
-            case MotionEvent.ACTION_UP: if (!moved) performClick(); return true;
+            case MotionEvent.ACTION_UP: if (!moved) { P h = tap == null ? null : hit(e.getX(), e.getY()); if (h != null) tap.on(h.seat, h.name); else performClick(); } return true;
             default: return true;
         }
     }

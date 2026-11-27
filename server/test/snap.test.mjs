@@ -80,4 +80,11 @@ await t("events can be made signed-only for the new app", async () => {
   [st, r] = await signed("POST", "/acct/events", { events: [{ seq: last + 1, tx: "z1", kind: "coins", delta: 5, source: "match" }] }, tok); assert.equal(st, 200);
   env.REQUIRE_SIG_EVENTS = "0";
 });
+await t("reports: signed, fixed reasons, a daily limit per account", async () => {
+  let [st, r] = await signed("POST", "/acct/report", { room: "ABC234", seat: 3, name: "Bad", reason: "abuse" }, tok); assert.equal(st, 200); assert.equal(r.ok, true);
+  [st, r] = await signed("POST", "/acct/report", { room: "ABC234", seat: 3, name: "Bad", reason: "free text attack" }, tok); assert.equal(st, 400);
+  [st, r] = await raw("POST", "/acct/report", { room: "A", seat: 1, name: "x", reason: "abuse" }, tok); assert.equal(st, 401);                    // unsigned
+  for (let i = 0; i < 9; i++) await signed("POST", "/acct/report", { room: "ABC234", seat: 1, name: "n" + i, reason: "voice" }, tok);
+  [st, r] = await signed("POST", "/acct/report", { room: "ABC234", seat: 2, name: "z", reason: "spam" }, tok); assert.equal(st, 429);
+});
 console.log("snapshot tests passed");

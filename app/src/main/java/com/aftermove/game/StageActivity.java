@@ -31,6 +31,7 @@ public class StageActivity extends BaseActivity implements StageClient.Events {
     static Transport testTransport;
 
     private final Handler main = new Handler(Looper.getMainLooper());
+    private VoiceSafety safety;
     private StageView stage; private TextView status, codeLabel, micLabel; private LinearLayout danceList; private MicView mic;
     private StageClient client; private VoiceSession voice; private String code = "";
     private int[] lastSent = null; private long lastSentAt;
@@ -42,7 +43,7 @@ public class StageActivity extends BaseActivity implements StageClient.Events {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         FrameLayout root = new FrameLayout(this); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        stage = new StageView(this); stage.setMe((x, y, f, d) -> sendPresence(true));
+        stage = new StageView(this); stage.setMe((x, y, f, d) -> sendPresence(true)); safety = new VoiceSafety(this); stage.setTap(this::playerMenu);
         root.addView(stage, new FrameLayout.LayoutParams(-1, -1));
         int pad = dp(14);
         // top left: back, room code with Copy, player count. Top right: Invite. Small dark glass chips, nothing glossy.
@@ -204,14 +205,37 @@ public class StageActivity extends BaseActivity implements StageClient.Events {
     @Override public void onRoomMax(int max) { main.post(() -> { roomMax = max; updateCount(); }); }
     private int roomMax = 0;
     @Override public void onSeat(int seat) { main.post(() -> { stage.join(seat, Points.playerName(this), Outfits.current(this), Level.level(this), true); status.setText(R.string.stage_waiting); showCode(); updateCount(); sendPresence(true); }); }
-    @Override public void onJoin(int seat, String name, int outfit, int level) { main.post(() -> { stage.join(seat, name, outfit, level, false); updateCount(); }); }
-    @Override public void onLeave(int seat) { main.post(() -> { stage.leave(seat); updateCount(); }); }
+    @Override public void onJoin(int seat, String name, int outfit, int level) { main.post(() -> { safety.seen(seat, name); stage.join(seat, name, outfit, level, false); updateCount(); }); }
+    @Override public void onLeave(int seat) { main.post(() -> { safety.left(seat); stage.leave(seat); updateCount(); }); }
     @Override public void onPresence(int seat, int x, int y, int face, int dance) { main.post(() -> stage.presence(seat, x, y, face, dance)); }
     @Override public void onDance(int seat, int dance) { main.post(() -> stage.dance(seat, dance)); }
     @Override public void onChat(int seat, String text) { }
     @Override public void onLevel(int seat, int level) { main.post(() -> stage.level(seat, level)); }
-    @Override public void onVoice(int seat, byte[] frame) { main.post(() -> { startVoice(); if (voice != null) voice.onFrame(frame); stage.talking(seat); }); }
+    @Override public void onVoice(int seat, byte[] frame) { main.post(() -> { if (safety.isMuted(seat)) return; startVoice(); if (voice != null) voice.onFrame(frame); stage.talking(seat); }); }
     @Override public void onClosed(boolean full) { main.post(() -> { if (full) fail(R.string.stage_full); else if (!closed) fail(R.string.stage_lost); }); }
+
+    /** Tap on another player: mute, block or report. Nothing here touches the other player's phone. */
+    void playerMenu(final int seat, final String name) {
+        if (Overlay.isShowing(this)) return;
+        final boolean muted = safety.isMuted(seat);
+        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(8), dp(8), dp(8), dp(8));
+        TextView title = new TextView(this); title.setText(name); title.setTextColor(0xFFFFC84A); title.setTextSize(18); title.setGravity(android.view.Gravity.CENTER); title.setTypeface(Wz.heavy()); box.addView(title);
+        box.addView(menuButton(muted ? R.string.safety_unmute : R.string.safety_mute, "safety_mute", () -> { Overlay.dismiss(this); if (muted) safety.unmute(seat); else safety.mute(seat); }));
+        box.addView(menuButton(R.string.safety_block, "safety_block", () -> { Overlay.dismiss(this); safety.block(seat); status.setText(getString(R.string.safety_blocked, name)); }));
+        box.addView(menuButton(R.string.safety_report, "safety_report", () -> {
+            Overlay.dismiss(this);
+            if (!Session.hasAccount(this)) { status.setText(R.string.safety_report_account); return; }
+            final String room = code; final AccountSync.Api api = AccountSync.http(this);
+            new Thread(() -> { boolean ok = VoiceSafety.report(this, api, room, seat, name, "abuse"); main.post(() -> status.setText(ok ? R.string.safety_reported : R.string.safety_report_failed)); }).start();
+            safety.mute(seat);
+        }));
+        Overlay.showView(this, box, R.string.close, null);
+    }
+    private TextView menuButton(int label, String tag, Runnable r) {
+        TextView t = new TextView(this); t.setText(label); t.setTag(tag); t.setTextColor(android.graphics.Color.WHITE); t.setTextSize(16); t.setGravity(android.view.Gravity.CENTER); t.setTypeface(Wz.heavy());
+        t.setBackground(Wz.button(this, 0xFF7A4DE8, 0xFF4B2BB0, 0xFFE6B84A, 22)); t.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = dp(8); t.setLayoutParams(lp); t.setOnClickListener(v -> r.run()); return t;
+    }
 
     private void updateCount() {
         int max = roomMax;
@@ -221,5 +245,6 @@ public class StageActivity extends BaseActivity implements StageClient.Events {
     @Override protected void onDestroy() { super.onDestroy(); closed = true; main.removeCallbacksAndMessages(null); stopVoice(); if (client != null) client.close(); }
 
     void micUiForTest(boolean on) { mic.set(on); micLabel.setText(on ? R.string.stage_talking : R.string.stage_talk); }
+    VoiceSafety safetyForTest() { return safety; }
     StageView stageForTest() { return stage; } StageClient clientForTest() { return client; } TextView statusForTest() { return status; }
 }

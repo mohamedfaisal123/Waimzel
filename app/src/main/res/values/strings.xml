@@ -610,4 +610,12 @@
     <string name="stage_stop">Stop</string>
     <string name="stage_locked">Locked</string>
     <string name="stage_talking">Talking</string>
+    <string name="safety_mute">Mute this player</string>
+    <string name="safety_unmute">Unmute this player</string>
+    <string name="safety_block">Block this name</string>
+    <string name="safety_report">Report</string>
+    <string name="safety_blocked">%1$s is blocked on this phone: their voice stays muted, also in later rooms.</string>
+    <string name="safety_reported">Report sent. That player is muted for you.</string>
+    <string name="safety_report_failed">Could not send the report. Try again later.</string>
+    <string name="safety_report_account">Sign in to send a report. The player is muted for you.</string>
 </resources>

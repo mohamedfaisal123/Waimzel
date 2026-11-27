@@ -23,6 +23,7 @@ export async function ensure(db) {
   if (ready.has(db)) return;
   await db.prepare("CREATE TABLE IF NOT EXISTS snap (account TEXT PRIMARY KEY, data TEXT NOT NULL, rev INTEGER NOT NULL, updated INTEGER NOT NULL, xp_day INTEGER NOT NULL DEFAULT 0, xp_added INTEGER NOT NULL DEFAULT 0)").bind().run();
   await db.prepare("CREATE TABLE IF NOT EXISTS inv (account TEXT NOT NULL, kind TEXT NOT NULL, id INTEGER NOT NULL, src TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (account, kind, id))").bind().run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, reporter TEXT NOT NULL, room TEXT NOT NULL, seat INTEGER NOT NULL, name TEXT NOT NULL, reason TEXT NOT NULL, ts INTEGER NOT NULL)").bind().run();
   await db.prepare("CREATE TABLE IF NOT EXISTS nonces (account TEXT NOT NULL, n TEXT NOT NULL, exp INTEGER NOT NULL, PRIMARY KEY (account, n))").bind().run();
   try { await db.prepare("ALTER TABLE sessions ADD COLUMN sigkey TEXT").bind().run(); } catch { /* already there */ }
   ready.add(db);
@@ -139,4 +140,20 @@ export async function creditOfflineClaim(db, account, kind, tx, delta, now) {
   const give = Math.min(delta, cap - used); if (give <= 0) return 0;
   const ok = await A.creditVerified(db, account, kind, give, "offline", tx, now);
   return ok ? give : 0;
+}
+
+// ---- player reports from stage rooms (voice chat between strangers). No audio is stored: only who reported, the room code, the seat, the shown name and a fixed reason.
+export const REPORTS_DAILY = 10;
+const REASONS = new Set(["abuse", "voice", "name", "spam"]);
+export async function report(db, session, body, now) {
+  await ensure(db);
+  const b = body && typeof body === "object" ? body : {};
+  const room = String(b.room || "").slice(0, 12), name = String(b.name || "").slice(0, 24);
+  const seat = Number.isInteger(b.seat) ? b.seat : -1;
+  if (!REASONS.has(b.reason) || seat < 0 || seat > 9) return { error: "bad_report" };
+  const since = day(now) * 86400e3;
+  const ins = await db.prepare("INSERT INTO reports(reporter,room,seat,name,reason,ts) SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM reports WHERE reporter=? AND ts>=?) < ?")
+    .bind(session.account, room, seat, name, b.reason, now, session.account, since, REPORTS_DAILY).run();
+  if (ins.meta.changes !== 1) return { error: "rate_limited" };
+  return { ok: true };
 }

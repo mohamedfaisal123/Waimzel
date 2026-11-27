@@ -577,4 +577,12 @@
     <string name="stage_stop">وقف</string>
     <string name="stage_locked">مقفولة</string>
     <string name="stage_talking">بتتكلم</string>
+    <string name="safety_mute">كتم اللاعب ده</string>
+    <string name="safety_unmute">إلغاء كتم اللاعب</string>
+    <string name="safety_block">حظر الاسم ده</string>
+    <string name="safety_report">إبلاغ</string>
+    <string name="safety_blocked">%1$s اتحظر على الموبايل ده: صوته هيفضل مكتوم، حتى في الغرف الجاية.</string>
+    <string name="safety_reported">البلاغ اتبعت. اللاعب ده مكتوم عندك.</string>
+    <string name="safety_report_failed">البلاغ ما وصلش. جرب بعدين.</string>
+    <string name="safety_report_account">سجّل دخول عشان تبعت بلاغ. اللاعب مكتوم عندك.</string>
 </resources>

@@ -51,13 +51,14 @@ export async function handleAccount(req, env, now = Date.now()) {
   }
   // Signed requests: every call that changes data carries x-ts, x-nonce and x-sig (HMAC over method, path, body). Events stay open to older app versions until REQUIRE_SIG_EVENTS=1.
   const rawBody = bodyText;
-  const mustSign = path === "/acct/snapshot" && req.method === "POST" || path === "/acct/buy" || path === "/acct/box-item" || (path === "/acct/events" && env.REQUIRE_SIG_EVENTS === "1");
+  const mustSign = path === "/acct/snapshot" && req.method === "POST" || path === "/acct/buy" || path === "/acct/box-item" || path === "/acct/report" || (path === "/acct/events" && env.REQUIRE_SIG_EVENTS === "1");
   if (mustSign) { const bad = await S.checkSignature(db, s, req.headers, req.method, path, rawBody, now); if (bad) return json({ error: bad }, 401); }
   const sErr = (r) => json(r, r.error === "rate_limited" ? 429 : r.error === "stale" ? 409 : r.error === "insufficient" ? 402 : 400);
   if (req.method === "GET" && path === "/acct/snapshot") return json(await S.getSnapshot(db, s.account));
   if (req.method === "POST" && path === "/acct/snapshot") { const r = await S.putSnapshot(db, s, body.rev, body.data, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/buy") { const r = await S.buyOutfit(db, s, body.id, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/box-item") { const r = await S.boxItem(db, s, body.kind, body.id, now); return r.error ? sErr(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/report") { const r = await S.report(db, s, body, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/events") { const r = await A.applyEvents(db, bearer(req), body.events, now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/rotate") return json({ token: await A.rotate(db, bearer(req), now) });
   if (req.method === "POST" && path === "/acct/revoke") return json({ revoked: await A.revoke(db, bearer(req), now, body.all === true) });

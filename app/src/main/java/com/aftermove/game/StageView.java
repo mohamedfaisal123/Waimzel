@@ -76,9 +76,29 @@ public class StageView extends View {
     private void fire(P p) { if (listener != null) listener.changed(500, 500, p.face, p.dance); }
 
     /** Line-up slots for n seats present: one even row across the stage, {x 0..1, row 0}. */
-    static float[][] lineup(int n) {
+    /** Local order of the seats: with more than 5 players, MY player and the next seats stand in the front row (up to 5), the others behind. Purely local, nothing goes over the network. */
+    static java.util.List<Integer> order(java.util.List<Integer> seatsSorted, int mySeat) {
+        int n = seatsSorted.size(), nb = n > 5 ? n / 2 : 0, nf = n - nb;
+        java.util.List<Integer> front = new ArrayList<>(), back = new ArrayList<>();
+        int start = Math.max(0, seatsSorted.indexOf(mySeat));
+        for (int k = 0; k < n; k++) { int seat = seatsSorted.get((start + k) % n); if (front.size() < nf) front.add(seat); else back.add(seat); }
+        java.util.Collections.sort(front); java.util.Collections.sort(back);
+        front.addAll(back); return front;
+    }
+    /** Hard horizontal bounds of the standing area, as a fraction of the width (set by the product owner). */
+    static final float LEFT = .16f, RIGHT = .89f, ASPECT = .68f;
+    /** Slots as {x centre 0..1 of width, row (0 front, 1 back)}, size scale per row is applied by the view. Up to 5 per row, 6 to 10 players use two rows, the back row staggered between the front players. */
+    static float[][] lineup(int n) { return lineup(n, 1f, ASPECT); }
+    static float[][] lineup(int n, float w, float aspect) {
         float[][] r = new float[n][];
-        for (int i = 0; i < n; i++) r[i] = new float[]{(i + .5f) / n, 0};
+        if (n <= 5) {
+            float s = (RIGHT - LEFT) / 5f; float hw = s / 2f;   // one even size for every small room
+            for (int i = 0; i < n; i++) r[i] = new float[]{n == 1 ? (LEFT + RIGHT) / 2f : (LEFT + hw) + i * ((RIGHT - LEFT - s) / (n - 1)), 0};
+            return r;
+        }
+        int nb = n / 2, nf = n - nb; float s = (RIGHT - LEFT) / 5.5f; float x0 = LEFT + s / 2f;
+        for (int i = 0; i < nf; i++) r[i] = new float[]{x0 + i * s, 0};
+        for (int i = 0; i < nb; i++) r[nf + i] = new float[]{x0 + s / 2f + i * s, 1};
         return r;
     }
 
@@ -91,8 +111,10 @@ public class StageView extends View {
         List<P> list; synchronized (this) { list = new ArrayList<>(players); }
         java.util.Collections.sort(list, (a, b) -> Integer.compare(a.seat, b.seat));
         int n = list.size(); float[][] slots = lineup(n);
-        float sizeFront = Math.min(h * .46f, (w * .90f / Math.max(1, n)) / avatars.aspect()), sizeBack = sizeFront;
-        for (int i = 0; i < n; i++) { P p = list.get(i); boolean back = slots[i][1] == 1; p.size = back ? sizeBack : sizeFront; p.cx = (.05f + .90f * slots[i][0]) * w; p.base = h * .76f; }
+        { List<Integer> seats = new ArrayList<>(); for (P q : list) seats.add(q.seat); List<Integer> ord = order(seats, mySeat); List<P> re = new ArrayList<>(); for (int sId : ord) for (P q : list) if (q.seat == sId) re.add(q); list = re; }
+        float colW = (RIGHT - LEFT) * w / (n <= 5 ? 5f : 5.5f);
+        float sizeFront = Math.min(h * .44f, colW / avatars.aspect()), sizeBack = sizeFront * .88f;
+        for (int i = 0; i < n; i++) { P p = list.get(i); boolean back = slots[i][1] == 1; p.size = back ? sizeBack : sizeFront; p.cx = slots[i][0] * w; p.base = back ? h * .69f : h * .83f; }
         // back row first so the front row overlaps it
         java.util.Collections.sort(list, (a, b) -> Float.compare(a.base, b.base));
         long t = now(); boolean anim = false;

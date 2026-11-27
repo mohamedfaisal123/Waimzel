@@ -64,11 +64,11 @@ public class StageActivity extends BaseActivity implements StageClient.Events {
         // bottom: one dance icon (left); turn arrows and the mic (right). Floating circles, no plates.
         View danceBtn = icon(R.drawable.ic_dance, 48); danceBtn.setTag("stage_dance_btn"); danceBtn.setContentDescription(getString(R.string.dance_btn)); danceBtn.setOnClickListener(v -> toggleDanceList());
         FrameLayout.LayoutParams dbp = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.BOTTOM | Gravity.START); dbp.setMargins(pad, 0, 0, dp(14)); root.addView(danceBtn, dbp);
-        LinearLayout right = new LinearLayout(this); right.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout right = new LinearLayout(this); right.setOrientation(LinearLayout.VERTICAL); right.setGravity(Gravity.CENTER_HORIZONTAL); LinearLayout arrows = new LinearLayout(this);
         View l = icon(R.drawable.ic_back_arrow, 40); l.setTag("stage_turn_left"); l.setContentDescription("turn left"); l.setOnClickListener(v -> stage.turnMe(-1));
         View r = icon(R.drawable.ic_back_arrow, 40); r.setScaleX(-1f); r.setTag("stage_turn_right"); r.setContentDescription("turn right"); r.setOnClickListener(v -> stage.turnMe(1));
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(dp(40), dp(40)); al.rightMargin = dp(12);
-        right.addView(l, al); right.addView(r, new LinearLayout.LayoutParams(al));
+        al.rightMargin = dp(6); arrows.addView(l, al); arrows.addView(r, new LinearLayout.LayoutParams(al)); LinearLayout.LayoutParams arl = new LinearLayout.LayoutParams(-2, -2); arl.bottomMargin = dp(10); right.addView(arrows, arrl(arl));
         mic = new MicView(this); mic.setTag("stage_talk"); mic.setContentDescription(getString(R.string.stage_talk));
         mic.setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { talk(true); return true; } if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) { talk(false); return true; } return true; });
         LinearLayout micCol = new LinearLayout(this); micCol.setOrientation(LinearLayout.VERTICAL); micCol.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -86,6 +86,7 @@ public class StageActivity extends BaseActivity implements StageClient.Events {
     }
 
     private android.graphics.drawable.Drawable glass(int radiusDp) { return Wz.panel(this, 0x99140838, 0x55FFFFFF, radiusDp); }
+    private static LinearLayout.LayoutParams arrl(LinearLayout.LayoutParams p) { return p; }
     private TextView chipText(int color, int sp) { TextView t = new TextView(this); t.setTextColor(color); t.setTextSize(sp); t.setTypeface(Wz.heavy()); t.setGravity(Gravity.CENTER_VERTICAL); return t; }
     /** A small floating circle with a white icon: dark glass fill, thin white ring, no plate. */
     private View icon(int res, int sizeDp) {

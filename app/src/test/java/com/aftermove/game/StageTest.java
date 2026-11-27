@@ -123,11 +123,29 @@ public class StageTest {
 
     static void pumpAct(FakeServer s, FakeTransport[] c, StageActivity a) { for (int k = 0; k < 5; k++) { for (FakeTransport t : s.ends) t.pump(); for (FakeTransport t : c) if (t != null) t.pump(); ShadowLooper.idleMainLooper(); } }
 
-    @Test public void lineupIsOneEvenRowForEveryRoomSize() {
-        for (int n = 1; n <= 5; n++) { float[][] l = StageView.lineup(n); for (int i = 0; i < n; i++) { assertEquals(0f, l[i][1], 0f); if (i > 0) assertTrue(l[i][0] > l[i - 1][0]); } }
-        float[][] l = StageView.lineup(10); for (float[] s : l) assertEquals("always one even row", 0f, s[1], 0f);
-        assertEquals(.05f, l[1][0] - l[0][0], .051f);
-        assertEquals("one player is centred", .5f, StageView.lineup(1)[0][0], 0f);
+    @Test public void lineupHasMaxFivePerRowAndStaysInsideTheBounds() {
+        for (int n = 1; n <= 10; n++) {
+            float[][] l = StageView.lineup(n); int front = 0, back = 0;
+            for (float[] q : l) { if (q[1] == 0) front++; else back++; assertTrue("inside the left bound", q[0] >= StageView.LEFT); assertTrue("inside the right bound", q[0] <= StageView.RIGHT); }
+            assertTrue(front <= 5 && back <= 5);
+            if (n <= 5) assertEquals("up to 5 share one row", 0, back); else assertTrue("6 to 10 use two rows", back > 0);
+            for (int i = 1; i < front; i++) assertTrue(l[i][0] > l[i - 1][0]);
+        }
+        assertEquals("one player is centred", (StageView.LEFT + StageView.RIGHT) / 2f, StageView.lineup(1)[0][0], 1e-4f);
+    }
+
+    /** A different character renderer (the later 3D one) plugs in without touching layout or control. */
+    @Test public void characterRendererIsSwappable() {
+        android.app.Application app = RuntimeEnvironment.getApplication();
+        final int[] drawn = {0}; final float[] feet = {0};
+        StageView v = new StageView(app); v.join(0, "Me", 1, 3, true); v.join(1, "Other", 2, 4, false);
+        v.setAvatars(new StageAvatars() {
+            public float aspect() { return .5f; } public void prepare(int outfit) { }
+            public boolean draw(android.graphics.Canvas c, int outfit, int face, int dance, long ms, float cx, float footY, float height) { drawn[0]++; feet[0] = footY; return false; }
+        });
+        v.measure(android.view.View.MeasureSpec.makeMeasureSpec(2340, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY)); v.layout(0, 0, 2340, 1080);
+        v.draw(new android.graphics.Canvas(android.graphics.Bitmap.createBitmap(2340, 1080, android.graphics.Bitmap.Config.ARGB_8888)));
+        assertEquals("both players were drawn by the fake renderer", 2, drawn[0]); assertTrue(feet[0] > 0);
     }
 
     @Test public void onlyMyOwnCharacterTurnsAndDancesFromMyTaps() {
@@ -178,7 +196,7 @@ public class StageTest {
 
     @Test public void rendersFullRoomOfTenAndSmallRoom() throws Exception {
         android.app.Application app = RuntimeEnvironment.getApplication(); Points.reset(app); Dances.reset(app); Points.setPlayerName(app, "Mohamed"); Dances.unlock(app, 1); Dances.unlock(app, 2);
-        for (int n : new int[]{10, 3}) {
+        for (int n : new int[]{10, 5, 3}) {
             FakeServer srv = new FakeServer(); FakeTransport mine = srv.connect(); StageActivity.testTransport = mine;
             StageActivity a = Robolectric.buildActivity(StageActivity.class, new Intent(app, StageActivity.class)).setup().get();
             FakeTransport[] t = new FakeTransport[n]; t[0] = mine; StageClient[] c = new StageClient[n];
@@ -192,5 +210,20 @@ public class StageTest {
             UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "stage_room_n" + n + ".png");
             if (n == 10) { a.micUiForTest(false); a.findViewById(android.R.id.content).findViewWithTag("stage_dance_btn").performClick(); UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "stage_room_dances.png"); }
         }
+    }
+
+    @Test public void withMoreThanFiveMyOwnPlayerStandsInTheFrontRow() {
+        java.util.List<Integer> seats = new java.util.ArrayList<>(); for (int i = 0; i < 10; i++) seats.add(i);
+        for (int me = 0; me < 10; me++) { java.util.List<Integer> o = StageView.order(seats, me); assertTrue("front row holds me", o.subList(0, 5).contains(me)); assertEquals(10, new java.util.HashSet<>(o).size()); }
+        assertEquals(java.util.Arrays.asList(0, 1, 2), StageView.order(java.util.Arrays.asList(0, 1, 2), 1));
+    }
+
+    @Test public void renderRoomSeenFromABackRowPlayer() throws Exception {
+        android.app.Application app = RuntimeEnvironment.getApplication(); Points.reset(app);
+        String[] nm = {"Mohamed", "Sara", "Omar", "Nour", "Yara", "Adam", "Lina", "Karim", "Dina", "Ziad"};
+        StageView v = new StageView(app);
+        for (int i = 0; i < 10; i++) v.join(i, nm[i], i % 6, 1 + i * 3, i == 8);
+        v.setClockForTest(1000);
+        UiTest.save(v, 2340, 1080, "stage_room_dina_view.png");
     }
 }

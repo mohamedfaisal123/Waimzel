@@ -87,7 +87,6 @@ export class Room {
       const host = this.find(0);
       if (host) host.send(a.seat + "|" + line);          // seat stamped by the server
     } else {
-      if (!HOST_OK.has(kind)) return this.bad(ws, "role");
       const at = line.indexOf("|"), target = line.slice(0, at === -1 ? 0 : at);
       // host lines: "@all|W|..." or "@2|B|..."; the rest is delivered unchanged
       const m = line.match(/^@(all|[0-3])\|([\s\S]*)$/);

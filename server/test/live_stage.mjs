@@ -23,4 +23,9 @@ const m1=await (await fetch(B+"/stage/match?level=5",{method:"POST"})).json(); o
 const a=await conn(m1.code); a.snd("H|join|A|boy_a|5"); await take(a,"OK|"); await sleep(800);
 const m2=await (await fetch(B+"/stage/match?level=7",{method:"POST"})).json(); ok("similar level placed in same room",m2.code===m1.code&&!m2.created);
 const m3=await (await fetch(B+"/stage/match?level=40",{method:"POST"})).json(); ok("far level gets different room",m3.code!==m1.code&&m3.created);
+const fx=await (await fetch(B+"/stage/create?max=3",{method:"POST"})).json(); ok("fixed room reports max 3",fx.max===3);
+const fs=[]; for(let i=0;i<3;i++){const w=await conn(fx.code); w.snd("H|join|F"+i+"|boy_a|5"); fs.push(w); await take(w,"OK|");}
+const f4=await conn(fx.code); f4.snd("H|join|Over|boy_a|5"); await sleep(1500); ok("4th player refused in a room fixed at 3",f4.closed!==false);
+fs[1].close(); await sleep(500); const f5=await conn(fx.code); f5.snd("H|join|Back|boy_a|5"); ok("a freed seat can be taken, still never above 3",(await take(f5,"OK|"))!==null);
+const op=await (await fetch(B+"/stage/create",{method:"POST"})).json(); ok("open room reports max 10",op.max===10);
 console.log(res.join("\n")); process.exit(0);

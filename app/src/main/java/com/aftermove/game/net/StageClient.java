@@ -19,6 +19,7 @@ public final class StageClient implements Transport.Listener {
 
     public interface Events {
         void onSeat(int seat);
+        void onRoomMax(int max);                                         // the size the creator set (10 for an open room)
         void onJoin(int seat, String name, int outfit, int level);
         void onLeave(int seat);
         void onPresence(int seat, int x, int y, int face, int dance);   // x and y 0..1000 across the stage
@@ -58,7 +59,7 @@ public final class StageClient implements Transport.Listener {
         if (line.equals("X")) { ev.onClosed(true); return; }
         String[] p = line.split("\\|", -1);
         try {
-            if (p[0].equals("OK") && p.length >= 2) { seat = Integer.parseInt(p[1]); ev.onSeat(seat); return; }
+            if (p[0].equals("OK") && p.length >= 2) { seat = Integer.parseInt(p[1]); ev.onSeat(seat); if (p.length >= 4) { int mx = Integer.parseInt(p[3]); if (mx >= 2 && mx <= SEATS) ev.onRoomMax(mx); } return; }
             if (p.length < 2) return;
             int s = Integer.parseInt(p[0]);
             if (s < 0 || s >= SEATS) return;
@@ -87,7 +88,8 @@ public final class StageClient implements Transport.Listener {
     private static int clamp(int v, int a, int b) { return Math.max(a, Math.min(b, v)); }
 
     // ---- REST: create a room, or ask the matcher for one near a level (blocking: run off the UI thread)
-    public static String create(String base) throws java.io.IOException { return post(base + "/stage/create"); }
+    /** max 0 = open room (up to 10); 2..10 = a fixed size the server never lets anyone exceed. */
+    public static String create(String base, int max) throws java.io.IOException { return post(base + "/stage/create" + (max >= 2 ? "?max=" + max : "")); }
     public static String match(String base, int level) throws java.io.IOException { return post(base + "/stage/match?level=" + level); }
     private static String post(String url) throws java.io.IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();

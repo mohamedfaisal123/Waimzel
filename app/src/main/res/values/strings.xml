@@ -596,4 +596,14 @@
     <string name="stage_failed">Could not connect. Check the internet and try again.</string>
     <string name="stage_full">This room is full.</string>
     <string name="stage_lost">Connection lost.</string>
+    <string name="stage_players_max">%1$d of %2$d players</string>
+    <string name="stage_open_room">Open room</string>
+    <string name="stage_open_sub">Anyone can join, up to 10 players</string>
+    <string name="stage_fixed_room">Fixed size</string>
+    <string name="stage_fixed_sub">Only this many players, never more</string>
+    <string name="stage_make">Create</string>
+    <string name="stage_create_title">New room</string>
+    <string name="stage_players_n">%d players</string>
+    <string name="stage_copy">Copy</string>
+    <string name="stage_copied">Room code copied</string>
 </resources>

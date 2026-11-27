@@ -15,7 +15,8 @@ export class Stage {
     const url = new URL(req.url);
     if (url.pathname === "/init") {
       if (await this.state.storage.get("made")) return new Response("exists", { status: 409 });
-      await this.state.storage.put({ made: Date.now(), tokens: {} });
+      let max = STAGE_SEATS; try { const b = await req.json(); max = Math.max(2, Math.min(STAGE_SEATS, parseInt(b.max) || STAGE_SEATS)); } catch (e) {}
+      await this.state.storage.put({ made: Date.now(), tokens: {}, max });
       await this.state.storage.setAlarm(Date.now() + ROOM_TTL_MS);
       return new Response("ok");
     }
@@ -56,14 +57,15 @@ export class Stage {
     if (p[0] !== "H") return this.bad(ws, "denied");
     if (p[1] === "join") {
       const live = this.live(), used = new Set(live.map(s => s.deserializeAttachment().seat));
-      let seat = 0; while (seat < STAGE_SEATS && used.has(seat)) seat++;
-      if (seat >= STAGE_SEATS) { ws.send("X"); return this.bad(ws, "full"); }
+      const max = (await st.get("max")) || STAGE_SEATS;
+      let seat = 0; while (seat < max && used.has(seat)) seat++;
+      if (seat >= max) { ws.send("X"); return this.bad(ws, "full"); }
       const name = clean(p[2], 16), outfit = clean(p[3], 24), level = Math.max(1, Math.min(99, parseInt(p[4]) || 1));
       const token = [...rand(16)].map(x => x.toString(16).padStart(2, "0")).join("");
       tokens[token] = { seat, name, outfit, level }; await st.put("tokens", tokens);
       a.seat = seat; a.name = name; a.outfit = outfit; a.level = level;
       ws.serializeAttachment(a);
-      ws.send("OK|" + seat + "|" + token);
+      ws.send("OK|" + seat + "|" + token + "|" + max);
       for (const s of live) { const b = s.deserializeAttachment(); ws.send(b.seat + "|J|" + b.name + "|" + b.outfit + "|" + b.level); s.send(seat + "|J|" + name + "|" + outfit + "|" + level); }
       await this.report();
     } else if (p[1] === "rejoin") {
@@ -71,7 +73,7 @@ export class Stage {
       if (!rec || rec.seat !== Number(p[2])) return this.bad(ws, "denied");
       for (const s of this.live()) if (s.deserializeAttachment().seat === rec.seat) s.close(1000, "replaced");
       Object.assign(a, { seat: rec.seat, name: rec.name, outfit: rec.outfit, level: rec.level });
-      ws.serializeAttachment(a); ws.send("OK|" + rec.seat);
+      ws.serializeAttachment(a); ws.send("OK|" + rec.seat + "||" + ((await st.get("max")) || STAGE_SEATS));
       for (const s of this.live()) if (s !== ws) { const b = s.deserializeAttachment(); ws.send(b.seat + "|J|" + b.name + "|" + b.outfit + "|" + b.level); }
     } else this.bad(ws, "denied");
   }
@@ -137,10 +139,12 @@ export async function handleStage(req, env) {
   if (req.method === "POST" && url.pathname === "/stage/create") {
     const code = newCode();
     const stub = env.STAGE.get(env.STAGE.idFromName(code));
-    const r = await stub.fetch("https://stage/init", { method: "POST" });
+    // max=0 or missing: open room (up to 10). max=2..10: a fixed size that is never exceeded.
+    const max = Math.max(0, Math.min(STAGE_SEATS, parseInt(url.searchParams.get("max")) || 0));
+    const r = await stub.fetch("https://stage/init", { method: "POST", body: JSON.stringify({ max: max || STAGE_SEATS }) });
     if (!r.ok) return new Response("busy", { status: 503 });
     await stub.fetch("https://stage/setcode", { method: "POST", body: code });
-    return Response.json({ code });
+    return Response.json({ code, max: max || STAGE_SEATS });
   }
   if (req.method === "POST" && url.pathname === "/stage/match") {
     const m = env.MATCH.get(env.MATCH.idFromName("mm"));

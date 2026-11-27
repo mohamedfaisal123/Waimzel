@@ -563,4 +563,14 @@
     <string name="stage_failed">مقدرتش أتصل. شوف النت وجرب تاني.</string>
     <string name="stage_full">الغرفة مليانة.</string>
     <string name="stage_lost">الاتصال اتقطع.</string>
+    <string name="stage_players_max">%1$d من %2$d لاعبين</string>
+    <string name="stage_open_room">غرفة مفتوحة</string>
+    <string name="stage_open_sub">أي حد يدخل، لحد 10 لاعبين</string>
+    <string name="stage_fixed_room">عدد ثابت</string>
+    <string name="stage_fixed_sub">العدد ده بس، مش هيزيد</string>
+    <string name="stage_make">إنشاء</string>
+    <string name="stage_create_title">غرفة جديدة</string>
+    <string name="stage_players_n">%d لاعبين</string>
+    <string name="stage_copy">نسخ</string>
+    <string name="stage_copied">اتنسخ كود الغرفة</string>
 </resources>

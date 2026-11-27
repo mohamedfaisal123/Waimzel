@@ -43,6 +43,7 @@
                 <data android:scheme="waimzel" android:host="room"/>
             </intent-filter>
         </activity>
+        <activity android:name=".StageCreateActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".StageActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".BluetoothActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".NetGameActivity" android:theme="@style/GameTheme" android:exported="false" android:screenOrientation="sensorLandscape"/>

@@ -42,7 +42,7 @@ public class StageTest {
                 int used = 0; for (String[] x : info) if (x != null) used++;
                 if (used >= 10) { me.send("X"); return; }
                 info.set(idx, new String[]{String.valueOf(used), q[2], q[3], q[4]});
-                me.send("OK|" + used + "|tok");
+                me.send("OK|" + used + "|tok|10");
                 for (int i = 0; i < ends.size(); i++) if (i != idx && info.get(i) != null) { me.send(info.get(i)[0] + "|J|" + info.get(i)[1] + "|" + info.get(i)[2] + "|" + info.get(i)[3]); ends.get(i).send(used + "|J|" + q[2] + "|" + q[3] + "|" + q[4]); }
                 return;
             }
@@ -52,7 +52,7 @@ public class StageTest {
 
     static final class Rec implements StageClient.Events {
         final List<String> log = new ArrayList<>();
-        public void onSeat(int s) { log.add("seat" + s); } public void onJoin(int s, String n, int o, int l) { log.add("join" + s + n + o + "/" + l); }
+        public void onSeat(int s) { log.add("seat" + s); } public void onRoomMax(int m) { log.add("max" + m); } public void onJoin(int s, String n, int o, int l) { log.add("join" + s + n + o + "/" + l); }
         public void onLeave(int s) { log.add("leave" + s); } public void onPresence(int s, int x, int y, int f, int d) { log.add("P" + s + ":" + x + "," + y + "," + f + "," + d); }
         public void onDance(int s, int d) { log.add("E" + s + ":" + d); } public void onChat(int s, String t) { log.add("C" + s + t); } public void onLevel(int s, int l) { log.add("L" + s + ":" + l); }
         public void onVoice(int s, byte[] f) { log.add("F" + s + ":" + f.length); } public void onClosed(boolean full) { log.add(full ? "full" : "closed"); }
@@ -103,7 +103,7 @@ public class StageTest {
         c[1].sendPresence(250, 620, 2, -1); c[2].sendPresence(430, 800, 8, 3); c[3].sendPresence(640, 690, 5, -1); c[4].sendPresence(800, 860, 9, 1); c[5].sendPresence(120, 880, 0, -1);
         pumpAct(srv, t, a);
         for (int i = 0; i < 40; i++) { a.stageForTest().invalidate(); }
-        a.stageForTest().walkMe(.55f, .62f); a.stageForTest().danceMe(1);
+        a.stageForTest().turnMe(3); a.stageForTest().danceMe(1);
         pumpAct(srv, t, a);
         boolean sawMe = false; for (String s : r[1].log) if (s.startsWith("P0:") && s.endsWith(",1")) sawMe = true;
         assertTrue("others see my position and my dance", sawMe);
@@ -115,13 +115,40 @@ public class StageTest {
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "stage_room.png");
         a.stageForTest().talking(2); a.stageForTest().setClockForTest(1200);
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "stage_room_talk.png");
+        a.stageForTest().setClockForTest(900); StageView only = new StageView(app); 
     }
 
     static void pumpAct(FakeServer s, FakeTransport[] c, StageActivity a) { for (int k = 0; k < 5; k++) { for (FakeTransport t : s.ends) t.pump(); for (FakeTransport t : c) if (t != null) t.pump(); ShadowLooper.idleMainLooper(); } }
 
-    @Test public void facingFollowsTheWalkingDirection() {
-        assertEquals(0, StageView.faceFor(0, .3f)); assertEquals(5, StageView.faceFor(0, -.3f));
-        assertEquals(8, StageView.faceFor(.3f, 0)); assertEquals(2, StageView.faceFor(-.3f, 0));
+    @Test public void lineupIsOneEvenRowForEveryRoomSize() {
+        for (int n = 1; n <= 5; n++) { float[][] l = StageView.lineup(n); for (int i = 0; i < n; i++) { assertEquals(0f, l[i][1], 0f); if (i > 0) assertTrue(l[i][0] > l[i - 1][0]); } }
+        float[][] l = StageView.lineup(10); for (float[] s : l) assertEquals("always one even row", 0f, s[1], 0f);
+        assertEquals(.05f, l[1][0] - l[0][0], .051f);
+        assertEquals("one player is centred", .5f, StageView.lineup(1)[0][0], 0f);
+    }
+
+    @Test public void onlyMyOwnCharacterTurnsAndDancesFromMyTaps() {
+        android.app.Application app = RuntimeEnvironment.getApplication(); Points.reset(app);
+        StageView v = new StageView(app); v.join(0, "Me", 1, 3, true); v.join(1, "Other", 2, 4, false);
+        v.turnMe(2); assertEquals(2, v.faceOf(0)); assertEquals("the other player did not turn", 0, v.faceOf(1));
+        v.presence(0, 1, 1, 7, 3); assertEquals("a server line cannot turn or move my own character", 2, v.faceOf(0));
+        v.presence(1, 1, 1, 7, 3); assertEquals(7, v.faceOf(1));
+    }
+
+    @Test public void createScreenDecidesOpenOrFixedAndNeverBelowTwoOrAboveTen() throws Exception {
+        android.app.Application app = RuntimeEnvironment.getApplication(); Points.reset(app);
+        StageCreateActivity a = Robolectric.buildActivity(StageCreateActivity.class, new Intent(app, StageCreateActivity.class)).setup().get();
+        android.view.View v = a.findViewById(android.R.id.content);
+        assertEquals(0, a.maxForTest());
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "stage_create_open.png");
+        v.findViewWithTag("stage_fixed").performClick();
+        for (int i = 0; i < 12; i++) v.findViewWithTag("stage_plus").performClick(); assertEquals(10, a.maxForTest());
+        for (int i = 0; i < 12; i++) v.findViewWithTag("stage_minus").performClick(); assertEquals(2, a.maxForTest());
+        v.findViewWithTag("stage_plus").performClick(); v.findViewWithTag("stage_plus").performClick();
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "stage_create_fixed.png");
+        v.findViewWithTag("stage_make").performClick();
+        Intent go = org.robolectric.Shadows.shadowOf(a).getNextStartedActivity();
+        assertEquals("create", go.getStringExtra(StageActivity.EXTRA_MODE)); assertEquals(4, go.getIntExtra(StageActivity.EXTRA_MAX, -1));
     }
 
     @Test public void inviteLinkFillsTheCodeAndBadCodesAreRefused() {
@@ -144,5 +171,21 @@ public class StageTest {
         assertEquals("code", go.getStringExtra(StageActivity.EXTRA_MODE)); assertEquals("ABCD2345", go.getStringExtra(StageActivity.EXTRA_CODE));
         Intent evil = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("waimzel://room/..%2Fx")).setClass(app, StageLobbyActivity.class);
         assertNull(org.robolectric.Shadows.shadowOf(Robolectric.buildActivity(StageLobbyActivity.class, evil).setup().get()).getNextStartedActivity());
+    }
+
+    @Test public void rendersFullRoomOfTenAndSmallRoom() throws Exception {
+        android.app.Application app = RuntimeEnvironment.getApplication(); Points.reset(app); Dances.reset(app); Points.setPlayerName(app, "Mohamed"); Dances.unlock(app, 1); Dances.unlock(app, 2);
+        for (int n : new int[]{10, 3}) {
+            FakeServer srv = new FakeServer(); FakeTransport mine = srv.connect(); StageActivity.testTransport = mine;
+            StageActivity a = Robolectric.buildActivity(StageActivity.class, new Intent(app, StageActivity.class)).setup().get();
+            FakeTransport[] t = new FakeTransport[n]; t[0] = mine; StageClient[] c = new StageClient[n];
+            String[] names = {"", "Sara", "Omar", "Nour", "Yara", "Adam", "Lina", "Karim", "Dina", "Ziad"};
+            for (int i = 1; i < n; i++) { t[i] = srv.connect(); c[i] = new StageClient(t[i], new Rec()); c[i].join(names[i], new int[]{0, 2, 6, 3, 1, 4, 5, 7, 8, 9}[i], 2 + i * 3); }
+            a.setCodeForTest("K7M3Q9XA"); pumpAct(srv, t, a);
+            for (int i = 1; i < n; i++) c[i].sendPresence(500, 500, (i * 3) % 11, i % 3 == 0 ? i % 5 : -1);
+            pumpAct(srv, t, a); a.stageForTest().turnMe(1);
+            a.stageForTest().setClockForTest(1000); a.stageForTest().talking(n > 3 ? 4 : 1);
+            UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "stage_room_n" + n + ".png");
+        }
     }
 }

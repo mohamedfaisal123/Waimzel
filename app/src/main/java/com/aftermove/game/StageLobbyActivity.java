@@ -24,7 +24,7 @@ public class StageLobbyActivity extends BaseActivity implements Ui.Themed {
         TextView hint = new TextView(this); hint.setText(R.string.stage_hint); hint.setTextColor(0xFFFFFFFF); hint.setShadowLayer(6, 0, 2, 0xFF1C1747); hint.setTextSize(14); hint.setGravity(Gravity.CENTER); hint.setPadding(0, dp(6), 0, dp(12)); root.addView(hint);
         LinearLayout row = new LinearLayout(this);
         Button q = big(R.string.stage_quick, v -> open("match", null)); q.setTag("stage_quick");
-        Button c = big(R.string.stage_create, v -> open("create", null)); c.setTag("stage_create");
+        Button c = big(R.string.stage_create, v -> startActivity(new Intent(this, StageCreateActivity.class))); c.setTag("stage_create");
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(72), 1f); lp.setMargins(dp(6), 0, dp(6), 0);
         row.addView(q, lp); row.addView(c, new LinearLayout.LayoutParams(lp));
         root.addView(row, new LinearLayout.LayoutParams(-1, -2));

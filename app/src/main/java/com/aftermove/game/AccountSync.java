@@ -97,4 +97,18 @@ public final class AccountSync {
             if (onDone != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(onDone);
         }).start();
     }
+
+    /** Tells the server about an item the player got from a box. The server keeps it (and refuses past its daily cap, which only leaves the item on this phone until the next restore). */
+    static boolean boxItem(Context c, Api api, String kind, int id) {
+        if (!Session.hasAccount(c) || api == null) return false;
+        try {
+            String r = api.post("/acct/box-item", new JSONObject().put("kind", kind).put("id", id).toString()); if (r == null) return false;
+            return new JSONObject(r).optBoolean("ok");
+        } catch (Exception e) { return false; }
+    }
+    static void boxItemAsync(Context c, final String kind, final int id) {
+        final Context app = c.getApplicationContext();
+        if (!CloudConfig.configured() || !Session.hasAccount(app)) return;
+        new Thread(() -> { try { boxItem(app, http(app), kind, id); } catch (Exception ignored) { } }).start();
+    }
 }

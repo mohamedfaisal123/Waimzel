@@ -208,7 +208,7 @@
     <string name="rewards">المكافآت</string>
     <string name="balance_line">عملات %1$d   ألماس %2$d</string>
     <string name="login_claim">تسجيل الدخول اليومي: خد %1$d عملة</string>
-    <string name="login_locked">تسجيل الدخول اليومي (%1$d عملة): خلّص مباراة النهاردة عشان يفتح</string>
+    <string name="login_locked">تسجيل الدخول اليومي (%1$d عملة): خلّص مباراة أونلاين النهاردة عشان يفتح</string>
     <string name="login_claimed">خدت مكافأة النهاردة</string>
     <string name="ad_coins">شوف إعلان تجريبي: +%1$d عملة</string>
     <string name="ad_diamond">شوف إعلان تجريبي: +%1$d ألماسة (باقي %2$d من %3$d النهاردة)</string>

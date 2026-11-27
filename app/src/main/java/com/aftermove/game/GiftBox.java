@@ -95,6 +95,7 @@ final class GiftBox {
             else if (x.type == DIAMOND) Wallet.addDiamonds(c, id + ":d", x.amount);
             else if (x.type == DANCE) Dances.unlock(c, x.id);
             else Outfits.grant(c, x.id);
+            AccountSync.boxItemAsync(c, x.type == DANCE ? "dance" : "outfit", x.id);   // the server keeps the item (3 box items a day)
         }
         StringBuilder sb = new StringBuilder(); for (Gift x : g) { if (sb.length() > 0) sb.append(';'); sb.append(x.type).append(',').append(x.amount).append(',').append(x.id); }
         sp(c).edit().putInt("n", sp(c).getInt("n", 0) + 1).putString("last", sb.toString()).putString("lastkind", k[0] + ":" + k[1]).putBoolean("showing", true).commit();

@@ -209,7 +209,7 @@
     <string name="rewards">Rewards</string>
     <string name="balance_line">Coins %1$d   Diamonds %2$d</string>
     <string name="login_claim">Daily login: claim %1$d Coins</string>
-    <string name="login_locked">Daily login (%1$d Coins): finish one match today to unlock</string>
+    <string name="login_locked">Daily login (%1$d Coins): finish one online match today to unlock</string>
     <string name="login_claimed">Daily login claimed today</string>
     <string name="ad_coins">Watch a test ad: +%1$d Coins</string>
     <string name="ad_diamond">Watch a test ad: +%1$d Diamonds</string>

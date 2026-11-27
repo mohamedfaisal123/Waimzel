@@ -46,7 +46,7 @@ export async function handleAccount(req, env, now = Date.now()) {
   if (req.method === "GET" && path === "/acct/state") return json({ state: await A.state(db, s.account), lastSeq: s.last_seq });
   if (req.method === "GET" && path === "/acct/ledger") {          // credits the SERVER itself made (witnessed matches); the phone applies each once by tx id
     const since = Math.max(0, parseInt(new URL(req.url).searchParams.get("since") || "0", 10) || 0);
-    const rows = (await db.prepare("SELECT rowid AS id, tx, kind, delta FROM ledger WHERE account=? AND source='ww_match' AND delta>0 AND rowid>? ORDER BY rowid LIMIT 100").bind(s.account, since).all()).results;
+    const rows = (await db.prepare("SELECT rowid AS id, tx, kind, delta FROM ledger WHERE account=? AND source IN ('ww_match','ww_xp') AND delta>0 AND rowid>? ORDER BY rowid LIMIT 100").bind(s.account, since).all()).results;
     return json({ entries: rows });
   }
   // Signed requests: every call that changes data carries x-ts, x-nonce and x-sig (HMAC over method, path, body). Events stay open to older app versions until REQUIRE_SIG_EVENTS=1.

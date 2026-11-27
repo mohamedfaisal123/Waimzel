@@ -74,8 +74,16 @@ public final class Wallet {
     /** Credits an amount the SERVER already made (a match it witnessed). Once per tx id, never queued back to the server. */
     static boolean applyServer(Context c, String kind, String txId, int n) {
         if (!Store.canEarn(c)) return false;
-        if (n <= 0 || txId == null || txId.isEmpty() || !(kind.equals("coins") || kind.equals("diamonds"))) return false;
+        if (n <= 0 || txId == null || txId.isEmpty() || !(kind.equals("coins") || kind.equals("diamonds") || kind.equals("xp"))) return false;
         SharedPreferences s = checked(c);
+        if (kind.equals("xp")) {          // experience the server awarded for a witnessed online match: once per tx id, added to the player's points
+            synchronized (Wallet.class) {
+                if (seen(s, "srv:" + txId)) return false;
+                s.edit().putString("tx", remember(s, "srv:" + txId)).commit();
+                Level.setPoints(c, Level.points(c) + n);
+                return true;
+            }
+        }
         synchronized (Wallet.class) {
             String id = "srv:" + txId;
             if (seen(s, id)) return false;

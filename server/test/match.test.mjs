@@ -81,7 +81,9 @@ await t("farming limits: the same pair is paid at most PAIR_DAILY matches per da
 await t("ledger feed: server-witnessed rewards only, readable by the owner only, resumable by id", async () => {
   const a = await acct(), b = await acct(); await play(a, b, runner);
   let [st, r] = await call("GET", "/acct/ledger?since=0", null, a.token); assert.equal(st, 200);
-  const ents = r.entries; assert.ok(ents.length >= 1 && ents.every((e) => e.tx.startsWith("ww:") && e.kind === "coins" && e.delta > 0));
+  const ents = r.entries; assert.ok(ents.length >= 1 && ents.every((e) => (e.tx.startsWith("ww:") && e.kind === "coins" || e.tx.startsWith("wwxp:") && e.kind === "xp") && e.delta > 0));
+  assert.ok(ents.some((e) => e.kind === "xp" && e.delta >= 10), "online matches give XP");
+  assert.ok((await call("GET", "/acct/snapshot", null, a.token))[1].state.xp >= 10);
   [st, r] = await call("GET", "/acct/ledger?since=" + ents[ents.length - 1].id, null, a.token); assert.equal(r.entries.length, 0);
   [st] = await call("GET", "/acct/ledger?since=0", null, "bad"); assert.equal(st, 401);
   const c = await acct(); [st, r] = await call("GET", "/acct/ledger?since=0", null, c.token); assert.equal(r.entries.length, 0);   // others' rewards never show up

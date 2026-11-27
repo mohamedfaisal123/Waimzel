@@ -5,6 +5,7 @@ import * as W from "./wallwar.js";
 import { auth, creditCapped, rand, CFG } from "./account.js";
 
 export const WW = {
+  XP_COMPLETE: 10, XP_WIN: 20, XP_DRAW: 5,   // experience for a witnessed online match (computer, Bluetooth and offline games give none)
   COMPLETE: 20, WIN: 15, DRAW: 8,   // same values as assets/economy.json "wallwar" played against people
   MIN_TURNS: 8,                     // a match shorter than this earns nothing (provisional)
   DAILY_REWARDED: 10,               // rewarded matches per account per server day (provisional, owner can change)
@@ -98,6 +99,11 @@ async function settle(db, code, st, now) {
     await db.prepare("INSERT INTO pairs(day,a,b,n) VALUES(?,?,?,1) ON CONFLICT(day,a,b) DO UPDATE SET n=n+1").bind(d, ids[i], ids[j]).run();
   for (const x of seats) {
     const amount = WW.COMPLETE + (st.winner === x.seat ? WW.WIN : st.winner === W.DRAW ? WW.DRAW : 0);
-    await creditCapped(db, x.account, "coins", { amount, daily: WW.DAILY_REWARDED }, "ww_match", "ww:" + code, now);
+    const paid = await creditCapped(db, x.account, "coins", { amount, daily: WW.DAILY_REWARDED }, "ww_match", "ww:" + code, now);
+    if (paid) {                                                  // XP rides on the same caps as the coins, one ledger row per match
+      const xp = WW.XP_COMPLETE + (st.winner === x.seat ? WW.XP_WIN : st.winner === W.DRAW ? WW.XP_DRAW : 0);
+      const ins = await db.prepare("INSERT OR IGNORE INTO ledger(account,tx,kind,delta,source,day,ts) VALUES(?,?,?,?,?,?,?)").bind(x.account, "wwxp:" + code, "xp", xp, "ww_xp", day(now), now).run();
+      if (ins.meta.changes === 1) await db.prepare("UPDATE accounts SET xp=xp+?, ver=ver+1 WHERE id=?").bind(xp, x.account).run();
+    }
   }
 }

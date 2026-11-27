@@ -56,4 +56,18 @@ public class AccountSyncTest {
         assertTrue(AccountSync.buy(c, api, 3));
         assertEquals(10, Wallet.coins(c)); assertTrue(Outfits.owned(c, 3));
     }
+
+    @Test public void serverXpFromAWitnessedMatchAddsPointsOnce() {
+        long before = Level.points(c);
+        assertTrue(Wallet.applyServer(c, "xp", "wwxp:ABC", 30));
+        assertFalse(Wallet.applyServer(c, "xp", "wwxp:ABC", 30));
+        assertEquals(before + 30, Level.points(c));
+    }
+    @Test public void boxItemGoesToTheServerOnlyForAccounts() {
+        final String[] sent = new String[1];
+        AccountSync.Api api = new AccountSync.Api() { public String get(String p) { return null; } public String post(String p, String b) { sent[0] = p + b; return "{\"ok\":true}"; } };
+        assertTrue(AccountSync.boxItem(c, api, "dance", 3));
+        assertTrue(sent[0].startsWith("/acct/box-item"));
+        Session.setAccount(c, ""); assertFalse(AccountSync.boxItem(c, api, "dance", 3));
+    }
 }

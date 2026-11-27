@@ -6,6 +6,18 @@ compatibility_date = "2024-11-01"
 name = "ROOMS"
 class_name = "Room"
 
+[[durable_objects.bindings]]
+name = "STAGE"
+class_name = "Stage"
+
+[[durable_objects.bindings]]
+name = "MATCH"
+class_name = "Matcher"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Stage", "Matcher"]

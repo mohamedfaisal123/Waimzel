@@ -25,11 +25,14 @@ function same(a, b) {
 }
 
 import { handleAccount } from "./api.js";
+import { handleStage, Stage, Matcher } from "./stage.js";
+export { Stage, Matcher };
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const acct = await handleAccount(req, env); if (acct) return acct;
+    const stg = await handleStage(req, env); if (stg) return stg;
     if (req.method === "POST" && url.pathname === "/create") {
       const code = newCode(), hostKey = hex(rand(16));
       const stub = env.ROOMS.get(env.ROOMS.idFromName(code));

@@ -87,4 +87,28 @@ await t("reports: signed, fixed reasons, a daily limit per account", async () =>
   for (let i = 0; i < 9; i++) await signed("POST", "/acct/report", { room: "ABC234", seat: 1, name: "n" + i, reason: "voice" }, tok);
   [st, r] = await signed("POST", "/acct/report", { room: "ABC234", seat: 2, name: "z", reason: "spam" }, tok); assert.equal(st, 429);
 });
+
+await t("daily ladder: streak, once a day, reset after a gap; tasks need server-run matches; season tier once", async () => {
+  const bal = async () => (await raw("GET", "/acct/state", null, tok))[1].state.coins;
+  const b0 = await bal();
+  let [st, r] = await signed("POST", "/acct/daily/claim", {}, tok); assert.equal(st, 200); assert.equal(r.streak, 1); assert.equal(r.coins, 50);
+  assert.equal(await bal(), b0 + 50);
+  [st, r] = await signed("POST", "/acct/daily/claim", {}, tok); assert.equal(st, 400); assert.equal(r.error, "already_today");
+  [st, r] = await raw("POST", "/acct/daily/claim", {}, tok); assert.equal(st, 401);
+  T += 86400e3; [st, r] = await signed("POST", "/acct/daily/claim", {}, tok); assert.equal(r.streak, 2); assert.equal(r.coins, 60);
+  T += 3 * 86400e3; [st, r] = await signed("POST", "/acct/daily/claim", {}, tok); assert.equal(r.streak, 1);
+  [st, r] = await signed("POST", "/acct/task/claim", { id: "play1" }, tok); assert.equal(st, 400); assert.equal(r.error, "not_done");
+  [st, r] = await signed("POST", "/acct/task/claim", { id: "nope" }, tok); assert.equal(r.error, "bad_task");
+  const dayN = Math.floor(T / 86400e3), db = env.DB;
+  for (let i = 0; i < 3; i++) await db.prepare("INSERT INTO ledger(account,tx,kind,delta,source,day,ts) VALUES(?,?,?,?,?,?,?)").bind(acc.account, "ww:x" + i, "xp", i === 0 ? 30 : 10, "ww_xp", dayN, T).run();
+  [st, r] = await signed("POST", "/acct/task/claim", { id: "play3" }, tok); assert.equal(st, 200); assert.equal(r.coins, 60);
+  [st, r] = await signed("POST", "/acct/task/claim", { id: "play3" }, tok); assert.equal(r.error, "already_today");
+  [st, r] = await signed("POST", "/acct/task/claim", { id: "win1" }, tok); assert.equal(st, 200);
+  let g = (await raw("GET", "/acct/daily", null, tok))[1]; assert.equal(g.season.points, 50); assert.equal(g.tasks.every((x) => x.id === "play1" ? !x.claimed : true), true);
+  [st, r] = await signed("POST", "/acct/season/claim", {}, tok); assert.equal(r.error, "no_reward");
+  const prevDay = dayN - 40; await db.prepare("INSERT INTO ledger(account,tx,kind,delta,source,day,ts) VALUES(?,?,?,?,?,?,?)").bind(acc.account, "ww:old", "xp", 700, "ww_xp", Math.floor(Date.UTC(2026, 9, 10) / 86400e3), T).run();
+  T = Date.UTC(2026, 10, 30, 12);
+  [st, r] = await signed("POST", "/acct/season/claim", {}, tok); assert.equal(st, 200); assert.equal(r.coins, 1500);
+  [st, r] = await signed("POST", "/acct/season/claim", {}, tok); assert.equal(r.error, "already_claimed");
+});
 console.log("snapshot tests passed");

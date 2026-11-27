@@ -129,29 +129,34 @@ public class PlayerStatsTest {
         assertNull("online modes with no real matches are hidden", find(root, "stats_mode_random"));
         assertNotNull(find(root, "hist_0"));
         new java.io.File("build/renders").mkdirs();
-        shot(a, "build/renders/stats_en.png"); full(a, "build/renders/stats_en_full.png");
+        shot(a, "build/renders/stats_en.png"); full(a, "build/renders/stats_en");
         Lang.set(app, "ar");
         StatsActivity b = Robolectric.buildActivity(StatsActivity.class).setup().get();
         assertNotNull(find(b.findViewById(android.R.id.content), "stats_overall"));
-        shot(b, "build/renders/stats_ar.png"); full(b, "build/renders/stats_ar_full.png");
+        shot(b, "build/renders/stats_ar.png"); full(b, "build/renders/stats_ar");
         Lang.set(app, "en");
     }
     private static final class TextViewHolder { static void check(android.view.View v, String contains) { assertNotNull(v); assertTrue(((android.widget.TextView) v).getText().toString().contains(contains)); } }
 
-    private void full(android.app.Activity a, String path) throws Exception {
-        android.view.View v = find(a.getWindow().getDecorView(), "stats_box");
-        v.measure(android.view.View.MeasureSpec.makeMeasureSpec(1120, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED));
-        int h = v.getMeasuredHeight(); v.layout(0, 0, 1120, h);
-        android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(1120, h, android.graphics.Bitmap.Config.ARGB_8888);
-        android.graphics.Canvas cv = new android.graphics.Canvas(bm); cv.drawColor(0xFF14122A); v.draw(cv);
-        try (java.io.FileOutputStream o = new java.io.FileOutputStream(path)) { bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); }
+    private void full(android.app.Activity a, String prefix) throws Exception {
+        android.widget.HorizontalScrollView hs = (android.widget.HorizontalScrollView) find(a.getWindow().getDecorView(), "stats_scroll");
+        for (int i = 0; i < 3; i++) { boolean rtl = a.getResources().getConfiguration().getLayoutDirection() == android.view.View.LAYOUT_DIRECTION_RTL; hs.scrollTo(rtl ? Math.max(0, 5200 - i * 1000) : i * 1000, 0); shot(a, prefix + "_" + i + ".png"); }
+    }
+    @Test public void homeAndRewardsShotsForDesignReference() throws Exception {
+        new java.io.File("build/renders").mkdirs();
+        HubActivity h = Robolectric.buildActivity(HubActivity.class).setup().get();
+        shot(h, "build/renders/ref_home.png");
+        RewardsActivity r = Robolectric.buildActivity(RewardsActivity.class).setup().get();
+        shot(r, "build/renders/ref_rewards.png");
     }
     private void shot(android.app.Activity a, String path) throws Exception {
         android.view.View v = a.getWindow().getDecorView();
-        v.measure(android.view.View.MeasureSpec.makeMeasureSpec(1560, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(720, android.view.View.MeasureSpec.EXACTLY));
-        v.layout(0, 0, 1560, 720);
-        android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(1560, 720, android.graphics.Bitmap.Config.ARGB_8888);
+        int W = a.getResources().getDisplayMetrics().widthPixels, H = a.getResources().getDisplayMetrics().heightPixels;
+        v.measure(android.view.View.MeasureSpec.makeMeasureSpec(W, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(H, android.view.View.MeasureSpec.EXACTLY));
+        v.layout(0, 0, W, H);
+        android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(W, H, android.graphics.Bitmap.Config.ARGB_8888);
         v.draw(new android.graphics.Canvas(bm));
-        try (java.io.FileOutputStream o = new java.io.FileOutputStream(path)) { bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); }
+        android.graphics.Bitmap sm = android.graphics.Bitmap.createScaledBitmap(bm, 1560, 720, true);
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(path)) { sm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); }
     }
 }

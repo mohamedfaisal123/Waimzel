@@ -27,7 +27,6 @@ import java.util.Locale;
  * and {@link Outfits}. Same cards and buttons as the Profile page; no new visual style.
  */
 public class StatsActivity extends BaseActivity {
-    private LinearLayout box;
     private String histGame = null, histOpp = null;
     private int histRes = Integer.MIN_VALUE;
     private int dp(float v) { return Ui.dp(this, v); }
@@ -36,33 +35,70 @@ public class StatsActivity extends BaseActivity {
     private String date(long t) { return t <= 0 ? getString(R.string.stats_never) : DateFormat.getDateInstance(DateFormat.MEDIUM, loc()).format(new Date(t)); }
     private String dateTime(long t) { return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, loc()).format(new Date(t)); }
 
+    private LinearLayout cardRow, cur;
+    private android.widget.HorizontalScrollView hs;
+    private HomeShapes.RefLayout chrome;
+    private View backV;
+    private TextView coinsTv, gemsTv;
+    private void ar(View v, float x, float y, float w, float h) { chrome.addRef(v, x, y, w, h, HomeShapes.RefLayout.LEFT, 1.104f, HomeShapes.RefLayout.CHROME); }
+    private android.graphics.Bitmap homeAsset(String n) { try (java.io.InputStream in = getAssets().open("home/" + n)) { return android.graphics.BitmapFactory.decodeStream(in); } catch (Exception e) { return null; } }
+    private android.widget.ImageView refImg(String n) { android.widget.ImageView v = new android.widget.ImageView(this); v.setImageBitmap(homeAsset(n)); v.setScaleType(android.widget.ImageView.ScaleType.FIT_XY); return v; }
+    @Override protected boolean padForSystemBars() { return false; }
+    @Override protected void onBarsChanged() {
+        if (chrome == null) return;
+        float d = getResources().getDisplayMetrics().density;
+        FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) backV.getLayoutParams(); int lm = bars[0] + Math.round(12.5f * d), tm = bars[1] + dp(10);
+        if (bl.leftMargin != lm || bl.topMargin != tm) { bl.leftMargin = lm; bl.topMargin = tm; backV.setLayoutParams(bl); }
+        hs.setPadding(bars[0], 0, bars[2], 0);
+        chrome.setInsets(bars[0] + Math.round(12.5f * d), bars[1], bars[2] + Math.round(10f * d), bars[3]);
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Look.apply(Points.skin(this));
         FrameLayout root = new FrameLayout(this); root.setBackgroundColor(0xFF14122A);
         android.graphics.Bitmap bg = Wz.asset(this, "home/bg_blur.webp", 1400);
         if (bg != null) { android.widget.ImageView iv = new android.widget.ImageView(this); iv.setImageBitmap(bg); iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); root.addView(iv, new FrameLayout.LayoutParams(-1, -1)); }
-        ScrollView sv = new ScrollView(this); sv.setTag("stats_scroll"); sv.setFillViewport(false);
-        box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setTag("stats_box");
-        android.graphics.Bitmap card = Wz.asset(this, "ui/card_purple.webp", 1000);
-        if (card != null) { android.graphics.drawable.BitmapDrawable bd = new android.graphics.drawable.BitmapDrawable(getResources(), card); bd.setFilterBitmap(true); bd.setAlpha(230); box.setBackground(bd); }
-        box.setPadding(dp(26), dp(18), dp(26), dp(18));
-        FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(dp(560), -1, Gravity.CENTER_HORIZONTAL);
-        sl.topMargin = dp(56); sl.bottomMargin = dp(10);
-        sv.addView(box, new FrameLayout.LayoutParams(-1, -2));
-        root.addView(sv, sl);
+        float d = getResources().getDisplayMetrics().density;
         TextView title = Wz.text(this, getString(R.string.stats_title), 24, Color.WHITE);
-        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); tl.topMargin = dp(14); tl.rightMargin = dp(18);
+        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); tl.topMargin = dp(18); tl.setMarginEnd(Math.round(10f * d) + dp(8));
         root.addView(title, tl);
-        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(46), dp(42), Gravity.TOP | Gravity.START); bl.setMargins(dp(12), dp(10), 0, 0);
-        root.addView(Wz.back(this), bl);
+        View back = Wz.back(this); backV = back;
+        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(46), dp(42), Gravity.TOP | Gravity.START); bl.setMargins(Math.round(12.5f * d), dp(10), 0, 0);
+        root.addView(back, bl);
+        final float S = getResources().getDisplayMetrics().heightPixels / 720f;
+        chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome");
+        coinsTv = new TextView(this); gemsTv = new TextView(this);
+        for (TextView t : new TextView[]{coinsTv, gemsTv}) { t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.92f * S); t.setGravity(Gravity.CENTER); t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)); }
+        coinsTv.setTag("coins"); gemsTv.setTag("diamonds");
+        ar(refImg("rc_coinpill.webp"), 358, 27, 152, 44); ar(refImg("refcoin.webp"), 343, 25, 46, 46); ar(coinsTv, 392, 31, 76, 36);
+        ar(refImg("rc_gempill.webp"), 558, 27, 152, 44); ar(refImg("refgem.webp"), 541, 23, 52, 50); ar(gemsTv, 592, 31, 76, 36);
+        root.addView(chrome, new FrameLayout.LayoutParams(-1, -1));
+        hs = new android.widget.HorizontalScrollView(this); hs.setHorizontalScrollBarEnabled(false); hs.setTag("stats_scroll"); hs.setClipToPadding(false);
+        cardRow = new LinearLayout(this); cardRow.setOrientation(LinearLayout.HORIZONTAL); cardRow.setGravity(Gravity.CENTER_VERTICAL); cardRow.setPadding(dp(16), 0, dp(16), 0); cardRow.setTag("stats_row");
+        hs.addView(cardRow, new FrameLayout.LayoutParams(-2, -1));
+        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-1, dp(282), Gravity.BOTTOM); hl.bottomMargin = dp(12);
+        root.addView(hs, hl);
         setContentView(root);
+        onBarsChanged();
         render();
     }
 
+    /** Starts one card (the same purple card art as the Shop and Rewards) and makes it the target of head/line. */
+    private LinearLayout card(String tag, int widthDp) {
+        ScrollView sv = new ScrollView(this); sv.setVerticalScrollBarEnabled(false); sv.setTag(tag);
+        LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); c.setTag(tag + "_body");
+        sv.addView(c, new FrameLayout.LayoutParams(-1, -2));
+        android.graphics.drawable.BitmapDrawable bd = new android.graphics.drawable.BitmapDrawable(getResources(), Wz.asset(this, "ui/card_purple.webp", 400));
+        bd.setFilterBitmap(true); bd.setAlpha(204); sv.setBackground(bd); sv.setPadding(dp(16), dp(14), dp(16), dp(14)); sv.setClipToPadding(true);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(widthDp), dp(274)); lp.setMargins(dp(7), 0, dp(7), 0);
+        cardRow.addView(sv, lp);
+        cur = c; return c;
+    }
+
     private LinearLayout.LayoutParams row(int top) { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2); l.topMargin = dp(top); return l; }
-    private TextView head(String s) { TextView h = Wz.text(this, s, 19, 0xFFFFE27A); h.setGravity(Gravity.START); box.addView(h, row(16)); return h; }
-    private TextView line(String s, String tag) { TextView t = Wz.text(this, s, 14, Color.WHITE); t.setSingleLine(false); t.setGravity(Gravity.START); if (tag != null) t.setTag(tag); box.addView(t, row(4)); return t; }
+    private TextView head(String s) { TextView h = Wz.text(this, s, 19, 0xFFFFE27A); h.setGravity(Gravity.START); cur.addView(h, row(10)); return h; }
+    private TextView line(String s, String tag) { TextView t = Wz.text(this, s, 14, Color.WHITE); t.setSingleLine(false); t.setGravity(Gravity.START); if (tag != null) t.setTag(tag); cur.addView(t, row(3)); return t; }
     private TextView btn(String label, String tag, Runnable r) {
         TextView v = Wz.text(this, label, 15, Color.WHITE); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setShadowLayer(0, 0, 0, 0);
         v.setBackground(Wz.button(this, Wz.PURPLE, Wz.PURPLE_D, 0xFF241060, 14)); v.setPadding(dp(12), dp(6), dp(12), dp(8));
@@ -78,10 +114,11 @@ public class StatsActivity extends BaseActivity {
     }
 
     private void render() {
-        box.removeAllViews();
+        int keep = hs.getScrollX(); cardRow.removeAllViews(); coinsTv.setText(String.valueOf(Wallet.coins(this))); gemsTv.setText(String.valueOf(Wallet.diamonds(this)));
         final Context c = this;
         PlayerStats.checkAchievements(c);
-        // identity
+        // card 1: identity
+        card("card_id", 330);
         head(getString(R.string.stats_nickname));
         LinearLayout nr = new LinearLayout(this); nr.setOrientation(LinearLayout.HORIZONTAL); nr.setGravity(Gravity.CENTER_VERTICAL);
         EditText et = new EditText(this); et.setTag("stats_nick"); et.setSingleLine(true); et.setText(PlayerStats.nickname(c)); et.setTextColor(Color.WHITE); et.setTextSize(16);
@@ -89,7 +126,7 @@ public class StatsActivity extends BaseActivity {
         nr.addView(et, new LinearLayout.LayoutParams(0, -2, 1f));
         LinearLayout.LayoutParams sb = new LinearLayout.LayoutParams(-2, -2); sb.setMarginStart(dp(8));
         nr.addView(btn(getString(R.string.stats_save), "stats_nick_save", () -> { PlayerStats.setNickname(c, et.getText().toString()); et.setText(PlayerStats.nickname(c)); Toast.makeText(c, R.string.stats_save, Toast.LENGTH_SHORT).show(); }), sb);
-        box.addView(nr, row(6));
+        cur.addView(nr, row(6));
         LinearLayout ir = new LinearLayout(this); ir.setOrientation(LinearLayout.HORIZONTAL); ir.setGravity(Gravity.CENTER_VERTICAL);
         TextView idv = Wz.text(this, getString(R.string.stats_local_id, PlayerStats.playerId(c)), 14, Color.WHITE); idv.setTag("stats_id"); idv.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         ir.addView(idv, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -98,7 +135,7 @@ public class StatsActivity extends BaseActivity {
             if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("id", PlayerStats.playerId(c)));
             Toast.makeText(c, R.string.stats_copied, Toast.LENGTH_SHORT).show();
         }), new LinearLayout.LayoutParams(-2, -2));
-        box.addView(ir, row(8));
+        cur.addView(ir, row(8));
         line(getString(R.string.stats_id_note), "stats_id_note").setTextSize(11);
         int lv = Account.level(c);
         line(getString(R.string.stats_level_xp, lv, Account.xpInLevel(c), Account.need(lv), Account.totalXp(c)), "stats_level");
@@ -119,32 +156,36 @@ public class StatsActivity extends BaseActivity {
         line(getString(R.string.stats_joined, date(PlayerStats.createdAt(c))) + "  -  " + getString(R.string.stats_last_played, date(PlayerStats.lastPlayed(c))), "stats_dates");
         line(getString(R.string.stats_guest), "stats_status");
 
-        // overall + per game
+        // card 2: overall and per game
+        card("card_overall", 300);
         head(getString(R.string.stats_overall));
         long[] o = PlayerStats.overall(c);
         line(o[0] == 0 ? getString(R.string.stats_none) : getString(R.string.stats_line, (int) o[0], (int) o[1], (int) o[2], (int) o[3]) + "  -  " + getString(R.string.stats_winrate, rate(o)) + "  -  " + getString(R.string.stats_playtime, time(o[6])), "stats_overall");
         for (String g : PlayerStats.GAMES) {
             long[] x = PlayerStats.game(c, g);
-            TextView gh = Wz.text(this, gameName(g), 16, 0xFFFFE27A); box.addView(gh, row(10));
+            TextView gh = Wz.text(this, gameName(g), 16, 0xFFFFE27A); cur.addView(gh, row(10));
             line(x[0] == 0 ? getString(R.string.stats_none) : getString(R.string.stats_line, (int) x[0], (int) x[1], (int) x[2], (int) x[3]) + "  -  " + getString(R.string.stats_winrate, rate(x)), "stats_game_" + g);
             if (x[0] > 0) line(getString(R.string.stats_streak, (int) x[4], (int) x[5]) + "  -  " + getString(R.string.stats_playtime, time(x[6])), "stats_streak_" + g);
         }
 
-        // progress
+        // card 3: progress, collection, computer, modes
+        card("card_progress", 300);
         head(getString(R.string.stats_progress));
         line(getString(R.string.stats_balances, Points.balance(c), Wallet.coins(c), Wallet.diamonds(c)), "stats_balances");
         line(getString(R.string.stats_lifetime, Wallet.lifetimeCoins(c), Wallet.lifetimeDiamonds(c)), "stats_lifetime");
 
-        // achievements
+        // card 4: achievements
+        card("card_ach", 320);
         head(getString(R.string.stats_achievements, PlayerStats.unlockedCount(c), PlayerStats.ACHS.length));
         for (PlayerStats.Ach a : PlayerStats.ACHS) {
             int p = Math.min(a.target, PlayerStats.progress(c, a.id)); long u = PlayerStats.unlockedAt(c, a.id);
             TextView t = line(getString(R.string.stats_ach_line, getString(a.nameRes), u > 0 ? a.target : p, a.target) + (u > 0 ? "  -  " + getString(R.string.stats_unlocked_on, date(u)) : ""), "ach_" + a.id);
             t.setAlpha(u > 0 ? 1f : 0.65f);
-            TextView d = Wz.text(this, getString(a.descRes), 11, 0xFFD6CCFF); d.setGravity(Gravity.START); box.addView(d, row(0));
+            TextView d = Wz.text(this, getString(a.descRes), 11, 0xFFD6CCFF); d.setGravity(Gravity.START); cur.addView(d, row(0));
         }
 
-        // collection
+        // collection (card 3)
+        cur = (LinearLayout) cardRow.findViewWithTag("card_progress_body");
         head(getString(R.string.stats_collection));
         line(getString(R.string.stats_outfits, PlayerStats.outfitsOwned(c), PlayerStats.outfitsTotal()), "stats_outfits");
 
@@ -162,20 +203,21 @@ public class StatsActivity extends BaseActivity {
             line(getString(R.string.stats_mode_line, modeName(m), a[0], a[1]), "stats_mode_" + m);
         }
 
-        // history
+        // card 5: history
+        card("card_hist", 360);
         head(getString(R.string.stats_history));
         LinearLayout fr = new LinearLayout(this); fr.setOrientation(LinearLayout.HORIZONTAL);
         addFilter(fr, R.string.stats_filter_all, "f_all", () -> { histGame = null; histOpp = null; histRes = Integer.MIN_VALUE; });
         addFilter(fr, R.string.stats_filter_win, "f_win", () -> histRes = PlayerStats.WIN);
         addFilter(fr, R.string.stats_filter_loss, "f_loss", () -> histRes = PlayerStats.LOSS);
         addFilter(fr, R.string.stats_filter_draw, "f_draw", () -> histRes = PlayerStats.DRAW);
-        box.addView(fr, row(6));
+        cur.addView(fr, row(6));
         LinearLayout fr2 = new LinearLayout(this); fr2.setOrientation(LinearLayout.HORIZONTAL);
         addFilter(fr2, R.string.stats_game_aftermove, "f_g1", () -> histGame = "aftermove");
         addFilter(fr2, R.string.stats_game_wallwar, "f_g2", () -> histGame = "wallwar");
         addFilter(fr2, R.string.stats_filter_ai, "f_ai", () -> histOpp = PlayerStats.VS_AI);
         addFilter(fr2, R.string.stats_filter_human, "f_human", () -> histOpp = PlayerStats.VS_HUMAN);
-        box.addView(fr2, row(6));
+        cur.addView(fr2, row(6));
         List<PlayerStats.Rec> h = PlayerStats.history(c, histGame, histRes, histOpp);
         if (h.isEmpty()) line(getString(R.string.stats_hist_empty), "stats_hist_empty");
         for (int i = 0; i < Math.min(30, h.size()); i++) {
@@ -185,10 +227,11 @@ public class StatsActivity extends BaseActivity {
             line(getString(R.string.stats_hist_line, res, gameName(r.game), opp + " / " + modeName(r.mode), dateTime(r.at) + " / " + time(r.durationMs)), "hist_" + i);
         }
 
-        // reset
+        // reset sits at the end of the history card
         TextView rs = btn(getString(R.string.stats_reset), "stats_reset", () -> Overlay.show(this, getString(R.string.stats_reset), getString(R.string.stats_reset_ask),
             R.string.stats_reset_yes, () -> { PlayerStats.resetStats(c); render(); }, R.string.stats_reset_no, null));
-        box.addView(rs, row(18));
+        cur.addView(rs, row(14));
+        final int k2 = keep; hs.post(() -> hs.scrollTo(k2, 0));
     }
 
     private void addFilter(LinearLayout parent, int label, String tag, Runnable set) {

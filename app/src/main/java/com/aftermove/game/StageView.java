@@ -43,7 +43,7 @@ public class StageView extends View {
         super(c);
         avatars = new SpriteAvatars(c, this::postInvalidate);
         text.setTextAlign(Paint.Align.CENTER); text.setTypeface(Wz.heavy());
-        try (InputStream in = c.getAssets().open("home/bg.webp")) { bg = BitmapFactory.decodeStream(in); } catch (Exception e) { bg = null; }
+        try (InputStream in = c.getAssets().open("home/bg2.webp")) { bg = BitmapFactory.decodeStream(in); } catch (Exception e) { bg = null; }
     }
     public void setMe(Me l) { listener = l; }
     /** Swap the character renderer (the 2D sprites today, a 3D model later). Layout, slots, control and dance state do not depend on it. */
@@ -87,12 +87,12 @@ public class StageView extends View {
         if (bg != null) { m.reset(); float s = Math.max(w / (float) bg.getWidth(), h / (float) bg.getHeight()); m.postScale(s, s); m.postTranslate((w - bg.getWidth() * s) / 2f, (h - bg.getHeight() * s) / 2f); c.drawBitmap(bg, m, paint); }
         else c.drawColor(Color.rgb(40, 20, 70));
         // soft dark floor fade so the platforms and name plates read on any background
-        paint.setShader(new LinearGradient(0, h * .45f, 0, h, 0x00140838, 0x60140838, Shader.TileMode.CLAMP)); c.drawRect(0, h * .45f, w, h, paint); paint.setShader(null);
+        paint.setShader(new LinearGradient(0, h * .72f, 0, h, 0x00140838, 0x30140838, Shader.TileMode.CLAMP)); c.drawRect(0, h * .72f, w, h, paint); paint.setShader(null);
         List<P> list; synchronized (this) { list = new ArrayList<>(players); }
         java.util.Collections.sort(list, (a, b) -> Integer.compare(a.seat, b.seat));
         int n = list.size(); float[][] slots = lineup(n);
         float sizeFront = Math.min(h * .46f, (w * .90f / Math.max(1, n)) / avatars.aspect()), sizeBack = sizeFront;
-        for (int i = 0; i < n; i++) { P p = list.get(i); boolean back = slots[i][1] == 1; p.size = back ? sizeBack : sizeFront; p.cx = (.05f + .90f * slots[i][0]) * w; p.base = h * .70f; }
+        for (int i = 0; i < n; i++) { P p = list.get(i); boolean back = slots[i][1] == 1; p.size = back ? sizeBack : sizeFront; p.cx = (.05f + .90f * slots[i][0]) * w; p.base = h * .76f; }
         // back row first so the front row overlaps it
         java.util.Collections.sort(list, (a, b) -> Float.compare(a.base, b.base));
         long t = now(); boolean anim = false;
@@ -114,11 +114,14 @@ public class StageView extends View {
     }
 
     /** Name and level straight under the character, no plate. */
+    private void outline(Canvas c, String t, float x, float y, float ts) {
+        text.setStyle(Paint.Style.STROKE); text.setStrokeWidth(Math.max(3f, ts * .22f)); text.setStrokeJoin(Paint.Join.ROUND); text.setColor(0xE60A0528); c.drawText(t, x, y, text); text.setStyle(Paint.Style.FILL);
+    }
     private void plate(Canvas c, P p) {
         float ts = Math.max(22f, p.size * .075f); int lim = players.size() > 6 ? 8 : 12; String nm = p.name.length() > lim ? p.name.substring(0, lim) : p.name;
         float y = p.base + p.size * .10f;
-        text.setTextSize(ts); text.setColor(0xCC0A0528); c.drawText(nm, p.cx + 2, y + 3, text); text.setColor(p.me ? 0xFFFFE27A : Color.WHITE); c.drawText(nm, p.cx, y, text);
-        text.setTextSize(ts * .8f); text.setColor(0xCC0A0528); c.drawText("Lv " + p.level, p.cx + 2, y + ts * .95f + 2, text); text.setColor(p.me ? 0xFFFFC85A : 0xFFE6E6F5); c.drawText("Lv " + p.level, p.cx, y + ts * .95f, text);
+        text.setTextSize(ts); outline(c, nm, p.cx, y, ts); text.setColor(p.me ? 0xFFFFE27A : Color.WHITE); c.drawText(nm, p.cx, y, text);
+        text.setTextSize(ts * .8f); outline(c, "Lv " + p.level, p.cx, y + ts * .95f, ts * .8f); text.setColor(p.me ? 0xFFFFC85A : 0xFFE6E6F5); c.drawText("Lv " + p.level, p.cx, y + ts * .95f, text);
         if (p.talkUntil > now()) {
             paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(p.size * .018f); paint.setColor(0xFFFFE27A);
             float hx = p.cx, hy = p.base - p.size - p.size * .05f, r = p.size * .05f;

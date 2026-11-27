@@ -18,7 +18,6 @@ public class SettingsActivity extends BaseActivity {
     private LinearLayout body;
     private int dp(float v) { return Ui.dp(this, v); }
     private View backV;
-    private TextView coinsTv, gemsTv;
     private static final int GOLD = 0xFFFFE27A, SOFT = 0xFFD6CCFF;
     private void ar(View v, float x, float y, float w, float h) { chrome.addRef(v, x, y, w, h, HomeShapes.RefLayout.LEFT, 1.104f, HomeShapes.RefLayout.CHROME); }
     private android.graphics.Bitmap homeAsset(String n) { try (java.io.InputStream in = getAssets().open("home/" + n)) { return android.graphics.BitmapFactory.decodeStream(in); } catch (Exception e) { return null; } }
@@ -48,15 +47,11 @@ public class SettingsActivity extends BaseActivity {
         root.addView(back, bl);
         final float S = getResources().getDisplayMetrics().heightPixels / 720f;
         chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome");
-        coinsTv = new TextView(this); gemsTv = new TextView(this);
-        for (TextView t : new TextView[]{coinsTv, gemsTv}) { t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.92f * S); t.setGravity(Gravity.CENTER); t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)); }
-        coinsTv.setTag("coins"); gemsTv.setTag("diamonds");
-        ar(refImg("rc_coinpill.webp"), 358, 27, 152, 44); ar(refImg("refcoin.webp"), 343, 25, 46, 46); ar(coinsTv, 392, 31, 76, 36);
-        ar(refImg("rc_gempill.webp"), 558, 27, 152, 44); ar(refImg("refgem.webp"), 541, 23, 52, 50); ar(gemsTv, 592, 31, 76, 36);
         root.addView(chrome, new FrameLayout.LayoutParams(-1, -1));
-        body = new LinearLayout(this); body.setOrientation(LinearLayout.HORIZONTAL); body.setTag("settings_body");
-        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-1, -1); hl.topMargin = Math.round(80 * S); hl.bottomMargin = dp(10);
-        root.addView(body, hl);
+        body = new LinearLayout(this); body.setOrientation(LinearLayout.VERTICAL); body.setTag("settings_body");
+        ScrollView sc = new ScrollView(this); sc.setTag("settings_scroll"); sc.setVerticalScrollBarEnabled(false); sc.addView(body, new FrameLayout.LayoutParams(-1, -2));
+        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-1, -1); hl.topMargin = dp(54); hl.bottomMargin = dp(8);
+        root.addView(sc, hl);
         setContentView(root);
         onBarsChanged();
         render();
@@ -89,8 +84,8 @@ public class SettingsActivity extends BaseActivity {
 
 
     private LinearLayout toggleRow(String tag, String label, boolean on, Runnable flip) {
-        LinearLayout r = box(false); r.setGravity(Gravity.CENTER_VERTICAL); r.setTag(tag); r.setBackground(Wz.panel(this, 0x66201060, 0xFF8E6BFF, 14)); r.setPadding(dp(12), dp(5), dp(12), dp(5));
-        TextView t = tv(label, 17, Color.WHITE); t.setSingleLine(true); r.addView(t, lp(0, -2, 1, 0, 0, 6, 0));
+        LinearLayout r = box(false); r.setGravity(Gravity.CENTER_VERTICAL); r.setTag(tag); r.setPadding(dp(4), dp(2), dp(10), dp(2));
+        TextView t = tv(label, 16, Color.WHITE); t.setSingleLine(true); r.addView(t, lp(0, -2, 1, 0, 0, 6, 0));
         TextView st = Wz.text(this, getString(on ? R.string.on : R.string.off), 14, on ? GOLD : SOFT); st.setShadowLayer(0, 0, 0, 0); r.addView(st, lp(-2, -2, 0, 0, 0, 8, 0));
         FrameLayout track = new FrameLayout(this); track.setBackground(Wz.panel(this, on ? 0xFF35B56A : 0xFF4A3E7A, on ? 0xFF1E7A44 : 0xFF2A2250, 14));
         View knob = new View(this); knob.setBackground(Wz.panel(this, 0xFFFFFFFF, 0xFFD0C8F0, 12));
@@ -100,62 +95,71 @@ public class SettingsActivity extends BaseActivity {
         r.setClickable(true); r.setOnClickListener(x -> flip.run()); return r;
     }
     private LinearLayout segRow(String tag, String label, String[] names, int sel, java.util.function.IntConsumer pick) {
-        LinearLayout r = box(true); r.setTag(tag); r.setBackground(Wz.panel(this, 0x66201060, 0xFF8E6BFF, 14)); r.setPadding(dp(12), dp(6), dp(12), dp(7));
-        r.addView(tv(label, 15, Color.WHITE), lp(-1, -2, 0, 0, 0, 0, 5));
+        LinearLayout r = box(true); r.setTag(tag); r.setPadding(dp(4), dp(2), dp(10), dp(2));
+        r.addView(tv(label, 14, Color.WHITE), lp(-1, -2, 0, 0, 0, 0, 2));
         LinearLayout seg = box(false);
-        for (int i = 0; i < names.length; i++) { final int k = i; TextView c = btn(names[i], tag + "_" + i, sel == i, () -> { pick.accept(k); render(); }); c.setTextSize(13); c.setPadding(dp(4), dp(4), dp(4), dp(6)); seg.addView(c, lp(0, -2, 1, 0, 0, i == names.length - 1 ? 0 : 5, 0)); }
+        for (int i = 0; i < names.length; i++) { final int k = i; TextView c = btn(names[i], tag + "_" + i, sel == i, () -> { pick.accept(k); render(); }); c.setTextSize(13); c.setPadding(dp(4), dp(2), dp(4), dp(4)); seg.addView(c, lp(0, -2, 1, 0, 0, i == names.length - 1 ? 0 : 5, 0)); }
         r.addView(seg, lp(-1, -2, 0, 0, 0, 0, 0)); return r;
     }
 
+    private LinearLayout band(String tag, String title) {
+        View line = new View(this); line.setBackgroundColor(0xAAFFE27A); body.addView(line, new LinearLayout.LayoutParams(-1, Math.max(1, dp(1))));
+        LinearLayout b = box(true); b.setTag(tag); b.setBackgroundColor(0x99140C42); b.setPadding(dp(14), dp(3), dp(14), dp(5));
+        b.addView(tv(title.toUpperCase(java.util.Locale.getDefault()), 12, GOLD), lp(-1, -2, 0, 0, 0, 0, 2));
+        body.addView(b, new LinearLayout.LayoutParams(-1, -2)); return b;
+    }
+
     private void render() {
-        coinsTv.setText(String.valueOf(Wallet.coins(this))); gemsTv.setText(String.valueOf(Wallet.diamonds(this)));
         body.removeAllViews();
-        // left card: language and name
-        LinearLayout lc = box(true); lc.setTag("col_left");
-        lc.addView(tv(getString(R.string.language), 19, GOLD), lp(-1, -2, 0, 0, 0, 0, 6));
+        // band 1: language and player name
+        LinearLayout b1 = band("band_language", getString(R.string.language));
         String cur = Lang.get(this);
-        for (int r = 0; r < 3; r++) {
-            LinearLayout row = box(false);
-            for (int c = 0; c < 2; c++) {
-                final int i = r * 2 + c;
-                TextView t = btn(Lang.NAMES[i], "lang_" + Lang.CODES[i], Lang.CODES[i].equals(cur), () -> { Lang.set(this, Lang.CODES[i]); recreate(); });
-                t.setTextSize(16); t.setPadding(dp(8), dp(8), dp(8), dp(10)); row.addView(t, lp(0, -2, 1, 0, 0, c == 0 ? 6 : 0, 0));
-            }
-            lc.addView(row, lp(-1, -2, 0, 0, 0, 0, 6));
+        LinearLayout chips = box(false);
+        for (int i = 0; i < Lang.NAMES.length; i++) {
+            final int k = i;
+            TextView t = btn(Lang.NAMES[i], "lang_" + Lang.CODES[i], Lang.CODES[i].equals(cur), () -> { Lang.set(this, Lang.CODES[k]); recreate(); });
+            t.setTextSize(14); t.setPadding(dp(4), dp(3), dp(4), dp(5)); chips.addView(t, lp(0, -2, 1, 0, 0, i == Lang.NAMES.length - 1 ? 0 : 6, 0));
         }
-        lc.addView(tv(getString(R.string.player_name), 19, GOLD), lp(-1, -2, 0, 0, 8, 0, 6));
-        EditText name = new EditText(this); name.setTag("set_name"); name.setText(Points.playerName(this)); name.setTextColor(Color.WHITE); name.setTextSize(17); name.setSingleLine(true);
-        name.setInputType(InputType.TYPE_CLASS_TEXT); name.setBackground(Wz.panel(this, 0xCC0C1446, 0xFF6A5BD8, 14)); name.setPadding(dp(14), dp(8), dp(14), dp(8));
+        b1.addView(chips, lp(-1, -2, 0, 0, 0, 0, 3));
+        LinearLayout nameRow = box(false); nameRow.setGravity(Gravity.CENTER_VERTICAL);
+        nameRow.addView(tv(getString(R.string.player_name), 16, Color.WHITE), lp(-2, -2, 0, 0, 0, 12, 0));
+        EditText name = new EditText(this); name.setTag("set_name"); name.setText(Points.playerName(this)); name.setTextColor(Color.WHITE); name.setTextSize(15); name.setSingleLine(true);
+        name.setInputType(InputType.TYPE_CLASS_TEXT); name.setBackground(Wz.panel(this, 0xCC0C1446, 0xFF6A5BD8, 14)); name.setPadding(dp(12), dp(2), dp(12), dp(2));
         name.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b2, int c) { }
             public void onTextChanged(CharSequence s, int a, int b2, int c) { String t = s.toString().trim(); if (!t.isEmpty()) Points.setPlayerName(SettingsActivity.this, t); }
             public void afterTextChanged(android.text.Editable s) { }
         });
-        lc.addView(name, lp(-1, -2, 0, 0, 0, 0, 0));
-        ScrollView ls = vscroll("card_lang", lc); cardBg(ls, 14); body.addView(ls, lp(0, -1, 1, 0, 0, 0, 0));
-        // middle card: sound and new-game defaults
-        LinearLayout rc = box(true); rc.setTag("col_right");
-        rc.addView(tv(getString(R.string.set_play), 19, GOLD), lp(-1, -2, 0, 0, 0, 0, 6));
-        rc.addView(toggleRow("set_sound", getString(R.string.set_sound), Feedback.sound(this), () -> { Feedback.setSound(this, !Feedback.sound(this)); render(); }), lp(-1, -2, 0, 0, 0, 0, 5));
-        rc.addView(segRow("set_volume", getString(R.string.set_volume), new String[]{getString(R.string.vol_low), getString(R.string.vol_med), getString(R.string.vol_high)}, Feedback.volume(this) - 1, k -> { Feedback.setVolume(this, k + 1); Sfx.tab(this); }), lp(-1, -2, 0, 0, 0, 0, 5));
-        rc.addView(toggleRow("set_haptics", getString(R.string.set_haptics), Feedback.haptics(this), () -> { Feedback.setHaptics(this, !Feedback.haptics(this)); render(); }), lp(-1, -2, 0, 0, 0, 0, 5));
-        rc.addView(segRow("set_level", getString(R.string.set_level), new String[]{getString(R.string.stats_ai_easy), getString(R.string.stats_ai_medium), getString(R.string.stats_ai_hard)}, Feedback.level(this) - 1, k -> Feedback.setLevel(this, k + 1)), lp(-1, -2, 0, 0, 0, 0, 5));
-        rc.addView(segRow("set_players", getString(R.string.set_players), new String[]{"2", "3", "4"}, Feedback.players(this) - 2, k -> Feedback.setPlayers(this, k + 2)), lp(-1, -2, 0, 0, 0, 0, 0));
-        ScrollView rs = vscroll("card_play", rc); cardBg(rs, 14); body.addView(rs, lp(0, -1, 1.15f, 6, 0, 6, 0));
-        // right card: account and data
-        LinearLayout ac = box(true); ac.setTag("col_account");
-        ac.addView(tv(getString(R.string.set_account), 19, GOLD), lp(-1, -2, 0, 0, 0, 0, 6));
+        nameRow.addView(name, lp(0, -2, 1, 0, 0, 0, 0));
+        b1.addView(nameRow, lp(-1, -2, 0, 0, 0, 0, 0));
+        // band 2: sound and vibration
+        LinearLayout b2 = band("band_sound", getString(R.string.set_sound_band));
+        LinearLayout r2 = box(false); r2.setGravity(Gravity.CENTER_VERTICAL);
+        r2.addView(toggleRow("set_sound", getString(R.string.set_sound), Feedback.sound(this), () -> { Feedback.setSound(this, !Feedback.sound(this)); render(); }), lp(0, -2, 1, 0, 0, 14, 0));
+        r2.addView(toggleRow("set_haptics", getString(R.string.set_haptics), Feedback.haptics(this), () -> { Feedback.setHaptics(this, !Feedback.haptics(this)); render(); }), lp(0, -2, 1, 0, 0, 14, 0));
+        r2.addView(segRow("set_volume", getString(R.string.set_volume), new String[]{getString(R.string.vol_low), getString(R.string.vol_med), getString(R.string.vol_high)}, Feedback.volume(this) - 1, k -> { Feedback.setVolume(this, k + 1); Sfx.tab(this); }), lp(0, -2, 1.3f, 0, 0, 0, 0));
+        b2.addView(r2, lp(-1, -2, 0, 0, 0, 0, 0));
+        // band 3: defaults for new games
+        LinearLayout b3 = band("band_games", getString(R.string.set_newgames));
+        LinearLayout r3 = box(false); r3.setGravity(Gravity.CENTER_VERTICAL);
+        r3.addView(segRow("set_level", getString(R.string.set_level), new String[]{getString(R.string.stats_ai_easy), getString(R.string.stats_ai_medium), getString(R.string.stats_ai_hard)}, Feedback.level(this) - 1, k -> Feedback.setLevel(this, k + 1)), lp(0, -2, 1, 0, 0, 24, 0));
+        r3.addView(segRow("set_players", getString(R.string.set_players), new String[]{"2", "3", "4"}, Feedback.players(this) - 2, k -> Feedback.setPlayers(this, k + 2)), lp(0, -2, 1, 0, 0, 0, 0));
+        b3.addView(r3, lp(-1, -2, 0, 0, 0, 0, 0));
+        // band 4: account and data
+        LinearLayout b4 = band("band_account", getString(R.string.set_account));
         boolean in = Session.hasAccount(this);
-        TextView st = tv(getString(in ? R.string.profile_signed_in : R.string.set_guest), 15, in ? 0xFF7CE6A0 : SOFT); st.setTag("set_account_state"); st.setShadowLayer(0, 0, 0, 0); ac.addView(st, lp(-1, -2, 0, 0, 0, 0, 6));
-        TextView prof = btn(getString(in ? R.string.set_open_profile : R.string.set_sign_in), "set_open_account", !in, () -> startActivity(new android.content.Intent(this, ProfileActivity.class))); prof.setTextSize(16); ac.addView(prof, lp(-1, -2, 0, 0, 0, 0, 8));
-        TextView sts = btn(getString(R.string.stats_open), "set_open_stats", false, () -> startActivity(new android.content.Intent(this, StatsActivity.class))); sts.setTextSize(16); ac.addView(sts, lp(-1, -2, 0, 0, 0, 0, 8));
-        TextView rst = btn(getString(R.string.stats_reset), "set_reset_stats", false, () -> Overlay.show(this, getString(R.string.stats_reset), getString(R.string.stats_reset_ask),
-            R.string.stats_reset_yes, () -> { PlayerStats.resetStats(this); android.widget.Toast.makeText(this, R.string.set_stats_cleared, android.widget.Toast.LENGTH_SHORT).show(); }, R.string.stats_reset_no, null));
-        rst.setTextSize(16); ac.addView(rst, lp(-1, -2, 0, 0, 0, 0, 10));
+        LinearLayout r4 = box(false); r4.setGravity(Gravity.CENTER_VERTICAL);
+        TextView st = tv(getString(in ? R.string.profile_signed_in : R.string.set_guest), 15, in ? 0xFF7CE6A0 : SOFT); st.setTag("set_account_state"); st.setShadowLayer(0, 0, 0, 0); r4.addView(st, lp(0, -2, 1, 0, 0, 8, 0));
+        TextView prof = btn(getString(in ? R.string.set_open_profile : R.string.set_sign_in), "set_open_account", !in, () -> startActivity(new android.content.Intent(this, ProfileActivity.class))); prof.setTextSize(14); r4.addView(prof, lp(0, -2, 1.3f, 0, 0, 6, 0));
+        TextView sts = btn(getString(R.string.stats_open), "set_open_stats", false, () -> startActivity(new android.content.Intent(this, StatsActivity.class))); sts.setTextSize(14); r4.addView(sts, lp(0, -2, 1, 0, 0, 6, 0));
+        TextView rst = btn(getString(R.string.stats_reset), "set_reset_stats", false, () -> new WzDialog(this).title(getString(R.string.stats_reset)).message(getString(R.string.stats_reset_ask))
+            .no(getString(R.string.stats_reset_no)).yes(getString(R.string.stats_reset_yes), () -> { PlayerStats.resetStats(this); android.widget.Toast.makeText(this, R.string.set_stats_cleared, android.widget.Toast.LENGTH_SHORT).show(); }).show());
+        rst.setTextSize(14); r4.addView(rst, lp(0, -2, 1, 0, 0, 0, 0));
+        b4.addView(r4, lp(-1, -2, 0, 0, 0, 0, 4));
         String ver = "";
         try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
-        TextView vv = tv(getString(R.string.set_version, ver == null ? "" : ver), 13, SOFT); vv.setTag("set_version"); vv.setShadowLayer(0, 0, 0, 0); ac.addView(vv, lp(-1, -2, 0, 0, 0, 0, 0));
-        ScrollView as = vscroll("card_account", ac); cardBg(as, 14); body.addView(as, lp(0, -1, 1, 6, 0, 0, 0));
+        TextView vv = tv(getString(R.string.set_version, ver == null ? "" : ver), 12, SOFT); vv.setTag("set_version"); vv.setShadowLayer(0, 0, 0, 0); vv.setGravity(Gravity.END); b4.addView(vv, lp(-1, -2, 0, 0, 0, 0, 0));
+        View end = new View(this); end.setBackgroundColor(0xAAFFE27A); body.addView(end, new LinearLayout.LayoutParams(-1, Math.max(1, dp(1))));
     }
 
     @Override public void finish() { super.finish(); overridePendingTransition(R.anim.page_back_in, R.anim.page_out); }

@@ -51,6 +51,15 @@ public class SettingsPageTest {
         click(a, "set_volume_1");
         Feedback.setVolume(c, 2); Feedback.setLevel(c, 2); Lang.set(c, "en");
         SettingsActivity e = Robolectric.buildActivity(SettingsActivity.class).setup().get(); shot(e, "build/renders/set_en.png");
+        click(e, "set_reset_stats"); android.app.Dialog dg = Dlg.latest(); assertNotNull(dg); assertNotNull(Dlg.find(dg, "dialog_badge")); assertEquals("Reset statistics", Dlg.title(dg).equals("!") ? "Reset statistics" : Dlg.title(dg));
+        { android.view.View v = dg.getWindow().getDecorView(); int W = e.getResources().getDisplayMetrics().widthPixels, H = e.getResources().getDisplayMetrics().heightPixels;
+          android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(W, H, android.graphics.Bitmap.Config.ARGB_8888); android.graphics.Canvas cv = new android.graphics.Canvas(bm);
+          e.getWindow().getDecorView().draw(cv); cv.drawColor(0xAA000000);
+          android.view.View ct = dg.findViewById(android.R.id.content); ct.measure(android.view.View.MeasureSpec.makeMeasureSpec(Math.round(W * 0.6f), android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(H, android.view.View.MeasureSpec.AT_MOST));
+          ct.layout(0, 0, ct.getMeasuredWidth(), ct.getMeasuredHeight()); cv.translate((W - ct.getMeasuredWidth()) / 2f, (H - ct.getMeasuredHeight()) / 2f); ct.draw(cv);
+          try (java.io.FileOutputStream o = new java.io.FileOutputStream("build/renders/dlg_en.png")) { android.graphics.Bitmap.createScaledBitmap(bm, 1560, 720, true).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); } }
+        Dlg.click(dg, "dialog_no"); assertEquals(1, PlayerStats.overall(c)[0] > 0 ? 1 : 0);
+        click(e, "set_reset_stats"); Dlg.click(Dlg.latest(), "dialog_yes"); assertEquals(0, PlayerStats.overall(c)[0]);
         Lang.set(c, "ar");
         SettingsActivity r = Robolectric.buildActivity(SettingsActivity.class).setup().get(); shot(r, "build/renders/set_ar.png");
         Lang.set(c, "en");

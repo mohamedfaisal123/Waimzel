@@ -512,4 +512,6 @@
     <string name="set_open_profile">فتح حسابي</string>
     <string name="set_stats_cleared">تم مسح الإحصائيات</string>
     <string name="set_version">الإصدار %1$s</string>
+    <string name="set_newgames">ألعاب جديدة</string>
+    <string name="set_sound_band">الصوت والاهتزاز</string>
 </resources>

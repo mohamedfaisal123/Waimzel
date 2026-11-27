@@ -45,9 +45,9 @@ final class WzDialog {
     }
 
     private View button(String label, String art, int fg, Dialog dlg, Runnable r, String tag) {
-        TextView b = text(label, 17, fg, true); b.setTag(tag); b.setClickable(true);
-        Bitmap bm = Wz.asset(a, "ui/" + art + ".webp", 640);
-        BitmapDrawable bd = new BitmapDrawable(a.getResources(), bm); bd.setFilterBitmap(true); b.setBackground(bd);
+        TextView b = text(label, 16, fg, true); b.setTag(tag); b.setClickable(true); b.setSingleLine(true);
+        if (art.equals("tab_gold")) b.setBackground(Wz.button(a, 0xFFFFD34D, 0xFFE59A12, 0xFF7A4A00, 22));
+        else { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(0x33FFFFFF); g.setCornerRadius(px(22)); g.setStroke(px(1.5f), 0x99FFFFFF); b.setBackground(g); }
         b.setOnClickListener(v -> { dlg.dismiss(); if (r != null) r.run(); });
         return b;
     }
@@ -57,14 +57,15 @@ final class WzDialog {
         dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = new LinearLayout(a); box.setOrientation(LinearLayout.HORIZONTAL); box.setGravity(Gravity.CENTER_VERTICAL);
         box.setTag("wz_dialog");
-        BitmapDrawable bg = new BitmapDrawable(a.getResources(), Wz.asset(a, "ui/panel.webp", 1280)); bg.setFilterBitmap(true);
-        box.setBackground(bg); box.setPadding(px(30), px(24), px(30), px(24));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xEE2A1B6B, 0xEE160F40});
+        bg.setCornerRadius(px(22)); bg.setStroke(px(1.5f), 0x99FFE27A);
+        box.setBackground(bg); box.setPadding(px(26), px(34), px(26), px(20));
         if (boyOutfit >= 0) {
             BoyView bv = new BoyView(a); bv.setTag("dialog_boy"); bv.setOutfit(boyOutfit);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(130), px(190)); lp.rightMargin = px(14); box.addView(bv, lp);
         }
         LinearLayout col = new LinearLayout(a); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.addView(text(title, 22, Color.WHITE, true), new LinearLayout.LayoutParams(-1, -2));
+        col.addView(text(title, 22, 0xFFFFE27A, true), new LinearLayout.LayoutParams(-1, -2));
         TextView m = text(msg, 16, 0xFFEAF0FF, false); m.setPadding(0, px(8), 0, px(14)); col.addView(m, new LinearLayout.LayoutParams(-1, -2));
         if (onInput != null) {
             field = new android.widget.EditText(a); field.setTag("dialog_input"); field.setHint(hint); field.setSingleLine(true); field.setTextColor(Color.WHITE); field.setHintTextColor(0x99FFFFFF);
@@ -72,16 +73,20 @@ final class WzDialog {
             field.setGravity(Gravity.CENTER); LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2); fl.bottomMargin = px(10); col.addView(field, fl);
         }
         LinearLayout row = new LinearLayout(a); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER);
-        if (no != null) { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(px(120), px(44)); l.rightMargin = px(10); View nb = button(no, "tab_blue", Color.WHITE, dlg, onNo, "dialog_no"); if (noOff) { nb.setAlpha(0.45f); nb.setOnClickListener(null); nb.setClickable(false); nb.setTag("dialog_unavailable"); } row.addView(nb, l); }
-        if (extra != null) { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(px(120), px(44)); l.rightMargin = px(10); row.addView(button(extra, "tab_blue", Color.WHITE, dlg, onExtra, "dialog_extra"), l); }
+        if (no != null) { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(0, px(44), 1f); l.rightMargin = px(10); View nb = button(no, "tab_blue", Color.WHITE, dlg, onNo, "dialog_no"); if (noOff) { nb.setAlpha(0.45f); nb.setOnClickListener(null); nb.setClickable(false); nb.setTag("dialog_unavailable"); } row.addView(nb, l); }
+        if (extra != null) { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(0, px(44), 1f); l.rightMargin = px(10); row.addView(button(extra, "tab_blue", Color.WHITE, dlg, onExtra, "dialog_extra"), l); }
         if (yes != null) {
             Runnable go = onInput == null ? onYes : () -> onInput.accept(field.getText().toString().trim());
-            row.addView(button(yes, "tab_gold", 0xFF4A2400, dlg, go, "dialog_yes"), new LinearLayout.LayoutParams(px(120), px(44)));
+            row.addView(button(yes, "tab_gold", 0xFF4A2400, dlg, go, "dialog_yes"), new LinearLayout.LayoutParams(0, px(44), 1f));
         }
-        col.addView(row, new LinearLayout.LayoutParams(-2, -2));
+        col.addView(row, new LinearLayout.LayoutParams(-1, -2));
         box.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
         int w = Math.min(px(boyOutfit >= 0 ? 520 : 400), Math.round(a.getResources().getDisplayMetrics().widthPixels * 0.92f));
-        dlg.setContentView(box, new ViewGroup.LayoutParams(w, -2));
+        TextView badge = text("!", 24, 0xFF4A2400, true); badge.setTag("dialog_badge"); badge.setBackground(Wz.panel(a, 0xFFFFC234, 0xFFFFFFFF, 22));
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(a); frame.setClipChildren(false); frame.setClipToPadding(false);
+        android.widget.FrameLayout.LayoutParams bx = new android.widget.FrameLayout.LayoutParams(-1, -2); bx.topMargin = px(22); frame.addView(box, bx);
+        frame.addView(badge, new android.widget.FrameLayout.LayoutParams(px(44), px(44), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+        dlg.setContentView(frame, new ViewGroup.LayoutParams(w, -2));
         if (dlg.getWindow() != null) { dlg.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT)); dlg.getWindow().setLayout(w, -2); }
         if (modal) dlg.setCancelable(false);
         dlg.show();

@@ -345,8 +345,8 @@ public class StatsActivity extends BaseActivity {
         List<PlayerStats.Rec> h = PlayerStats.history(c, histGame, histRes, histOpp);
         if (h.isEmpty()) { TextView e = tv(getString(R.string.stats_hist_empty), 15, Color.WHITE); e.setTag("stats_hist_empty"); e.setGravity(Gravity.CENTER); in.addView(e, lp(-1, -2, 0, 0, 14, 0, 14)); }
         for (int i = 0; i < Math.min(50, h.size()); i++) in.addView(histRow(h.get(i), "hist_" + i, false), lp(-1, -2, 0, 0, 0, 0, 5));
-        TextView rs = btn(getString(R.string.stats_reset), "stats_reset", false, () -> Overlay.show(this, getString(R.string.stats_reset), getString(R.string.stats_reset_ask),
-            R.string.stats_reset_yes, () -> { PlayerStats.resetStats(c); render(); }, R.string.stats_reset_no, null));
+        TextView rs = btn(getString(R.string.stats_reset), "stats_reset", false, () -> new WzDialog(this).title(getString(R.string.stats_reset)).message(getString(R.string.stats_reset_ask))
+            .no(getString(R.string.stats_reset_no)).yes(getString(R.string.stats_reset_yes), () -> { PlayerStats.resetStats(c); render(); }).show());
         in.addView(rs, lp(-1, -2, 0, 0, 8, 0, 2));
         ScrollView sv = vscroll("card_hist", in); cardBg(sv, 14);
         return sv;

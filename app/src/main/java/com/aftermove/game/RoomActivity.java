@@ -219,7 +219,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
         for (int i = 0; i < 4; i++) {
             LinearLayout r = new LinearLayout(this); r.setGravity(Gravity.CENTER_VERTICAL); r.setPadding(dp(10), dp(4), dp(10), dp(4));
             android.widget.ImageView ball = new android.widget.ImageView(this); ball.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-            if (names[i] != null) ball.setImageBitmap(InkAvatars.sprite(this, outfitState[i], InkAvatars.FRONT));
+            if (names[i] != null) ball.setImageBitmap(InkAvatars.homeFront(this, outfitState[i]));
             else { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setShape(android.graphics.drawable.GradientDrawable.OVAL); g.setColor(Ui.stroke(this)); ball.setBackground(g); }
             r.addView(ball, new LinearLayout.LayoutParams(dp(44), dp(44)));
             TextView n = new TextView(this); n.setText(names[i] == null ? "-" : names[i] + (i == mySeat ? "  \u2605" : "") + (readyState[i] ? "  \u2714 " + getString(R.string.ww_is_ready) : "  \u2026"));

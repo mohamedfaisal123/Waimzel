@@ -82,7 +82,7 @@ public class LobbyActivity extends BaseActivity implements Ui.Themed {
             boolean on = seats[i] >= 0;
             slot.setBackground(Wz.panel(this, on ? 0xE62A1F6B : 0x992A1F6B, i == 0 ? 0xFFFFC93C : (on ? Look.COLORS[i] : 0x55FFFFFF), 18)); slot.setPadding(dp(6), dp(8), dp(6), dp(8));
             ImageView pic = new ImageView(this); pic.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            if (on) { Bitmap bm = InkAvatars.sprite(this, outfits[i], InkAvatars.FRONT); pic.setImageBitmap(bm); }
+            if (on) { Bitmap bm = InkAvatars.homeFront(this, outfits[i]); pic.setImageBitmap(bm); }
             else { pic.setImageResource(R.drawable.ic_help); pic.setAlpha(.35f); pic.setPadding(dp(30), dp(30), dp(30), dp(30)); }
             slot.addView(pic, new LinearLayout.LayoutParams(-1, 0, 1f));
             String name = !on ? getString(R.string.ww_seat_empty) : i == 0 ? getString(R.string.ww_you) : seats[i] > 0 ? getString(R.string.ww_computer_n, lv[Math.min(3, seats[i])]) : getString(R.string.ww_seat_person, i + 1);

@@ -35,6 +35,17 @@ final class InkAvatars {
         return o;   // every other seat wears the plain default outfit; only a real account (Bluetooth or online, later) shows its own outfit
     }
 
+    /** The same front picture the Home screen shows (eye-level art, full body, same proportions). Used on the waiting-room seat cards; the board keeps its high-camera art. */
+    static synchronized Bitmap homeFront(Context c, int outfit) {
+        String key = "home" + outfit; Bitmap b = CACHE.get(key);
+        if (b == null) {
+            BitmapFactory.Options o = new BitmapFactory.Options(); o.inSampleSize = 2;
+            try (InputStream in = c.getApplicationContext().getAssets().open("boy/" + (outfit > 0 ? "o" + outfit + "/" : "") + "front.webp")) { b = BitmapFactory.decodeStream(in, null, o); } catch (Exception e) { return null; }
+            CACHE.put(key, b);
+        }
+        return b;
+    }
+
     static synchronized Bitmap sprite(Context c, int outfit, int face) {
         String key = outfit + NAMES[face];
         Bitmap b = CACHE.get(key);

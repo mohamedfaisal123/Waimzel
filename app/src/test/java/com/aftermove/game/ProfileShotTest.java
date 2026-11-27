@@ -14,7 +14,7 @@ import org.robolectric.shadows.ShadowLooper;
 /** Simulation only (Robolectric, not on a device): pictures of the Profile page and the Lobby in Arabic and English. */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = 34, qualifiers = "w411dp-h891dp-xxhdpi")
+@Config(sdk = 34, qualifiers = "w360dp-h780dp-xxhdpi")
 public class ProfileShotTest {
     @Test public void renderProfileAndLobby() throws Exception {
         Application a = RuntimeEnvironment.getApplication(); Wallet.reset(a);
@@ -28,6 +28,9 @@ public class ProfileShotTest {
             ProfileActivity q = Robolectric.buildActivity(ProfileActivity.class, new Intent().putExtra("account", true)).setup().get();
             ShadowLooper.idleMainLooper();
             UiTest.save(q.getWindow().getDecorView(), 2340, 1080, "profile_account_" + l + ".png");
+            RewardsActivity rw = Robolectric.buildActivity(RewardsActivity.class, new Intent(a, RewardsActivity.class)).setup().get();
+            ShadowLooper.idleMainLooper();
+            UiTest.save(rw.getWindow().getDecorView(), 2340, 1080, "rewards_" + l + ".png");
             StatsActivity st = Robolectric.buildActivity(StatsActivity.class, new Intent(a, StatsActivity.class)).setup().get();
             ShadowLooper.idleMainLooper();
             UiTest.save(st.getWindow().getDecorView(), 2340, 1080, "player_profile_" + l + ".png");

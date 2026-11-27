@@ -42,13 +42,14 @@ public final class Points {
 
     private static final String PREFS = "aftermove_points";
 
-    private static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    private static SharedPreferences sp(Context c) { return Store.prefs(c, PREFS); }
     public static int balance(Context c) { return sp(c).getInt("balance", 0); }
 
     static long today() { return System.currentTimeMillis() / 86400000L; }
 
     /** Credits a win against the computer. Returns the points actually added (0 when capped). */
     public static int awardComputerWin(Context c, int level) {
+        if (!Store.canEarn(c)) return 0;
         SharedPreferences s = sp(c);
         long day = today();
         int earned = s.getLong("day", -1) == day ? s.getInt("earned_today", 0) : 0;

@@ -144,7 +144,7 @@ final class CloudAuth {
         if (!CloudConfig.configured() || !Session.hasAccount(app)) return;
         new Thread(() -> {
             try {
-                android.content.SharedPreferences sp = app.getSharedPreferences("waimzel_ledger", Context.MODE_PRIVATE);
+                android.content.SharedPreferences sp = Store.prefs(app, "waimzel_ledger");
                 long since = sp.getLong("since", 0);
                 org.json.JSONObject r = WwApi.call(app, "GET", "/acct/ledger?since=" + since, null);
                 org.json.JSONArray a = r.optJSONArray("entries"); if (a == null) return;

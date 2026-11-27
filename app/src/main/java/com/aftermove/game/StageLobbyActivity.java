@@ -19,7 +19,7 @@ public class StageLobbyActivity extends BaseActivity implements Ui.Themed {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); { android.graphics.Bitmap bgb = Wz.asset(this, "home/bg_blur.webp", 1400); if (bgb != null) root.setBackground(new android.graphics.drawable.BitmapDrawable(getResources(), bgb)); else root.setBackgroundColor(0xFF2B1459); }
-        root.setPadding(dp(24), dp(16), dp(24), dp(16)); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); root.setGravity(Gravity.CENTER_HORIZONTAL);
+        root.setPadding(dp(24), dp(16), dp(24), dp(16)); root.setGravity(Gravity.CENTER_HORIZONTAL);
         TextView title = new TextView(this); title.setText(R.string.stage_online); title.setTextColor(0xFFFFE27A); title.setTextSize(28); title.setTypeface(Wz.heavy()); title.setShadowLayer(8, 0, 3, 0xFF1C1747); title.setGravity(Gravity.CENTER); root.addView(title);
         TextView hint = new TextView(this); hint.setText(R.string.stage_hint); hint.setTextColor(0xFFFFFFFF); hint.setShadowLayer(6, 0, 2, 0xFF1C1747); hint.setTextSize(14); hint.setGravity(Gravity.CENTER); hint.setPadding(0, dp(6), 0, dp(12)); root.addView(hint);
         LinearLayout row = new LinearLayout(this);

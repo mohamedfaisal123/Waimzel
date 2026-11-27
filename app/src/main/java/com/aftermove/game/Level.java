@@ -17,7 +17,7 @@ public final class Level {
     static final int PTS_COMPLETE = 120, PTS_WIN = 180;
     static final int[] TITLES = {R.string.lvl_1, R.string.lvl_2, R.string.lvl_3, R.string.lvl_4, R.string.lvl_5, R.string.lvl_6, R.string.lvl_7, R.string.lvl_8,
             R.string.lvl_9, R.string.lvl_10, R.string.lvl_11, R.string.lvl_12, R.string.lvl_13, R.string.lvl_14, R.string.lvl_15, R.string.lvl_16};
-    private static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    private static SharedPreferences sp(Context c) { return Store.prefs(c, PREFS); }
 
     static int need(int level) { return level >= MAX ? 0 : NEED[Math.max(1, level) - 1]; }
     static long totalFor(int level) { long t = 0; for (int l = 1; l < level && l < MAX; l++) t += NEED[l - 1]; return t; }
@@ -68,6 +68,7 @@ public final class Level {
 
     /** Records one finished match once (matchId). Queues boxes for level ups, hidden achievements and win milestones. Returns the new level, or -1 for a repeat. */
     public static synchronized int onMatch(Context c, String matchId, boolean win, int aiLevel, int src, int opp, boolean close, String game) {
+        if (!Store.canEarn(c)) return 0;
         SharedPreferences s = sp(c);
         String key = "tx:" + matchId; if (s.getBoolean(key, false)) return -1;
         SharedPreferences.Editor e = s.edit(); e.putBoolean(key, true);

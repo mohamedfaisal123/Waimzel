@@ -85,7 +85,10 @@ final class Wz {
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF8A5CF0, PURPLE, PURPLE_D});
         g.setShape(android.graphics.drawable.GradientDrawable.OVAL); g.setStroke(dp(a, 2), 0xCCFFFFFF);
         b.setBackground(g); b.setTag("back"); b.setContentDescription(a.getString(R.string.menu)); b.setElevation(dp(a, 3));
-        b.setOnClickListener(v -> onBack.run()); return b;
+        b.setOnClickListener(v -> { Sfx.tab(a); onBack.run(); });
+        // the arrow points toward the screen corner the button sits in (left corner: left arrow, right corner: right arrow), whatever the language
+        b.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> { View par = (View) v.getParent(); if (par == null || par.getWidth() == 0) return; v.setScaleX((l + r) / 2f < par.getWidth() / 2f ? 1f : -1f); });
+        return b;
     }
 
     /** Page toolbar: the title sits at the start of the screen and the back button at the end (so in English the title is left and back is right; in Arabic the reverse). */

@@ -25,7 +25,7 @@ public final class Session {
     public static void setWelcomed(Context c) { sp(c).edit().putBoolean("welcomed", true).commit(); }
     static void signOut(Context c) { sp(c).edit().clear().commit(); }
     /** Player sign-out: forgets the account and token, keeps the one-time welcome flag so the offer does not return. */
-    public static void logout(Context c) { signOut(c); setWelcomed(c); }
+    public static void logout(Context c) { signOut(c); TokenStore.clear(c); Store.wipeGuest(c); setWelcomed(c); }
     static void reset(Context c) { signOut(c); }
 
     /** Runs the action for an account, or tells a guest what is missing. Guests keep every offline feature. */

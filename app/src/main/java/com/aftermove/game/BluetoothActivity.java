@@ -37,7 +37,7 @@ public class BluetoothActivity extends BaseActivity implements Ui.Themed {
         Look.apply(Points.skin(this));
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Ui.bg(this));
-        root.setPadding(dp(16), dp(16), dp(16), dp(16)); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        root.setPadding(dp(16), dp(16), dp(16), dp(16));
         TextView title = new TextView(this);
         title.setText(R.string.bt_title); title.setTextColor(Ui.gold(this)); title.setTextSize(24); title.setGravity(Gravity.CENTER);
         root.addView(title);

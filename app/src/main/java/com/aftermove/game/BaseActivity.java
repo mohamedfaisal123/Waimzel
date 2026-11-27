@@ -25,12 +25,16 @@ public class BaseActivity extends Activity {
     /** Draw into the camera cutout in landscape (the notch side), whatever the theme says; buttons stay clear through {@link #bars}. */
     @Override protected void onCreate(android.os.Bundle b) {
         super.onCreate(b);
+        CrashLog.install(this);
         if (Build.VERSION.SDK_INT >= 28) {
             android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
             lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30 ? android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS : android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             getWindow().setAttributes(lp);
         }
     }
+    /** Every page change (Profile, Settings, games, rooms) makes the page sound, unless the caller already played one. */
+    @Override public void startActivityForResult(android.content.Intent i, int rc, android.os.Bundle o) { if (!Sfx.quiet) Sfx.tab(this); super.startActivityForResult(i, rc, o); }
+    @Override public void onBackPressed() { Sfx.tab(this); super.onBackPressed(); }
     @Override protected void onResume() { super.onResume(); Music.screenShown(this); if (!lang.equals(Lang.get(this))) recreate(); }
     @Override protected void onPause() { super.onPause(); Music.screenHidden(); }
 
@@ -47,6 +51,7 @@ public class BaseActivity extends Activity {
     @Override public void setContentView(View v, ViewGroup.LayoutParams p) { setContentView(v); }
     @Override public void setContentView(View v) {
         content = v;
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF14122A));   // never the light theme colour behind a cutout or bar
         basePad = new int[]{v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), v.getPaddingBottom()};
         FrameLayout shell = new FrameLayout(this);
         // The scene (background colour and full-screen background picture) fills the whole screen, under the bars.

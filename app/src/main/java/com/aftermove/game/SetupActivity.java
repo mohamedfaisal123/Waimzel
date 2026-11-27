@@ -29,7 +29,7 @@ public class SetupActivity extends BaseActivity implements Ui.Themed {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Ui.bg(this));
         root.setPadding(dp(16), dp(16), dp(16), dp(16));
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+       
         // landscape: seats on the left, board and look pickers on the right
         LinearLayout body = new LinearLayout(this); body.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout left = new LinearLayout(this); left.setOrientation(LinearLayout.VERTICAL); left.setTag("setup_left");

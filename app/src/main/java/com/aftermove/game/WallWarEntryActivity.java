@@ -44,7 +44,7 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Look.apply(Points.skin(this));
-        FrameLayout root = new FrameLayout(this); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); root.setBackgroundColor(0xFF1C1747);
+        FrameLayout root = new FrameLayout(this); root.setBackgroundColor(0xFF1C1747);
         ImageView bg = new ImageView(this); bg.setImageBitmap(Wz.asset(this, "home/bg_blur.webp", 1280)); bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         bg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         root.addView(bg, new FrameLayout.LayoutParams(-1, -1));

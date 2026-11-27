@@ -16,7 +16,7 @@ public class StageCreateActivity extends BaseActivity implements Ui.Themed {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        FrameLayout root = new FrameLayout(this); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        FrameLayout root = new FrameLayout(this);
         android.graphics.Bitmap bgb = Wz.asset(this, "home/bg_blur.webp", 1400);
         if (bgb != null) root.setBackground(new android.graphics.drawable.BitmapDrawable(getResources(), bgb)); else root.setBackgroundColor(0xFF2B1459);
         LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_HORIZONTAL); col.setPadding(dp(24), dp(12), dp(24), dp(12));

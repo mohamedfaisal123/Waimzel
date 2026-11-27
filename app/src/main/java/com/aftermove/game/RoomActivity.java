@@ -75,7 +75,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
         final LinearLayout right = new LinearLayout(this); right.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams lpL = new LinearLayout.LayoutParams(0, -1, 1f); lpL.rightMargin = dp(8);
         root.addView(left, lpL); root.addView(right, new LinearLayout.LayoutParams(0, -1, 1f));
-        root.setPadding(dp(12), dp(12), dp(12), dp(12)); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        root.setPadding(dp(12), dp(12), dp(12), dp(12));
         seatsBox = new LinearLayout(this); seatsBox.setOrientation(LinearLayout.VERTICAL);
         left.addView(seatsBox, new LinearLayout.LayoutParams(-1, 0, 1f));
         TextView hint = new TextView(this); hint.setText(R.string.room_hint); hint.setTextColor(Ui.muted(this)); hint.setTextSize(12);

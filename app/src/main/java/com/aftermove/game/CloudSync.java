@@ -14,7 +14,7 @@ public final class CloudSync {
     public enum Status { NOT_CONNECTED, GUEST, READY }
     private static final String PREFS = "waimzel_outbox";
     private static final int KEEP = 500;
-    private static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    private static SharedPreferences sp(Context c) { return Store.prefs(c, PREFS); }
 
     public static Status status(Context c) {
         if (!CloudConfig.configured()) return Status.NOT_CONNECTED;

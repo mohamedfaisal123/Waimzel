@@ -13,7 +13,7 @@ public final class Wallet {
     private static final int KEEP_IDS = 400;
     private static final String PREFS = "waimzel_wallet";
 
-    private static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    private static SharedPreferences sp(Context c) { return Store.prefs(c, PREFS); }
     public static int coins(Context c) { return sp(c).getInt("coins", 0); }
     public static int diamonds(Context c) { return sp(c).getInt("diamonds", 0); }
     /** Total earned since this counter started (balance minus spending is not lifetime). */
@@ -39,6 +39,7 @@ public final class Wallet {
     /** Applies a signed change once per id. Returns false when the id was used before or a debit would go below zero. */
     private static boolean apply(Context c, String key, String txId, int delta) {
         if (txId == null || txId.isEmpty() || delta == 0) return false;
+        if (delta > 0 && !Store.canEarn(c)) return false;   // a signed-out phone earns nothing
         SharedPreferences s = sp(c);
         synchronized (Wallet.class) {
             if (seen(s, txId)) return false;
@@ -53,6 +54,7 @@ public final class Wallet {
     }
     /** Credits an amount the SERVER already made (a match it witnessed). Once per tx id, never queued back to the server. */
     static boolean applyServer(Context c, String kind, String txId, int n) {
+        if (!Store.canEarn(c)) return false;
         if (n <= 0 || txId == null || txId.isEmpty() || !(kind.equals("coins") || kind.equals("diamonds"))) return false;
         SharedPreferences s = sp(c);
         synchronized (Wallet.class) {
@@ -111,6 +113,6 @@ public final class Wallet {
         return r;
     }
 
-    static void reset(Context c) { Level.reset(c); GiftBox.reset(c); Dances.reset(c); sp(c).edit().clear().commit(); CloudSync.reset(c); Session.reset(c); }
+    static void reset(Context c) { Session.setAccount(c, "test-account"); Level.reset(c); GiftBox.reset(c); Dances.reset(c); sp(c).edit().clear().commit(); CloudSync.reset(c); }
     static void setTestDay(Context c, long day) { sp(c).edit().putLong("testday", day).commit(); }
 }

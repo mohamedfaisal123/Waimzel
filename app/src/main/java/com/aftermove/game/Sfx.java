@@ -15,6 +15,7 @@ final class Sfx {
     private Sfx() {}
     static final int RATE = 22050;
     static final float VOLUME = 0.22f;
+    static boolean quiet;   // set while a caller already played its own sound
     static int plays;   // counted for tests
 
     /** Mono 16-bit samples: band-moving noise with a smooth envelope, optionally with a soft chime tail. */
@@ -53,7 +54,7 @@ final class Sfx {
     /** Opens a page (Profile, Rewards) with the shared slide-up/scale/fade motion and its sound. */
     static void open(Activity a, Intent i, boolean profile) {
         if (profile) profile(a); else tab(a);
-        a.startActivity(i);
+        quiet = true; try { a.startActivity(i); } finally { quiet = false; }
         a.overridePendingTransition(R.anim.page_in, R.anim.page_behind);
     }
 }

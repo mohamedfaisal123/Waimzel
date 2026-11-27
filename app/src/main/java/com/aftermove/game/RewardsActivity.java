@@ -77,6 +77,7 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
         FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); nl.bottomMargin = dp(8);
         root.addView(note, nl);
         setContentView(root);
+        if (bg != null) getWindow().setBackgroundDrawable(new android.graphics.drawable.BitmapDrawable(getResources(), bg));
         onBarsChanged();
         build();
     }
@@ -136,7 +137,7 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
     }
 
     private View adCard() {
-        boolean left = Wallet.coinAdsLeft(this) > 0; RewardConfig rc = RewardConfig.get(this);
+        boolean left = Wallet.coinAdsLeft(this) > 0 && Store.canEarn(this); RewardConfig rc = RewardConfig.get(this);
         LinearLayout c = shell("ad_card");
         c.addView(title("+" + rc.coinAdReward(), getString(R.string.pack_coins).toUpperCase()), new LinearLayout.LayoutParams(-1, -2));
         TextView g2 = title("+" + rc.diamondAdReward(), getString(R.string.pack_gems).toUpperCase().replaceAll("S$", "")); c.addView(g2, new LinearLayout.LayoutParams(-1, -2));
@@ -147,6 +148,7 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
         TextView pt = Wz.text(this, getString(R.string.ad_card_title), 13, Color.WHITE); pt.setGravity(Gravity.CENTER); pt.setPadding(0, 0, 0, dp(8)); c.addView(pt);
         TextView go = glossy(getString(R.string.watch).toUpperCase(), left, "ad_watch");
         if (left) go.setOnClickListener(x -> watch());
+        else if (!Store.canEarn(this)) go.setOnClickListener(x -> say(getString(R.string.session_need_account, getString(R.string.rewards))));
         c.addView(go, new LinearLayout.LayoutParams(-1, dp(38)));
         return c;
     }
@@ -169,10 +171,13 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
         final String tx = "ad:" + java.util.UUID.randomUUID();
         RewardedAds.provider.show(this, new RewardedAds.Result() {
             @Override public void onRewarded() {
-                int g = Wallet.grantAd(RewardsActivity.this, tx);
-                build(); say(g > 0 ? getString(R.string.ad_card_got, g, RewardConfig.get(RewardsActivity.this).diamondAdReward()) : "");
+                // the credit goes through the application context, so it lands even if this page was recreated or closed while the ad was on screen
+                final Context app = getApplicationContext();
+                final int g = Wallet.grantAd(app, tx);
+                if (isFinishing() || isDestroyed()) return;
+                try { build(); say(g > 0 ? getString(R.string.ad_card_got, g, RewardConfig.get(app).diamondAdReward()) : ""); } catch (RuntimeException e) { CrashLog.note(app, e); }
             }
-            @Override public void onUnavailable() { say(getString(R.string.ad_unavailable)); }
+            @Override public void onUnavailable() { if (!isFinishing() && !isDestroyed()) say(getString(R.string.ad_unavailable)); }
         });
     }
 

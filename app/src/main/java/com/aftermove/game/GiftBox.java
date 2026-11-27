@@ -16,12 +16,13 @@ final class GiftBox {
     static final int COIN = 0, DIAMOND = 1, DANCE = 2, OUTFIT = 3;
     static final class Gift { final int type, amount, id; Gift(int t, int a, int i) { type = t; amount = a; id = i; } }
     private static final String PREFS = "waimzel_box";
-    private static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    private static SharedPreferences sp(Context c) { return Store.prefs(c, PREFS); }
 
     // ---- queue ("L:3" level up to 3, "S:3" streak at level 3, "W:3" win milestone at level 3)
     static synchronized void queue(Context c, String kind, int level) { queue(c, kind, level, 0f); }
     /** quality 0..1 pushes the amounts toward the top of the range and makes a dance or outfit more likely (opponent strength, size of the achievement). */
     static synchronized void queue(Context c, String kind, int level, float quality) {
+        if (!Store.canEarn(c)) return;
         String e = kind + ":" + level + ":" + Math.round(Math.max(0f, Math.min(1f, quality)) * 100);
         String p = sp(c).getString("pending", ""); sp(c).edit().putString("pending", p.isEmpty() ? e : p + "," + e).commit();
     }

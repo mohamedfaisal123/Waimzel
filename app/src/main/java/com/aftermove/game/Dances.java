@@ -6,12 +6,12 @@ import android.content.Context;
 final class Dances {
     private Dances() {}
     static final int COUNT = 5;
-    private static String raw(Context c) { return c.getSharedPreferences("waimzel_dance", Context.MODE_PRIVATE).getString("owned", ""); }
+    private static String raw(Context c) { return Store.prefs(c, "waimzel_dance").getString("owned", ""); }
     static boolean owned(Context c, int i) { return i >= 0 && i < COUNT && ("," + raw(c) + ",").contains("," + i + ","); }
     static boolean unlock(Context c, int i) {
         if (i < 0 || i >= COUNT || owned(c, i)) return false;
-        String r = raw(c); c.getSharedPreferences("waimzel_dance", Context.MODE_PRIVATE).edit().putString("owned", r.isEmpty() ? String.valueOf(i) : r + "," + i).commit(); return true;
+        String r = raw(c); Store.prefs(c, "waimzel_dance").edit().putString("owned", r.isEmpty() ? String.valueOf(i) : r + "," + i).commit(); return true;
     }
     static int ownedCount(Context c) { int n = 0; for (int i = 0; i < COUNT; i++) if (owned(c, i)) n++; return n; }
-    static void reset(Context c) { c.getSharedPreferences("waimzel_dance", Context.MODE_PRIVATE).edit().clear().commit(); }
+    static void reset(Context c) { Store.prefs(c, "waimzel_dance").edit().clear().commit(); }
 }

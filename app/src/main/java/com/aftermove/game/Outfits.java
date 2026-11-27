@@ -21,7 +21,7 @@ final class Outfits {
     static int price(int id) { return id >= 0 && id <= COUNT ? PRICE[id] : 0; }
     static int diamondPrice(int id) { return id >= 0 && id <= COUNT ? DIAMONDS[id] : 0; }
     static boolean featured(int id) { return diamondPrice(id) > 0; }
-    private static String bought(Context c) { return c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).getString("bought", ""); }
+    private static String bought(Context c) { return Store.prefs(c, "waimzel_outfit").getString("bought", ""); }
     static boolean owned(Context c, int id) { return id >= 0 && id <= COUNT && (STARTER[id] || (","+bought(c)+",").contains(","+id+",")); }
     static final int BOUGHT = 0, NOT_ENOUGH = 1, REFUSED = 2;
     /** Buys an outfit with in-game Coins (or Diamonds for Featured). Never touches real money. */
@@ -33,24 +33,24 @@ final class Outfits {
         boolean ok = dia ? Wallet.spendDiamonds(c, "outfit:" + id, cost) : Wallet.spendCoins(c, "outfit:" + id, cost);
         if (!ok) return REFUSED;
         String b = bought(c);
-        c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).edit().putString("bought", b.isEmpty() ? String.valueOf(id) : b + "," + id).commit();
+        Store.prefs(c, "waimzel_outfit").edit().putString("bought", b.isEmpty() ? String.valueOf(id) : b + "," + id).commit();
         return BOUGHT;
     }
     /** Gives an outfit without payment (reward boxes). */
     static void grant(Context c, int id) {
         if (id < 0 || id > COUNT || owned(c, id)) return;
         String b = bought(c);
-        c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).edit().putString("bought", b.isEmpty() ? String.valueOf(id) : b + "," + id).commit();
+        Store.prefs(c, "waimzel_outfit").edit().putString("bought", b.isEmpty() ? String.valueOf(id) : b + "," + id).commit();
     }
     static boolean buy(Context c, int id) { return tryBuy(c, id) == BOUGHT; }
     static int current(Context c) {
-        int o = c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).getInt("current", DEFAULT);
+        int o = Store.prefs(c, "waimzel_outfit").getInt("current", DEFAULT);
         return owned(c, o) ? o : DEFAULT;
     }
     /** Wears an owned outfit; refuses anything not owned. */
     static boolean wear(Context c, int id) {
         if (!owned(c, id)) return false;
-        c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).edit().putInt("current", id).apply();
+        Store.prefs(c, "waimzel_outfit").edit().putInt("current", id).apply();
         return true;
     }
     static boolean purchasable() { return true; }

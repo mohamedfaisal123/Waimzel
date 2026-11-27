@@ -27,7 +27,7 @@ public final class PlayerStats {
     public static final String VS_AI = "ai", VS_HUMAN = "human";
     public static final int WIN = 1, DRAW = 0, LOSS = -1;
 
-    private static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    private static SharedPreferences sp(Context c) { return Store.prefs(c, PREFS); }
 
     // ---- identity
     /** Local player ID such as WMZ-008421. It names this phone's record, it is not a cloud account ID. */

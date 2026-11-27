@@ -639,4 +639,12 @@
     <string name="ww_rooms">Rooms</string>
     <string name="ww_quick_msg">Play now finds a player. If nobody comes in 15 seconds you play a computer, and that game gives no rewards.</string>
     <string name="ww_searching">Looking for a player...</string>
+    <string name="ww_reconnecting">RECONNECTING</string>
+    <string name="ww_reconnecting_body">Connection lost. Your match is kept on the server. Trying again...</string>
+    <string name="ww_net_down_resume">Still no connection. Your match is kept; open the game again when you are back online and tap Resume.</string>
+    <string name="ww_opp_reconnecting">The other player is reconnecting. Wait up to 30 seconds.</string>
+    <string name="ww_resume_title">Match in progress</string>
+    <string name="ww_resume_body">You have a Wall War match running. Go back to it?</string>
+    <string name="ww_resume_done">Your last match has finished. See the result?</string>
+    <string name="ww_resume">Resume</string>
 </resources>

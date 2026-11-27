@@ -13,7 +13,9 @@ final class WwApi {
     private WwApi() {}
 
     /** Always returns an object. On failure it carries "error" (the server's reason, or "network"). */
+    static java.util.function.BiFunction<String, String, JSONObject> testCall;   // test seam, null in the app
     static JSONObject call(Context c, String method, String path, String body) {
+        if (testCall != null) return testCall.apply(method, path);
         try {
             String base = CloudConfig.ENDPOINT, tok = TokenStore.get(c.getApplicationContext());
             if (base == null || !base.startsWith("https://") || tok == null || tok.isEmpty()) return err("no_account");

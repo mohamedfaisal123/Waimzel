@@ -16,7 +16,7 @@ public class OnlineInkActivity extends BaseActivity implements InkUi.Listener {
     InkScreen screen; InkUi.Board board; private InkUi.Hud hud;
     private final Handler main = new Handler(Looper.getMainLooper());
     private String code; int seat = -1, ver = -1, fails; private boolean stopped, busy, finished, waitingShown, sending, selOn; private InkGame.State cur;
-    private static final long POLL_MS = 1500;
+    private static final long POLL_MS = 1500, GIVE_UP_MS = 60000; private long downSince; private boolean reconShown, oppShown;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -60,9 +60,14 @@ public class OnlineInkActivity extends BaseActivity implements InkUi.Listener {
         if (r.has("error")) {
             String e = r.optString("error");
             if (!"network".equals(e)) { fatal(why(r)); return; }
-            if (++fails >= 4) { fatal(why(r)); return; }
+            // Session recovery: a lost connection is not the end of the match. The server keeps it; keep asking and show RECONNECTING for up to 60 s.
+            if (fails == 0) downSince = System.currentTimeMillis();
+            fails++;
+            if (System.currentTimeMillis() - downSince > GIVE_UP_MS) { fatal(getString(R.string.ww_net_down_resume)); return; }
+            if (!reconShown && !waitingShown) { reconShown = true; Overlay.show(this, getString(R.string.ww_reconnecting), getString(R.string.ww_reconnecting_body), R.string.menu, this::finish, 0, null); }
             main.postDelayed(this::poll, POLL_MS); return;
         }
+        if (reconShown) { reconShown = false; Overlay.dismiss(this); }
         fails = 0; seat = r.optInt("seat", seat); int v = r.optInt("ver", ver); String status = r.optString("status");
         if ("expired".equals(status)) { fatal(getString(R.string.ww_net_expired)); return; }
         if ("open".equals(status)) {
@@ -73,6 +78,10 @@ public class OnlineInkActivity extends BaseActivity implements InkUi.Listener {
         InkGame.State s = WwApi.toState(r.optJSONObject("state"));
         if (s == null) { fatal(getString(R.string.ww_net_failed)); return; }
         if (v != ver || cur == null) { ver = v; cur = s; board.setState(s); hud.set(s, new int[4]); }
+        org.json.JSONArray oth = r.optJSONArray("others"); boolean opp = false;
+        for (int i = 0; oth != null && i < oth.length(); i++) if (oth.optJSONObject(i).optBoolean("reconnecting")) opp = true;
+        if (opp && !oppShown) android.widget.Toast.makeText(this, R.string.ww_opp_reconnecting, android.widget.Toast.LENGTH_LONG).show();
+        oppShown = opp;
         boolean mine = "playing".equals(status) && s.placer() == seat;
         // Only when it changes: setSelecting clears the wall or piece the player is lining up, and this runs on every poll (1.5 s). Calling it each time erased the preview before Confirm.
         boolean want = mine && !sending; if (want != selOn) { selOn = want; board.setSelecting(want); }
@@ -103,6 +112,8 @@ public class OnlineInkActivity extends BaseActivity implements InkUi.Listener {
         int reward = r.optInt("reward", 0);
         String body = reward > 0 ? getString(R.string.ww_reward_server, reward) : getString(R.string.ww_no_reward);
         Overlay.show(this, title, body, R.string.menu, this::finish, 0, null);
+        final String cc = code; final android.content.Context app = getApplicationContext();
+        new Thread(() -> WwApi.call(app, "GET", "/ww/state?code=" + cc + "&ack=1", null)).start();      // the result was shown: the server stops offering this match
         CloudAuth.pullAsync(this, null);   // the server credit joins the one balance on this phone
     }
 

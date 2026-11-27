@@ -339,7 +339,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     }
 
     @Override protected void onResume() {
-        super.onResume();
+        super.onResume(); ResumeMatch.check(this);
         offerSignInOnce();
         CloudAuth.drainAsync(this);
         CloudAuth.pullAsync(this, () -> { coinsTv.setText(String.valueOf(Wallet.coins(this))); diamondsTv.setText(String.valueOf(Wallet.diamonds(this))); });

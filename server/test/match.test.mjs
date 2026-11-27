@@ -100,7 +100,40 @@ await t("play now: first waits, second is matched, cancel frees the room, a stal
   [st, r] = await call("POST", "/ww/quick/cancel", {}, c3.token); assert.equal(r.ok, true); assert.equal(r.matched, false);
   [st, r] = await call("POST", "/ww/join", { code: c3code }, b.token); assert.equal(r.error, "not_open");
   [st, r] = await call("POST", "/ww/quick", {}, c3.token); T += 25e3;                                 // waits, then too old
-  [st, r] = await call("POST", "/ww/quick", {}, a.token); assert.equal(r.waiting, true);
+  [st, r] = await call("POST", "/ww/quick", {}, (await acct()).token); assert.equal(r.waiting, true);
   [st, r] = await call("POST", "/ww/quick", {}, null); assert.equal(st, 401);
+});
+await t("session recovery: 5 s drop, force-close, drop at match end, reconnecting window, no second match, no double reward", async () => {
+  T += 30e3;
+  const a = await acct(), b = await acct();
+  let [st, r] = await call("POST", "/ww/quick", {}, a.token); const code = r.code;
+  [st, r] = await call("POST", "/ww/quick", {}, b.token); assert.equal(r.code, code);
+  let [, v0] = await call("GET", "/ww/state?code=" + code, null, a.token); await call("GET", "/ww/state?code=" + code, null, b.token);
+  // 5 second disconnect of A: B sees nothing odd, A returns to the same match, no drop logged (under the 6 s gap)
+  T += 5e3; let [, vb] = await call("GET", "/ww/state?code=" + code, null, b.token); assert.equal(vb.others[0].away, false);
+  let [, ac] = await call("GET", "/ww/active", null, a.token); assert.equal(ac.code, code); assert.equal(ac.status, "playing");
+  let [, v1] = await call("GET", "/ww/state?code=" + code, null, a.token); assert.equal(v1.ver, v0.ver); assert.equal(JSON.stringify(v1.state), JSON.stringify(v0.state));
+  // force-close of A for 12 s: B sees RECONNECTING, then A pressing Play now again lands in the SAME match
+  T += 12e3; [, vb] = await call("GET", "/ww/state?code=" + code, null, b.token); assert.equal(vb.others[0].reconnecting, true); assert.equal(vb.reconnectMs, 30000);
+  [st, r] = await call("POST", "/ww/quick", {}, a.token); assert.equal(r.code, code); assert.equal(r.resumed, true);
+  [, v1] = await call("GET", "/ww/state?code=" + code, null, a.token);
+  let [, lg] = await call("GET", "/ww/droplog?code=" + code, null, a.token); assert.equal(lg.events.filter((e) => e.ev === "drop" && e.seat === 0).length, 1); assert.ok(lg.events.some((e) => e.ev === "return" && e.seat === 0 && e.gap >= 12000));
+  // 40 s away: past the window, no longer RECONNECTING (nothing is forfeited either)
+  T += 40e3; [, vb] = await call("GET", "/ww/state?code=" + code, null, b.token); assert.equal(vb.others[0].reconnecting, false); assert.equal(vb.others[0].away, true); assert.equal(vb.status, "playing");
+  // a third account asking for Play now does not get dragged into this match
+  const c = await acct(); [, r] = await call("POST", "/ww/quick", {}, c.token); assert.notEqual(r.code, code);
+});
+await t("session recovery: drop at match end still delivers the result once and the reward is not doubled", async () => {
+  const a = await acct(), b = await acct();
+  const { code, v } = await play(a, b, runner);
+  const ca = await coins(a.token), cb = await coins(b.token);
+  T += 20e3;
+  for (const x of [a, b]) {
+    let [, ac] = await call("GET", "/ww/active", null, x.token); assert.equal(ac.code, code); assert.equal(ac.status, "done");
+    let [, vf] = await call("GET", "/ww/state?code=" + code + "&ack=1", null, x.token); assert.equal(vf.status, "done"); assert.ok(vf.reward > 0);
+    [, ac] = await call("GET", "/ww/active", null, x.token); assert.equal(ac.code, null);
+  }
+  assert.equal(await coins(a.token), ca); assert.equal(await coins(b.token), cb);
+  T += 700e3; const e = await acct(); let [, no] = await call("GET", "/ww/active", null, e.token); assert.equal(no.code, null);
 });
 console.log(n, "match tests passed");

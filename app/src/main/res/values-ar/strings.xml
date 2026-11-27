@@ -606,4 +606,12 @@
     <string name="ww_rooms">الغرف</string>
     <string name="ww_quick_msg">العب دلوقتي بيدور لك على لاعب. لو محدش جه في 15 ثانية هتلعب ضد الكمبيوتر، واللعبة دي مفيهاش مكافآت.</string>
     <string name="ww_searching">بدور على لاعب...</string>
+    <string name="ww_reconnecting">إعادة الاتصال</string>
+    <string name="ww_reconnecting_body">الاتصال انقطع. مباراتك محفوظة على السيرفر. بحاول تاني...</string>
+    <string name="ww_net_down_resume">لسه مفيش اتصال. مباراتك محفوظة؛ افتح اللعبة لما النت يرجع واضغط استئناف.</string>
+    <string name="ww_opp_reconnecting">اللاعب التاني بيعيد الاتصال. استنى لحد 30 ثانية.</string>
+    <string name="ww_resume_title">مباراة شغالة</string>
+    <string name="ww_resume_body">عندك مباراة حائط الحرب شغالة. ترجع لها؟</string>
+    <string name="ww_resume_done">مباراتك الأخيرة خلصت. تشوف النتيجة؟</string>
+    <string name="ww_resume">استئناف</string>
 </resources>

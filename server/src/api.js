@@ -81,8 +81,10 @@ async function handleMatch(req, env, now) {
   if (req.method === "POST" && path === "/ww/create") return out(await M.create(db, tok, body.players, body.template ?? 0, now));
   if (req.method === "POST" && path === "/ww/quick") return out(await M.quick(db, tok, now));
   if (req.method === "POST" && path === "/ww/quick/cancel") return out(await M.quickCancel(db, tok, now));
+  if (req.method === "GET" && path === "/ww/active") return out(await M.active(db, tok, now));
+  if (req.method === "GET" && path === "/ww/droplog") return out(await M.dropLog(db, tok, url.searchParams.get("code"), now));
   if (req.method === "POST" && path === "/ww/join") return out(await M.join(db, tok, body.code, now));
   if (req.method === "POST" && path === "/ww/move") return out(await M.move(db, tok, body.code, body.action, body.ver, now));
-  if (req.method === "GET" && path === "/ww/state") return out(await M.view(db, tok, url.searchParams.get("code"), now));
+  if (req.method === "GET" && path === "/ww/state") return out(await M.view(db, tok, url.searchParams.get("code"), now, url.searchParams.get("ack") === "1"));
   return json({ error: "not_found" }, 404);
 }

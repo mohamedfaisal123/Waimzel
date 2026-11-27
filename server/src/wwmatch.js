@@ -22,6 +22,26 @@ async function limited(db, key, win, max, now) {
   return r.n > max;
 }
 const seatOf = async (db, code, account) => { const r = await db.prepare("SELECT seat FROM mseats WHERE code=? AND account=?").bind(code, account).first(); return r ? r.seat : -1; };
+// ---- Session recovery (v0.42): the match lives on the server and seats belong to accounts, so a phone that drops or is force-closed just asks for its active match and reads the same board.
+// Presence: every authenticated view or move marks the seat as seen. A gap longer than DROP_GAP_MS is logged as a drop and a return. RECONNECT_MS is how long the other side shows RECONNECTING.
+// Nothing is forfeited or paid because of a drop: the result and reward still come only from the server settling the finished match once.
+export const REC = { DROP_GAP_MS: 6e3, RECONNECT_MS: 30e3, FINAL_KEEP_MS: 600e3 };
+let presReady = new WeakSet();
+async function presEnsure(db) {
+  if (presReady.has(db)) return;
+  await db.prepare("CREATE TABLE IF NOT EXISTS mpres (code TEXT NOT NULL, seat INTEGER NOT NULL, seen INTEGER NOT NULL, acked INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (code, seat))").bind().run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS mlog (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL, seat INTEGER NOT NULL, ev TEXT NOT NULL, gap INTEGER NOT NULL, ts INTEGER NOT NULL)").bind().run();
+  presReady.add(db);
+}
+async function touch(db, code, seat, now) {
+  await presEnsure(db);
+  const p = await db.prepare("SELECT seen FROM mpres WHERE code=? AND seat=?").bind(code, seat).first();
+  if (p && now - p.seen > REC.DROP_GAP_MS) {
+    await db.prepare("INSERT INTO mlog(code,seat,ev,gap,ts) VALUES(?,?,?,?,?)").bind(code, seat, "drop", 0, p.seen).run();
+    await db.prepare("INSERT INTO mlog(code,seat,ev,gap,ts) VALUES(?,?,?,?,?)").bind(code, seat, "return", now - p.seen, now).run();
+  }
+  await db.prepare("INSERT INTO mpres(code,seat,seen) VALUES(?,?,?) ON CONFLICT(code,seat) DO UPDATE SET seen=excluded.seen").bind(code, seat, now).run();
+}
 const validCode = (c) => typeof c === "string" && /^[A-Z0-9]{6}$/.test(c);
 
 export async function create(db, token, players, template, now) {
@@ -52,7 +72,7 @@ export async function join(db, token, code, now) {
   return { code, seat: n };
 }
 
-export async function view(db, token, code, now) {
+export async function view(db, token, code, now, ack) {
   const s = await auth(db, token, now); if (!s) return { error: "unauthorized" };
   if (!validCode(code)) return { error: "bad_code" };
   const seat = await seatOf(db, code, s.account); if (seat < 0) return { error: "not_seated" };   // only seated accounts can read a match
@@ -60,7 +80,14 @@ export async function view(db, token, code, now) {
   const n = (await db.prepare("SELECT COUNT(*) c FROM mseats WHERE code=?").bind(code).first()).c;
   let status = m.status; if (status !== "done" && now - m.updated > WW.EXPIRE_MS) status = "expired";
   const st = JSON.parse(m.state);
+  await touch(db, code, seat, now);
   const out = { code, seat, status, players: m.players, seated: n, ver: m.ver, state: st, turn: status === "playing" ? W.placer(st) : -1 };
+  if (status === "playing") {
+    const others = (await db.prepare("SELECT p.seat seat, p.seen seen FROM mpres p WHERE p.code=? AND p.seat<>?").bind(code, seat).all()).results;
+    out.others = others.map((o) => { const ms = now - o.seen; return { seat: o.seat, away: ms > REC.DROP_GAP_MS, reconnecting: ms > REC.DROP_GAP_MS && ms <= REC.RECONNECT_MS, awayMs: ms > REC.DROP_GAP_MS ? ms : 0 }; });
+    out.reconnectMs = REC.RECONNECT_MS;
+  }
+  if (ack && status === "done") await db.prepare("UPDATE mpres SET acked=1 WHERE code=? AND seat=?").bind(code, seat).run();
   if (status === "done") { const r = await db.prepare("SELECT delta FROM ledger WHERE account=? AND tx=?").bind(s.account, "ww:" + code).first(); out.reward = r ? r.delta : 0; }
   return out;
 }
@@ -70,6 +97,7 @@ export async function move(db, token, code, action, ver, now) {
   if (!validCode(code)) return { error: "bad_code" };
   if (await limited(db, "wwm:" + s.account, 60e3, WW.MOVES_PER_MIN, now)) return { error: "rate_limited" };
   const seat = await seatOf(db, code, s.account); if (seat < 0) return { error: "not_seated" };
+  await touch(db, code, seat, now);
   const m = await db.prepare("SELECT status,state,ver,updated FROM matches WHERE code=?").bind(code).first();
   if (m.status !== "playing") return { error: "not_playing" };
   if (now - m.updated > WW.EXPIRE_MS) return { error: "expired" };
@@ -115,6 +143,8 @@ async function quickEnsure(db) { if (quickReady.has(db)) return; await db.prepar
 export async function quick(db, token, now) {
   const s = await auth(db, token, now); if (!s) return { error: "unauthorized" };
   await quickEnsure(db);
+  const act = await active(db, token, now);                            // already in a running match (phone was closed or dropped): go back to it, never open a second one
+  if (act && act.code && act.status === "playing") return { code: act.code, seat: act.seat, waiting: false, resumed: true };
   if (await limited(db, "wwq:" + s.account, 60e3, 12, now)) return { error: "rate_limited" };
   await db.prepare("DELETE FROM quickq WHERE ts<?").bind(now - QUICK_WAIT_MS).run();
   const mine = await db.prepare("SELECT code FROM quickq WHERE account=?").bind(s.account).first();   // already waiting: report the same room
@@ -136,4 +166,24 @@ export async function quickCancel(db, token, now) {
   const del = await db.prepare("DELETE FROM quickq WHERE code=?").bind(mine.code).run();
   if (del.meta.changes === 1) { await db.prepare("UPDATE matches SET status='expired' WHERE code=? AND status='open'").bind(mine.code).run(); return { ok: true, matched: false }; }
   return { ok: true, matched: true, code: mine.code };      // someone joined in the meantime: the match is on
+}
+
+/** The match this account should be in right now: a running one, or one that finished in the last 10 minutes and whose result this account has not yet seen. Null when none. */
+export async function active(db, token, now) {
+  const s = await auth(db, token, now); if (!s) return { error: "unauthorized" };
+  await presEnsure(db);
+  const rows = (await db.prepare("SELECT m.code code, m.status status, m.updated updated, x.seat seat, COALESCE(p.acked,0) acked FROM mseats x JOIN matches m ON m.code=x.code LEFT JOIN mpres p ON p.code=x.code AND p.seat=x.seat WHERE x.account=? AND (m.status='playing' OR m.status='open' OR m.status='done') ORDER BY m.updated DESC LIMIT 5").bind(s.account).all()).results;
+  for (const r of rows) {
+    if (r.status === "playing" && now - r.updated <= WW.EXPIRE_MS) return { code: r.code, seat: r.seat, status: "playing" };
+    if (r.status === "done" && !r.acked && now - r.updated <= REC.FINAL_KEEP_MS) return { code: r.code, seat: r.seat, status: "done" };
+  }
+  return { code: null };
+}
+/** Read-only log of drops and returns for one match, for the seat's own account (shown nowhere yet; kept for support and tests). */
+export async function dropLog(db, token, code, now) {
+  const s = await auth(db, token, now); if (!s) return { error: "unauthorized" };
+  if (!validCode(code)) return { error: "bad_code" };
+  if ((await seatOf(db, code, s.account)) < 0) return { error: "not_seated" };
+  await presEnsure(db);
+  return { events: (await db.prepare("SELECT seat, ev, gap, ts FROM mlog WHERE code=? ORDER BY id").bind(code).all()).results };
 }

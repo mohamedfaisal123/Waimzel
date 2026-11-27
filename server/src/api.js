@@ -1,6 +1,7 @@
 // HTTP routes for accounts. Source only, NOT deployed. env: DB (D1), GOOGLE_CLIENT_ID (web client id, audience), optional jwksFetch for tests.
 import * as A from "./account.js";
 import * as M from "./wwmatch.js";
+import * as S from "./snap.js";
 
 const JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -20,8 +21,8 @@ export async function handleAccount(req, env, now = Date.now()) {
   if (url.pathname.startsWith("/ww/")) return handleMatch(req, env, now);
   if (!url.pathname.startsWith("/acct/")) return null;
   if (req.method !== "POST" && req.method !== "GET") return json({ error: "method" }, 405);
-  let body = {};
-  if (req.method === "POST") { const t = await req.text(); if (t.length > 20000) return json({ error: "too_large" }, 413); try { body = t ? JSON.parse(t) : {}; } catch { return json({ error: "bad_json" }, 400); } }
+  let body = {}, bodyText = "";
+  if (req.method === "POST") { const t = await req.text(); bodyText = t; if (t.length > 20000) return json({ error: "too_large" }, 413); try { body = t ? JSON.parse(t) : {}; } catch { return json({ error: "bad_json" }, 400); } }
   const ip = ipOf(req), path = url.pathname;
   const fail = (r) => json({ error: r.error }, r.error === "rate_limited" ? 429 : r.error === "unauthorized" ? 401 : 400);
   if (req.method === "POST" && path === "/acct/google") {
@@ -48,6 +49,15 @@ export async function handleAccount(req, env, now = Date.now()) {
     const rows = (await db.prepare("SELECT rowid AS id, tx, kind, delta FROM ledger WHERE account=? AND source='ww_match' AND delta>0 AND rowid>? ORDER BY rowid LIMIT 100").bind(s.account, since).all()).results;
     return json({ entries: rows });
   }
+  // Signed requests: every call that changes data carries x-ts, x-nonce and x-sig (HMAC over method, path, body). Events stay open to older app versions until REQUIRE_SIG_EVENTS=1.
+  const rawBody = bodyText;
+  const mustSign = path === "/acct/snapshot" && req.method === "POST" || path === "/acct/buy" || path === "/acct/box-item" || (path === "/acct/events" && env.REQUIRE_SIG_EVENTS === "1");
+  if (mustSign) { const bad = await S.checkSignature(db, s, req.headers, req.method, path, rawBody, now); if (bad) return json({ error: bad }, 401); }
+  const sErr = (r) => json(r, r.error === "rate_limited" ? 429 : r.error === "stale" ? 409 : r.error === "insufficient" ? 402 : 400);
+  if (req.method === "GET" && path === "/acct/snapshot") return json(await S.getSnapshot(db, s.account));
+  if (req.method === "POST" && path === "/acct/snapshot") { const r = await S.putSnapshot(db, s, body.rev, body.data, now); return r.error ? sErr(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/buy") { const r = await S.buyOutfit(db, s, body.id, now); return r.error ? sErr(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/box-item") { const r = await S.boxItem(db, s, body.kind, body.id, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/events") { const r = await A.applyEvents(db, bearer(req), body.events, now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/rotate") return json({ token: await A.rotate(db, bearer(req), now) });
   if (req.method === "POST" && path === "/acct/revoke") return json({ revoked: await A.revoke(db, bearer(req), now, body.all === true) });

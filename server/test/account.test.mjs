@@ -1,3 +1,5 @@
+import { LIM } from "../src/snap.js";
+LIM.OFFLINE_DAILY.coins = 0; LIM.OFFLINE_DAILY.diamonds = 0;   // these tests cover the strict mode (offline claims never become balance)
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";

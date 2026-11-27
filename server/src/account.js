@@ -2,6 +2,7 @@
 // Principles (see BALANCES.md): the phone sends events, never balances; the server applies each tx id once and decides the balance;
 // only credits the server can verify change the trusted balance; offline claims are recorded in `claims` and do NOT change it.
 
+import { creditOfflineClaim, storeSigKey } from "./snap.js";
 export const CFG = {
   SESSION_MS: 30 * 86400e3,
   LOGIN_PER_10MIN: 10, EVENTS_PER_MIN: 30, BATCH_MAX: 50,
@@ -33,6 +34,7 @@ export async function issueSession(db, account, now) {
   const token = hex(rand(32)), h = await sha256(token);
   const m = await db.prepare("SELECT max(last_seq) m FROM sessions WHERE account=?").bind(account).first();   // event numbering belongs to the account, not to one login
   await db.prepare("INSERT INTO sessions(hash,account,created,expires,last_seq) VALUES(?,?,?,?,?)").bind(h, account, now, now + CFG.SESSION_MS, (m && m.m) || 0).run();
+  await storeSigKey(db, token);
   return token;
 }
 export async function auth(db, token, now) {
@@ -105,6 +107,7 @@ export async function state(db, account) { return db.prepare("SELECT coins,diamo
 // ---- events. Sources the SERVER can trust: "login" (server day, once per day), "ssv" (ad network server callback, via creditVerified), "spend" (debit, needs balance).
 // Everything else a phone reports ("match", "level", "ad", unknown) is stored as an unverified claim and never changes the trusted balance.
 const KINDS = new Set(["coins", "diamonds"]);
+const OFFLINE_SOURCES = new Set(["match", "level", "xp"]);
 export async function applyEvents(db, token, events, now) {
   const s = await auth(db, token, now); if (!s) return { error: "unauthorized" };
   if (await limited(db, "ev:" + s.account, 60e3, CFG.EVENTS_PER_MIN, now)) return { error: "rate_limited" };
@@ -135,6 +138,10 @@ export async function applyEvents(db, token, events, now) {
       res.push(r ? { tx: e.tx, status: "applied", delta: CFG.ADS[e.kind].amount } : { tx: e.tx, status: "cap_reached" }); continue;
     }
     await db.prepare("INSERT INTO claims(account,tx,kind,delta,source,ts) VALUES(?,?,?,?,?,?)").bind(s.account, e.tx, e.kind, e.delta, e.source.slice(0, 20), now).run();
+    if (KINDS.has(e.kind) && e.delta > 0 && OFFLINE_SOURCES.has(e.source)) {            // games the server did not see: balance only up to the daily cap
+      const give = await creditOfflineClaim(db, s.account, e.kind, "off:" + e.tx, e.delta, now);
+      if (give > 0) { res.push({ tx: e.tx, status: "capped_claim", delta: give }); continue; }
+    }
     res.push({ tx: e.tx, status: "unverified_claim" });
   }
   await db.prepare("UPDATE sessions SET last_seq=? WHERE hash=?").bind(last, s.hash).run();

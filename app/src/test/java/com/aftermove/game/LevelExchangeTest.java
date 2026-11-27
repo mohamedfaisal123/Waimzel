@@ -53,10 +53,10 @@ public class LevelExchangeTest {
 
     @Test public void friendMatchPaysByTheFriendsLevel() {
         android.content.Context c = org.robolectric.RuntimeEnvironment.getApplication();
-        Wallet.awardHuman(c, "t:low", "aftermove", Level.SRC_FRIEND, 1, 1, new int[]{10, 9}, 0, "");
+        Wallet.awardHuman(c, "t:low", "aftermove", Level.SRC_FRIEND, 1, 1, new int[]{10, 9}, 0, "", true);
         long low = Level.points(c);
         Level.reset(c);
-        Wallet.awardHuman(c, "t:high", "aftermove", Level.SRC_FRIEND, 14, 1, new int[]{10, 9}, 0, "");
+        Wallet.awardHuman(c, "t:high", "aftermove", Level.SRC_FRIEND, 14, 1, new int[]{10, 9}, 0, "", true);
         assertTrue("a high level friend pays more: " + low + " vs " + Level.points(c), Level.points(c) > low);
     }
 }

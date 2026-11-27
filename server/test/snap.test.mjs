@@ -66,14 +66,12 @@ await t("box items: a few per day, then the cap", async () => {
   [st, r] = await signed("POST", "/acct/box-item", { kind: "dance", id: 9 }, tok); assert.equal(r.error, "bad_item");
   T += 86400e3; [st, r] = await signed("POST", "/acct/box-item", { kind: "dance", id: 3 }, tok); assert.equal(st, 200);   // next day
 });
-await t("offline claims: balance only up to the daily cap, a client balance is never accepted", async () => {
-  const ev = (seq, tx, kind, delta) => ({ seq, tx, kind, delta, source: "match" });
+await t("offline and computer claims pay nothing; a client balance is never accepted", async () => {
+  const ev = (seq, tx, kind, delta, source = "match") => ({ seq, tx, kind, delta, source });
   let [st, r] = await raw("GET", "/acct/state", null, tok); const last = r.lastSeq, before = r.state.coins;
-  [st, r] = await raw("POST", "/acct/events", { events: [ev(last + 1, "m-a", "coins", 1000), ev(last + 2, "m-b", "coins", 1000), ev(last + 3, "m-c", "diamonds", 9)] }, tok);
-  assert.deepEqual(r.results.map((x) => x.status), ["capped_claim", "capped_claim", "capped_claim"]);
-  assert.equal(r.state.coins, before + 1500); assert.equal(r.state.diamonds, 5);
-  [st, r] = await raw("POST", "/acct/events", { events: [ev(last + 4, "m-d", "coins", 500)] }, tok); assert.equal(r.results[0].status, "unverified_claim");   // cap used up today
-  [st, r] = await raw("POST", "/acct/events", { events: [{ seq: last + 5, tx: "x", kind: "coins", delta: 100000, source: "balance" }] }, tok); assert.equal(r.results[0].status, "unverified_claim");   // unknown source
+  [st, r] = await raw("POST", "/acct/events", { events: [ev(last + 1, "m-a", "coins", 1000), ev(last + 2, "m-b", "diamonds", 9), ev(last + 3, "m-c", "coins", 5, "level"), ev(last + 4, "x", "coins", 100000, "balance")] }, tok);
+  assert.deepEqual(r.results.map((x) => x.status), ["unverified_claim", "unverified_claim", "unverified_claim", "unverified_claim"]);
+  assert.equal(r.state.coins, before); assert.equal(r.state.diamonds, 0);
 });
 await t("events can be made signed-only for the new app", async () => {
   env.REQUIRE_SIG_EVENTS = "1";

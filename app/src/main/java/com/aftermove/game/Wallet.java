@@ -60,7 +60,7 @@ public final class Wallet {
         synchronized (Wallet.class) {
             String id = "srv:" + txId;
             if (seen(s, id)) return false;
-            s.edit().putInt(kind, s.getInt(kind, 0) + n).putInt("life_" + kind, s.getInt("life_" + kind, 0) + n).putString("tx", remember(s, id)).commit();
+            s.edit().putInt(kind, s.getInt(kind, 0) + n).putInt("life_" + kind, s.getInt("life_" + kind, 0) + n).putLong("match_day", today(c)).putString("tx", remember(s, id)).commit();   // an online match the server ran also unlocks today's login bonus
             return true;
         }
     }
@@ -71,6 +71,9 @@ public final class Wallet {
 
     /** Pays a finished match once. matchId must be unique per match, so a repeat pays nothing. Returns Coins added. */
     public static int awardMatch(Context c, String matchId, String game, java.util.Map<String, Integer> facts, int level) {
+        // Owner rule (Telegram 26667278): games against the computer, and every offline game (Bluetooth, same Wi-Fi), pay NOTHING: no Coins, Diamonds, XP or boxes,
+        // and they do not unlock the daily login bonus. Only an online game the server ran pays, and online play needs a signed-in account.
+        if (!facts.containsKey("online") || !Store.canEarn(c)) return 0;
         if (facts.containsKey("complete")) sp(c).edit().putLong("match_day", today(c)).commit();   // a completed match unlocks today's login bonus
         if (facts.containsKey("complete")) Level.onMatch(c, matchId, facts.containsKey("win"), level, facts.containsKey("src") ? facts.get("src") : 0, facts.containsKey("opp") ? facts.get("opp") : -1, facts.containsKey("close"), game);
         int n = RewardConfig.get(c).matchCoins(game, facts, level);
@@ -78,8 +81,10 @@ public final class Wallet {
     }
 
     /** Pays a finished match against another person (Bluetooth or room). result: 1 win, 0 draw, -1 loss. Returns the text to show: body plus the Coins line. */
-    public static String awardHuman(Context c, String matchId, String game, int src, int oppLevel, int result, int[] scores, int winner, String body) {
+    public static String awardHuman(Context c, String matchId, String game, int src, int oppLevel, int result, int[] scores, int winner, String body) { return awardHuman(c, matchId, game, src, oppLevel, result, scores, winner, body, false); }
+    static String awardHuman(Context c, String matchId, String game, int src, int oppLevel, int result, int[] scores, int winner, String body, boolean online) {
         java.util.Map<String, Integer> f = new java.util.HashMap<>();
+        if (online) f.put("online", 1);
         f.put("complete", 1); f.put("src", src); f.put("opp", oppLevel);
         if (result > 0) { f.put("win", 1); if (Level.closeScore(scores, winner)) f.put("close", 1); } else if (result == 0) f.put("draw", 1);
         int got = awardMatch(c, matchId, game, f, Math.max(1, oppLevel));

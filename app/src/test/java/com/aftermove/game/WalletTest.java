@@ -44,9 +44,18 @@ public class WalletTest {
     }
     @Test public void matchPaysOncePerMatchId() {
         java.util.Map<String, Integer> f = new java.util.HashMap<>();
-        f.put("complete", 1); f.put("win", 1);
+        f.put("complete", 1); f.put("win", 1); f.put("online", 1);
         assertEquals(32, Wallet.awardMatch(c, "m9", "aftermove", f, 0));
         assertEquals(0, Wallet.awardMatch(c, "m9", "aftermove", f, 0));
         assertEquals(32, Wallet.coins(c));
+    }
+    @Test public void computerAndOfflineGamesPayNothing() {
+        java.util.Map<String, Integer> f = new java.util.HashMap<>(); f.put("complete", 1); f.put("win", 1);
+        assertEquals(0, Wallet.awardMatch(c, "cpu1", "aftermove", f, 3));
+        Wallet.awardHuman(c, "bt1", "aftermove", Level.SRC_FRIEND, 5, 1, new int[]{10, 9}, 0, "");   // Bluetooth or same Wi-Fi: nothing
+        assertEquals(0, Wallet.coins(c)); assertEquals(0, Wallet.diamonds(c)); assertEquals(0, GiftBox.pending(c));
+        assertFalse("a computer game does not unlock the login bonus", Wallet.dailyLoginReady(c));
+        assertTrue(Wallet.applyServer(c, "coins", "ww1", 40));                                    // a match the server ran
+        assertEquals(40, Wallet.coins(c)); assertTrue(Wallet.dailyLoginReady(c));
     }
 }

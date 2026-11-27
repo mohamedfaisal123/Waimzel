@@ -147,10 +147,7 @@ public class UiTest {
         assertEquals(0, Points.balance(a));
         assertTrue(Points.isUnlocked(a, 0)); assertFalse(Points.isUnlocked(a, 3));
         assertFalse("cannot buy with 0 points", Points.buyTemplate(a, 3));
-        assertEquals(10, Points.awardComputerWin(a, 3));
-        assertEquals(10, Points.awardComputerWin(a, 3));
-        assertEquals(10, Points.awardComputerWin(a, 3));
-        assertEquals("daily cap", 0, Points.awardComputerWin(a, 3));
+        assertEquals("the computer pays nothing", 0, Points.awardComputerWin(a, 3));
         assertEquals(30, Points.balance(a));
         Points.grant(a, 50);
         assertTrue(Points.buyTemplate(a, 3));

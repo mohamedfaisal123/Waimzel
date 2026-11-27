@@ -49,6 +49,7 @@ public final class Points {
 
     /** Credits a win against the computer. Returns the points actually added (0 when capped). */
     public static int awardComputerWin(Context c, int level) {
+        if (true) return 0;   // owner rule: the computer pays nothing
         if (!Store.canEarn(c)) return 0;
         SharedPreferences s = sp(c);
         long day = today();

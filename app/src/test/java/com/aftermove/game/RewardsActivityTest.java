@@ -35,7 +35,7 @@ public class RewardsActivityTest {
     @Test public void dailyLoginNeedsAMatchThenPaysOncePerDay() {
         RewardsActivity a = open();
         assertEquals(0, Wallet.claimDailyLogin(a));
-        Wallet.awardMatch(a, "m1", "bombtag", new java.util.HashMap<String, Integer>() {{ put("complete", 1); }}, 0);
+        Wallet.awardMatch(a, "m1", "bombtag", new java.util.HashMap<String, Integer>() {{ put("complete", 1); put("online", 1); }}, 0);
         int before = Wallet.coins(a);
         assertEquals(25, Wallet.claimDailyLogin(a));
         assertEquals(0, Wallet.claimDailyLogin(a));

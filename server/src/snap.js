@@ -8,7 +8,7 @@ import * as A from "./account.js";
 export const LIM = {
   SNAP_MAX_BYTES: 8000, XP_DAILY_CAP: 20000,     // points a player can add to the snapshot per server day
   BOX_ITEMS_DAILY: 3,                            // outfit or dance grants from reward boxes per account per day
-  OFFLINE_DAILY: { coins: 1500, diamonds: 5 },   // owner decision pending: what a phone may claim per day from games the server did not see (0 = nothing)
+  OFFLINE_DAILY: { coins: 0, diamonds: 0 },       // owner decision (Telegram 26667278): games the server did not run pay nothing
   SIG_WINDOW_MS: 5 * 60e3, SNAP_PER_MIN: 20,
 };
 export const OUTFIT_COINS = { 0: 800, 3: 800, 4: 1200, 5: 1500, 7: 80000, 8: 12000, 9: 2500, 10: 20000, 11: 3000, 12: 4000, 13: 25000, 14: 40000, 15: 5000, 16: 8000, 17: 60000, 18: 6000, 19: 100000 };

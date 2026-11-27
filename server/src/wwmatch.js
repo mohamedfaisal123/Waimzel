@@ -107,3 +107,33 @@ async function settle(db, code, st, now) {
     }
   }
 }
+
+// ---- Play now (v0.42): a 2-player queue. A waiting player is matched with the next one within QUICK_WAIT_MS; otherwise the phone plays a bot locally (no rewards).
+export const QUICK_WAIT_MS = 20e3;
+let quickReady = new WeakSet();
+async function quickEnsure(db) { if (quickReady.has(db)) return; await db.prepare("CREATE TABLE IF NOT EXISTS quickq (code TEXT PRIMARY KEY, account TEXT NOT NULL, ts INTEGER NOT NULL)").bind().run(); quickReady.add(db); }
+export async function quick(db, token, now) {
+  const s = await auth(db, token, now); if (!s) return { error: "unauthorized" };
+  await quickEnsure(db);
+  if (await limited(db, "wwq:" + s.account, 60e3, 12, now)) return { error: "rate_limited" };
+  await db.prepare("DELETE FROM quickq WHERE ts<?").bind(now - QUICK_WAIT_MS).run();
+  const mine = await db.prepare("SELECT code FROM quickq WHERE account=?").bind(s.account).first();   // already waiting: report the same room
+  if (mine) return { code: mine.code, seat: 0, waiting: true };
+  const w = await db.prepare("SELECT code FROM quickq WHERE account<>? ORDER BY ts LIMIT 1").bind(s.account).first();
+  if (w) {
+    const del = await db.prepare("DELETE FROM quickq WHERE code=?").bind(w.code).run();
+    if (del.meta.changes === 1) { const j = await join(db, token, w.code, now); if (!j.error) return { ...j, waiting: false }; }
+  }
+  const c = await create(db, token, 2, 0, now); if (c.error) return c;
+  await db.prepare("INSERT OR REPLACE INTO quickq(code,account,ts) VALUES(?,?,?)").bind(c.code, s.account, now).run();
+  return { code: c.code, seat: 0, waiting: true };
+}
+export async function quickCancel(db, token, now) {
+  const s = await auth(db, token, now); if (!s) return { error: "unauthorized" };
+  await quickEnsure(db);
+  const mine = await db.prepare("SELECT code FROM quickq WHERE account=?").bind(s.account).first();
+  if (!mine) return { ok: true, matched: false };
+  const del = await db.prepare("DELETE FROM quickq WHERE code=?").bind(mine.code).run();
+  if (del.meta.changes === 1) { await db.prepare("UPDATE matches SET status='expired' WHERE code=? AND status='open'").bind(mine.code).run(); return { ok: true, matched: false }; }
+  return { ok: true, matched: true, code: mine.code };      // someone joined in the meantime: the match is on
+}

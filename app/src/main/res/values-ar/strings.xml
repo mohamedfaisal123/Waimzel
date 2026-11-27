@@ -602,4 +602,8 @@
     <string name="season_claim">مكافأة الموسم اللي فات: استلم %1$d عملة</string>
     <string name="daily_offline">مقدرتش أوصل للسيرفر. جرّب بعد شوية.</string>
     <string name="season_note">نقط الموسم من مباريات حائط الحرب أونلاين بس.</string>
+    <string name="ww_play_now">العب دلوقتي</string>
+    <string name="ww_rooms">الغرف</string>
+    <string name="ww_quick_msg">العب دلوقتي بيدور لك على لاعب. لو محدش جه في 15 ثانية هتلعب ضد الكمبيوتر، واللعبة دي مفيهاش مكافآت.</string>
+    <string name="ww_searching">بدور على لاعب...</string>
 </resources>

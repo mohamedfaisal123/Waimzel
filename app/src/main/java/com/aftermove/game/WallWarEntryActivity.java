@@ -166,9 +166,32 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
     }
     private void play() {
         if (Overlay.isShowing(this)) return;
-        if (mode == ONLINE) { Session.requireAccount(this, R.string.ww_mode_online, this::onlineMenu); return; }
+        if (mode == ONLINE) { Session.requireAccount(this, R.string.ww_mode_online, this::quickMenu); return; }
         if (mode == BT) { startActivity(new Intent(this, BluetoothActivity.class).putExtra("game", 1)); return; }
         startActivity(new Intent(this, LobbyActivity.class).putExtra(LobbyActivity.EXTRA_TEMPLATE, chosenTemplate()).putExtra(LobbyActivity.EXTRA_MODE, mode));
+    }
+
+    private final java.util.concurrent.atomic.AtomicBoolean quickStop = new java.util.concurrent.atomic.AtomicBoolean();
+    static QuickPlay.Net testNet;
+    private void quickMenu() {
+        new WzDialog(this).title(getString(R.string.ww_mode_online)).message(getString(R.string.ww_quick_msg))
+            .yes(getString(R.string.ww_play_now), this::quickPlay)
+            .extra(getString(R.string.ww_rooms), this::onlineMenu)
+            .no(getString(R.string.not_now), null).show();
+    }
+    private void quickPlay() {
+        quickStop.set(false);
+        final android.app.Dialog d = new WzDialog(this).title(getString(R.string.ww_play_now)).message(getString(R.string.ww_searching)).no(getString(R.string.not_now), () -> quickStop.set(true)).show();
+        final QuickPlay.Net net = testNet != null ? testNet : QuickPlay.net(this);
+        new Thread(() -> {
+            final String code = QuickPlay.find(net, QuickPlay.WAIT_MS, QuickPlay.POLL_MS, quickStop);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                d.dismiss();
+                if (code != null) startActivity(new Intent(this, OnlineInkActivity.class).putExtra(OnlineInkActivity.EXTRA_CODE, code));
+                else if (!quickStop.get()) startActivity(new Intent(this, InkActivity.class).putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 2, -1, -1}).putExtra(InkActivity.EXTRA_TEMPLATE, chosenTemplate()));
+            });
+        }).start();
     }
 
     private void onlineMenu() {

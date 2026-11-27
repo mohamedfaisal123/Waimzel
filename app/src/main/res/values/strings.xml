@@ -635,4 +635,8 @@
     <string name="season_claim">Last season reward: claim %1$d coins</string>
     <string name="daily_offline">Could not reach the server. Try again later.</string>
     <string name="season_note">Season points come from online Wall War matches only.</string>
+    <string name="ww_play_now">Play now</string>
+    <string name="ww_rooms">Rooms</string>
+    <string name="ww_quick_msg">Play now finds a player. If nobody comes in 15 seconds you play a computer, and that game gives no rewards.</string>
+    <string name="ww_searching">Looking for a player...</string>
 </resources>

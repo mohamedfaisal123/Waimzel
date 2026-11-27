@@ -79,6 +79,8 @@ async function handleMatch(req, env, now) {
   const out = (r) => json(r, r.error ? (r.error === "unauthorized" ? 401 : r.error === "rate_limited" ? 429 : r.error === "stale" ? 409 : 400) : 200);
   const tok = bearer(req);
   if (req.method === "POST" && path === "/ww/create") return out(await M.create(db, tok, body.players, body.template ?? 0, now));
+  if (req.method === "POST" && path === "/ww/quick") return out(await M.quick(db, tok, now));
+  if (req.method === "POST" && path === "/ww/quick/cancel") return out(await M.quickCancel(db, tok, now));
   if (req.method === "POST" && path === "/ww/join") return out(await M.join(db, tok, body.code, now));
   if (req.method === "POST" && path === "/ww/move") return out(await M.move(db, tok, body.code, body.action, body.ver, now));
   if (req.method === "GET" && path === "/ww/state") return out(await M.view(db, tok, url.searchParams.get("code"), now));

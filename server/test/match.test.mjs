@@ -88,4 +88,19 @@ await t("ledger feed: server-witnessed rewards only, readable by the owner only,
   [st] = await call("GET", "/acct/ledger?since=0", null, "bad"); assert.equal(st, 401);
   const c = await acct(); [st, r] = await call("GET", "/acct/ledger?since=0", null, c.token); assert.equal(r.entries.length, 0);   // others' rewards never show up
 });
+await t("play now: first waits, second is matched, cancel frees the room, a stale wait is not matched", async () => {
+  const a = await acct(), b = await acct(), c3 = await acct();
+  let [st, r] = await call("POST", "/ww/quick", {}, a.token); assert.equal(st, 200); assert.equal(r.waiting, true);
+  const code = r.code;
+  [st, r] = await call("POST", "/ww/quick", {}, a.token); assert.equal(r.code, code);              // asking again does not open a second room
+  [st, r] = await call("POST", "/ww/quick", {}, b.token); assert.equal(st, 200); assert.equal(r.waiting, false); assert.equal(r.code, code); assert.equal(r.seat, 1);
+  [st, r] = await call("GET", "/ww/state?code=" + code, null, a.token); assert.equal(r.status, "playing");
+  [st, r] = await call("POST", "/ww/quick/cancel", {}, a.token); assert.equal(r.matched, false);       // nothing waiting any more
+  [st, r] = await call("POST", "/ww/quick", {}, c3.token); const c3code = r.code; assert.equal(r.waiting, true);
+  [st, r] = await call("POST", "/ww/quick/cancel", {}, c3.token); assert.equal(r.ok, true); assert.equal(r.matched, false);
+  [st, r] = await call("POST", "/ww/join", { code: c3code }, b.token); assert.equal(r.error, "not_open");
+  [st, r] = await call("POST", "/ww/quick", {}, c3.token); T += 25e3;                                 // waits, then too old
+  [st, r] = await call("POST", "/ww/quick", {}, a.token); assert.equal(r.waiting, true);
+  [st, r] = await call("POST", "/ww/quick", {}, null); assert.equal(st, 401);
+});
 console.log(n, "match tests passed");

@@ -56,8 +56,8 @@ final class GiftBoxView extends View {
         if (!running) idle = 0.6f;
         float cx = w / 2f, cy = h * 0.5f;
         // dim background so the scene reads over any screen
-        cv.drawColor(0xCC090520);
-        RadialGradient bgG = new RadialGradient(cx, cy, h * 0.9f, new int[]{0x66593BD0, 0x00000000}, null, Shader.TileMode.CLAMP); p.setShader(bgG); cv.drawRect(0, 0, w, h, p); p.setShader(null);
+        cv.drawColor(0x8A2A1070);
+        RadialGradient bgG = new RadialGradient(cx, cy, h * 0.9f, new int[]{0x88B58CFF, 0x00000000}, null, Shader.TileMode.CLAMP); p.setShader(bgG); cv.drawRect(0, 0, w, h, p); p.setShader(null);
         float glow = t < 0 ? 0.55f + 0.1f * (float) Math.sin(idle * 2.2) : t < SHAKE_END ? 0.6f + 0.4f * t / SHAKE_END : 1f - 0.45f * ease((t - SHAKE_END) / 1.6f);
         drawRays(cv, cx, cy - 20 * u, h, glow, idle);
         // sounds
@@ -151,7 +151,7 @@ final class GiftBoxView extends View {
     }
 
     private void drawCards(Canvas cv, int w, int h, float t) {
-        int n = gifts.size(); float ch = h * 0.5f, cw = ch * 0.72f, gap = cw * 0.14f, total = n * cw + (n - 1) * gap, x0 = (w - total) / 2f, cy = h * 0.47f, ox = w / 2f, oy = h * 0.5f;
+        int n = gifts.size(); float dd = getResources().getDisplayMetrics().density, top = h * 0.2f, avail = (h - 92 * dd) - top; float ch = Math.min(h * 0.48f, avail / 1.06f), cw = ch * 0.72f; if (n * cw + (n - 1) * cw * 0.14f > w * 0.94f) { cw = w * 0.94f / (n + (n - 1) * 0.14f); ch = cw / 0.72f; } float gap = cw * 0.14f, total = n * cw + (n - 1) * gap, x0 = (w - total) / 2f, cy = top + avail / 2f, ox = w / 2f, oy = h * 0.5f;
         for (int i = 0; i < n; i++) {
             float k = (t - (CARD_START + i * CARD_GAP)) / CARD_TIME; if (k <= 0) continue; k = Math.min(1f, k);
             float fly = back(Math.min(1f, k / 0.65f)), tx = x0 + i * (cw + gap) + cw / 2f;

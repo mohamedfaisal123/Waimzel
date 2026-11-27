@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.media.AudioAttributes;
 import android.media.SoundPool;
 import android.os.Bundle;
+import android.widget.ImageView;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -19,7 +20,8 @@ public class BoxActivity extends BaseActivity implements WzDialog.OverPage {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        FrameLayout root = new FrameLayout(this); root.setBackgroundColor(0xFF090520);
+        FrameLayout root = new FrameLayout(this); root.setBackgroundColor(0xFF1B0F4A);
+        ImageView bgv = new ImageView(this); bgv.setImageBitmap(Wz.asset(this, "home/bg_blur.webp", 1280)); bgv.setScaleType(ImageView.ScaleType.CENTER_CROP); root.addView(bgv, new FrameLayout.LayoutParams(-1, -1));
         scene = new GiftBoxView(this); root.addView(scene, new FrameLayout.LayoutParams(-1, -1));
         title = Wz.text(this, "", 24, 0xFFFFE27A); title.setTag("box_title"); title.setGravity(Gravity.CENTER); title.setTypeface(Wz.heavy()); title.setShadowLayer(Wz.dp(this, 3), 0, Wz.dp(this, 1), 0xCC000000);
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP); tl.topMargin = Wz.dp(this, 16); root.addView(title, tl);

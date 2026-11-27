@@ -30,15 +30,15 @@ final class CollectButton extends View {
         RectF face = new RectF(pad, pad + (down ? rim * 0.6f : 0), w - pad, h - pad - rim + (down ? rim * 0.6f : 0));
         float pulse = 0.5f + 0.5f * (float) Math.sin(t * 2.6f);
         // outer glow
-        p.setShader(new RadialGradient(w / 2f, h / 2f, w * 0.55f, Color.argb((int) (70 + 45 * pulse), 255, 205, 70), 0x00FFC83C, Shader.TileMode.CLAMP)); cv.drawRoundRect(new RectF(0, 0, w, h), h / 2f, h / 2f, p); p.setShader(null);
+        p.setShader(new RadialGradient(w / 2f, h / 2f, w * 0.55f, Color.argb((int) (60 + 40 * pulse), 160, 110, 255), 0x00A06EFF, Shader.TileMode.CLAMP)); cv.drawRoundRect(new RectF(0, 0, w, h), h / 2f, h / 2f, p); p.setShader(null);
         // bottom rim (3D depth)
         RectF base = new RectF(face); base.offset(0, down ? rim * 0.4f : rim);
-        p.setShader(new LinearGradient(0, base.top, 0, base.bottom, 0xFFC26A00, 0xFF7A3E00, Shader.TileMode.CLAMP)); cv.drawRoundRect(base, rad, rad, p); p.setShader(null);
+        p.setShader(new LinearGradient(0, base.top, 0, base.bottom, 0xFF3A1B8C, 0xFF21094F, Shader.TileMode.CLAMP)); cv.drawRoundRect(base, rad, rad, p); p.setShader(null);
         // face
-        p.setShader(new LinearGradient(0, face.top, 0, face.bottom, new int[]{0xFFFFEB7A, 0xFFFFCB1F, 0xFFFFA30A}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP)); cv.drawRoundRect(face, rad, rad, p); p.setShader(null);
+        p.setShader(new LinearGradient(0, face.top, 0, face.bottom, new int[]{0xFF9B6BFF, 0xFF6B3FD4, 0xFF4A24A8}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP)); cv.drawRoundRect(face, rad, rad, p); p.setShader(null);
         // outer bright edge and inner bevel line
-        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2 * d); p.setShader(new LinearGradient(0, face.top, 0, face.bottom, 0xFFFFF8CC, 0xFFD27A00, Shader.TileMode.CLAMP)); cv.drawRoundRect(face, rad, rad, p); p.setShader(null);
-        RectF in = new RectF(face); in.inset(4 * d, 4 * d); p.setStrokeWidth(1.2f * d); p.setColor(0x66FFFFFF); cv.drawRoundRect(in, rad - 3 * d, rad - 3 * d, p); p.setStyle(Paint.Style.FILL);
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3 * d); p.setShader(new LinearGradient(0, face.top, 0, face.bottom, 0xFFFFF0A0, 0xFFE2A200, Shader.TileMode.CLAMP)); cv.drawRoundRect(face, rad, rad, p); p.setShader(null);
+        RectF in = new RectF(face); in.inset(4 * d, 4 * d); p.setStrokeWidth(1.2f * d); p.setColor(0x55FFE27A); cv.drawRoundRect(in, rad - 3 * d, rad - 3 * d, p); p.setStyle(Paint.Style.FILL);
         // gloss on the top half
         cv.save(); Path clip = new Path(); clip.addRoundRect(face, rad, rad, Path.Direction.CW); cv.clipPath(clip);
         RectF gl = new RectF(face.left + 6 * d, face.top + 3 * d, face.right - 6 * d, face.top + face.height() * 0.5f);
@@ -48,8 +48,8 @@ final class CollectButton extends View {
         cv.restore();
         // label: dark outline, white fill, soft drop shadow
         float ts = face.height() * 0.46f; tp.setTextSize(ts); float ty = face.centerY() + ts * 0.34f; float tx = w / 2f;
-        tp.setStyle(Paint.Style.STROKE); tp.setStrokeJoin(Paint.Join.ROUND); tp.setStrokeWidth(ts * 0.2f); tp.setColor(0xFF8A4300); tp.setShadowLayer(2 * d, 0, 2 * d, 0x66000000); cv.drawText(text, tx, ty + 1.5f * d, tp);
-        tp.clearShadowLayer(); tp.setStyle(Paint.Style.FILL); tp.setColor(0xFFFFFFFF); cv.drawText(text, tx, ty, tp);
+        tp.setStyle(Paint.Style.STROKE); tp.setStrokeJoin(Paint.Join.ROUND); tp.setStrokeWidth(ts * 0.09f); tp.setColor(0xFF1E0A52); tp.setShadowLayer(2 * d, 0, 2 * d, 0x66000000); cv.drawText(text, tx, ty + 1.5f * d, tp);
+        tp.clearShadowLayer(); tp.setStyle(Paint.Style.FILL); tp.setColor(0xFFFFE27A); cv.drawText(text, tx, ty, tp);
         if (isShown() && getAlpha() > 0.05f) postInvalidateOnAnimation();
     }
 }

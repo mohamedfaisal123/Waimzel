@@ -87,4 +87,20 @@ final class Wz {
         b.setBackground(g); b.setTag("back"); b.setContentDescription(a.getString(R.string.menu)); b.setElevation(dp(a, 3));
         b.setOnClickListener(v -> onBack.run()); return b;
     }
+
+    /** Page toolbar: the title sits at the start of the screen and the back button at the end (so in English the title is left and back is right; in Arabic the reverse). */
+    static void toolbar(Activity a, android.widget.FrameLayout root, TextView title, View back) {
+        android.widget.FrameLayout.LayoutParams tl = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.START); tl.topMargin = dp(a, 17);
+        root.addView(title, tl);
+        android.widget.FrameLayout.LayoutParams bl = new android.widget.FrameLayout.LayoutParams(dp(a, 44), dp(a, 44), android.view.Gravity.TOP | android.view.Gravity.END); bl.topMargin = dp(a, 10);
+        root.addView(back, bl); toolbarInsets(a, title, back, new int[4]);
+    }
+    /** bars = left, top, right, bottom px. Keeps the toolbar clear of the notch and the navigation bar on whichever side they are. */
+    static void toolbarInsets(Activity a, View title, View back, int[] bars) {
+        boolean rtl = a.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        int st = (rtl ? bars[2] : bars[0]) + dp(a, 16), en = (rtl ? bars[0] : bars[2]) + dp(a, 12);
+        android.widget.FrameLayout.LayoutParams tl = (android.widget.FrameLayout.LayoutParams) title.getLayoutParams(), bl = (android.widget.FrameLayout.LayoutParams) back.getLayoutParams();
+        tl.setMarginStart(st); tl.topMargin = bars[1] + dp(a, 17); bl.setMarginEnd(en); bl.topMargin = bars[1] + dp(a, 10);
+        title.setLayoutParams(tl); back.setLayoutParams(bl);
+    }
 }

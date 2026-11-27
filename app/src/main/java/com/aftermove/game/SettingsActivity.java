@@ -13,11 +13,11 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 /** Settings in the game's own landscape style (same chrome and purple cards as Rewards and the Player Profile). */
-public class SettingsActivity extends BaseActivity {
+public class SettingsActivity extends BaseActivity implements WzDialog.OverPage {
     private HomeShapes.RefLayout chrome;
     private LinearLayout body;
     private int dp(float v) { return Ui.dp(this, v); }
-    private View backV;
+    private View backV, titleV;
     private static final int GOLD = 0xFFFFE27A, SOFT = 0xFFD6CCFF;
     private void ar(View v, float x, float y, float w, float h) { chrome.addRef(v, x, y, w, h, HomeShapes.RefLayout.LEFT, 1.104f, HomeShapes.RefLayout.CHROME); }
     private android.graphics.Bitmap homeAsset(String n) { try (java.io.InputStream in = getAssets().open("home/" + n)) { return android.graphics.BitmapFactory.decodeStream(in); } catch (Exception e) { return null; } }
@@ -26,8 +26,7 @@ public class SettingsActivity extends BaseActivity {
     @Override protected void onBarsChanged() {
         if (chrome == null) return;
         float d = getResources().getDisplayMetrics().density;
-        FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) backV.getLayoutParams(); int lm = bars[0] + Math.round(12.5f * d), tm = bars[1] + dp(10);
-        if (bl.leftMargin != lm || bl.topMargin != tm) { bl.leftMargin = lm; bl.topMargin = tm; backV.setLayoutParams(bl); }
+        Wz.toolbarInsets(this, titleV, backV, bars);
         body.setPadding(bars[0] + Math.round(12.5f * d), 0, bars[2] + Math.round(10f * d), 0);
         chrome.setInsets(bars[0] + Math.round(12.5f * d), bars[1], bars[2] + Math.round(10f * d), bars[3]);
     }
@@ -40,11 +39,8 @@ public class SettingsActivity extends BaseActivity {
         if (bg != null) { ImageView iv = new ImageView(this); iv.setImageBitmap(bg); iv.setScaleType(ImageView.ScaleType.CENTER_CROP); root.addView(iv, new FrameLayout.LayoutParams(-1, -1)); }
         float d = getResources().getDisplayMetrics().density;
         TextView title = Wz.text(this, getString(R.string.settings_title), 26, GOLD);
-        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); tl.topMargin = dp(17); tl.setMarginEnd(Math.round(10f * d) + dp(8));
-        root.addView(title, tl);
-        View back = Wz.back(this); backV = back;
-        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP | Gravity.START); bl.setMargins(Math.round(12.5f * d), dp(10), 0, 0);
-        root.addView(back, bl);
+        View back = Wz.back(this); backV = back; titleV = title;
+        Wz.toolbar(this, root, title, back);
         final float S = getResources().getDisplayMetrics().heightPixels / 720f;
         chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome");
         root.addView(chrome, new FrameLayout.LayoutParams(-1, -1));

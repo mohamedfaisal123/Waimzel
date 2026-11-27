@@ -17,6 +17,8 @@ import android.widget.TextView;
 
 /** One app-styled dialog used for every confirmation: panel art, rounded title, optional hero preview, gold/blue buttons. */
 final class WzDialog {
+    /** Marker for full pages (Settings, Profile, Rewards...). A dialog shown over one of these is solid; over the home scene or a game it is translucent glass. */
+    interface OverPage { }
     private final Activity a; private final float d;
     private String title = "", msg = ""; private int boyOutfit = -1;
     private String yes, no, extra, hint; private Runnable onYes, onNo, onExtra; private boolean noOff, modal;
@@ -57,7 +59,7 @@ final class WzDialog {
         dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = new LinearLayout(a); box.setOrientation(LinearLayout.HORIZONTAL); box.setGravity(Gravity.CENTER_VERTICAL);
         box.setTag("wz_dialog");
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xB02A1B6B, 0xA6160F40});
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, a instanceof OverPage ? new int[]{0xFF2C1D70, 0xFF170F42} : new int[]{0xB02A1B6B, 0xA6160F40});
         bg.setCornerRadius(px(22)); bg.setStroke(px(1.5f), 0xAAFFFFFF);
         box.setBackground(bg); box.setPadding(px(26), px(34), px(26), px(20));
         if (boyOutfit >= 0) {
@@ -88,7 +90,7 @@ final class WzDialog {
         frame.addView(badge, new android.widget.FrameLayout.LayoutParams(px(44), px(44), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
         dlg.setContentView(frame, new ViewGroup.LayoutParams(w, -2));
         if (dlg.getWindow() != null) { dlg.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT)); dlg.getWindow().setLayout(w, -2); }
-        if (dlg.getWindow() != null && android.os.Build.VERSION.SDK_INT >= 31) {
+        if (!(a instanceof OverPage) && dlg.getWindow() != null && android.os.Build.VERSION.SDK_INT >= 31) {
             try { dlg.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND); dlg.getWindow().getAttributes().setBlurBehindRadius(px(18)); dlg.getWindow().setBackgroundBlurRadius(px(24)); } catch (Throwable ignored) { }
         }
         if (modal) dlg.setCancelable(false);

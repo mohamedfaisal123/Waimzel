@@ -18,7 +18,7 @@ import android.widget.TextView;
  * service is connected, so the buy buttons are drawn unavailable, say so when touched, and never charge anything. The last card is the test
  * rewarded ad (Ads.TEST_MODE): +100 Coins and +1 Diamond, up to 4 a day, with no counter shown.
  */
-public class RewardsActivity extends BaseActivity {
+public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
     static final int[] COIN_PACKS = {2000, 5000, 20000, 100000};
     static final int[] COIN_PRICE = {49, 99, 199, 499};
     static final int[] GEM_PACKS = {100, 500};
@@ -30,11 +30,10 @@ public class RewardsActivity extends BaseActivity {
     private android.graphics.Bitmap homeAsset(String n) { try (java.io.InputStream in = getAssets().open("home/" + n)) { return android.graphics.BitmapFactory.decodeStream(in); } catch (Exception e) { return null; } }
     private android.widget.ImageView refImg(String n) { android.widget.ImageView v = new android.widget.ImageView(this); v.setImageBitmap(homeAsset(n)); v.setScaleType(android.widget.ImageView.ScaleType.FIT_XY); return v; }
     @Override protected boolean padForSystemBars() { return false; }
-    private View backV; private HorizontalScrollView offers; private TextView noteV;
+    private View backV, titleV; private HorizontalScrollView offers; private TextView noteV;
     @Override protected void onBarsChanged() {
         if (chrome == null) return;
-        FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) backV.getLayoutParams(); int lm = bars[0] + Math.round(12.5f * getResources().getDisplayMetrics().density), tm = bars[1] + dp(10);
-        if (bl.leftMargin != lm || bl.topMargin != tm) { bl.leftMargin = lm; bl.topMargin = tm; backV.setLayoutParams(bl); }
+        Wz.toolbarInsets(this, titleV, backV, bars);
         offers.setPadding(bars[0], 0, bars[2], 0);
         chrome.setInsets(bars[0] + Math.round(12.5f * getResources().getDisplayMetrics().density), bars[1], bars[2] + Math.round(10f * getResources().getDisplayMetrics().density), bars[3]);
     }
@@ -49,12 +48,9 @@ public class RewardsActivity extends BaseActivity {
         root.setBackgroundColor(0xFF14122A);
         android.graphics.Bitmap bg = Wz.asset(this, "home/bg_blur.webp", 1400);
         if (bg != null) { android.widget.ImageView iv = new android.widget.ImageView(this); iv.setImageBitmap(bg); iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); root.addView(iv, new FrameLayout.LayoutParams(-1, -1)); }
-        TextView title = Wz.text(this, getString(R.string.rewards), 24, Color.WHITE);
-        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); tl.topMargin = dp(18); tl.rightMargin = Math.round(10f * getResources().getDisplayMetrics().density) + dp(8);
-        root.addView(title, tl);
-        View back = Wz.back(this); backV = back;
-        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP | Gravity.START); bl.setMargins(Math.round(12.5f * getResources().getDisplayMetrics().density), dp(10), 0, 0);
-        root.addView(back, bl);
+        TextView title = Wz.text(this, getString(R.string.rewards), 26, 0xFFFFE27A);
+        View back = Wz.back(this); backV = back; titleV = title;
+        Wz.toolbar(this, root, title, back);
         // Coin and Diamond pills: the same pictures, sizes and reference positions as Home, in the same layout with the same side insets.
         final float S = getResources().getDisplayMetrics().heightPixels / 720f;
         chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome");

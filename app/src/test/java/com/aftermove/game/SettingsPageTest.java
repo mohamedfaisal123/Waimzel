@@ -86,4 +86,29 @@ public class SettingsPageTest {
         assertNull("sign out hidden after signing out", find(si.findViewById(android.R.id.content), "set_sign_out"));
         Lang.set(c, "ar"); Session.setAccount(c, "acct-test"); SettingsActivity sa = Robolectric.buildActivity(SettingsActivity.class).setup().get(); shot(sa, "build/renders/set_in_ar.png"); Lang.set(c, "en"); Session.logout(c);
     }
+
+    private void dlgShot(android.app.Activity under, android.app.Dialog dg, String path) throws Exception {
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        int W = under.getResources().getDisplayMetrics().widthPixels, H = under.getResources().getDisplayMetrics().heightPixels;
+        android.view.View v = under.getWindow().getDecorView();
+        v.measure(android.view.View.MeasureSpec.makeMeasureSpec(W, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(H, android.view.View.MeasureSpec.EXACTLY)); v.layout(0, 0, W, H);
+        android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(W, H, android.graphics.Bitmap.Config.ARGB_8888); android.graphics.Canvas cv = new android.graphics.Canvas(bm);
+        v.draw(cv); cv.drawColor(0x66000000);
+        android.view.View ct = dg.findViewById(android.R.id.content); ct.measure(android.view.View.MeasureSpec.makeMeasureSpec(Math.round(W * 0.6f), android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(H, android.view.View.MeasureSpec.AT_MOST));
+        ct.layout(0, 0, ct.getMeasuredWidth(), ct.getMeasuredHeight()); cv.translate((W - ct.getMeasuredWidth()) / 2f, (H - ct.getMeasuredHeight()) / 2f); ct.draw(cv);
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(path)) { android.graphics.Bitmap.createScaledBitmap(bm, 1560, 720, true).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); }
+    }
+
+    @Test public void glassDialogOverTheSceneAndSolidDialogOverAPage() throws Exception {
+        Context c = RuntimeEnvironment.getApplication(); Points.reset(c); PlayerStats.wipeAll(c); Session.setAccount(c, "acct-test"); new java.io.File("build/renders").mkdirs();
+        for (String lang : new String[]{"en", "ar"}) {
+            Lang.set(c, lang);
+            HubActivity h = Robolectric.buildActivity(HubActivity.class).setup().get();
+            new WzDialog(h).title(h.getString(R.string.profile_sign_out)).message(h.getString(R.string.set_sign_out_ask)).no(h.getString(R.string.stats_reset_no)).yes(h.getString(R.string.profile_sign_out), null).show();
+            dlgShot(h, Dlg.latest(), "build/renders/dlg_glass_" + lang + ".png");
+            SettingsActivity s = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+            click(s, "set_sign_out"); dlgShot(s, Dlg.latest(), "build/renders/dlg_solid_" + lang + ".png");
+        }
+        Lang.set(c, "en"); Session.logout(c);
+    }
 }

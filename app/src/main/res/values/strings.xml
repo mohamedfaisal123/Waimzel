@@ -549,4 +549,5 @@
     <string name="set_sound_band">Sound and vibration</string>
     <string name="set_sign_out_ask">Sign out of this account?</string>
     <string name="set_music">Music</string>
+    <string name="profile_or">or</string>
 </resources>

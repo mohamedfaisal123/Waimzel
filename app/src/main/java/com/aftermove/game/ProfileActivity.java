@@ -15,7 +15,7 @@ import android.widget.Toast;
  * Profile page. A guest sees Sign in, Create account (email + password) and Continue with Google; a signed-in player sees the account ID and is
  * never asked again. Google is drawn unavailable until a Google client id is configured. The email is not verified and there is no password reset.
  */
-public class ProfileActivity extends BaseActivity {
+public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
     private static final int MENU = 0, SIGN_IN = 1, CREATE = 2, FORGOT = 3, RESET = 4;
     private Boolean mailOk = null;       // null until the server says whether it can send mail
     private Boolean verified = null;     // null until the server says
@@ -39,15 +39,12 @@ public class ProfileActivity extends BaseActivity {
         android.graphics.Bitmap bg = Wz.asset(this, "home/bg_blur.webp", 1400);
         if (bg != null) { android.widget.ImageView iv = new android.widget.ImageView(this); iv.setImageBitmap(bg); iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); root.addView(iv, new FrameLayout.LayoutParams(-1, -1)); }
         TextView title = Wz.text(this, getString(R.string.profile_title), 26, 0xFFFFE27A);
-        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); tl.topMargin = dp(18); tl.rightMargin = dp(18);
-        root.addView(title, tl);
-        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP | Gravity.START); bl.setMargins(dp(12), dp(10), 0, 0);
-        root.addView(Wz.back(this), bl);
+        Wz.toolbar(this, root, title, Wz.back(this));
         box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setGravity(Gravity.CENTER_HORIZONTAL); box.setTag("profile_box");
         android.graphics.Bitmap card = Wz.asset(this, "ui/card_purple.webp", 1000);
         if (false && card != null) { android.graphics.drawable.BitmapDrawable bd = new android.graphics.drawable.BitmapDrawable(getResources(), card); bd.setFilterBitmap(true); bd.setAlpha(230); box.setBackground(bd); }
         box.setPadding(dp(26), dp(18), dp(26), dp(18)); box.setBackground(null);
-        root.addView(box, new FrameLayout.LayoutParams(dp(380), -2, Gravity.CENTER));
+        root.addView(box, new FrameLayout.LayoutParams(dp(340), -2, Gravity.CENTER));
         setContentView(root);
         render();
     }
@@ -61,6 +58,13 @@ public class ProfileActivity extends BaseActivity {
         TextView v = Wz.text(this, label, 17, Color.WHITE); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setShadowLayer(0, 0, 0, 0);
         v.setBackground(Wz.button(this, Wz.PURPLE, Wz.PURPLE_D, 0xFF241060, 16)); v.setPadding(dp(12), dp(8), dp(12), dp(10));
         v.setClickable(true); v.setOnClickListener(x -> r.run()); return v;
+    }
+    private LinearLayout.LayoutParams gap(int topDp, int heightDp) { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, heightDp == 0 ? -2 : dp(heightDp)); l.topMargin = dp(topDp); return l; }
+    /** Full-width pill: gold for the main action, purple for the second one. Same height and corner radius for both. */
+    private TextView cta(String label, String tag, boolean gold, Runnable r) {
+        TextView v = Wz.text(this, label, 17, gold ? 0xFF3A2200 : Color.WHITE); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setShadowLayer(0, 0, 0, 0); v.setSingleLine(true);
+        v.setBackground(gold ? Wz.button(this, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 24) : Wz.button(this, Wz.PURPLE, Wz.PURPLE_D, 0xFF241060, 24));
+        v.setPadding(dp(12), 0, dp(12), dp(3)); v.setClickable(true); v.setOnClickListener(x -> r.run()); return v;
     }
     private LinearLayout.LayoutParams row() { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2); l.topMargin = dp(10); return l; }
     private EditText field(String hint, String tag, boolean pw) {
@@ -80,15 +84,24 @@ public class ProfileActivity extends BaseActivity {
             return;
         }
         if (mode == MENU) {
-            TextView h = Wz.text(this, getString(R.string.profile_guest), 22, 0xFFFFE27A); h.setTag("profile_state"); h.setGravity(Gravity.CENTER); box.addView(h);
-            TextView n = Wz.text(this, getString(R.string.profile_guest_note), 13, Color.WHITE); n.setGravity(Gravity.CENTER); box.addView(n, row());
-            TextView si = glossy(getString(R.string.profile_sign_in), true, 0, "profile_signin"); si.setClickable(true); si.setOnClickListener(x -> { mode = SIGN_IN; render(); }); box.addView(si, row());
-            box.addView(purple(getString(R.string.profile_create), "profile_create", () -> { mode = CREATE; render(); }), row());
+            box.setPadding(dp(8), dp(8), dp(8), dp(8));
+            TextView h = Wz.text(this, getString(R.string.profile_guest), 26, 0xFFFFE27A); h.setTag("profile_state"); h.setGravity(Gravity.CENTER); box.addView(h);
+            TextView n = Wz.text(this, getString(R.string.profile_guest_note), 14, 0xFFEAE6FF); n.setGravity(Gravity.CENTER); n.setSingleLine(false); box.addView(n, gap(6, 0));
+            TextView si = cta(getString(R.string.profile_sign_in), "profile_signin", true, () -> { mode = SIGN_IN; render(); }); box.addView(si, gap(22, 48));
+            TextView cr = cta(getString(R.string.profile_create), "profile_create", false, () -> { mode = CREATE; render(); }); box.addView(cr, gap(12, 48));
+            LinearLayout or = new LinearLayout(this); or.setGravity(Gravity.CENTER_VERTICAL);
+            View l1 = new View(this), l2 = new View(this); l1.setBackgroundColor(0x66FFFFFF); l2.setBackgroundColor(0x66FFFFFF);
+            TextView ot = Wz.text(this, getString(R.string.profile_or), 13, 0xFFD6CCFF); ot.setShadowLayer(0, 0, 0, 0);
+            or.addView(l1, new LinearLayout.LayoutParams(0, Math.max(1, dp(1)), 1f)); or.addView(ot, new LinearLayout.LayoutParams(-2, -2)); ((LinearLayout.LayoutParams) ot.getLayoutParams()).setMargins(dp(12), 0, dp(12), 0);
+            or.addView(l2, new LinearLayout.LayoutParams(0, Math.max(1, dp(1)), 1f)); box.addView(or, gap(14, 0));
             boolean g = CloudConfig.googleConfigured();
-            TextView gb = glossy(getString(R.string.profile_google), g, 0, "profile_google"); gb.setClickable(true);
+            TextView gb = Wz.text(this, getString(R.string.profile_google), 16, 0xFF3C4043); gb.setTag("profile_google"); gb.setGravity(Gravity.CENTER_VERTICAL | Gravity.CENTER_HORIZONTAL); gb.setShadowLayer(0, 0, 0, 0); gb.setSingleLine(true);
+            android.graphics.drawable.GradientDrawable gbg = new android.graphics.drawable.GradientDrawable(); gbg.setColor(0xFFFFFFFF); gbg.setCornerRadius(dp(24)); gbg.setStroke(dp(1), 0xFFDADCE0); gb.setBackground(gbg);
+            gb.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_google_g, 0, 0, 0); gb.setCompoundDrawablePadding(dp(10)); gb.setPadding(dp(18), 0, dp(18), 0);
+            gb.setAlpha(g ? 1f : 0.7f); gb.setClickable(true);
             gb.setOnClickListener(x -> { if (g) startGoogle(); else Toast.makeText(this, getString(R.string.profile_google_na), Toast.LENGTH_SHORT).show(); });
-            box.addView(gb, row());
-            if (!g) { TextView na = Wz.text(this, getString(R.string.profile_google_na), 11, 0xFFD6CCFF); na.setGravity(Gravity.CENTER); na.setTag("profile_google_na"); box.addView(na); }
+            box.addView(gb, gap(14, 48));
+            if (!g) { TextView na = Wz.text(this, getString(R.string.profile_google_na), 12, 0xFFD6CCFF); na.setGravity(Gravity.CENTER); na.setTag("profile_google_na"); box.addView(na, gap(6, 0)); }
             return;
         }
         if (mode == FORGOT || mode == RESET) { renderReset(); return; }

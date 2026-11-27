@@ -27,7 +27,7 @@ import java.util.Locale;
  * match history with filters, and a safe statistics reset. Reads only {@link PlayerStats}, {@link Account}, {@link Wallet}, {@link Points}
  * and {@link Outfits}. Same cards and buttons as the Profile page; no new visual style.
  */
-public class StatsActivity extends BaseActivity {
+public class StatsActivity extends BaseActivity implements WzDialog.OverPage {
     private String histGame = null, histOpp = null;
     private int histRes = Integer.MIN_VALUE;
     private int dp(float v) { return Ui.dp(this, v); }
@@ -40,7 +40,7 @@ public class StatsActivity extends BaseActivity {
     private int tab = 0, gameSel = 0; private boolean editing;
     private HomeShapes.RefLayout chrome;
     private LinearLayout body;
-    private View backV;
+    private View backV, titleV;
     private TextView coinsTv, gemsTv;
     private static final int GOLD = 0xFFFFE27A, SOFT = 0xFFD6CCFF;
     private void ar(View v, float x, float y, float w, float h) { chrome.addRef(v, x, y, w, h, HomeShapes.RefLayout.LEFT, 1.104f, HomeShapes.RefLayout.CHROME); }
@@ -50,8 +50,7 @@ public class StatsActivity extends BaseActivity {
     @Override protected void onBarsChanged() {
         if (chrome == null) return;
         float d = getResources().getDisplayMetrics().density;
-        FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) backV.getLayoutParams(); int lm = bars[0] + Math.round(12.5f * d), tm = bars[1] + dp(10);
-        if (bl.leftMargin != lm || bl.topMargin != tm) { bl.leftMargin = lm; bl.topMargin = tm; backV.setLayoutParams(bl); }
+        Wz.toolbarInsets(this, titleV, backV, bars);
         body.setPadding(bars[0] + Math.round(12.5f * d), 0, bars[2] + Math.round(10f * d), 0);
         chrome.setInsets(bars[0] + Math.round(12.5f * d), bars[1], bars[2] + Math.round(10f * d), bars[3]);
     }
@@ -65,11 +64,8 @@ public class StatsActivity extends BaseActivity {
         if (bg != null) { ImageView iv = new ImageView(this); iv.setImageBitmap(bg); iv.setScaleType(ImageView.ScaleType.CENTER_CROP); root.addView(iv, new FrameLayout.LayoutParams(-1, -1)); }
         float d = getResources().getDisplayMetrics().density;
         TextView title = Wz.text(this, getString(R.string.stats_title), 26, GOLD);
-        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); tl.topMargin = dp(17); tl.setMarginEnd(Math.round(10f * d) + dp(8));
-        root.addView(title, tl);
-        View back = Wz.back(this); backV = back;
-        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP | Gravity.START); bl.setMargins(Math.round(12.5f * d), dp(10), 0, 0);
-        root.addView(back, bl);
+        View back = Wz.back(this); backV = back; titleV = title;
+        Wz.toolbar(this, root, title, back);
         final float S = getResources().getDisplayMetrics().heightPixels / 720f;
         chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome");
         coinsTv = new TextView(this); gemsTv = new TextView(this);
@@ -186,8 +182,6 @@ public class StatsActivity extends BaseActivity {
         ImageView gi = refImg("refgem.webp"); wal.addView(gi, lp(dp(22), dp(22), 0, 0, 0, 4, 0));
         gemsTv.setTextColor(Color.WHITE); gemsTv.setTextSize(15); gemsTv.setTag("diamonds"); gemsTv.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)); gemsTv.setText(String.valueOf(Wallet.diamonds(c))); wal.addView(gemsTv, lp(-2, -2, 0, 0, 0, 0, 0));
         col.addView(wal, lp(-1, -2, 0, 0, 0, 0, 4));
-        TextView acct = btn(getString(R.string.set_account), "stats_account", false, () -> startActivity(new android.content.Intent(this, ProfileActivity.class).putExtra("account", true)));
-        acct.setTextSize(12); acct.setPadding(dp(10), dp(3), dp(10), dp(5)); col.addView(acct, lp(-2, -2, 0, 0, 0, 0, 4));
         PlayerStats.Ach at = PlayerStats.activeTitle(c);
         TextView tt = tv(getString(R.string.stats_title_label, at == null ? getString(R.string.stats_no_title) : getString(at.titleRes)), 13, Color.WHITE); tt.setTag("stats_title_line");
         if (PlayerStats.titlesEarned(c).size() > 1) {

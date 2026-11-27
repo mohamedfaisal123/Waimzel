@@ -48,4 +48,19 @@ public class OnlineWwTest {
         for (int k = 0; k < 40 && !Overlay.isShowing(a); k++) { Thread.sleep(50); ShadowLooper.idleMainLooper(); }
         assertTrue("an explanation is shown", Overlay.isShowing(a));
     }
+
+    /** The bug Mohamed saw on a phone: every 1.5 s poll wiped the wall or piece being lined up, so Confirm found nothing and he had to try 7 to 10 times. Simulation only. */
+    @Test public void pollingDoesNotEraseThePreviewTheMoverIsLiningUp() throws Exception {
+        android.content.Context c = RuntimeEnvironment.getApplication(); Lang.set(c, "en"); Session.reset(c);
+        Intent i = new Intent(c, OnlineInkActivity.class).putExtra(OnlineInkActivity.EXTRA_CODE, "ABC234");
+        OnlineInkActivity a = Robolectric.buildActivity(OnlineInkActivity.class, i).setup().get();
+        JSONObject r = new JSONObject().put("seat", 1).put("ver", 3).put("status", "playing").put("state", new JSONObject(SERVER_STATE));
+        for (String f : new String[]{"stopped", "finished"}) { java.lang.reflect.Field fl = OnlineInkActivity.class.getDeclaredField(f); fl.setAccessible(true); fl.setBoolean(a, false); }   // the sign-in-less start already ended itself
+        Overlay.dismiss(a);
+        a.onPoll(r);
+        assertEquals(1, a.seat);
+        a.board.setPreviewForTest(5);
+        for (int k = 0; k < 6; k++) a.onPoll(r);          // six polls with nothing new from the server
+        assertEquals("the preview survives polls", 5, a.board.preview());
+    }
 }

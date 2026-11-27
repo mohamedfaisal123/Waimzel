@@ -117,6 +117,7 @@ final class InkUi {
         }
         void setLen(int l) { preview = -1; invalidate(); }
         int preview() { return preview; }
+        void setPreviewForTest(int p) { preview = p; }
 
         /** Slides each runner along its steps (a small hop per tile), turning it the way it goes, then calls done. */
         void play(final List<InkGame.Step> steps, final Runnable done) {

@@ -13,9 +13,9 @@ public class OnlineInkActivity extends BaseActivity implements InkUi.Listener {
     static final String EXTRA_CODE = "code", EXTRA_TEMPLATE = "template", EXTRA_CREATE = "create";
     @Override protected boolean padForSystemBars() { return false; }
     @Override protected void onBarsChanged() { if (screen != null) screen.applyBars(bars); }
-    private InkScreen screen; private InkUi.Board board; private InkUi.Hud hud;
+    InkScreen screen; InkUi.Board board; private InkUi.Hud hud;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private String code; private int seat = -1, ver = -1, fails; private boolean stopped, busy, finished, waitingShown, sending; private InkGame.State cur;
+    private String code; int seat = -1, ver = -1, fails; private boolean stopped, busy, finished, waitingShown, sending, selOn; private InkGame.State cur;
     private static final long POLL_MS = 1500;
 
     @Override protected void onCreate(Bundle b) {
@@ -55,7 +55,7 @@ public class OnlineInkActivity extends BaseActivity implements InkUi.Listener {
         new Thread(() -> { JSONObject r = WwApi.state(this, c); main.post(() -> { busy = false; onPoll(r); }); }).start();
     }
 
-    private void onPoll(JSONObject r) {
+    void onPoll(JSONObject r) {
         if (stopped || isFinishing()) return;
         if (r.has("error")) {
             String e = r.optString("error");
@@ -74,7 +74,8 @@ public class OnlineInkActivity extends BaseActivity implements InkUi.Listener {
         if (s == null) { fatal(getString(R.string.ww_net_failed)); return; }
         if (v != ver || cur == null) { ver = v; cur = s; board.setState(s); hud.set(s, new int[4]); }
         boolean mine = "playing".equals(status) && s.placer() == seat;
-        board.setSelecting(mine && !sending);
+        // Only when it changes: setSelecting clears the wall or piece the player is lining up, and this runs on every poll (1.5 s). Calling it each time erased the preview before Confirm.
+        boolean want = mine && !sending; if (want != selOn) { selOn = want; board.setSelecting(want); }
         if ("done".equals(status) || s.winner >= 0) { result(s, r); return; }
         if (mine && !sending && InkGame.legalActions(s).isEmpty()) { send(-1); return; }
         main.postDelayed(this::poll, POLL_MS);
@@ -87,7 +88,7 @@ public class OnlineInkActivity extends BaseActivity implements InkUi.Listener {
     }
 
     private void send(final int action) {
-        sending = true; board.setSelecting(false); final String c = code; final int v = ver;
+        sending = true; selOn = false; board.setSelecting(false); final String c = code; final int v = ver;
         new Thread(() -> { JSONObject r = WwApi.move(this, c, action, v); main.post(() -> {
             sending = false;
             if (r.has("error") && !"stale".equals(r.optString("error")) && !"not_your_turn".equals(r.optString("error"))) { if ("network".equals(r.optString("error"))) { main.postDelayed(this::poll, POLL_MS); return; } fatal(why(r)); return; }

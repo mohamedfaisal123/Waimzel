@@ -143,6 +143,73 @@ public class ProgressionTest {
         }
     }
 
+    @Test public void giftCountOdds() {
+        Context c = ctx(); Random r = new Random(7); int[] n = new int[4];
+        for (int i = 0; i < 6000; i++) n[GiftBox.roll(c, 5, r).size()]++;
+        assertTrue("1 most common " + Arrays.toString(n), n[1] > n[2] && n[2] > n[3]); assertTrue("3 is rare", n[3] < 0.15 * 6000);
+    }
+
+    @Test public void lossesCostPointsOnlyAtHighLevelsAndLessThanWinsGain() {
+        assertEquals(0, Level.lossPenalty(3, 3));                    // early levels lose nothing
+        assertEquals(0, Level.lossPenalty(8, 11));                   // much higher opponent: nothing
+        assertEquals(0, Level.lossPenalty(14, 15));                  // top levels lose nothing to a higher one
+        assertTrue(Level.lossPenalty(8, 9) < Level.lossPenalty(8, 8));
+        assertTrue(Level.lossPenalty(8, 8) < Level.lossPenalty(8, 5));   // losing to a lower level costs more
+        for (int mine = 4; mine <= 15; mine++) for (int opp = 1; opp <= 16; opp++)
+            assertTrue("gain beats loss " + mine + " " + opp, Level.winPoints(2, Level.SRC_ONLINE, mine, opp, 0) > Level.lossPenalty(mine, opp));
+        Context c = ctx(); Level.setPoints(c, Level.totalFor(8) + 10);
+        Level.onMatch(c, "lossA", false, 2, Level.SRC_ONLINE, 5, false, "x");
+        assertEquals("never below the start of the level", Level.totalFor(8), Level.points(c));
+        assertEquals(8, Level.level(c));
+    }
+
+    @Test public void friendsPayByTheirOwnLevel() {
+        assertTrue(Level.winPoints(2, Level.SRC_FRIEND, 8, 1, 0) < Level.winPoints(2, Level.SRC_FRIEND, 8, 15, 0));
+        assertTrue(Level.friendFactor(1) < 0.3f && Level.friendFactor(16) >= 1.5f);
+    }
+
+    @Test public void hiddenAchievementsGiantKillerComboFreezeAndLegendHunter() {
+        Context c = ctx(); Level.setPoints(c, Level.totalFor(6) + 1); GiftBox.reset(c);     // level 6
+        // three close wins over higher players: one box; a win over a much lower player in between freezes, it does not break
+        Level.onMatch(c, "g1", true, 2, Level.SRC_ONLINE, 8, true, "a"); Level.onMatch(c, "g2", true, 2, Level.SRC_ONLINE, 2, true, "a");
+        assertEquals(0, achievementCount(c));
+        Level.onMatch(c, "g3", true, 2, Level.SRC_ONLINE, 8, true, "a"); Level.onMatch(c, "g4", true, 2, Level.SRC_ONLINE, 7, true, "a");
+        assertEquals(1, achievementCount(c));
+        // a loss breaks the combo
+        GiftBox.reset(c); Level.reset(c); Level.setPoints(c, Level.totalFor(6) + 1);
+        Level.onMatch(c, "h1", true, 2, Level.SRC_ONLINE, 8, true, "a"); Level.onMatch(c, "h2", true, 2, Level.SRC_ONLINE, 8, true, "a");
+        Level.onMatch(c, "hl", false, 2, Level.SRC_ONLINE, 8, false, "a"); Level.onMatch(c, "h3", true, 2, Level.SRC_ONLINE, 8, true, "a");
+        assertEquals(c.getSharedPreferences("waimzel_box", Context.MODE_PRIVATE).getString("pending", ""), 0, achievementCount(c));
+        // wins that are not close, or against easy computers, never count
+        GiftBox.reset(c); Level.reset(c); Level.setPoints(c, Level.totalFor(6) + 1);
+        for (int i = 0; i < 6; i++) Level.onMatch(c, "n" + i, true, 1, Level.SRC_NONE, -1, true, "a");
+        for (int i = 0; i < 6; i++) Level.onMatch(c, "m" + i, true, 2, Level.SRC_ONLINE, 9, false, "a");
+        assertEquals(0, achievementCount(c));
+        // legend hunter: a level 4 player beats a top 3 title in a close match
+        GiftBox.reset(c); Level.reset(c); Level.setPoints(c, Level.totalFor(4) + 1);
+        Level.onMatch(c, "lh", true, 2, Level.SRC_ONLINE, 14, true, "a");
+        assertTrue(achievementCount(c) >= 1);
+        GiftBox.reset(c); Level.reset(c); Level.setPoints(c, Level.totalFor(6) + 1);
+        Level.onMatch(c, "lh2", true, 2, Level.SRC_ONLINE, 15, true, "a");      // level 6 is not a low level: no legend hunter
+        assertTrue(GiftBox.peek(c) == null || !"B".equals(GiftBox.peek(c)[0]));
+    }
+    private int achievementCount(Context c) { int n = 0; String p = c.getSharedPreferences("waimzel_box", Context.MODE_PRIVATE).getString("pending", ""); if (p.isEmpty()) return 0; for (String e : p.split(",")) if (e.startsWith("M:") || e.startsWith("B:")) n++; return n; }
+
+    @Test public void strongerBoxesPayMore() {
+        Context c = ctx(); Random r = new Random(4); long weak = 0, strong = 0; int nw = 0, ns = 0;
+        for (int i = 0; i < 3000; i++) { for (GiftBox.Gift x : GiftBox.roll(c, 8, r, 0f)) if (x.type == GiftBox.COIN) { weak += x.amount; nw++; } for (GiftBox.Gift x : GiftBox.roll(c, 8, r, 1f)) if (x.type == GiftBox.COIN) { strong += x.amount; ns++; } }
+        assertTrue((double) strong / ns > 1.15 * weak / nw);
+    }
+
+    @Test public void currencyArtAndCollectButtonRender() throws Exception {
+        android.graphics.Bitmap a = CurrencyArt.coin(512), b = CurrencyArt.gem(512);
+        android.graphics.Bitmap sheet = android.graphics.Bitmap.createBitmap(1560, 720, android.graphics.Bitmap.Config.ARGB_8888); android.graphics.Canvas cv = new android.graphics.Canvas(sheet); cv.drawColor(0xFF1C1050);
+        cv.drawBitmap(a, 60, 40, null); cv.drawBitmap(b, 640, 40, null);
+        Context c = ctx(); CollectButton btn = new CollectButton(c, "Collect", "x"); btn.measure(android.view.View.MeasureSpec.makeMeasureSpec(900, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(200, android.view.View.MeasureSpec.EXACTLY)); btn.layout(0, 0, 900, 200);
+        cv.translate(330, 560); btn.draw(cv);
+        java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(new java.io.File(System.getProperty("renderDir", "build/renders")), "currency_art.png")); sheet.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); o.close();
+    }
+
     @Test public void levelsTabListsAllSixteenTitlesWithoutNumbers() throws Exception {
         Context c = ctx(); Level.setPoints(c, Level.totalFor(5) + 500);
         Session.setAccount(c, "acct-test"); StatsActivity a = Robolectric.buildActivity(StatsActivity.class).setup().get();

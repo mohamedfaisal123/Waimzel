@@ -163,7 +163,8 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
         if (humans == 1 && comps >= 1) {
             java.util.Map<String, Integer> f = new java.util.HashMap<>();
             f.put("complete", 1);
-            if (state.winner >= 0 && state.winner != InkGame.DRAW && types[state.winner] == 0) f.put("win", 1); else if (state.winner == InkGame.DRAW) f.put("draw", 1);
+            if (state.winner >= 0 && state.winner != InkGame.DRAW && types[state.winner] == 0) { f.put("win", 1); if (Level.closeScore(state.walls, state.winner)) f.put("close", 1); } else if (state.winner == InkGame.DRAW) f.put("draw", 1);
+            if (top >= 3) f.put("src", Level.SRC_HARD);
             int got = Wallet.awardMatch(this, "wallwar:" + matchId(), "wallwar", f, top);
             if (got > 0) body = (body.isEmpty() ? "" : body + "\n") + getString(R.string.coins_earned, got);
         }

@@ -25,9 +25,9 @@ public class BoxActivity extends BaseActivity implements WzDialog.OverPage {
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP); tl.topMargin = Wz.dp(this, 16); root.addView(title, tl);
         hint = Wz.text(this, getString(R.string.box_tap), 18, Color.WHITE); hint.setTag("box_hint"); hint.setGravity(Gravity.CENTER); hint.setTypeface(Wz.heavy());
         FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM); hl.bottomMargin = Wz.dp(this, 22); root.addView(hint, hl);
-        collect = Wz.cta(this, R.string.box_collect, "box_collect", () -> { GiftBox.done(this); finish(); });
+        CollectButton cb = new CollectButton(this, getString(R.string.box_collect), "box_collect"); cb.setOnClickListener(v -> { GiftBox.done(this); finish(); }); collect = cb;
         collect.setVisibility(View.GONE);
-        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(Wz.dp(this, 200), -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); cl.bottomMargin = Wz.dp(this, 18); root.addView(collect, cl);
+        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); cl.bottomMargin = Wz.dp(this, 10); root.addView(collect, cl);
         setContentView(root);
         String[] k = GiftBox.showing(this) ? GiftBox.lastKind(this) : GiftBox.peek(this);
         if (k == null) { finish(); return; }
@@ -49,8 +49,8 @@ public class BoxActivity extends BaseActivity implements WzDialog.OverPage {
         int cur = Outfits.current(this);
         for (int i = 0; i < n; i++) {
             GiftBox.Gift g = gifts.get(i);
-            if (g.type == GiftBox.COIN) { ic[i] = Wz.asset(this, "home/refcoin.webp", 300); lab[i] = "+" + g.amount; cap[i] = getString(R.string.box_coins); }
-            else if (g.type == GiftBox.DIAMOND) { ic[i] = Wz.asset(this, "home/refgem.webp", 300); lab[i] = "+" + g.amount; cap[i] = getString(R.string.box_gems); }
+            if (g.type == GiftBox.COIN) { ic[i] = CurrencyArt.coin(512); lab[i] = "+" + g.amount; cap[i] = getString(R.string.box_coins); }
+            else if (g.type == GiftBox.DIAMOND) { ic[i] = CurrencyArt.gem(512); lab[i] = "+" + g.amount; cap[i] = getString(R.string.box_gems); }
             else if (g.type == GiftBox.DANCE) { ic[i] = Wz.asset(this, "boy/" + (cur > 0 ? "o" + cur + "/" : "") + "dance" + (6 * g.id + 3) + ".webp", 500); lab[i] = danceName(g.id); cap[i] = getString(R.string.box_new_dance); rare[i] = true; }
             else { ic[i] = Wz.asset(this, "garment/g" + g.id + ".webp", 400); lab[i] = outfitName(g.id); cap[i] = getString(R.string.box_new_outfit); rare[i] = true; }
         }

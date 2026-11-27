@@ -38,6 +38,10 @@ public class NetBarTest {
             assertEquals(1f, dance.getAlpha(), .01f);
             View stage = a.findViewById(android.R.id.content).findViewWithTag("dance_stage");
             assertNotNull(stage); assertEquals(View.GONE, stage.getVisibility());
+            Dances.reset(org.robolectric.RuntimeEnvironment.getApplication());
+            dance.performClick(); org.robolectric.shadows.ShadowLooper.idleMainLooper(10, java.util.concurrent.TimeUnit.MILLISECONDS);
+            assertEquals("all dances are locked at the start, so nothing plays", View.GONE, stage.getVisibility());
+            Dances.unlock(org.robolectric.RuntimeEnvironment.getApplication(), 1);
             dance.performClick(); org.robolectric.shadows.ShadowLooper.idleMainLooper(10, java.util.concurrent.TimeUnit.MILLISECONDS);
             assertEquals(View.VISIBLE, stage.getVisibility());
             assertEquals("You", ((android.widget.TextView) a.findViewById(android.R.id.content).findViewWithTag("dance_who")).getText().toString());

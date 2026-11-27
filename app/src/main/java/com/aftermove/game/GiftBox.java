@@ -19,8 +19,11 @@ final class GiftBox {
     private static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
     // ---- queue ("L:3" level up to 3, "S:3" streak at level 3, "W:3" win milestone at level 3)
-    static synchronized void queue(Context c, String kind, int level) {
-        String p = sp(c).getString("pending", ""); sp(c).edit().putString("pending", p.isEmpty() ? kind + ":" + level : p + "," + kind + ":" + level).commit();
+    static synchronized void queue(Context c, String kind, int level) { queue(c, kind, level, 0f); }
+    /** quality 0..1 pushes the amounts toward the top of the range and makes a dance or outfit more likely (opponent strength, size of the achievement). */
+    static synchronized void queue(Context c, String kind, int level, float quality) {
+        String e = kind + ":" + level + ":" + Math.round(Math.max(0f, Math.min(1f, quality)) * 100);
+        String p = sp(c).getString("pending", ""); sp(c).edit().putString("pending", p.isEmpty() ? e : p + "," + e).commit();
     }
     static int pending(Context c) { String p = sp(c).getString("pending", ""); return p.isEmpty() ? 0 : p.split(",").length; }
     /** Kind and level of the next box, or null. */
@@ -34,16 +37,19 @@ final class GiftBox {
     private static final int[] OUTFIT_MAX_PRICE = {1500, 5000, 12000, 40000, Integer.MAX_VALUE};
     static float rareChance(int level) { return 0.06f + 0.02f * (Math.max(1, level) - 1); }
 
+    /** Random integer in the range; quality 0..1 moves the lower end up so a strong reward is never at the bottom. */
+    private static int amt(Random r, int[] range, float q) { int lo = range[0] + Math.round((range[1] - range[0]) * 0.6f * q); return between(r, lo, range[1]); }
     private static int between(Random r, int lo, int hi) { return lo + r.nextInt(hi - lo + 1); }
 
     /** Rolls the contents for a box earned at this level. Never offers something the player already owns. */
-    static List<Gift> roll(Context c, int level, Random r) {
+    static List<Gift> roll(Context c, int level, Random r) { return roll(c, level, r, 0f); }
+    static List<Gift> roll(Context c, int level, Random r, float quality) {
         int t = tier(level);
-        int n = r.nextFloat() < 0.40f ? 1 : r.nextFloat() < 0.58f ? 2 : 3;
+        float pn = r.nextFloat(); int n = pn < 0.62f ? 1 : pn < 0.90f ? 2 : 3;     // most boxes hold one gift, three is rare
         List<Integer> kinds = new ArrayList<>(); kinds.add(COIN); kinds.add(DIAMOND); kinds.add(DANCE); kinds.add(OUTFIT);
         List<Gift> out = new ArrayList<>();
         while (out.size() < n && !kinds.isEmpty()) {
-            float rare = rareChance(level);
+            float rare = Math.min(0.6f, rareChance(level) * (1f + quality));
             float wc = 1f, wd = 0.6f, wda = rare, wo = rare;
             List<Integer> dances = new ArrayList<>(); for (int i = 0; i < Dances.COUNT; i++) if (!Dances.owned(c, i)) dances.add(i);
             List<Integer> outfits = eligibleOutfits(c, t);
@@ -53,12 +59,12 @@ final class GiftBox {
             if (onlyRare && r.nextFloat() >= Math.min(1f, 3 * rare)) break;   // a third gift is only sometimes a dance or outfit
             float x = r.nextFloat() * sum; int k = 0; while (k < 3 && x >= w[k]) { x -= w[k]; k++; }
             kinds.remove((Integer) k);
-            if (k == COIN) out.add(new Gift(COIN, between(r, COINS[t][0], COINS[t][1]), 0));
-            else if (k == DIAMOND) out.add(new Gift(DIAMOND, between(r, GEMS[t][0], GEMS[t][1]), 0));
+            if (k == COIN) out.add(new Gift(COIN, amt(r, COINS[t], quality), 0));
+            else if (k == DIAMOND) out.add(new Gift(DIAMOND, amt(r, GEMS[t], quality), 0));
             else if (k == DANCE) out.add(new Gift(DANCE, 0, dances.get(r.nextInt(dances.size()))));
             else out.add(new Gift(OUTFIT, 0, outfits.get(r.nextInt(outfits.size()))));
         }
-        if (out.isEmpty()) out.add(new Gift(COIN, between(r, COINS[t][0], COINS[t][1]), 0));
+        if (out.isEmpty()) out.add(new Gift(COIN, amt(r, COINS[t], quality), 0));
         return out;
     }
     private static List<Integer> eligibleOutfits(Context c, int t) {
@@ -78,7 +84,8 @@ final class GiftBox {
         List<Gift> cur = lastOpened(c); if (cur != null && sp(c).getBoolean("showing", false)) return cur;
         String[] k = peek(c); if (k == null) return null;
         int level = Math.max(1, Math.min(Level.MAX, Integer.parseInt(k[1])));
-        List<Gift> g = roll(c, level, r);
+        float q = k.length > 2 ? Integer.parseInt(k[2]) / 100f : 0f;
+        List<Gift> g = roll(c, level, r, q);
         String id = "box" + sp(c).getInt("n", 0);
         for (Gift x : g) {
             if (x.type == COIN) Wallet.addCoins(c, id + ":c", x.amount);

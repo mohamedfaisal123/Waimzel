@@ -223,7 +223,8 @@ public class GameActivity extends BaseActivity implements BoardView.Listener {
             int hs = 0; for (int i = 0; i < state.players; i++) if (seatTypes[i] == 0) hs = i;
             java.util.Map<String, Integer> f = new java.util.HashMap<>();
             f.put("complete", 1); f.put("beacon", state.score[hs]);
-            if (state.winner == hs) f.put("win", 1); else if (state.winner == Game.DRAW) f.put("draw", 1);
+            if (state.winner == hs) { f.put("win", 1); if (Level.closeScore(state.score, state.winner)) f.put("close", 1); } else if (state.winner == Game.DRAW) f.put("draw", 1);
+            if (topLevel >= 3) f.put("src", Level.SRC_HARD);
             int got = Wallet.awardMatch(this, "aftermove:" + matchId(), "aftermove", f, topLevel);
             if (got > 0) body = (body.isEmpty() ? "" : body + "\n") + getString(R.string.coins_earned, got);
         }

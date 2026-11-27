@@ -113,8 +113,8 @@ public class StageView extends View {
         int n = list.size(); float[][] slots = lineup(n);
         { List<Integer> seats = new ArrayList<>(); for (P q : list) seats.add(q.seat); List<Integer> ord = order(seats, mySeat); List<P> re = new ArrayList<>(); for (int sId : ord) for (P q : list) if (q.seat == sId) re.add(q); list = re; }
         float colW = (RIGHT - LEFT) * w / (n <= 5 ? 5f : 5.5f);
-        float sizeFront = Math.min(h * .44f, colW / avatars.aspect()), sizeBack = sizeFront * .88f;
-        for (int i = 0; i < n; i++) { P p = list.get(i); boolean back = slots[i][1] == 1; p.size = back ? sizeBack : sizeFront; p.cx = slots[i][0] * w; p.base = back ? h * .69f : h * .83f; }
+        float sizeFront = Math.min(h * .44f, colW / avatars.aspect()), sizeBack = sizeFront * .93f;
+        for (int i = 0; i < n; i++) { P p = list.get(i); boolean back = slots[i][1] == 1; p.size = back ? sizeBack : sizeFront; p.cx = slots[i][0] * w; p.base = back ? h * .715f : h * .825f; }
         // back row first so the front row overlaps it
         java.util.Collections.sort(list, (a, b) -> Float.compare(a.base, b.base));
         long t = now(); boolean anim = false;

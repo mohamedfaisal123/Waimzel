@@ -585,4 +585,21 @@
     <string name="safety_reported">البلاغ اتبعت. اللاعب ده مكتوم عندك.</string>
     <string name="safety_report_failed">البلاغ ما وصلش. جرب بعدين.</string>
     <string name="safety_report_account">سجّل دخول عشان تبعت بلاغ. اللاعب مكتوم عندك.</string>
+    <string name="daily_title">المكافآت اليومية</string>
+    <string name="daily_card">المكافآت اليومية\n+ المهام</string>
+    <string name="daily_day">يوم %1$d</string>
+    <string name="daily_claim">استلم %1$d عملة</string>
+    <string name="daily_claimed">استلمت النهارده. تعالى بكرة.</string>
+    <string name="daily_streak">أيام متتالية: %1$d</string>
+    <string name="daily_tasks">مهام النهارده (حائط الحرب أونلاين)</string>
+    <string name="task_play1">العب مباراة أونلاين</string>
+    <string name="task_play3">العب 3 مباريات أونلاين</string>
+    <string name="task_win1">اكسب مباراة أونلاين</string>
+    <string name="task_progress">%1$d / %2$d</string>
+    <string name="task_claim">استلم %1$d</string>
+    <string name="task_done">تم</string>
+    <string name="season_title">موسم الشهر: %1$d نقطة، فاضل %2$d يوم</string>
+    <string name="season_claim">مكافأة الموسم اللي فات: استلم %1$d عملة</string>
+    <string name="daily_offline">مقدرتش أوصل للسيرفر. جرّب بعد شوية.</string>
+    <string name="season_note">نقط الموسم من مباريات حائط الحرب أونلاين بس.</string>
 </resources>

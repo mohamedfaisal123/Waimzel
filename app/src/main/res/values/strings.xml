@@ -618,4 +618,21 @@
     <string name="safety_reported">Report sent. That player is muted for you.</string>
     <string name="safety_report_failed">Could not send the report. Try again later.</string>
     <string name="safety_report_account">Sign in to send a report. The player is muted for you.</string>
+    <string name="daily_title">Daily rewards</string>
+    <string name="daily_card">Daily rewards\n+ tasks</string>
+    <string name="daily_day">Day %1$d</string>
+    <string name="daily_claim">Claim %1$d coins</string>
+    <string name="daily_claimed">Claimed today. Come back tomorrow.</string>
+    <string name="daily_streak">Streak: %1$d days</string>
+    <string name="daily_tasks">Today\'s tasks (online Wall War)</string>
+    <string name="task_play1">Play 1 online match</string>
+    <string name="task_play3">Play 3 online matches</string>
+    <string name="task_win1">Win 1 online match</string>
+    <string name="task_progress">%1$d / %2$d</string>
+    <string name="task_claim">Claim %1$d</string>
+    <string name="task_done">Done</string>
+    <string name="season_title">Monthly season: %1$d points, %2$d days left</string>
+    <string name="season_claim">Last season reward: claim %1$d coins</string>
+    <string name="daily_offline">Could not reach the server. Try again later.</string>
+    <string name="season_note">Season points come from online Wall War matches only.</string>
 </resources>

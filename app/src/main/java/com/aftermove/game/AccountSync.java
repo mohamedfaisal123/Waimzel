@@ -111,4 +111,23 @@ public final class AccountSync {
         if (!CloudConfig.configured() || !Session.hasAccount(app)) return;
         new Thread(() -> { try { boxItem(app, http(app), kind, id); } catch (Exception ignored) { } }).start();
     }
+
+    // ---- v0.41: daily reward ladder, daily tasks, monthly season. The server decides amounts and days; the phone shows them and asks to claim.
+    /** The server's daily status JSON, or null when offline, a guest, or refused. */
+    static JSONObject daily(Context c, Api api) {
+        if (!Session.hasAccount(c) || api == null) return null;
+        try { String r = api.get("/acct/daily"); if (r == null) return null; JSONObject j = new JSONObject(r); return j.has("ladder") ? j : null; } catch (Exception e) { return null; }
+    }
+    /** kind: "daily", "task" (with id) or "season". Returns the coins paid, 0 when refused. The balance is then refreshed from the server. */
+    static int claim(Context c, Api api, String kind, String id) {
+        if (!Session.hasAccount(c) || api == null) return 0;
+        try {
+            String path = "daily".equals(kind) ? "/acct/daily/claim" : "task".equals(kind) ? "/acct/task/claim" : "/acct/season/claim";
+            String r = api.post(path, new JSONObject().put("id", id == null ? "" : id).toString()); if (r == null) return 0;
+            JSONObject a = new JSONObject(r); if (!a.optBoolean("ok")) return 0;
+            String st = api.get("/acct/state");
+            if (st != null) { JSONObject s = new JSONObject(st).optJSONObject("state"); if (s != null) Wallet.setFromServer(c, s.optInt("coins"), s.optInt("diamonds")); }
+            return a.optInt("coins");
+        } catch (Exception e) { return 0; }
+    }
 }

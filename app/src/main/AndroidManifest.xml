@@ -30,6 +30,7 @@
         <activity android:name=".TraceActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".ProfileActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".StatsActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
+        <activity android:name=".DailyActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".RewardsActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".BoxActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".WallWarEntryActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>

@@ -156,9 +156,10 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
     private void build() {
         row.removeAllViews();
         coinsTv.setText(String.valueOf(Wallet.coins(this))); gemsTv.setText(String.valueOf(Wallet.diamonds(this)));
-        if (Wallet.dailyLoginReady(this)) {
-            LinearLayout c = shell("login"); TextView t = Wz.text(this, getString(R.string.login_claim, RewardConfig.get(this).dailyLogin()), 16, Color.WHITE); t.setGravity(Gravity.CENTER);
-            c.setGravity(Gravity.CENTER); c.addView(t); c.setOnClickListener(v -> { int g = Wallet.claimDailyLogin(this); say(g > 0 ? getString(R.string.coins_earned, g) : ""); build(); });
+        {
+            LinearLayout c = shell("daily_card"); TextView t = Wz.text(this, getString(R.string.daily_card), 16, Color.WHITE); t.setGravity(Gravity.CENTER);
+            c.setGravity(Gravity.CENTER); c.addView(t);
+            c.setOnClickListener(v -> { if (!Store.canEarn(this)) say(getString(R.string.session_need_account, getString(R.string.daily_title))); else startActivity(new android.content.Intent(this, DailyActivity.class)); });
             row.addView(c);
         }
         for (int i = 0; i < COIN_PACKS.length; i++) row.addView(pack(false, i));

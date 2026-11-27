@@ -122,6 +122,7 @@ public class PlayerStatsTest {
 
     private void click(android.view.View root, String tag) { android.view.View v = find(root, tag); assertNotNull(tag, v); v.performClick(); org.robolectric.shadows.ShadowLooper.idleMainLooper(); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); }
     @Test public void statsPageShowsRealNumbersAndRendersEnglishAndArabic() throws Exception {
+        Session.setAccount(app, "acct-test");
         rec("p1", "aftermove", PlayerStats.WIN, 2); rec("p2", "wallwar", PlayerStats.LOSS, 1); rec("p3", "aftermove", PlayerStats.WIN, 3);
         new java.io.File("build/renders").mkdirs();
         for (String lang : new String[]{"en", "ar"}) {

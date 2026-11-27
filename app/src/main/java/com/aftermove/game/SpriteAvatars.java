@@ -13,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** The original 2D character: 11 turn views (some mirrored) and drawn dance frames per outfit, decoded at half size. */
 final class SpriteAvatars implements StageAvatars {
     private static final Map<String, Bitmap> CACHE = new ConcurrentHashMap<>();
+    private static final Map<String, Float> PAD = new ConcurrentHashMap<>();
     private final Context ctx; private final Runnable redraw; private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG); private final Matrix m = new Matrix();
 
     SpriteAvatars(Context c, Runnable redraw) { ctx = c.getApplicationContext(); this.redraw = redraw; }
@@ -29,11 +30,20 @@ final class SpriteAvatars implements StageAvatars {
         else { int f = Math.max(0, Math.min(10, face)); name = BoyView.VIEWS[f]; mirror = BoyView.MIRROR[f]; }
         Bitmap b = bmp(outfit, name);
         if (b != null) {
+            footY += solePad(outfit + "/" + name, b) * height;   // the art has a few transparent rows under the soles: push them down so the sole itself is on the anchor
             float s = height / b.getHeight(); m.reset(); m.postScale(mirror ? -s : s, s);
             m.postTranslate(cx - (mirror ? -1 : 1) * b.getWidth() * s / 2f, footY - b.getHeight() * s);
             c.drawBitmap(b, m, paint);
         }
         return anim;
+    }
+
+    /** Fraction of the picture height that is empty under the lowest opaque pixel (measured once per frame image). */
+    private float solePad(String key, Bitmap b) {
+        Float f = PAD.get(key); if (f != null) return f;
+        int w = b.getWidth(), h = b.getHeight(), pad = 0; int[] row = new int[w];
+        for (int y = h - 1; y >= 0; y--) { b.getPixels(row, 0, w, 0, y, w, 1); boolean any = false; for (int v : row) if ((v >>> 24) > 40) { any = true; break; } if (any) break; pad++; }
+        f = pad / (float) h; PAD.put(key, f); return f;
     }
 
     private Bitmap bmp(int o, String n) {

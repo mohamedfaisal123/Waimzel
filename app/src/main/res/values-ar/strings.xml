@@ -393,7 +393,7 @@
     <string name="profile_verify_send">تأكيد الإيميل</string>
     <string name="profile_verify_do">تأكيد الكود</string>
     <!-- Player stats -->
-    <string name="stats_title">إحصائيات اللاعب</string>
+    <string name="stats_title">ملف اللاعب</string>
     <string name="stats_open">الإحصائيات والسجل</string>
     <string name="stats_nickname">الاسم المستعار</string>
     <string name="stats_save">حفظ</string>
@@ -416,7 +416,7 @@
     <string name="stats_streak">سلسلة الفوز %1$d  -  الأفضل %2$d</string>
     <string name="stats_playtime">وقت اللعب %1$s</string>
     <string name="stats_game_aftermove">AFTERMOVE</string>
-    <string name="stats_game_wallwar">INK WAR</string>
+    <string name="stats_game_wallwar">حرب الحيط</string>
     <string name="stats_progress">التقدم والأرصدة</string>
     <string name="stats_balances">النقاط %1$d  -  العملات %2$d  -  الألماس %3$d</string>
     <string name="stats_lifetime">إجمالي ما كُسب: عملات %1$d  -  ألماس %2$d</string>
@@ -433,7 +433,7 @@
     <string name="stats_ai_hard">صعب</string>
     <string name="stats_ai_none">لا شيء بعد</string>
     <string name="stats_modes">أنماط اللعب</string>
-    <string name="stats_mode_line">%1$s: %2$d مباراة، %3$d فوز</string>
+    <string name="stats_mode_line">%1$s: %2$s، %3$s</string>
     <string name="stats_mode_local">نفس الهاتف والكمبيوتر</string>
     <string name="stats_mode_bluetooth">بلوتوث</string>
     <string name="stats_mode_invite">دعوة أونلاين</string>
@@ -477,4 +477,29 @@
     <string name="ach_outfits_5">جامع</string><string name="ach_outfits_5_d">امتلك 5 أزياء غير المجانية</string>
     <string name="ach_human_win">اهزم شخصاً</string><string name="ach_human_win_d">افز بمباراة ضد شخص على هاتف آخر</string>
     <string name="ach_both_games">اللعبتان</string><string name="ach_both_games_d">العب اللعبتين</string>
+    <string name="stats_tab_overview">نظرة عامة</string>
+    <string name="stats_tab_games">الألعاب</string>
+    <string name="stats_tab_achievements">الإنجازات</string>
+    <string name="stats_tab_history">السجل</string>
+    <string name="stats_level_title">المستوى %1$d  -  %2$s</string>
+    <string name="stats_rank1">مبتدئ</string>
+    <string name="stats_rank2">ماهر</string>
+    <string name="stats_rank3">أستاذ</string>
+    <string name="stats_rank4">أسطورة</string>
+    <string name="stats_xp">%1$d / %2$d نقطة خبرة</string>
+    <string name="lbl_matches">المباريات</string>
+    <string name="lbl_wins">الانتصارات</string>
+    <string name="lbl_losses">الهزائم</string>
+    <string name="lbl_draws">التعادلات</string>
+    <string name="lbl_winrate">نسبة الفوز</string>
+    <string name="lbl_streak">سلسلة الفوز</string>
+    <string name="lbl_best">أفضل سلسلة</string>
+    <string name="lbl_time">وقت اللعب</string>
+    <string name="stats_perf">أداء الألعاب</string>
+    <string name="stats_perf_line">%1$d فوز  -  %2$d خسارة  -  %3$s</string>
+    <string name="stats_recent">النشاط الأخير</string>
+    <string name="stats_recent_empty">ستظهر مبارياتك هنا</string>
+    <string name="stats_play">العب الآن</string>
+    <plurals name="stats_matches_n"><item quantity="zero">%d مباراة</item><item quantity="one">مباراة واحدة</item><item quantity="two">مباراتان</item><item quantity="few">%d مباريات</item><item quantity="many">%d مباراة</item><item quantity="other">%d مباراة</item></plurals>
+    <plurals name="stats_wins_n"><item quantity="zero">%d انتصار</item><item quantity="one">انتصار واحد</item><item quantity="two">انتصاران</item><item quantity="few">%d انتصارات</item><item quantity="many">%d انتصارًا</item><item quantity="other">%d انتصار</item></plurals>
 </resources>

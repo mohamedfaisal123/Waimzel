@@ -120,27 +120,31 @@ public class PlayerStatsTest {
         return null;
     }
 
+    private void click(android.view.View root, String tag) { android.view.View v = find(root, tag); assertNotNull(tag, v); v.performClick(); org.robolectric.shadows.ShadowLooper.idleMainLooper(); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); }
     @Test public void statsPageShowsRealNumbersAndRendersEnglishAndArabic() throws Exception {
         rec("p1", "aftermove", PlayerStats.WIN, 2); rec("p2", "wallwar", PlayerStats.LOSS, 1); rec("p3", "aftermove", PlayerStats.WIN, 3);
-        StatsActivity a = Robolectric.buildActivity(StatsActivity.class).setup().get();
-        android.view.View root = a.findViewById(android.R.id.content);
-        TextViewHolder.check(find(root, "stats_overall"), "3");
-        assertNotNull(find(root, "stats_id")); assertNotNull(find(root, "stats_reset")); assertNotNull(find(root, "ach_first_win"));
-        assertNull("online modes with no real matches are hidden", find(root, "stats_mode_random"));
-        assertNotNull(find(root, "hist_0"));
         new java.io.File("build/renders").mkdirs();
-        shot(a, "build/renders/stats_en.png"); full(a, "build/renders/stats_en");
-        Lang.set(app, "ar");
-        StatsActivity b = Robolectric.buildActivity(StatsActivity.class).setup().get();
-        assertNotNull(find(b.findViewById(android.R.id.content), "stats_overall"));
-        shot(b, "build/renders/stats_ar.png"); full(b, "build/renders/stats_ar");
+        for (String lang : new String[]{"en", "ar"}) {
+            Lang.set(app, lang);
+            StatsActivity a = Robolectric.buildActivity(StatsActivity.class).setup().get();
+            android.view.View root = a.findViewById(android.R.id.content);
+            TextViewHolder.check(find(root, "stats_overall"), "3");
+            assertNotNull(find(root, "stats_id")); assertNotNull(find(root, "stats_boy")); assertNotNull(find(root, "recent_0")); assertNotNull(find(root, "perf_wallwar"));
+            shot(a, "build/renders/p_" + lang + "_0.png");
+            click(root, "tab_games"); assertNotNull(find(root, "stats_game_aftermove")); assertNotNull(find(root, "stats_mode_local")); assertNull(find(root, "stats_mode_random")); shot(a, "build/renders/p_" + lang + "_1.png");
+            click(root, "tab_achievements"); assertNotNull(find(root, "ach_first_win")); shot(a, "build/renders/p_" + lang + "_2.png");
+            click(root, "tab_history"); assertNotNull(find(root, "hist_0")); assertNotNull(find(root, "stats_reset")); shot(a, "build/renders/p_" + lang + "_3.png");
+            click(root, "f_win"); assertNotNull(find(root, "hist_0")); assertNull(find(root, "hist_2"));
+        }
         Lang.set(app, "en");
     }
     private static final class TextViewHolder { static void check(android.view.View v, String contains) { assertNotNull(v); assertTrue(((android.widget.TextView) v).getText().toString().contains(contains)); } }
 
-    private void full(android.app.Activity a, String prefix) throws Exception {
-        android.widget.HorizontalScrollView hs = (android.widget.HorizontalScrollView) find(a.getWindow().getDecorView(), "stats_scroll");
-        for (int i = 0; i < 3; i++) { boolean rtl = a.getResources().getConfiguration().getLayoutDirection() == android.view.View.LAYOUT_DIRECTION_RTL; hs.scrollTo(rtl ? Math.max(0, 5200 - i * 1000) : i * 1000, 0); shot(a, prefix + "_" + i + ".png"); }
+    @Test public void emptyProfileShowsDashNotFakeZeroRate() {
+        StatsActivity a = Robolectric.buildActivity(StatsActivity.class).setup().get();
+        android.view.View root = a.findViewById(android.R.id.content);
+        assertEquals("-", ((android.widget.TextView) find(root, "stats_rate")).getText().toString());
+        assertNotNull(find(root, "stats_play"));
     }
     @Test public void homeAndRewardsShotsForDesignReference() throws Exception {
         new java.io.File("build/renders").mkdirs();

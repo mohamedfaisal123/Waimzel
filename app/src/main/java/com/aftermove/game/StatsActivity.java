@@ -12,6 +12,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -35,21 +36,23 @@ public class StatsActivity extends BaseActivity {
     private String date(long t) { return t <= 0 ? getString(R.string.stats_never) : DateFormat.getDateInstance(DateFormat.MEDIUM, loc()).format(new Date(t)); }
     private String dateTime(long t) { return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, loc()).format(new Date(t)); }
 
-    private LinearLayout cardRow, cur;
-    private android.widget.HorizontalScrollView hs;
+
+    private int tab = 0, gameSel = 0; private boolean editing;
     private HomeShapes.RefLayout chrome;
+    private LinearLayout body;
     private View backV;
     private TextView coinsTv, gemsTv;
+    private static final int GOLD = 0xFFFFE27A, SOFT = 0xFFD6CCFF;
     private void ar(View v, float x, float y, float w, float h) { chrome.addRef(v, x, y, w, h, HomeShapes.RefLayout.LEFT, 1.104f, HomeShapes.RefLayout.CHROME); }
     private android.graphics.Bitmap homeAsset(String n) { try (java.io.InputStream in = getAssets().open("home/" + n)) { return android.graphics.BitmapFactory.decodeStream(in); } catch (Exception e) { return null; } }
-    private android.widget.ImageView refImg(String n) { android.widget.ImageView v = new android.widget.ImageView(this); v.setImageBitmap(homeAsset(n)); v.setScaleType(android.widget.ImageView.ScaleType.FIT_XY); return v; }
+    private ImageView refImg(String n) { ImageView v = new ImageView(this); v.setImageBitmap(homeAsset(n)); v.setScaleType(ImageView.ScaleType.FIT_XY); return v; }
     @Override protected boolean padForSystemBars() { return false; }
     @Override protected void onBarsChanged() {
         if (chrome == null) return;
         float d = getResources().getDisplayMetrics().density;
         FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) backV.getLayoutParams(); int lm = bars[0] + Math.round(12.5f * d), tm = bars[1] + dp(10);
         if (bl.leftMargin != lm || bl.topMargin != tm) { bl.leftMargin = lm; bl.topMargin = tm; backV.setLayoutParams(bl); }
-        hs.setPadding(bars[0], 0, bars[2], 0);
+        body.setPadding(bars[0] + Math.round(12.5f * d), 0, bars[2] + Math.round(10f * d), 0);
         chrome.setInsets(bars[0] + Math.round(12.5f * d), bars[1], bars[2] + Math.round(10f * d), bars[3]);
     }
 
@@ -58,10 +61,10 @@ public class StatsActivity extends BaseActivity {
         Look.apply(Points.skin(this));
         FrameLayout root = new FrameLayout(this); root.setBackgroundColor(0xFF14122A);
         android.graphics.Bitmap bg = Wz.asset(this, "home/bg_blur.webp", 1400);
-        if (bg != null) { android.widget.ImageView iv = new android.widget.ImageView(this); iv.setImageBitmap(bg); iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); root.addView(iv, new FrameLayout.LayoutParams(-1, -1)); }
+        if (bg != null) { ImageView iv = new ImageView(this); iv.setImageBitmap(bg); iv.setScaleType(ImageView.ScaleType.CENTER_CROP); root.addView(iv, new FrameLayout.LayoutParams(-1, -1)); }
         float d = getResources().getDisplayMetrics().density;
-        TextView title = Wz.text(this, getString(R.string.stats_title), 24, Color.WHITE);
-        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); tl.topMargin = dp(18); tl.setMarginEnd(Math.round(10f * d) + dp(8));
+        TextView title = Wz.text(this, getString(R.string.stats_title), 26, GOLD);
+        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); tl.topMargin = dp(17); tl.setMarginEnd(Math.round(10f * d) + dp(8));
         root.addView(title, tl);
         View back = Wz.back(this); backV = back;
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(46), dp(42), Gravity.TOP | Gravity.START); bl.setMargins(Math.round(12.5f * d), dp(10), 0, 0);
@@ -74,169 +77,279 @@ public class StatsActivity extends BaseActivity {
         ar(refImg("rc_coinpill.webp"), 358, 27, 152, 44); ar(refImg("refcoin.webp"), 343, 25, 46, 46); ar(coinsTv, 392, 31, 76, 36);
         ar(refImg("rc_gempill.webp"), 558, 27, 152, 44); ar(refImg("refgem.webp"), 541, 23, 52, 50); ar(gemsTv, 592, 31, 76, 36);
         root.addView(chrome, new FrameLayout.LayoutParams(-1, -1));
-        hs = new android.widget.HorizontalScrollView(this); hs.setHorizontalScrollBarEnabled(false); hs.setTag("stats_scroll"); hs.setClipToPadding(false);
-        cardRow = new LinearLayout(this); cardRow.setOrientation(LinearLayout.HORIZONTAL); cardRow.setGravity(Gravity.CENTER_VERTICAL); cardRow.setPadding(dp(16), 0, dp(16), 0); cardRow.setTag("stats_row");
-        hs.addView(cardRow, new FrameLayout.LayoutParams(-2, -1));
-        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-1, dp(282), Gravity.BOTTOM); hl.bottomMargin = dp(12);
-        root.addView(hs, hl);
+        body = new LinearLayout(this); body.setOrientation(LinearLayout.HORIZONTAL); body.setTag("stats_body");
+        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-1, -1); hl.topMargin = Math.round(80 * S); hl.bottomMargin = dp(10);
+        root.addView(body, hl);
         setContentView(root);
         onBarsChanged();
         render();
     }
 
-    /** Starts one card (the same purple card art as the Shop and Rewards) and makes it the target of head/line. */
-    private LinearLayout card(String tag, int widthDp) {
-        ScrollView sv = new ScrollView(this); sv.setVerticalScrollBarEnabled(false); sv.setTag(tag);
-        LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); c.setTag(tag + "_body");
-        sv.addView(c, new FrameLayout.LayoutParams(-1, -2));
+    // ---- small view helpers
+    private LinearLayout.LayoutParams lp(int w, int h, float wt, int l, int t, int r, int b) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h, wt); p.setMargins(dp(l), dp(t), dp(r), dp(b)); return p; }
+    private LinearLayout box(boolean vertical) { LinearLayout l = new LinearLayout(this); l.setOrientation(vertical ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL); return l; }
+    private TextView tv(String s, float sp, int color) { TextView t = Wz.text(this, s, sp, color); t.setGravity(Gravity.START); t.setSingleLine(false); return t; }
+    private void cardBg(View v, int padDp) {
         android.graphics.drawable.BitmapDrawable bd = new android.graphics.drawable.BitmapDrawable(getResources(), Wz.asset(this, "ui/card_purple.webp", 400));
-        bd.setFilterBitmap(true); bd.setAlpha(204); sv.setBackground(bd); sv.setPadding(dp(16), dp(14), dp(16), dp(14)); sv.setClipToPadding(true);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(widthDp), dp(274)); lp.setMargins(dp(7), 0, dp(7), 0);
-        cardRow.addView(sv, lp);
-        cur = c; return c;
+        bd.setFilterBitmap(true); bd.setAlpha(204); v.setBackground(bd); v.setPadding(dp(padDp), dp(padDp), dp(padDp), dp(padDp));
     }
-
-    private LinearLayout.LayoutParams row(int top) { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2); l.topMargin = dp(top); return l; }
-    private TextView head(String s) { TextView h = Wz.text(this, s, 19, 0xFFFFE27A); h.setGravity(Gravity.START); cur.addView(h, row(10)); return h; }
-    private TextView line(String s, String tag) { TextView t = Wz.text(this, s, 14, Color.WHITE); t.setSingleLine(false); t.setGravity(Gravity.START); if (tag != null) t.setTag(tag); cur.addView(t, row(3)); return t; }
-    private TextView btn(String label, String tag, Runnable r) {
-        TextView v = Wz.text(this, label, 15, Color.WHITE); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setShadowLayer(0, 0, 0, 0);
-        v.setBackground(Wz.button(this, Wz.PURPLE, Wz.PURPLE_D, 0xFF241060, 14)); v.setPadding(dp(12), dp(6), dp(12), dp(8));
+    private ScrollView vscroll(String tag, LinearLayout inner) {
+        ScrollView sv = new ScrollView(this); sv.setVerticalScrollBarEnabled(false); sv.setTag(tag); sv.setClipToPadding(true);
+        sv.addView(inner, new FrameLayout.LayoutParams(-1, -2)); return sv;
+    }
+    private TextView btn(String label, String tag, boolean gold, Runnable r) {
+        TextView v = Wz.text(this, label, 14, gold ? 0xFF3A2200 : Color.WHITE); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setSingleLine(true); v.setShadowLayer(0, 0, 0, 0);
+        v.setBackground(gold ? Wz.button(this, 0xFFFFD34D, 0xFFE59A12, 0xFF7A4A00, 14) : Wz.button(this, Wz.PURPLE, Wz.PURPLE_D, 0xFF241060, 14)); v.setPadding(dp(10), dp(5), dp(10), dp(8));
         v.setClickable(true); v.setOnClickListener(x -> r.run()); return v;
     }
+    private LinearLayout tile(String tag, String value, String label, float valueSp) {
+        LinearLayout t = box(true); t.setGravity(Gravity.CENTER); t.setBackground(Wz.panel(this, 0x66201060, 0xFF8E6BFF, 14)); t.setPadding(dp(6), dp(5), dp(6), dp(6));
+        TextView v = Wz.text(this, value, valueSp, Color.WHITE); v.setGravity(Gravity.CENTER); v.setSingleLine(true); if (tag != null) v.setTag(tag);
+        TextView l = Wz.text(this, label, 13, SOFT); l.setGravity(Gravity.CENTER); l.setSingleLine(true); l.setShadowLayer(0, 0, 0, 0);
+        t.addView(v, new LinearLayout.LayoutParams(-2, -2)); t.addView(l, lp(-2, -2, 0, 0, 2, 0, 0));
+        return t;
+    }
+
     private String gameName(String g) { return getString("wallwar".equals(g) ? R.string.stats_game_wallwar : R.string.stats_game_aftermove); }
     private String rate(long[] g) { int w = PlayerStats.winRate(g); return w < 0 ? "-" : NumberFormat.getPercentInstance(loc()).format(w / 100.0); }
-    private String time(long ms) { long m = ms / 60000; return m >= 60 ? (m / 60) + ":" + String.format(Locale.US, "%02d", m % 60) + " h" : m + " min"; }
+    private String time(long ms) { long m = ms / 60000; return m >= 60 ? (m / 60) + "h " + (m % 60) + "m" : m + " min"; }
     private String aiName(int l) { return getString(l == 1 ? R.string.stats_ai_easy : l == 2 ? R.string.stats_ai_medium : R.string.stats_ai_hard); }
+    private String nMatches(int n) { return getResources().getQuantityString(R.plurals.stats_matches_n, n, n); }
+    private String nWins(int n) { return getResources().getQuantityString(R.plurals.stats_wins_n, n, n); }
+    private String bidi(String s) { return android.text.BidiFormatter.getInstance(loc()).unicodeWrap(s); }
     private String modeName(String m) {
         return getString(PlayerStats.BLUETOOTH.equals(m) ? R.string.stats_mode_bluetooth : PlayerStats.INVITE.equals(m) ? R.string.stats_mode_invite
             : PlayerStats.RANDOM.equals(m) ? R.string.stats_mode_random : R.string.stats_mode_local);
     }
+    private String oppText(PlayerStats.Rec r) {
+        return (PlayerStats.VS_AI.equals(r.opponent) ? getString(R.string.stats_vs_ai, aiName(Math.max(1, Math.min(3, r.ai)))) : getString(R.string.stats_vs_human)) + " / " + modeName(r.mode);
+    }
 
     private void render() {
-        int keep = hs.getScrollX(); cardRow.removeAllViews(); coinsTv.setText(String.valueOf(Wallet.coins(this))); gemsTv.setText(String.valueOf(Wallet.diamonds(this)));
+        coinsTv.setText(String.valueOf(Wallet.coins(this))); gemsTv.setText(String.valueOf(Wallet.diamonds(this)));
+        PlayerStats.checkAchievements(this);
+        body.removeAllViews();
+        LinearLayout left = buildLeft();
+        body.addView(left, lp(0, -1, 28, 0, 0, 6, 0));
+        LinearLayout right = box(true); right.setTag("stats_right");
+        body.addView(right, lp(0, -1, 72, 6, 0, 0, 0));
+        LinearLayout tabs = box(false); tabs.setTag("stats_tabs");
+        int[] names = {R.string.stats_tab_overview, R.string.stats_tab_games, R.string.stats_tab_achievements, R.string.stats_tab_history};
+        String[] tags = {"tab_overview", "tab_games", "tab_achievements", "tab_history"};
+        for (int i = 0; i < 4; i++) { final int k = i; TextView t = btn(getString(names[i]), tags[i], tab == i, () -> { tab = k; render(); }); t.setTextSize(15); tabs.addView(t, lp(0, -1, 1, 3, 0, 3, 0)); }
+        right.addView(tabs, lp(-1, dp(36) , 0, 0, 0, 0, 7));
+        ((LinearLayout.LayoutParams) tabs.getLayoutParams()).height = dp(34);
+        View content = tab == 0 ? buildOverview() : tab == 1 ? buildGames() : tab == 2 ? buildAchievements() : buildHistory();
+        right.addView(content, lp(-1, 0, 1, 0, 0, 0, 0));
+    }
+
+    // ---- left column: always visible player card
+    private LinearLayout buildLeft() {
         final Context c = this;
-        PlayerStats.checkAchievements(c);
-        // card 1: identity
-        card("card_id", 330);
-        head(getString(R.string.stats_nickname));
-        LinearLayout nr = new LinearLayout(this); nr.setOrientation(LinearLayout.HORIZONTAL); nr.setGravity(Gravity.CENTER_VERTICAL);
-        EditText et = new EditText(this); et.setTag("stats_nick"); et.setSingleLine(true); et.setText(PlayerStats.nickname(c)); et.setTextColor(Color.WHITE); et.setTextSize(16);
-        et.setInputType(InputType.TYPE_CLASS_TEXT); et.setBackground(Wz.panel(this, 0xCC0C1446, 0xFF6A5BD8, 12)); et.setPadding(dp(12), dp(6), dp(12), dp(6));
-        nr.addView(et, new LinearLayout.LayoutParams(0, -2, 1f));
-        LinearLayout.LayoutParams sb = new LinearLayout.LayoutParams(-2, -2); sb.setMarginStart(dp(8));
-        nr.addView(btn(getString(R.string.stats_save), "stats_nick_save", () -> { PlayerStats.setNickname(c, et.getText().toString()); et.setText(PlayerStats.nickname(c)); Toast.makeText(c, R.string.stats_save, Toast.LENGTH_SHORT).show(); }), sb);
-        cur.addView(nr, row(6));
-        LinearLayout ir = new LinearLayout(this); ir.setOrientation(LinearLayout.HORIZONTAL); ir.setGravity(Gravity.CENTER_VERTICAL);
-        TextView idv = Wz.text(this, getString(R.string.stats_local_id, PlayerStats.playerId(c)), 14, Color.WHITE); idv.setTag("stats_id"); idv.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        ir.addView(idv, new LinearLayout.LayoutParams(0, -2, 1f));
-        ir.addView(btn(getString(R.string.stats_copy), "stats_copy", () -> {
-            ClipboardManager cm = (ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("id", PlayerStats.playerId(c)));
-            Toast.makeText(c, R.string.stats_copied, Toast.LENGTH_SHORT).show();
-        }), new LinearLayout.LayoutParams(-2, -2));
-        cur.addView(ir, row(8));
-        line(getString(R.string.stats_id_note), "stats_id_note").setTextSize(11);
+        LinearLayout col = box(true); col.setTag("card_id"); cardBg(col, 12); col.setGravity(Gravity.CENTER_HORIZONTAL);
+        BoyView boy = new BoyView(this); boy.setTag("stats_boy"); boy.setOutfit(Outfits.current(this));
+        col.addView(boy, lp(-1, 0, 1, 0, 0, 0, 2));
+        LinearLayout nr = box(false); nr.setGravity(Gravity.CENTER);
+        if (editing) {
+            EditText et = new EditText(this); et.setTag("stats_nick"); et.setSingleLine(true); et.setText(PlayerStats.nickname(c)); et.setTextColor(Color.WHITE); et.setTextSize(15);
+            et.setInputType(InputType.TYPE_CLASS_TEXT); et.setBackground(Wz.panel(this, 0xCC0C1446, 0xFF6A5BD8, 12)); et.setPadding(dp(10), dp(4), dp(10), dp(4));
+            nr.addView(et, lp(0, -2, 1, 0, 0, 4, 0));
+            nr.addView(btn(getString(R.string.stats_save), "stats_nick_save", true, () -> { PlayerStats.setNickname(c, et.getText().toString()); editing = false; render(); }), lp(-2, -2, 0, 0, 0, 0, 0));
+        } else {
+            TextView nm = Wz.text(this, PlayerStats.nickname(c), 18, Color.WHITE); nm.setTag("stats_name"); nm.setSingleLine(true); nm.setEllipsize(android.text.TextUtils.TruncateAt.END); nm.setGravity(Gravity.CENTER);
+            nr.addView(nm, lp(-2, -2, 0, 0, 0, 0, 0));
+            ImageView ed = new ImageView(this); ed.setImageResource(android.R.drawable.ic_menu_edit); ed.setColorFilter(GOLD); ed.setTag("stats_edit"); ed.setContentDescription(getString(R.string.stats_nickname));
+            ed.setOnClickListener(x -> { editing = true; render(); });
+            nr.addView(ed, lp(dp(22), dp(22), 0, 6, 0, 0, 0));
+        }
+        col.addView(nr, lp(-1, -2, 0, 0, 0, 0, 2));
         int lv = Account.level(c);
-        line(getString(R.string.stats_level_xp, lv, Account.xpInLevel(c), Account.need(lv), Account.totalXp(c)), "stats_level");
+        TextView lt = Wz.text(this, getString(R.string.stats_level_title, lv, getString(lv < 5 ? R.string.stats_rank1 : lv < 15 ? R.string.stats_rank2 : lv < 25 ? R.string.stats_rank3 : R.string.stats_rank4)), 14, GOLD);
+        lt.setTag("stats_level"); lt.setGravity(Gravity.CENTER); lt.setSingleLine(true);
+        col.addView(lt, lp(-1, -2, 0, 0, 0, 0, 3));
+        int xp = Account.xpInLevel(c), need = Account.need(lv);
+        FrameLayout barF = new FrameLayout(this); barF.setTag("stats_xpbar"); barF.setBackground(Wz.panel(this, 0xCC0C1446, 0xFF6A5BD8, 9));
+        LinearLayout bar = box(false); bar.setPadding(dp(2), dp(2), dp(2), dp(2));
+        View fillV = new View(this); fillV.setBackground(Wz.fill(this, 0xFFFFD34D, 0xFFE59A12, 7));
+        bar.addView(fillV, lp(0, -1, Math.max(0.001f, xp), 0, 0, 0, 0)); bar.addView(new View(this), lp(0, -1, Math.max(0.001f, need - xp), 0, 0, 0, 0));
+        barF.addView(bar, new FrameLayout.LayoutParams(-1, -1));
+        TextView xt = Wz.text(this, getString(R.string.stats_xp, xp, need), 12, Color.WHITE); xt.setGravity(Gravity.CENTER); xt.setTag("stats_xp"); barF.addView(xt, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+        col.addView(barF, lp(-1, dp(18), 0, 0, 0, 0, 4));
         PlayerStats.Ach at = PlayerStats.activeTitle(c);
-        TextView tt = line(getString(R.string.stats_title_label, at == null ? getString(R.string.stats_no_title) : getString(at.titleRes)), "stats_title_line");
+        TextView tt = tv(getString(R.string.stats_title_label, at == null ? getString(R.string.stats_no_title) : getString(at.titleRes)), 13, Color.WHITE); tt.setTag("stats_title_line");
         if (PlayerStats.titlesEarned(c).size() > 1) {
             tt.setClickable(true); tt.setText(tt.getText() + "  (" + getString(R.string.stats_tap_title) + ")");
             tt.setOnClickListener(x -> {
-                List<PlayerStats.Ach> e = PlayerStats.titlesEarned(c); PlayerStats.Ach cur = PlayerStats.activeTitle(c); int i = 0;
-                for (int k = 0; k < e.size(); k++) if (cur != null && e.get(k).id.equals(cur.id)) i = k;
+                List<PlayerStats.Ach> e = PlayerStats.titlesEarned(c); PlayerStats.Ach cu = PlayerStats.activeTitle(c); int i = 0;
+                for (int k = 0; k < e.size(); k++) if (cu != null && e.get(k).id.equals(cu.id)) i = k;
                 PlayerStats.setActiveTitle(c, e.get((i + 1) % e.size()).id); render();
             });
         }
+        col.addView(tt, lp(-1, -2, 0, 0, 0, 0, 2));
         String fav = PlayerStats.favoriteGame(c);
-        TextView fv = line(fav.isEmpty() ? getString(R.string.stats_favorite_none) : getString(R.string.stats_favorite, gameName(fav)), "stats_fav");
-        fv.setClickable(true);
-        fv.setOnClickListener(x -> { String cur = PlayerStats.favoriteGame(c); int i = -1; for (int k = 0; k < PlayerStats.GAMES.length; k++) if (PlayerStats.GAMES[k].equals(cur)) i = k; PlayerStats.setFavoriteGame(c, PlayerStats.GAMES[(i + 1) % PlayerStats.GAMES.length]); render(); });
-        line(getString(R.string.stats_joined, date(PlayerStats.createdAt(c))) + "  -  " + getString(R.string.stats_last_played, date(PlayerStats.lastPlayed(c))), "stats_dates");
-        line(getString(R.string.stats_guest), "stats_status");
-
-        // card 2: overall and per game
-        card("card_overall", 300);
-        head(getString(R.string.stats_overall));
-        long[] o = PlayerStats.overall(c);
-        line(o[0] == 0 ? getString(R.string.stats_none) : getString(R.string.stats_line, (int) o[0], (int) o[1], (int) o[2], (int) o[3]) + "  -  " + getString(R.string.stats_winrate, rate(o)) + "  -  " + getString(R.string.stats_playtime, time(o[6])), "stats_overall");
-        for (String g : PlayerStats.GAMES) {
-            long[] x = PlayerStats.game(c, g);
-            TextView gh = Wz.text(this, gameName(g), 16, 0xFFFFE27A); cur.addView(gh, row(10));
-            line(x[0] == 0 ? getString(R.string.stats_none) : getString(R.string.stats_line, (int) x[0], (int) x[1], (int) x[2], (int) x[3]) + "  -  " + getString(R.string.stats_winrate, rate(x)), "stats_game_" + g);
-            if (x[0] > 0) line(getString(R.string.stats_streak, (int) x[4], (int) x[5]) + "  -  " + getString(R.string.stats_playtime, time(x[6])), "stats_streak_" + g);
-        }
-
-        // card 3: progress, collection, computer, modes
-        card("card_progress", 300);
-        head(getString(R.string.stats_progress));
-        line(getString(R.string.stats_balances, Points.balance(c), Wallet.coins(c), Wallet.diamonds(c)), "stats_balances");
-        line(getString(R.string.stats_lifetime, Wallet.lifetimeCoins(c), Wallet.lifetimeDiamonds(c)), "stats_lifetime");
-
-        // card 4: achievements
-        card("card_ach", 320);
-        head(getString(R.string.stats_achievements, PlayerStats.unlockedCount(c), PlayerStats.ACHS.length));
-        for (PlayerStats.Ach a : PlayerStats.ACHS) {
-            int p = Math.min(a.target, PlayerStats.progress(c, a.id)); long u = PlayerStats.unlockedAt(c, a.id);
-            TextView t = line(getString(R.string.stats_ach_line, getString(a.nameRes), u > 0 ? a.target : p, a.target) + (u > 0 ? "  -  " + getString(R.string.stats_unlocked_on, date(u)) : ""), "ach_" + a.id);
-            t.setAlpha(u > 0 ? 1f : 0.65f);
-            TextView d = Wz.text(this, getString(a.descRes), 11, 0xFFD6CCFF); d.setGravity(Gravity.START); cur.addView(d, row(0));
-        }
-
-        // collection (card 3)
-        cur = (LinearLayout) cardRow.findViewWithTag("card_progress_body");
-        head(getString(R.string.stats_collection));
-        line(getString(R.string.stats_outfits, PlayerStats.outfitsOwned(c), PlayerStats.outfitsTotal()), "stats_outfits");
-
-        // computer
-        head(getString(R.string.stats_ai));
-        for (int l = 1; l <= 3; l++) { int[] a = PlayerStats.ai(c, l); line(getString(R.string.stats_ai_line, aiName(l), a[0], a[1]), "stats_ai_" + l); }
-        int hb = PlayerStats.hardestAiBeaten(c);
-        line(getString(R.string.stats_ai_hardest, hb == 0 ? getString(R.string.stats_ai_none) : aiName(hb)), "stats_ai_hardest");
-
-        // modes (online modes show only when real matches were played)
-        head(getString(R.string.stats_modes));
-        for (String m : new String[]{PlayerStats.LOCAL, PlayerStats.BLUETOOTH, PlayerStats.INVITE, PlayerStats.RANDOM}) {
-            int[] a = PlayerStats.mode(c, m);
-            if (a[0] == 0 && !PlayerStats.LOCAL.equals(m) && !PlayerStats.BLUETOOTH.equals(m)) continue;
-            line(getString(R.string.stats_mode_line, modeName(m), a[0], a[1]), "stats_mode_" + m);
-        }
-
-        // card 5: history
-        card("card_hist", 360);
-        head(getString(R.string.stats_history));
-        LinearLayout fr = new LinearLayout(this); fr.setOrientation(LinearLayout.HORIZONTAL);
-        addFilter(fr, R.string.stats_filter_all, "f_all", () -> { histGame = null; histOpp = null; histRes = Integer.MIN_VALUE; });
-        addFilter(fr, R.string.stats_filter_win, "f_win", () -> histRes = PlayerStats.WIN);
-        addFilter(fr, R.string.stats_filter_loss, "f_loss", () -> histRes = PlayerStats.LOSS);
-        addFilter(fr, R.string.stats_filter_draw, "f_draw", () -> histRes = PlayerStats.DRAW);
-        cur.addView(fr, row(6));
-        LinearLayout fr2 = new LinearLayout(this); fr2.setOrientation(LinearLayout.HORIZONTAL);
-        addFilter(fr2, R.string.stats_game_aftermove, "f_g1", () -> histGame = "aftermove");
-        addFilter(fr2, R.string.stats_game_wallwar, "f_g2", () -> histGame = "wallwar");
-        addFilter(fr2, R.string.stats_filter_ai, "f_ai", () -> histOpp = PlayerStats.VS_AI);
-        addFilter(fr2, R.string.stats_filter_human, "f_human", () -> histOpp = PlayerStats.VS_HUMAN);
-        cur.addView(fr2, row(6));
-        List<PlayerStats.Rec> h = PlayerStats.history(c, histGame, histRes, histOpp);
-        if (h.isEmpty()) line(getString(R.string.stats_hist_empty), "stats_hist_empty");
-        for (int i = 0; i < Math.min(30, h.size()); i++) {
-            PlayerStats.Rec r = h.get(i);
-            String res = getString(r.result == PlayerStats.WIN ? R.string.stats_result_win : r.result == PlayerStats.LOSS ? R.string.stats_result_loss : R.string.stats_result_draw);
-            String opp = PlayerStats.VS_AI.equals(r.opponent) ? getString(R.string.stats_vs_ai, aiName(Math.max(1, Math.min(3, r.ai)))) : getString(R.string.stats_vs_human);
-            line(getString(R.string.stats_hist_line, res, gameName(r.game), opp + " / " + modeName(r.mode), dateTime(r.at) + " / " + time(r.durationMs)), "hist_" + i);
-        }
-
-        // reset sits at the end of the history card
-        TextView rs = btn(getString(R.string.stats_reset), "stats_reset", () -> Overlay.show(this, getString(R.string.stats_reset), getString(R.string.stats_reset_ask),
-            R.string.stats_reset_yes, () -> { PlayerStats.resetStats(c); render(); }, R.string.stats_reset_no, null));
-        cur.addView(rs, row(14));
-        final int k2 = keep; hs.post(() -> hs.scrollTo(k2, 0));
+        TextView fv = tv(fav.isEmpty() ? getString(R.string.stats_favorite_none) : getString(R.string.stats_favorite, gameName(fav)), 13, Color.WHITE); fv.setTag("stats_fav"); fv.setClickable(true);
+        fv.setOnClickListener(x -> { String cu = PlayerStats.favoriteGame(c); int i = -1; for (int k = 0; k < PlayerStats.GAMES.length; k++) if (PlayerStats.GAMES[k].equals(cu)) i = k; PlayerStats.setFavoriteGame(c, PlayerStats.GAMES[(i + 1) % PlayerStats.GAMES.length]); render(); });
+        col.addView(fv, lp(-1, -2, 0, 0, 0, 0, 2));
+        LinearLayout ir = box(false); ir.setGravity(Gravity.CENTER_VERTICAL);
+        TextView idv = tv(getString(R.string.stats_local_id, PlayerStats.playerId(c)), 13, Color.WHITE); idv.setTag("stats_id"); idv.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); idv.setSingleLine(true);
+        ir.addView(idv, lp(0, -2, 1, 0, 0, 4, 0));
+        TextView cp = btn(getString(R.string.stats_copy), "stats_copy", false, () -> {
+            ClipboardManager cm = (ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("id", PlayerStats.playerId(c)));
+            Toast.makeText(c, R.string.stats_copied, Toast.LENGTH_SHORT).show();
+        }); cp.setTextSize(12); cp.setPadding(dp(8), dp(3), dp(8), dp(5));
+        ir.addView(cp, lp(-2, -2, 0, 0, 0, 0, 0));
+        col.addView(ir, lp(-1, -2, 0, 0, 0, 0, 1));
+        TextView note = tv(getString(R.string.stats_id_note), 10.5f, SOFT); note.setTag("stats_id_note"); note.setShadowLayer(0, 0, 0, 0); col.addView(note, lp(-1, -2, 0, 0, 0, 0, 3));
+        TextView jd = tv(getString(R.string.stats_joined, bidi(date(PlayerStats.createdAt(c)))), 13, Color.WHITE); jd.setTag("stats_joined"); col.addView(jd, lp(-1, -2, 0, 0, 0, 0, 1));
+        TextView lpd = tv(getString(R.string.stats_last_played, bidi(date(PlayerStats.lastPlayed(c)))), 13, Color.WHITE); lpd.setTag("stats_lastplayed"); col.addView(lpd, lp(-1, -2, 0, 0, 0, 0, 0));
+        return col;
     }
 
-    private void addFilter(LinearLayout parent, int label, String tag, Runnable set) {
-        TextView t = btn(getString(label), tag, () -> { set.run(); render(); });
-        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(0, -2, 1f); l.setMarginEnd(dp(6)); parent.addView(t, l);
+    // ---- Overview
+    private View buildOverview() {
+        final Context c = this;
+        LinearLayout page = box(true); page.setTag("page_overview");
+        long[] o = PlayerStats.overall(c);
+        LinearLayout row = box(false);
+        row.addView(tile("stats_overall", String.valueOf((int) o[0]), getString(R.string.lbl_matches), 30), lp(0, -1, 1, 0, 0, 5, 0));
+        row.addView(tile("stats_wins", String.valueOf((int) o[1]), getString(R.string.lbl_wins), 30), lp(0, -1, 1, 5, 0, 5, 0));
+        row.addView(tile("stats_rate", rate(o), getString(R.string.lbl_winrate), 30), lp(0, -1, 1, 5, 0, 5, 0));
+        row.addView(tile("stats_time", o[6] <= 0 ? "0h" : time(o[6]), getString(R.string.lbl_time), 30), lp(0, -1, 1, 5, 0, 0, 0));
+        page.addView(row, lp(-1, dp(66), 0, 0, 0, 0, 7));
+        LinearLayout bottom = box(false);
+        // game performance
+        LinearLayout gp = box(true); gp.addView(tv(getString(R.string.stats_perf), 19, GOLD), lp(-1, -2, 0, 0, 0, 0, 5));
+        for (String g : PlayerStats.GAMES) {
+            long[] x = PlayerStats.game(c, g);
+            LinearLayout r = box(false); r.setGravity(Gravity.CENTER_VERTICAL); r.setBackground(Wz.panel(this, 0x66201060, 0xFF8E6BFF, 12)); r.setPadding(dp(10), dp(5), dp(10), dp(6)); r.setTag("perf_" + g);
+            TextView n = tv(gameName(g), 15, Color.WHITE); n.setSingleLine(true); r.addView(n, lp(0, -2, 1, 0, 0, 4, 0));
+            TextView v = tv(x[0] == 0 ? getString(R.string.stats_none) : getString(R.string.stats_perf_line, (int) x[1], (int) x[2], rate(x)), 13, x[0] == 0 ? SOFT : GOLD); v.setGravity(Gravity.END); v.setShadowLayer(0, 0, 0, 0);
+            r.addView(v, lp(-2, -2, 0, 0, 0, 0, 0)); gp.addView(r, lp(-1, -2, 0, 0, 0, 0, 5));
+        }
+        ScrollView gs = vscroll("card_perf", gp); cardBg(gs, 14); bottom.addView(gs, lp(0, -1, 1, 0, 0, 5, 0));
+        // recent activity
+        LinearLayout ra = box(true); ra.addView(tv(getString(R.string.stats_recent), 19, GOLD), lp(-1, -2, 0, 0, 0, 0, 5));
+        List<PlayerStats.Rec> h = PlayerStats.history(c, null, Integer.MIN_VALUE, null);
+        if (h.isEmpty()) {
+            ra.setGravity(Gravity.CENTER_HORIZONTAL);
+            TextView e = tv(getString(R.string.stats_recent_empty), 14, Color.WHITE); e.setGravity(Gravity.CENTER); e.setTag("stats_hist_empty"); ra.addView(e, lp(-1, -2, 0, 0, 4, 0, 8));
+            ra.addView(btn(getString(R.string.stats_play), "stats_play", true, () -> finish()), lp(-2, -2, 0, 0, 0, 0, 0));
+        } else for (int i = 0; i < Math.min(3, h.size()); i++) ra.addView(histRow(h.get(i), "recent_" + i, true), lp(-1, -2, 0, 0, 0, 0, 5));
+        ScrollView rs = vscroll("card_recent", ra); cardBg(rs, 14); bottom.addView(rs, lp(0, -1, 1, 5, 0, 0, 0));
+        page.addView(bottom, lp(-1, 0, 1, 0, 0, 0, 0));
+        return page;
+    }
+
+    private View histRow(PlayerStats.Rec r, String tag, boolean compact) {
+        LinearLayout row = box(false); row.setGravity(Gravity.CENTER_VERTICAL); row.setTag(tag); row.setBackground(Wz.panel(this, 0x66201060, 0xFF8E6BFF, 12)); row.setPadding(dp(8), dp(5), dp(8), dp(6));
+        boolean win = r.result == PlayerStats.WIN, loss = r.result == PlayerStats.LOSS;
+        TextView badge = Wz.text(this, getString(win ? R.string.stats_result_win : loss ? R.string.stats_result_loss : R.string.stats_result_draw), 12, Color.WHITE);
+        badge.setGravity(Gravity.CENTER); badge.setSingleLine(true); badge.setBackground(Wz.panel(this, win ? 0xFF2E9B4F : loss ? 0xFFC0392B : 0xFF7A7F99, 0, 10)); badge.setPadding(dp(4), dp(2), dp(4), dp(3));
+        row.addView(badge, lp(dp(46), -2, 0, 0, 0, 6, 0));
+        LinearLayout mid = box(true);
+        TextView g = Wz.text(this, gameName(r.game), 14, Color.WHITE); g.setGravity(Gravity.START); g.setSingleLine(true);
+        TextView o = Wz.text(this, oppText(r), 12, SOFT); o.setGravity(Gravity.START); o.setSingleLine(true); o.setEllipsize(android.text.TextUtils.TruncateAt.END); o.setShadowLayer(0, 0, 0, 0);
+        mid.addView(g, new LinearLayout.LayoutParams(-2, -2)); mid.addView(o, new LinearLayout.LayoutParams(-2, -2));
+        row.addView(mid, lp(0, -2, 1, 0, 0, 4, 0));
+        LinearLayout rt = box(true); rt.setGravity(Gravity.END);
+        TextView dt = Wz.text(this, bidi(compact ? date(r.at) : dateTime(r.at)), 12, Color.WHITE); dt.setSingleLine(true); dt.setShadowLayer(0, 0, 0, 0);
+        TextView du = Wz.text(this, time(r.durationMs), 12, SOFT); du.setSingleLine(true); du.setShadowLayer(0, 0, 0, 0);
+        rt.addView(dt, new LinearLayout.LayoutParams(-2, -2, Gravity.END)); rt.addView(du, new LinearLayout.LayoutParams(-2, -2, Gravity.END));
+        row.addView(rt, lp(-2, -2, 0, 0, 0, 0, 0));
+        return row;
+    }
+
+    private TextView chip(String label, String tag, boolean on, Runnable r) {
+        TextView t = btn(label, tag, on, r); t.setTextSize(13); t.setPadding(dp(6), dp(4), dp(6), dp(6)); t.setEllipsize(null); return t;
+    }
+
+    // ---- Games
+    private View buildGames() {
+        final Context c = this;
+        LinearLayout in = box(true); in.setTag("page_games");
+        LinearLayout sel = box(false);
+        for (int i = 0; i < PlayerStats.GAMES.length; i++) { final int k = i; sel.addView(chip(gameName(PlayerStats.GAMES[i]), "f_g" + (i + 1), gameSel == i, () -> { gameSel = k; render(); }), lp(0, -2, 1, 0, 0, 5, 0)); }
+        in.addView(sel, lp(-1, -2, 0, 0, 0, 0, 8));
+        String g = PlayerStats.GAMES[Math.min(gameSel, PlayerStats.GAMES.length - 1)]; long[] x = PlayerStats.game(c, g);
+        TextView gh = tv(gameName(g), 19, GOLD); gh.setTag("stats_game_" + g); in.addView(gh, lp(-1, -2, 0, 0, 0, 0, 6));
+        LinearLayout r1 = box(false), r2 = box(false);
+        r1.addView(tile(null, String.valueOf((int) x[0]), getString(R.string.lbl_matches), 24), lp(0, -1, 1, 0, 0, 4, 0));
+        r1.addView(tile(null, String.valueOf((int) x[1]), getString(R.string.lbl_wins), 24), lp(0, -1, 1, 4, 0, 4, 0));
+        r1.addView(tile(null, String.valueOf((int) x[2]), getString(R.string.lbl_losses), 24), lp(0, -1, 1, 4, 0, 4, 0));
+        r1.addView(tile(null, String.valueOf((int) x[3]), getString(R.string.lbl_draws), 24), lp(0, -1, 1, 4, 0, 0, 0));
+        r2.addView(tile(null, rate(x), getString(R.string.lbl_winrate), 24), lp(0, -1, 1, 0, 0, 4, 0));
+        r2.addView(tile(null, String.valueOf((int) x[4]), getString(R.string.lbl_streak), 24), lp(0, -1, 1, 4, 0, 4, 0));
+        r2.addView(tile(null, String.valueOf((int) x[5]), getString(R.string.lbl_best), 24), lp(0, -1, 1, 4, 0, 4, 0));
+        r2.addView(tile(null, x[6] <= 0 ? "0h" : time(x[6]), getString(R.string.lbl_time), 24), lp(0, -1, 1, 4, 0, 0, 0));
+        in.addView(r1, lp(-1, dp(58), 0, 0, 0, 0, 5)); in.addView(r2, lp(-1, dp(58), 0, 0, 0, 0, 8));
+        // modes used (only modes with real matches)
+        in.addView(tv(getString(R.string.stats_modes), 17, GOLD), lp(-1, -2, 0, 0, 0, 0, 3));
+        boolean any = false;
+        for (String m : new String[]{PlayerStats.LOCAL, PlayerStats.BLUETOOTH, PlayerStats.INVITE, PlayerStats.RANDOM}) {
+            int[] a = PlayerStats.mode(c, m); if (a[0] == 0) continue; any = true;
+            TextView t = tv(getString(R.string.stats_mode_line, modeName(m), nMatches(a[0]), nWins(a[1])), 14, Color.WHITE); t.setTag("stats_mode_" + m); in.addView(t, lp(-1, -2, 0, 0, 0, 0, 2));
+        }
+        if (!any) { TextView t = tv(getString(R.string.stats_none), 14, SOFT); t.setTag("stats_mode_none"); in.addView(t, lp(-1, -2, 0, 0, 0, 0, 2)); }
+        in.addView(tv(getString(R.string.stats_ai), 17, GOLD), lp(-1, -2, 0, 0, 8, 0, 4));
+        LinearLayout ai = box(false);
+        for (int l = 1; l <= 3; l++) {
+            int[] a = PlayerStats.ai(c, l);
+            LinearLayout t = tile("stats_ai_" + l, nMatches(a[0]), aiName(l), 15);
+            TextView w = Wz.text(this, nWins(a[1]), 13, GOLD); w.setGravity(Gravity.CENTER); w.setSingleLine(true); w.setShadowLayer(0, 0, 0, 0); t.addView(w, new LinearLayout.LayoutParams(-2, -2));
+            ai.addView(t, lp(0, -2, 1, l == 1 ? 0 : 4, 0, l == 3 ? 0 : 4, 0));
+        }
+        in.addView(ai, lp(-1, -2, 0, 0, 0, 0, 2));
+        ScrollView sv = vscroll("card_games", in); cardBg(sv, 14);
+        return sv;
+    }
+
+    // ---- Achievements
+    private View buildAchievements() {
+        final Context c = this;
+        LinearLayout in = box(true); in.setTag("page_ach");
+        TextView hd = tv(getString(R.string.stats_achievements, PlayerStats.unlockedCount(c), PlayerStats.ACHS.length), 21, GOLD); hd.setTag("stats_ach_head"); in.addView(hd, lp(-1, -2, 0, 0, 0, 0, 3));
+        TextView sm = tv(getString(R.string.stats_outfits, PlayerStats.outfitsOwned(c), PlayerStats.outfitsTotal()) + "   |   " + getString(R.string.stats_lifetime, Wallet.lifetimeCoins(c), Wallet.lifetimeDiamonds(c)), 13, SOFT);
+        sm.setTag("stats_outfits"); sm.setShadowLayer(0, 0, 0, 0); in.addView(sm, lp(-1, -2, 0, 0, 0, 0, 8));
+        LinearLayout rowL = null;
+        for (int i = 0; i < PlayerStats.ACHS.length; i++) {
+            PlayerStats.Ach a = PlayerStats.ACHS[i];
+            if (i % 4 == 0) { rowL = box(false); in.addView(rowL, lp(-1, -2, 0, 0, 0, 0, 6)); }
+            int p = Math.min(a.target, PlayerStats.progress(c, a.id)); long u = PlayerStats.unlockedAt(c, a.id);
+            LinearLayout t = box(true); t.setTag("ach_" + a.id); t.setBackground(Wz.panel(this, u > 0 ? 0x99402A9A : 0x55201060, u > 0 ? 0xFFFFD34D : 0xFF5A4BB0, 14)); t.setPadding(dp(8), dp(7), dp(8), dp(8)); t.setAlpha(u > 0 ? 1f : 0.7f);
+            TextView n = Wz.text(this, getString(a.nameRes), 14, u > 0 ? GOLD : Color.WHITE); n.setGravity(Gravity.START); n.setMinLines(2); n.setMaxLines(2);
+            TextView d = Wz.text(this, getString(a.descRes), 11, SOFT); d.setGravity(Gravity.START); d.setShadowLayer(0, 0, 0, 0); d.setMinLines(2);
+            TextView pr = Wz.text(this, u > 0 ? getString(R.string.stats_unlocked_on, bidi(date(u))) : ("\u202A" + p + " / " + a.target + "\u202C"), 12, u > 0 ? Color.WHITE : GOLD); pr.setGravity(Gravity.START); pr.setShadowLayer(0, 0, 0, 0);
+            t.addView(n, new LinearLayout.LayoutParams(-1, -2)); t.addView(d, lp(-1, -2, 0, 0, 2, 0, 2)); t.addView(pr, new LinearLayout.LayoutParams(-1, -2));
+            rowL.addView(t, lp(0, -1, 1, 3, 0, 3, 0));
+        }
+        if (rowL != null) for (int k = PlayerStats.ACHS.length % 4; k != 0 && k < 4; k++) rowL.addView(new View(this), lp(0, 1, 1, 3, 0, 3, 0));
+        ScrollView sv = vscroll("card_ach", in); cardBg(sv, 14);
+        return sv;
+    }
+
+    // ---- History
+    private View buildHistory() {
+        final Context c = this;
+        LinearLayout in = box(true); in.setTag("page_history");
+        LinearLayout fr = box(false), fr2 = box(false);
+        fr.addView(chip(getString(R.string.stats_filter_all), "f_all", histGame == null && histOpp == null && histRes == Integer.MIN_VALUE, () -> { histGame = null; histOpp = null; histRes = Integer.MIN_VALUE; render(); }), lp(0, -2, 1, 0, 0, 4, 0));
+        fr.addView(chip(getString(R.string.stats_filter_win), "f_win", histRes == PlayerStats.WIN, () -> { histRes = histRes == PlayerStats.WIN ? Integer.MIN_VALUE : PlayerStats.WIN; render(); }), lp(0, -2, 1, 0, 0, 4, 0));
+        fr.addView(chip(getString(R.string.stats_filter_loss), "f_loss", histRes == PlayerStats.LOSS, () -> { histRes = histRes == PlayerStats.LOSS ? Integer.MIN_VALUE : PlayerStats.LOSS; render(); }), lp(0, -2, 1, 0, 0, 4, 0));
+        fr.addView(chip(getString(R.string.stats_filter_draw), "f_draw", histRes == PlayerStats.DRAW, () -> { histRes = histRes == PlayerStats.DRAW ? Integer.MIN_VALUE : PlayerStats.DRAW; render(); }), lp(0, -2, 1, 0, 0, 0, 0));
+        fr2.addView(chip(getString(R.string.stats_game_aftermove), "f_g1", "aftermove".equals(histGame), () -> { histGame = "aftermove".equals(histGame) ? null : "aftermove"; render(); }), lp(0, -2, 1.3f, 0, 0, 4, 0));
+        fr2.addView(chip(getString(R.string.stats_game_wallwar), "f_g2", "wallwar".equals(histGame), () -> { histGame = "wallwar".equals(histGame) ? null : "wallwar"; render(); }), lp(0, -2, 1.3f, 0, 0, 4, 0));
+        fr2.addView(chip(getString(R.string.stats_filter_ai), "f_ai", PlayerStats.VS_AI.equals(histOpp), () -> { histOpp = PlayerStats.VS_AI.equals(histOpp) ? null : PlayerStats.VS_AI; render(); }), lp(0, -2, 1.5f, 0, 0, 4, 0));
+        fr2.addView(chip(getString(R.string.stats_filter_human), "f_human", PlayerStats.VS_HUMAN.equals(histOpp), () -> { histOpp = PlayerStats.VS_HUMAN.equals(histOpp) ? null : PlayerStats.VS_HUMAN; render(); }), lp(0, -2, 1, 0, 0, 0, 0));
+        in.addView(fr, lp(-1, -2, 0, 0, 0, 0, 5)); in.addView(fr2, lp(-1, -2, 0, 0, 0, 0, 8));
+        List<PlayerStats.Rec> h = PlayerStats.history(c, histGame, histRes, histOpp);
+        if (h.isEmpty()) { TextView e = tv(getString(R.string.stats_hist_empty), 15, Color.WHITE); e.setTag("stats_hist_empty"); e.setGravity(Gravity.CENTER); in.addView(e, lp(-1, -2, 0, 0, 14, 0, 14)); }
+        for (int i = 0; i < Math.min(50, h.size()); i++) in.addView(histRow(h.get(i), "hist_" + i, false), lp(-1, -2, 0, 0, 0, 0, 5));
+        TextView rs = btn(getString(R.string.stats_reset), "stats_reset", false, () -> Overlay.show(this, getString(R.string.stats_reset), getString(R.string.stats_reset_ask),
+            R.string.stats_reset_yes, () -> { PlayerStats.resetStats(c); render(); }, R.string.stats_reset_no, null));
+        in.addView(rs, lp(-1, -2, 0, 0, 8, 0, 2));
+        ScrollView sv = vscroll("card_hist", in); cardBg(sv, 14);
+        return sv;
     }
 
     @Override public void finish() { super.finish(); overridePendingTransition(R.anim.page_back_in, R.anim.page_out); }

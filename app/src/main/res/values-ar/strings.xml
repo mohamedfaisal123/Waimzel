@@ -502,4 +502,14 @@
     <string name="stats_play">العب الآن</string>
     <plurals name="stats_matches_n"><item quantity="zero">%d مباراة</item><item quantity="one">مباراة واحدة</item><item quantity="two">مباراتان</item><item quantity="few">%d مباريات</item><item quantity="many">%d مباراة</item><item quantity="other">%d مباراة</item></plurals>
     <plurals name="stats_wins_n"><item quantity="zero">%d انتصار</item><item quantity="one">انتصار واحد</item><item quantity="two">انتصاران</item><item quantity="few">%d انتصارات</item><item quantity="many">%d انتصارًا</item><item quantity="other">%d انتصار</item></plurals>
+    <string name="set_volume">مستوى الصوت</string>
+    <string name="vol_low">منخفض</string>
+    <string name="vol_med">متوسط</string>
+    <string name="vol_high">عالي</string>
+    <string name="set_account">الحساب والبيانات</string>
+    <string name="set_guest">غير مسجّل (ضيف)</string>
+    <string name="set_sign_in">تسجيل الدخول أو إنشاء حساب</string>
+    <string name="set_open_profile">فتح حسابي</string>
+    <string name="set_stats_cleared">تم مسح الإحصائيات</string>
+    <string name="set_version">الإصدار %1$s</string>
 </resources>

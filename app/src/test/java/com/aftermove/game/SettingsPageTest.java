@@ -1,0 +1,58 @@
+package com.aftermove.game;
+
+import static org.junit.Assert.*;
+
+import android.content.Context;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+
+/** Simulation only (Robolectric), not a device: the landscape Settings page and that each control changes the real saved setting. */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = 34, qualifiers = "w780dp-h360dp-notnight-xxhdpi")
+public class SettingsPageTest {
+    private android.view.View find(android.view.View v, String tag) {
+        if (tag.equals(v.getTag())) return v;
+        if (v instanceof android.view.ViewGroup) { android.view.ViewGroup g = (android.view.ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) { android.view.View f = find(g.getChildAt(i), tag); if (f != null) return f; } }
+        return null;
+    }
+    private void click(android.app.Activity a, String tag) { android.view.View v = find(a.findViewById(android.R.id.content), tag); assertNotNull(tag, v); v.performClick(); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); }
+    private void shot(android.app.Activity a, String path) throws Exception {
+        android.view.View v = a.getWindow().getDecorView();
+        int W = a.getResources().getDisplayMetrics().widthPixels, H = a.getResources().getDisplayMetrics().heightPixels;
+        v.measure(android.view.View.MeasureSpec.makeMeasureSpec(W, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(H, android.view.View.MeasureSpec.EXACTLY));
+        v.layout(0, 0, W, H);
+        android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(W, H, android.graphics.Bitmap.Config.ARGB_8888);
+        v.draw(new android.graphics.Canvas(bm));
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(path)) { android.graphics.Bitmap.createScaledBitmap(bm, 1560, 720, true).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); }
+    }
+
+    @Test public void controlsChangeTheRealSettingsAndPageRendersEnglishAndArabic() throws Exception {
+        Context c = RuntimeEnvironment.getApplication(); Points.reset(c); PlayerStats.wipeAll(c);
+        new java.io.File("build/renders").mkdirs();
+        Lang.set(c, "en");
+        SettingsActivity a = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        assertTrue(Feedback.sound(c)); click(a, "set_sound"); assertFalse(Feedback.sound(c)); click(a, "set_sound"); assertTrue(Feedback.sound(c));
+        click(a, "set_haptics"); assertFalse(Feedback.haptics(c)); click(a, "set_haptics");
+        assertEquals(2, Feedback.volume(c)); click(a, "set_volume_2"); assertEquals(3, Feedback.volume(c)); assertEquals(1.6f, Feedback.volumeScale(c), 0.001f);
+        click(a, "set_volume_0"); assertEquals(1, Feedback.volume(c)); assertEquals(0.5f, Feedback.volumeScale(c), 0.001f);
+        click(a, "set_level_2"); assertEquals(3, Feedback.level(c)); click(a, "set_players_2"); assertEquals(4, Feedback.players(c));
+        click(a, "set_players_0"); assertEquals(2, Feedback.players(c));
+        android.widget.EditText nm = (android.widget.EditText) find(a.findViewById(android.R.id.content), "set_name"); nm.setText("Faisal"); assertEquals("Faisal", Points.playerName(c));
+        assertNotNull(find(a.findViewById(android.R.id.content), "set_account_state")); assertNotNull(find(a.findViewById(android.R.id.content), "set_version"));
+        PlayerStats.record(c, "t1", "aftermove", PlayerStats.LOCAL, PlayerStats.VS_AI, 1, PlayerStats.WIN, 1, 60000L);
+        assertEquals(1, PlayerStats.overall(c)[0]);
+        click(a, "lang_ar"); assertEquals("ar", Lang.get(c));
+        click(a, "set_volume_1");
+        Feedback.setVolume(c, 2); Feedback.setLevel(c, 2); Lang.set(c, "en");
+        SettingsActivity e = Robolectric.buildActivity(SettingsActivity.class).setup().get(); shot(e, "build/renders/set_en.png");
+        Lang.set(c, "ar");
+        SettingsActivity r = Robolectric.buildActivity(SettingsActivity.class).setup().get(); shot(r, "build/renders/set_ar.png");
+        Lang.set(c, "en");
+    }
+}

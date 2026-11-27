@@ -20,6 +20,11 @@ public final class Feedback {
     public static void setSound(Context c, boolean on) { sp(c).edit().putBoolean("sound", on).apply(); }
     public static void setHaptics(Context c, boolean on) { sp(c).edit().putBoolean("haptics", on).apply(); }
 
+    /** Effects volume 1 (low) to 3 (high); 2 is the normal level the game had before this setting existed. */
+    public static int volume(Context c) { return Math.max(1, Math.min(3, sp(c).getInt("volume", 2))); }
+    public static void setVolume(Context c, int v) { sp(c).edit().putInt("volume", Math.max(1, Math.min(3, v))).apply(); }
+    public static float volumeScale(Context c) { int v = volume(c); return v == 1 ? 0.5f : v == 3 ? 1.6f : 1f; }
+
     /** Computer level used for new seats: 1 to 3. */
     public static int level(Context c) { return Math.max(1, Math.min(3, sp(c).getInt("level", 2))); }
     public static void setLevel(Context c, int v) { sp(c).edit().putInt("level", Math.max(1, Math.min(3, v))).apply(); }
@@ -34,7 +39,7 @@ public final class Feedback {
         }
         if (sound(c)) {
             try {
-                final ToneGenerator tg = new ToneGenerator(AudioManager.STREAM_MUSIC, 35);
+                final ToneGenerator tg = new ToneGenerator(AudioManager.STREAM_MUSIC, Math.min(100, Math.round(35 * volumeScale(c))));
                 tg.startTone(ToneGenerator.TONE_PROP_BEEP, 40);
                 new Handler(Looper.getMainLooper()).postDelayed(tg::release, 200);
             } catch (RuntimeException ignored) { }

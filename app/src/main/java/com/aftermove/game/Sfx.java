@@ -41,7 +41,7 @@ final class Sfx {
                 .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
                 .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
                 .setBufferSizeInBytes(pcm.length * 2).setTransferMode(AudioTrack.MODE_STATIC).build();
-            t.write(pcm, 0, pcm.length); t.setVolume(VOLUME); t.play();
+            t.write(pcm, 0, pcm.length); t.setVolume(Math.min(1f, VOLUME * Feedback.volumeScale(c))); t.play();
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(t::release, pcm.length * 1000L / RATE + 300);
         } catch (RuntimeException ignored) { }
     }

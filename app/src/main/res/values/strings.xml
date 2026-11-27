@@ -535,4 +535,14 @@
     <string name="stats_play">Play a game</string>
     <plurals name="stats_matches_n"><item quantity="one">%d match</item><item quantity="other">%d matches</item></plurals>
     <plurals name="stats_wins_n"><item quantity="one">%d win</item><item quantity="other">%d wins</item></plurals>
+    <string name="set_volume">Sound volume</string>
+    <string name="vol_low">Low</string>
+    <string name="vol_med">Medium</string>
+    <string name="vol_high">High</string>
+    <string name="set_account">Account and data</string>
+    <string name="set_guest">Not signed in (guest)</string>
+    <string name="set_sign_in">Sign in or create account</string>
+    <string name="set_open_profile">Open my account</string>
+    <string name="set_stats_cleared">Statistics cleared</string>
+    <string name="set_version">Version %1$s</string>
 </resources>

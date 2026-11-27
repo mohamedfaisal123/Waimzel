@@ -13,6 +13,7 @@ final class CollectButton extends View {
     CollectButton(Context c, String label, String tag) {
         super(c); d = c.getResources().getDisplayMetrics().density; text = label; setTag(tag); setClickable(true); setContentDescription(label);
         tp.setTypeface(Wz.heavy()); tp.setTextAlign(Paint.Align.CENTER);
+        setLayerType(LAYER_TYPE_SOFTWARE, null);   // drawn by the CPU renderer: no GPU shader path can take the app down when the button appears
     }
     void setLabel(String t) { text = t; setContentDescription(t); invalidate(); }
     @Override protected void onMeasure(int w, int h) { setMeasuredDimension(resolveSize((int) (230 * d), w), resolveSize((int) (66 * d), h)); }
@@ -25,6 +26,13 @@ final class CollectButton extends View {
         return true;
     }
     @Override protected void onDraw(Canvas cv) {
+        try { draw1(cv); } catch (RuntimeException e) {
+            CrashLog.note(getContext(), e);
+            p.setShader(null); p.setStyle(Paint.Style.FILL); p.setColor(0xFF6B3FD4); cv.drawRoundRect(new RectF(0, 0, getWidth(), getHeight()), getHeight() / 2f, getHeight() / 2f, p);
+            tp.setStyle(Paint.Style.FILL); tp.setColor(0xFFFFE27A); tp.setTextSize(getHeight() * 0.4f); cv.drawText(text, getWidth() / 2f, getHeight() * 0.62f, tp);
+        }
+    }
+    private void draw1(Canvas cv) {
         int w = getWidth(), h = getHeight(); float t = (System.nanoTime() / 1e9f);
         float pad = 6 * d, rim = 6 * d, rad = (h - 2 * pad - rim) / 2f;
         RectF face = new RectF(pad, pad + (down ? rim * 0.6f : 0), w - pad, h - pad - rim + (down ? rim * 0.6f : 0));

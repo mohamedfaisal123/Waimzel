@@ -44,7 +44,7 @@ public class BoxActivity extends BaseActivity implements WzDialog.OverPage {
                 catch (Throwable e) { CrashLog.note(BoxActivity.this, e); if (gifts != null) { try { scene.setGifts(gifts, new Bitmap[gifts.size()], fallbackLabels(), fallbackCaps(), new boolean[gifts.size()]); } catch (Throwable ignored) { } } }
                 hint.setVisibility(View.INVISIBLE); }
             @Override public void onSound(String n) { play(n); }
-            @Override public void onFinished() { collect.setVisibility(View.VISIBLE); collect.setAlpha(0f); collect.animate().alpha(1f).setDuration(260).start(); }
+            @Override public void onFinished() { try { collect.setVisibility(View.VISIBLE); collect.setAlpha(0f); collect.animate().alpha(1f).setDuration(260).start(); } catch (RuntimeException e) { CrashLog.note(BoxActivity.this, e); collect.setAlpha(1f); } }
         });
         if (GiftBox.showing(this)) { gifts = GiftBox.lastOpened(this); prepare(); hint.setVisibility(View.INVISIBLE); scene.play(); }
         else { gifts = null; scene.setGifts(java.util.Collections.emptyList(), new Bitmap[0], new String[0], new String[0], new boolean[0]); }

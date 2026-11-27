@@ -49,6 +49,8 @@ public class BoxRevealTest {
         for (int i = 0; i < 70; i++) { Thread.sleep(120); b.scene().draw(new android.graphics.Canvas(bm)); ShadowLooper.idleMainLooper(); }
         assertTrue(b.scene().isFinished());
         assertEquals(View.VISIBLE, b.collectButton().getVisibility());
+        b.collectButton().measure(View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(170, View.MeasureSpec.EXACTLY)); b.collectButton().layout(0, 0, 600, 170);
+        b.collectButton().draw(new android.graphics.Canvas(android.graphics.Bitmap.createBitmap(600, 170, android.graphics.Bitmap.Config.ARGB_8888)));
         b.collectButton().performClick();
         assertTrue(b.isFinishing()); assertFalse(GiftBox.showing(a));
     }

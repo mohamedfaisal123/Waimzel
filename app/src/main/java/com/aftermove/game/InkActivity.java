@@ -87,10 +87,11 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
         if (idx >= 0 && InkGame.legal(state, idx)) submit(idx);
     }
 
+    private long startedAt = System.currentTimeMillis();
     private String matchId;
     private String matchId() { if (matchId == null) matchId = java.util.UUID.randomUUID().toString(); return matchId; }
     private void newGame() {
-        gameId++; busy = false; matchId = null; matchId = null;
+        gameId++; busy = false; matchId = null; startedAt = System.currentTimeMillis();
         Overlay.dismiss(this);
         List<Integer> act = new ArrayList<>();
         for (int i = 0; i < 4; i++) if (seats[i] >= 0) act.add(i);
@@ -142,6 +143,11 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
         busy = true;
         int humans = 0, comps = 0, top = 0;
         for (int i = 0; i < state.players; i++) if (types[i] == 0) humans++; else { comps++; top = Math.max(top, types[i]); }
+        if (humans == 1 && comps >= 1) {
+            int me = 0; for (int i = 0; i < state.players; i++) if (types[i] == 0) me = i;
+            PlayerStats.record(this, "wallwar:" + matchId(), "wallwar", PlayerStats.LOCAL, PlayerStats.VS_AI, top,
+                state.winner == InkGame.DRAW ? PlayerStats.DRAW : state.winner == me ? PlayerStats.WIN : PlayerStats.LOSS, state.players, System.currentTimeMillis() - startedAt);
+        }
         String title, body = "";
         if (state.winner == InkGame.DRAW) title = getString(R.string.draw);
         else {

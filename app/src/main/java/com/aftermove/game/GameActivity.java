@@ -117,7 +117,7 @@ public class GameActivity extends BaseActivity implements BoardView.Listener {
     }
 
     private void resumeGame(Game.State s, boolean echoDone) {
-        gameId++; busy = false; matchId = null;
+        gameId++; busy = false; matchId = null; startedAt = System.currentTimeMillis();
         applySeats();
         state = s;
         players = s.players;
@@ -127,10 +127,11 @@ public class GameActivity extends BaseActivity implements BoardView.Listener {
         beginTurn(echoDone);
     }
 
+    private long startedAt = System.currentTimeMillis();
     private String matchId;
     private String matchId() { if (matchId == null) matchId = java.util.UUID.randomUUID().toString(); return matchId; }
     private void newGame() {
-        gameId++; busy = false; matchId = null;
+        gameId++; busy = false; matchId = null; startedAt = System.currentTimeMillis();
         Overlay.dismiss(this);
         applySeats();
         state = Game.newGame(pickTemplate(), players, rng.nextInt(players));
@@ -201,6 +202,11 @@ public class GameActivity extends BaseActivity implements BoardView.Listener {
         String title, body = "";
         int humans = 0, computers = 0, topLevel = 0;
         for (int i = 0; i < state.players; i++) if (seatTypes[i] == 0) humans++; else { computers++; topLevel = Math.max(topLevel, seatTypes[i]); }
+        if (humans == 1 && computers >= 1) {   // one person against computers: the only case where the result is that person's own
+            int me = 0; for (int i = 0; i < state.players; i++) if (seatTypes[i] == 0) me = i;
+            PlayerStats.record(this, "aftermove:" + matchId(), "aftermove", PlayerStats.LOCAL, PlayerStats.VS_AI, topLevel,
+                state.winner == Game.DRAW ? PlayerStats.DRAW : state.winner == me ? PlayerStats.WIN : PlayerStats.LOSS, state.players, System.currentTimeMillis() - startedAt);
+        }
         if (state.winner == Game.DRAW) title = getString(R.string.draw);
         else {
             title = getString(R.string.winner_is, getString(R.string.player_n, state.winner + 1));

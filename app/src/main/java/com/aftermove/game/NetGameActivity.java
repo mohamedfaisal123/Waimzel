@@ -16,6 +16,7 @@ public class NetGameActivity extends BaseActivity implements BoardView.Listener,
     private HudView hud;
     private MatchLink link;
     private boolean host, finished;
+    private final long startedAt = System.currentTimeMillis();
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -45,6 +46,8 @@ public class NetGameActivity extends BaseActivity implements BoardView.Listener,
         if (finished) return;
         finished = true;
         int me = host ? 0 : 1;
+        PlayerStats.record(this, "aftermove:net:" + System.nanoTime(), "aftermove", PlayerStats.BLUETOOTH, PlayerStats.VS_HUMAN, 0,
+            s.winner == Game.DRAW ? PlayerStats.DRAW : s.winner == me ? PlayerStats.WIN : PlayerStats.LOSS, 2, System.currentTimeMillis() - startedAt);
         String title, body = "";
         if (s.winner == Game.DRAW) title = getString(R.string.draw);
         else {

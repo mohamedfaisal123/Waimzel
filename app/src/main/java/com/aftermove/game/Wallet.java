@@ -16,6 +16,9 @@ public final class Wallet {
     private static SharedPreferences sp(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
     public static int coins(Context c) { return sp(c).getInt("coins", 0); }
     public static int diamonds(Context c) { return sp(c).getInt("diamonds", 0); }
+    /** Total earned since this counter started (balance minus spending is not lifetime). */
+    public static int lifetimeCoins(Context c) { return sp(c).getInt("life_coins", 0); }
+    public static int lifetimeDiamonds(Context c) { return sp(c).getInt("life_diamonds", 0); }
     static long today() { return System.currentTimeMillis() / 86400000L; }
     static long today(Context c) { return sp(c).getLong("testday", today()); }
 
@@ -41,7 +44,9 @@ public final class Wallet {
             if (seen(s, txId)) return false;
             int cur = s.getInt(key, 0);
             if (cur + delta < 0) return false;
-            s.edit().putInt(key, cur + delta).putString("tx", remember(s, txId)).commit();
+            SharedPreferences.Editor ed = s.edit().putInt(key, cur + delta).putString("tx", remember(s, txId));
+            if (delta > 0) ed.putInt("life_" + key, s.getInt("life_" + key, 0) + delta);
+            ed.commit();
             CloudSync.record(c, key, txId, delta);
             return true;
         }
@@ -53,7 +58,7 @@ public final class Wallet {
         synchronized (Wallet.class) {
             String id = "srv:" + txId;
             if (seen(s, id)) return false;
-            s.edit().putInt(kind, s.getInt(kind, 0) + n).putString("tx", remember(s, id)).commit();
+            s.edit().putInt(kind, s.getInt(kind, 0) + n).putInt("life_" + kind, s.getInt("life_" + kind, 0) + n).putString("tx", remember(s, id)).commit();
             return true;
         }
     }

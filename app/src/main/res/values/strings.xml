@@ -425,4 +425,89 @@
     <string name="profile_not_verified">Email not verified: %1$s</string>
     <string name="profile_verify_send">Verify email</string>
     <string name="profile_verify_do">Confirm code</string>
+    <!-- Player stats -->
+    <string name="stats_title">Player Stats</string>
+    <string name="stats_open">Stats &amp; history</string>
+    <string name="stats_nickname">Nickname</string>
+    <string name="stats_save">Save</string>
+    <string name="stats_local_id">Local ID: %1$s</string>
+    <string name="stats_copy">Copy</string>
+    <string name="stats_copied">Copied</string>
+    <string name="stats_id_note">This ID names this phone\'s record. It is not an account ID.</string>
+    <string name="stats_level_xp">Level %1$d  -  XP %2$d / %3$d  -  total XP %4$d</string>
+    <string name="stats_title_label">Title: %1$s</string>
+    <string name="stats_no_title">No title yet</string>
+    <string name="stats_tap_title">Tap to change title</string>
+    <string name="stats_joined">Joined %1$s</string>
+    <string name="stats_last_played">Last played %1$s</string>
+    <string name="stats_never">never</string>
+    <string name="stats_guest">Guest Player</string>
+    <string name="stats_overall">Overall</string>
+    <string name="stats_line">Matches %1$d  -  Wins %2$d  -  Losses %3$d  -  Draws %4$d</string>
+    <string name="stats_winrate">Win rate %1$s</string>
+    <string name="stats_none">No matches yet</string>
+    <string name="stats_streak">Win streak %1$d  -  best %2$d</string>
+    <string name="stats_playtime">Play time %1$s</string>
+    <string name="stats_game_aftermove">AFTERMOVE</string>
+    <string name="stats_game_wallwar">INK WAR</string>
+    <string name="stats_progress">Progress and balances</string>
+    <string name="stats_balances">Points %1$d  -  Coins %2$d  -  Diamonds %3$d</string>
+    <string name="stats_lifetime">Earned in total: Coins %1$d  -  Diamonds %2$d</string>
+    <string name="stats_achievements">Achievements %1$d / %2$d</string>
+    <string name="stats_ach_line">%1$s  (%2$d / %3$d)</string>
+    <string name="stats_unlocked_on">Unlocked %1$s</string>
+    <string name="stats_collection">Collection</string>
+    <string name="stats_outfits">Outfits owned %1$d / %2$d</string>
+    <string name="stats_ai">Against the computer</string>
+    <string name="stats_ai_line">%1$s: %2$d matches, %3$d wins</string>
+    <string name="stats_ai_hardest">Hardest computer beaten: %1$s</string>
+    <string name="stats_ai_easy">Easy</string>
+    <string name="stats_ai_medium">Medium</string>
+    <string name="stats_ai_hard">Hard</string>
+    <string name="stats_ai_none">none yet</string>
+    <string name="stats_modes">Game modes</string>
+    <string name="stats_mode_line">%1$s: %2$d matches, %3$d wins</string>
+    <string name="stats_mode_local">Same phone and computer</string>
+    <string name="stats_mode_bluetooth">Bluetooth</string>
+    <string name="stats_mode_invite">Invite online</string>
+    <string name="stats_mode_random">Random online</string>
+    <string name="stats_history">Match history</string>
+    <string name="stats_filter_all">All</string>
+    <string name="stats_filter_win">Wins</string>
+    <string name="stats_filter_loss">Losses</string>
+    <string name="stats_filter_draw">Draws</string>
+    <string name="stats_filter_ai">Computer</string>
+    <string name="stats_filter_human">Person</string>
+    <string name="stats_hist_empty">No matches to show</string>
+    <string name="stats_hist_line">%1$s  -  %2$s  -  %3$s  -  %4$s</string>
+    <string name="stats_vs_ai">vs computer (%1$s)</string>
+    <string name="stats_vs_human">vs person</string>
+    <string name="stats_result_win">Win</string>
+    <string name="stats_result_loss">Loss</string>
+    <string name="stats_result_draw">Draw</string>
+    <string name="stats_reset">Reset statistics</string>
+    <string name="stats_reset_ask">Clear match history and win/loss counts? Coins, diamonds, outfits, level and unlocked achievements stay.</string>
+    <string name="stats_reset_yes">Reset</string>
+    <string name="stats_reset_no">Cancel</string>
+    <string name="stats_favorite">Favorite game: %1$s</string>
+    <string name="stats_favorite_none">Favorite game: not set (tap to set)</string>
+    <string name="title_beginner">Beginner</string>
+    <string name="title_challenger">Challenger</string>
+    <string name="title_veteran">Veteran</string>
+    <string name="title_ai_slayer">AI Slayer</string>
+    <string name="title_champion">Champion</string>
+    <string name="title_collector">Collector</string>
+    <string name="title_master">Master</string>
+    <string name="ach_first_match">First Match</string><string name="ach_first_match_d">Finish your first match</string>
+    <string name="ach_first_win">First Win</string><string name="ach_first_win_d">Win a match</string>
+    <string name="ach_wins_10">Challenger</string><string name="ach_wins_10_d">Win 10 matches</string>
+    <string name="ach_wins_50">Champion</string><string name="ach_wins_50_d">Win 50 matches</string>
+    <string name="ach_wins_100">Master</string><string name="ach_wins_100_d">Win 100 matches</string>
+    <string name="ach_matches_10">Regular</string><string name="ach_matches_10_d">Finish 10 matches</string>
+    <string name="ach_matches_100">Veteran</string><string name="ach_matches_100_d">Finish 100 matches</string>
+    <string name="ach_ai_hard_10">AI Slayer</string><string name="ach_ai_hard_10_d">Beat the Hard computer 10 times</string>
+    <string name="ach_streak_5">On Fire</string><string name="ach_streak_5_d">Win 5 matches in a row in one game</string>
+    <string name="ach_outfits_5">Collector</string><string name="ach_outfits_5_d">Own 5 outfits beyond the free ones</string>
+    <string name="ach_human_win">Beat a Person</string><string name="ach_human_win_d">Win a match against a person on another phone</string>
+    <string name="ach_both_games">Both Games</string><string name="ach_both_games_d">Play both games</string>
 </resources>

@@ -68,6 +68,7 @@ public class ProfileActivity extends BaseActivity {
 
     private void render() {
         box.removeAllViews(); busy = false;
+        if (mode == MENU || Session.hasAccount(this)) box.addView(purple(getString(R.string.stats_open), "profile_stats", () -> startActivity(new android.content.Intent(this, StatsActivity.class))), row());
         if (Session.hasAccount(this)) {
             TextView h = Wz.text(this, getString(R.string.profile_signed_in), 22, 0xFFFFE27A); h.setTag("profile_state"); h.setGravity(Gravity.CENTER); box.addView(h);
             TextView id = Wz.text(this, getString(R.string.profile_id, Session.accountId(this)), 14, Color.WHITE); id.setTag("profile_id"); id.setGravity(Gravity.CENTER); id.setSingleLine(false);

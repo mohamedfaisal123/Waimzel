@@ -392,4 +392,89 @@
     <string name="profile_not_verified">الإيميل مش متأكد: %1$s</string>
     <string name="profile_verify_send">تأكيد الإيميل</string>
     <string name="profile_verify_do">تأكيد الكود</string>
+    <!-- Player stats -->
+    <string name="stats_title">إحصائيات اللاعب</string>
+    <string name="stats_open">الإحصائيات والسجل</string>
+    <string name="stats_nickname">الاسم المستعار</string>
+    <string name="stats_save">حفظ</string>
+    <string name="stats_local_id">المعرّف المحلي: %1$s</string>
+    <string name="stats_copy">نسخ</string>
+    <string name="stats_copied">تم النسخ</string>
+    <string name="stats_id_note">هذا المعرّف يخص سجل هذا الهاتف وليس معرّف حساب.</string>
+    <string name="stats_level_xp">المستوى %1$d  -  الخبرة %2$d / %3$d  -  إجمالي الخبرة %4$d</string>
+    <string name="stats_title_label">اللقب: %1$s</string>
+    <string name="stats_no_title">لا يوجد لقب بعد</string>
+    <string name="stats_tap_title">اضغط لتغيير اللقب</string>
+    <string name="stats_joined">انضممت في %1$s</string>
+    <string name="stats_last_played">آخر لعب %1$s</string>
+    <string name="stats_never">لم يلعب بعد</string>
+    <string name="stats_guest">لاعب ضيف</string>
+    <string name="stats_overall">الإجمالي</string>
+    <string name="stats_line">المباريات %1$d  -  الفوز %2$d  -  الخسارة %3$d  -  التعادل %4$d</string>
+    <string name="stats_winrate">نسبة الفوز %1$s</string>
+    <string name="stats_none">لا توجد مباريات بعد</string>
+    <string name="stats_streak">سلسلة الفوز %1$d  -  الأفضل %2$d</string>
+    <string name="stats_playtime">وقت اللعب %1$s</string>
+    <string name="stats_game_aftermove">AFTERMOVE</string>
+    <string name="stats_game_wallwar">INK WAR</string>
+    <string name="stats_progress">التقدم والأرصدة</string>
+    <string name="stats_balances">النقاط %1$d  -  العملات %2$d  -  الألماس %3$d</string>
+    <string name="stats_lifetime">إجمالي ما كُسب: عملات %1$d  -  ألماس %2$d</string>
+    <string name="stats_achievements">الإنجازات %1$d / %2$d</string>
+    <string name="stats_ach_line">%1$s  (%2$d / %3$d)</string>
+    <string name="stats_unlocked_on">فُتح في %1$s</string>
+    <string name="stats_collection">المجموعة</string>
+    <string name="stats_outfits">الأزياء المملوكة %1$d / %2$d</string>
+    <string name="stats_ai">ضد الكمبيوتر</string>
+    <string name="stats_ai_line">%1$s: %2$d مباراة، %3$d فوز</string>
+    <string name="stats_ai_hardest">أصعب كمبيوتر تم هزمه: %1$s</string>
+    <string name="stats_ai_easy">سهل</string>
+    <string name="stats_ai_medium">متوسط</string>
+    <string name="stats_ai_hard">صعب</string>
+    <string name="stats_ai_none">لا شيء بعد</string>
+    <string name="stats_modes">أنماط اللعب</string>
+    <string name="stats_mode_line">%1$s: %2$d مباراة، %3$d فوز</string>
+    <string name="stats_mode_local">نفس الهاتف والكمبيوتر</string>
+    <string name="stats_mode_bluetooth">بلوتوث</string>
+    <string name="stats_mode_invite">دعوة أونلاين</string>
+    <string name="stats_mode_random">أونلاين عشوائي</string>
+    <string name="stats_history">سجل المباريات</string>
+    <string name="stats_filter_all">الكل</string>
+    <string name="stats_filter_win">الفوز</string>
+    <string name="stats_filter_loss">الخسارة</string>
+    <string name="stats_filter_draw">التعادل</string>
+    <string name="stats_filter_ai">الكمبيوتر</string>
+    <string name="stats_filter_human">شخص</string>
+    <string name="stats_hist_empty">لا توجد مباريات للعرض</string>
+    <string name="stats_hist_line">%1$s  -  %2$s  -  %3$s  -  %4$s</string>
+    <string name="stats_vs_ai">ضد الكمبيوتر (%1$s)</string>
+    <string name="stats_vs_human">ضد شخص</string>
+    <string name="stats_result_win">فوز</string>
+    <string name="stats_result_loss">خسارة</string>
+    <string name="stats_result_draw">تعادل</string>
+    <string name="stats_reset">إعادة ضبط الإحصائيات</string>
+    <string name="stats_reset_ask">هل تريد مسح سجل المباريات وأعداد الفوز والخسارة؟ العملات والألماس والأزياء والمستوى والإنجازات المفتوحة تبقى كما هي.</string>
+    <string name="stats_reset_yes">إعادة ضبط</string>
+    <string name="stats_reset_no">إلغاء</string>
+    <string name="stats_favorite">اللعبة المفضلة: %1$s</string>
+    <string name="stats_favorite_none">اللعبة المفضلة: غير محددة (اضغط للتحديد)</string>
+    <string name="title_beginner">مبتدئ</string>
+    <string name="title_challenger">متحدٍّ</string>
+    <string name="title_veteran">محترف قديم</string>
+    <string name="title_ai_slayer">قاهر الذكاء الاصطناعي</string>
+    <string name="title_champion">بطل</string>
+    <string name="title_collector">جامع</string>
+    <string name="title_master">أستاذ</string>
+    <string name="ach_first_match">أول مباراة</string><string name="ach_first_match_d">أنهِ أول مباراة لك</string>
+    <string name="ach_first_win">أول فوز</string><string name="ach_first_win_d">افز بمباراة</string>
+    <string name="ach_wins_10">متحدٍّ</string><string name="ach_wins_10_d">افز بـ 10 مباريات</string>
+    <string name="ach_wins_50">بطل</string><string name="ach_wins_50_d">افز بـ 50 مباراة</string>
+    <string name="ach_wins_100">أستاذ</string><string name="ach_wins_100_d">افز بـ 100 مباراة</string>
+    <string name="ach_matches_10">لاعب منتظم</string><string name="ach_matches_10_d">أنهِ 10 مباريات</string>
+    <string name="ach_matches_100">محترف قديم</string><string name="ach_matches_100_d">أنهِ 100 مباراة</string>
+    <string name="ach_ai_hard_10">قاهر الذكاء الاصطناعي</string><string name="ach_ai_hard_10_d">اهزم الكمبيوتر الصعب 10 مرات</string>
+    <string name="ach_streak_5">مشتعل</string><string name="ach_streak_5_d">افز بـ 5 مباريات متتالية في لعبة واحدة</string>
+    <string name="ach_outfits_5">جامع</string><string name="ach_outfits_5_d">امتلك 5 أزياء غير المجانية</string>
+    <string name="ach_human_win">اهزم شخصاً</string><string name="ach_human_win_d">افز بمباراة ضد شخص على هاتف آخر</string>
+    <string name="ach_both_games">اللعبتان</string><string name="ach_both_games_d">العب اللعبتين</string>
 </resources>

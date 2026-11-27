@@ -18,6 +18,7 @@ public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkL
     private InkScreen screen;
     private InkUi.Board board; private InkUi.Hud hud; private InkLink link;
     private boolean host, finished, animating;
+    private final long startedAt = System.currentTimeMillis();
 
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
@@ -66,6 +67,8 @@ public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkL
 
     private void finish(InkGame.State s) {
         if (finished) return; finished = true;
+        PlayerStats.record(this, "wallwar:net:" + System.nanoTime(), "wallwar", PlayerStats.BLUETOOTH, PlayerStats.VS_HUMAN, 0,
+            s.winner == InkGame.DRAW ? PlayerStats.DRAW : s.winner == (host ? 0 : 1) ? PlayerStats.WIN : PlayerStats.LOSS, 2, System.currentTimeMillis() - startedAt);
         String title, body = "";
         if (s.winner == InkGame.DRAW) title = getString(R.string.draw);
         else {
@@ -77,7 +80,7 @@ public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkL
 
     /** Leaving an unfinished match against a person counts as a loss, same points as losing. */
     private void withdraw() {
-        if (!finished) { finished = true; Points.humanMatch(this, false); }
+        if (!finished) { finished = true; Points.humanMatch(this, false); PlayerStats.record(this, "wallwar:net:" + System.nanoTime(), "wallwar", PlayerStats.BLUETOOTH, PlayerStats.VS_HUMAN, 0, PlayerStats.LOSS, 2, System.currentTimeMillis() - startedAt); }
         finish();
     }
 

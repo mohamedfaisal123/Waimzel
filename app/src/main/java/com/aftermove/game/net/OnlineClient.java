@@ -50,6 +50,11 @@ public final class OnlineClient {
     /** Opens the socket (TLS when tls is true), upgrades, and returns the transport. The caller sets a listener, calls start(), then {@link #hello}. */
     public static WebSocketTransport open(String host, int port, boolean tls, String code) throws IOException {
         if (!CODE.matcher(code).matches()) throw new IOException("bad code");
+        return openPath(host, port, tls, "/ws/" + code);
+    }
+
+    /** Same as {@link #open} for any server path (the stage rooms use /stage/CODE). */
+    public static WebSocketTransport openPath(String host, int port, boolean tls, String path) throws IOException {
         Socket raw = new Socket(); raw.connect(new InetSocketAddress(host, port), 8000); raw.setSoTimeout(0);
         Socket s = raw;
         if (tls) {
@@ -59,7 +64,7 @@ public final class OnlineClient {
             if (!javax.net.ssl.HttpsURLConnection.getDefaultHostnameVerifier().verify(host, ss.getSession())) { ss.close(); throw new IOException("host name does not match the certificate"); }
             s = ss;
         }
-        return new WebSocketTransport(s, host, "/ws/" + code);
+        return new WebSocketTransport(s, host, path);
     }
 
     /** Host hello needs the hostKey; a guest hello carries a display name (no separators allowed in it). */

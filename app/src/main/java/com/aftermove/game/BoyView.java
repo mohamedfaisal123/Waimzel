@@ -30,8 +30,8 @@ public class BoyView extends View {
     /** Five dance routines: 0 = the original, then disco, robot, jump, floss (6 drawn poses each, played back and forth). */
     static final String[][] DANCES = {DANCE, seq(6), seq(12), seq(18), seq(24)};
     // The 11 turn steps the user chose, in order (the earlier 10 plus the mirror of step 2 between his 9th and 10th), wrapping from the last back to the first.
-    private static final String[] VIEWS = {"front", "q", "m67", "m112", "m157", "back", "m157", "m112", "side", "q", "front"};
-    private static final boolean[] MIRROR = {false, false, false, false, true, false, false, true, true, true, true};
+    static final String[] VIEWS = {"front", "q", "m67", "m112", "m157", "back", "m157", "m112", "side", "q", "front"};
+    static final boolean[] MIRROR = {false, false, false, false, true, false, false, true, true, true, true};
 
     static final int STEPS = 11; static final float STEP_DEG = 360f / STEPS;
     private final Map<String, Bitmap> cache = new java.util.concurrent.ConcurrentHashMap<>();

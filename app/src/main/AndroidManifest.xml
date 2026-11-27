@@ -2,6 +2,7 @@
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
@@ -34,6 +35,15 @@
         <activity android:name=".WallWarEntryActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".LobbyActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".SetupActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
+        <activity android:name=".StageLobbyActivity" android:exported="true" android:screenOrientation="sensorLandscape">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="waimzel" android:host="room"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".StageActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".BluetoothActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".NetGameActivity" android:theme="@style/GameTheme" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".NetInkActivity" android:theme="@style/GameTheme" android:exported="false" android:screenOrientation="sensorLandscape"/>

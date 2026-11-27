@@ -110,6 +110,14 @@ public class SetupActivity extends BaseActivity implements Ui.Themed {
             bl.leftMargin = dp(8);
             goRow.addView(bt, bl);
         }
+        {
+            android.widget.Button on = new android.widget.Button(this);
+            on.setText(R.string.stage_online); on.setAllCaps(false); on.setTextColor(0xFFFFFFFF); on.setTag("setup_online");
+            on.setBackground(Ui.button(this, Ui.gold(this)));
+            on.setOnClickListener(v -> { if (!Overlay.isShowing(this)) startActivity(new Intent(this, StageLobbyActivity.class)); });
+            LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(dp(130), dp(64)); ol.leftMargin = dp(8);
+            goRow.addView(on, ol);
+        }
         root.addView(goRow, new LinearLayout.LayoutParams(-1, dp(64)));
         setContentView(root); Ads.attachBanner(this);
         refresh();

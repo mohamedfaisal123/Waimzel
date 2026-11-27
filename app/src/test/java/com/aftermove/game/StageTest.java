@@ -1,0 +1,148 @@
+package com.aftermove.game;
+
+import static org.junit.Assert.*;
+
+import android.content.Intent;
+import com.aftermove.game.net.FakeTransport;
+import com.aftermove.game.net.StageClient;
+import com.aftermove.game.net.VoiceCodec;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowLooper;
+
+/** Stage rooms: client protocol against an in-memory copy of the server rules, and the stage screen. Simulation only (Robolectric, not on a device). */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = 34, qualifiers = "w891dp-h411dp-xxhdpi")
+public class StageTest {
+    /** Mirrors the deployed server: seats up to 10, stamps the seat, never echoes to the sender, relays P F C E L. */
+    static final class FakeServer {
+        final List<FakeTransport> ends = new ArrayList<>(); final List<String[]> info = new ArrayList<>();
+        FakeTransport connect() {
+            FakeTransport[] p = FakeTransport.pair(); ends.add(p[0]); info.add(null);
+            final int idx = ends.size() - 1;
+            p[0].setListener(new com.aftermove.game.net.Transport.Listener() {
+                @Override public void onLine(String l) { in(idx, l); }
+                @Override public void onClosed() { }
+            });
+            return p[1];
+        }
+        void in(int idx, String l) {
+            FakeTransport me = ends.get(idx);
+            if (info.get(idx) == null) {
+                String[] q = l.split("\\|");
+                if (!q[0].equals("H")) return;
+                int used = 0; for (String[] x : info) if (x != null) used++;
+                if (used >= 10) { me.send("X"); return; }
+                info.set(idx, new String[]{String.valueOf(used), q[2], q[3], q[4]});
+                me.send("OK|" + used + "|tok");
+                for (int i = 0; i < ends.size(); i++) if (i != idx && info.get(i) != null) { me.send(info.get(i)[0] + "|J|" + info.get(i)[1] + "|" + info.get(i)[2] + "|" + info.get(i)[3]); ends.get(i).send(used + "|J|" + q[2] + "|" + q[3] + "|" + q[4]); }
+                return;
+            }
+            for (int i = 0; i < ends.size(); i++) if (i != idx && info.get(i) != null) ends.get(i).send(info.get(idx)[0] + "|" + l);
+        }
+    }
+
+    static final class Rec implements StageClient.Events {
+        final List<String> log = new ArrayList<>();
+        public void onSeat(int s) { log.add("seat" + s); } public void onJoin(int s, String n, int o, int l) { log.add("join" + s + n + o + "/" + l); }
+        public void onLeave(int s) { log.add("leave" + s); } public void onPresence(int s, int x, int y, int f, int d) { log.add("P" + s + ":" + x + "," + y + "," + f + "," + d); }
+        public void onDance(int s, int d) { log.add("E" + s + ":" + d); } public void onChat(int s, String t) { log.add("C" + s + t); } public void onLevel(int s, int l) { log.add("L" + s + ":" + l); }
+        public void onVoice(int s, byte[] f) { log.add("F" + s + ":" + f.length); } public void onClosed(boolean full) { log.add(full ? "full" : "closed"); }
+    }
+    static void pump(FakeServer s, FakeTransport... c) { for (int k = 0; k < 4; k++) { for (FakeTransport t : s.ends) t.pump(); for (FakeTransport t : c) if (t != null) t.pump(); ShadowLooper.idleMainLooper(); } }
+
+    @Test public void protocolJoinPresenceDanceVoiceChatAndFull() {
+        FakeServer srv = new FakeServer(); Rec[] r = new Rec[11]; StageClient[] c = new StageClient[11]; FakeTransport[] t = new FakeTransport[11];
+        for (int i = 0; i < 11; i++) { r[i] = new Rec(); t[i] = srv.connect(); c[i] = new StageClient(t[i], r[i]); c[i].join("P" + i, 1 + i, 5 + i); pump(srv, t); }
+        assertTrue(r[0].log.contains("seat0")); assertTrue(r[9].log.contains("seat9"));
+        assertTrue("new player sees everyone before", r[9].log.contains("join0P01/5") && r[9].log.contains("join8P89/13"));
+        assertTrue("first player saw the late joiner", r[0].log.contains("join9P910/14"));
+        assertTrue("11th is told the room is full", r[10].log.contains("full"));
+        c[2].sendPresence(500, 700, 3, 2); c[2].sendDance(2); pump(srv, t);
+        assertTrue(r[5].log.contains("P2:500,700,3,2")); assertTrue(r[5].log.contains("E2:2"));
+        assertFalse("not echoed to the sender", r[2].log.contains("P2:500,700,3,2"));
+        for (int i = 0; i < 5; i++) c[1].sendVoiceFrame(VoiceCodec.encode(new short[VoiceCodec.FRAME]));
+        pump(srv, t);
+        int f = 0; for (String s : r[4].log) if (s.equals("F1:160")) f++;
+        assertEquals("5 frames travel as one message and arrive as 5 frames", 5, f);
+        c[1].sendVoiceFrame(VoiceCodec.encode(new short[VoiceCodec.FRAME])); c[1].flushVoice(); pump(srv, t);
+        f = 0; for (String s : r[4].log) if (s.equals("F1:160")) f++;
+        assertEquals("a released button flushes a short batch", 6, f);
+        c[0].sendPresence(5000, -4, 99, 77); pump(srv, t);
+        assertTrue("values are clamped", r[1].log.contains("P0:1000,0,10,9"));
+        c[3].sendChat("hi|there"); pump(srv, t); assertTrue(r[0].log.contains("C3hi there"));
+        r[1].log.clear(); srv.ends.get(1).send("1|P|junk"); srv.ends.get(1).send("zz|P|1|2|3|4"); srv.ends.get(1).send("1|F|!!notbase64"); pump(srv, t);
+        assertEquals("junk lines are ignored", 0, r[1].log.size());
+    }
+
+    @Test public void stageScreenShowsEveryPlayersOutfitMovesAndDancesOnlyOwnedDances() throws Exception {
+        android.app.Application app = RuntimeEnvironment.getApplication();
+        Points.reset(app); Dances.reset(app); Points.setPlayerName(app, "Mohamed"); Dances.unlock(app, 1); Dances.unlock(app, 3);
+        FakeServer srv = new FakeServer();
+        FakeTransport mine = srv.connect(); StageActivity.testTransport = mine;
+        StageActivity a = Robolectric.buildActivity(StageActivity.class, new Intent(app, StageActivity.class)).setup().get();
+        Rec[] r = new Rec[6]; StageClient[] c = new StageClient[6]; FakeTransport[] t = new FakeTransport[6]; t[0] = mine;
+        for (int i = 1; i < 6; i++) { r[i] = new Rec(); t[i] = srv.connect(); c[i] = new StageClient(t[i], r[i]); c[i].join(new String[]{"", "Sara", "Omar", "Nour", "Yara", "Adam"}[i], new int[]{0, 2, 6, 3, 1, 4}[i], 3 + i * 2); }
+        pump(srv, t); FakeTransport[] all = new FakeTransport[6]; System.arraycopy(t, 1, all, 1, 5);
+        for (int k = 0; k < 4; k++) { srv.ends.get(0).pump(); a.clientForTest(); ShadowLooper.idleMainLooper(); }
+        pumpAct(srv, t, a);
+        assertEquals("me and 5 others", 6, a.stageForTest().count());
+        assertNull("no unowned dance buttons", a.findViewById(android.R.id.content).findViewWithTag("stage_dance_0"));
+        assertNotNull(a.findViewById(android.R.id.content).findViewWithTag("stage_dance_1"));
+        assertNotNull(a.findViewById(android.R.id.content).findViewWithTag("stage_dance_3"));
+        assertNull(a.findViewById(android.R.id.content).findViewWithTag("stage_dance_2"));
+        // others move, turn and dance live
+        c[1].sendPresence(250, 620, 2, -1); c[2].sendPresence(430, 800, 8, 3); c[3].sendPresence(640, 690, 5, -1); c[4].sendPresence(800, 860, 9, 1); c[5].sendPresence(120, 880, 0, -1);
+        pumpAct(srv, t, a);
+        for (int i = 0; i < 40; i++) { a.stageForTest().invalidate(); }
+        a.stageForTest().walkMe(.55f, .62f); a.stageForTest().danceMe(1);
+        pumpAct(srv, t, a);
+        boolean sawMe = false; for (String s : r[1].log) if (s.startsWith("P0:") && s.endsWith(",1")) sawMe = true;
+        assertTrue("others see my position and my dance", sawMe);
+        r[1].log.clear(); a.findViewById(android.R.id.content).findViewWithTag("stage_dance_1").performClick(); pumpAct(srv, t, a);   // the same button again stops
+        assertEquals(-1, a.stageForTest().myDance());
+        a.findViewById(android.R.id.content).findViewWithTag("stage_dance_1").performClick(); pumpAct(srv, t, a);
+        assertEquals(1, a.stageForTest().myDance());
+        a.stageForTest().setClockForTest(1000);
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "stage_room.png");
+        a.stageForTest().talking(2); a.stageForTest().setClockForTest(1200);
+        UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "stage_room_talk.png");
+    }
+
+    static void pumpAct(FakeServer s, FakeTransport[] c, StageActivity a) { for (int k = 0; k < 5; k++) { for (FakeTransport t : s.ends) t.pump(); for (FakeTransport t : c) if (t != null) t.pump(); ShadowLooper.idleMainLooper(); } }
+
+    @Test public void facingFollowsTheWalkingDirection() {
+        assertEquals(0, StageView.faceFor(0, .3f)); assertEquals(5, StageView.faceFor(0, -.3f));
+        assertEquals(8, StageView.faceFor(.3f, 0)); assertEquals(2, StageView.faceFor(-.3f, 0));
+    }
+
+    @Test public void inviteLinkFillsTheCodeAndBadCodesAreRefused() {
+        assertTrue(StageClient.validCode("ABCD2345")); assertFalse(StageClient.validCode("abcd2345")); assertFalse(StageClient.validCode("ABC")); assertFalse(StageClient.validCode("ABCD234$"));
+    }
+
+    @Test public void lobbyOffersQuickMatchCreateAndJoinAndTakesInviteLinks() throws Exception {
+        android.app.Application app = RuntimeEnvironment.getApplication(); Points.reset(app);
+        StageLobbyActivity l = Robolectric.buildActivity(StageLobbyActivity.class, new Intent(app, StageLobbyActivity.class)).setup().get();
+        android.view.View v = l.findViewById(android.R.id.content);
+        assertNotNull(v.findViewWithTag("stage_quick")); assertNotNull(v.findViewWithTag("stage_create")); assertNotNull(v.findViewWithTag("stage_join"));
+        UiTest.save(l.getWindow().getDecorView(), 2340, 1080, "stage_lobby.png");
+        ((android.widget.EditText) v.findViewWithTag("stage_code_box")).setText("abc");
+        v.findViewWithTag("stage_join").performClick();
+        assertEquals("a short code is refused on the spot", l.getString(R.string.stage_bad_code), ((android.widget.TextView) v.findViewWithTag("stage_note")).getText().toString());
+        assertNull(org.robolectric.Shadows.shadowOf(l).getNextStartedActivity());
+        Intent link = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("waimzel://room/abcd2345")).setClass(app, StageLobbyActivity.class);
+        StageLobbyActivity l2 = Robolectric.buildActivity(StageLobbyActivity.class, link).setup().get();
+        Intent go = org.robolectric.Shadows.shadowOf(l2).getNextStartedActivity();
+        assertEquals("code", go.getStringExtra(StageActivity.EXTRA_MODE)); assertEquals("ABCD2345", go.getStringExtra(StageActivity.EXTRA_CODE));
+        Intent evil = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("waimzel://room/..%2Fx")).setClass(app, StageLobbyActivity.class);
+        assertNull(org.robolectric.Shadows.shadowOf(Robolectric.buildActivity(StageLobbyActivity.class, evil).setup().get()).getNextStartedActivity());
+    }
+}

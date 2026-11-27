@@ -544,4 +544,23 @@
     <string name="stats_tab_levels">المستويات</string>
     <string name="levels_current">إنت هنا</string>
     <string name="box_unlocked_dance">رقصة اتفتحت</string>
+    <string name="stage_online">غرفة أونلاين</string>
+    <string name="stage_hint">ارقص وكلّم لاعبين لحد 10 مباشر. الكل بيشوف شخصيتك ولبسك.</string>
+    <string name="stage_quick">لعب سريع</string>
+    <string name="stage_create">إنشاء غرفة</string>
+    <string name="stage_join">دخول</string>
+    <string name="stage_code_hint">كود الغرفة</string>
+    <string name="stage_bad_code">الكود ده مش صحيح.</string>
+    <string name="stage_connecting">بيتصل...</string>
+    <string name="stage_waiting">بنستنى لاعبين. ابعت الدعوة.</string>
+    <string name="stage_players">%d لاعبين في الغرفة</string>
+    <string name="stage_code">كود الغرفة: %s</string>
+    <string name="stage_invite">دعوة</string>
+    <string name="stage_invite_text">ادخل غرفتي في وايمزيل: %1$s (الكود %2$s)</string>
+    <string name="stage_talk">اضغط واتكلم</string>
+    <string name="stage_no_dances">لسه معندكش رقصات. افتح الصناديق تكسب رقصات.</string>
+    <string name="stage_mic_denied">المايك مقفول. اسمح بيه من الإعدادات.</string>
+    <string name="stage_failed">مقدرتش أتصل. شوف النت وجرب تاني.</string>
+    <string name="stage_full">الغرفة مليانة.</string>
+    <string name="stage_lost">الاتصال اتقطع.</string>
 </resources>

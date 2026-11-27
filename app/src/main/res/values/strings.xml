@@ -577,4 +577,23 @@
     <string name="stats_tab_levels">Levels</string>
     <string name="levels_current">You are here</string>
     <string name="box_unlocked_dance">Dance unlocked</string>
+    <string name="stage_online">Online room</string>
+    <string name="stage_hint">Dance and talk live with up to 10 players. Everyone sees your character and outfit.</string>
+    <string name="stage_quick">Quick match</string>
+    <string name="stage_create">Create room</string>
+    <string name="stage_join">Join</string>
+    <string name="stage_code_hint">Room code</string>
+    <string name="stage_bad_code">That code is not valid.</string>
+    <string name="stage_connecting">Connecting...</string>
+    <string name="stage_waiting">Waiting for players. Share the invite.</string>
+    <string name="stage_players">%d players in the room</string>
+    <string name="stage_code">Room code: %s</string>
+    <string name="stage_invite">Invite</string>
+    <string name="stage_invite_text">Join my Waimzel room: %1$s (code %2$s)</string>
+    <string name="stage_talk">Hold to talk</string>
+    <string name="stage_no_dances">No dances yet. Open boxes to win dances.</string>
+    <string name="stage_mic_denied">Microphone is off. Allow it in settings to talk.</string>
+    <string name="stage_failed">Could not connect. Check the internet and try again.</string>
+    <string name="stage_full">This room is full.</string>
+    <string name="stage_lost">Connection lost.</string>
 </resources>

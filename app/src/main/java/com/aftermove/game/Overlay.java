@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
+import android.graphics.Color;
 
 /** In-app neon panel (XML layout) used instead of system dialogs, so it matches the game's look. */
 final class Overlay {
@@ -21,9 +22,29 @@ final class Overlay {
         bodyView.setText(body);
         bind(root, content, R.id.overlay_primary, primaryLabel, primary);
         bind(root, content, R.id.overlay_secondary, secondaryLabel, secondary);
-        if (a instanceof Ui.Themed) Ui.skinPanel(root);
+        style(root);
         content.addView(root);
         return root;
+    }
+
+    /** Dialog A look (glass panel, gold primary, glass secondary), the same on every screen. */
+    static void style(View root) {
+        android.content.Context c = root.getContext(); float d = c.getResources().getDisplayMetrics().density;
+        ViewGroup panel = (ViewGroup) ((ViewGroup) root).getChildAt(0);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xE02A1B6B, 0xEA160F40});
+        bg.setCornerRadius(22 * d); bg.setStroke(Math.max(1, Math.round(1.5f * d)), 0xAAFFFFFF);
+        panel.setBackground(bg); panel.setPadding((int) (26 * d), (int) (24 * d), (int) (26 * d), (int) (20 * d));
+        root.setBackgroundColor(0x80060418);
+        for (int i = 0; i < panel.getChildCount(); i++) {
+            View v = panel.getChildAt(i);
+            if (v.getId() == R.id.overlay_title) { TextView t = (TextView) v; t.setTextColor(0xFFFFE27A); t.setTypeface(Wz.heavy()); }
+            else if (v instanceof Button) {
+                Button b = (Button) v; boolean gold = b.getId() == R.id.overlay_primary;
+                b.setAllCaps(false); b.setTextSize(16); b.setTypeface(Wz.heavy()); b.setMinHeight((int) (46 * d)); b.setMinimumHeight((int) (46 * d)); b.setStateListAnimator(null);
+                if (gold) { b.setBackground(Wz.button(c, 0xFFFFD34D, 0xFFE59A12, 0xFF7A4A00, 23)); b.setTextColor(0xFF4A2400); b.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(0xFF4A2400)); }
+                else { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(0x33FFFFFF); g.setCornerRadius(23 * d); g.setStroke(Math.max(1, Math.round(1.5f * d)), 0x99FFFFFF); b.setBackground(g); b.setTextColor(Color.WHITE); b.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(Color.WHITE)); }
+            } else if (v instanceof android.widget.ScrollView) { for (int k = 0; k < ((ViewGroup) v).getChildCount(); k++) { View x = ((ViewGroup) v).getChildAt(k); if (x instanceof TextView) { ((TextView) x).setTextColor(Color.WHITE); ((TextView) x).setShadowLayer(2 * d, 0, d, 0xCC000000); ((TextView) x).setGravity(android.view.Gravity.CENTER_HORIZONTAL); } } }
+        }
     }
 
     private static void bind(final View root, final ViewGroup content, int id, int label, final Runnable action) {
@@ -52,7 +73,7 @@ final class Overlay {
         holder.addView(body, idx, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         bind(root, content, R.id.overlay_primary, primaryLabel, primary);
         bind(root, content, R.id.overlay_secondary, 0, null);
-        if (a instanceof Ui.Themed) Ui.skinPanel(root);
+        style(root);
         content.addView(root);
         return root;
     }

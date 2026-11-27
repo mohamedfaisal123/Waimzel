@@ -348,10 +348,10 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         continueBtn.setVisibility(GameActivity.hasSaved(this) ? View.VISIBLE : View.GONE);
         coinsTv.setText(String.valueOf(Wallet.coins(this)));
         diamondsTv.setText(String.valueOf(Wallet.diamonds(this)));
-        int lv = Account.level(this), in = Account.xpInLevel(this), need = Account.need(lv);
-        levelTv.setText(getString(R.string.hub_level, lv)); xpTv.setText(getString(R.string.hub_xp, in, need));
-        final int frac = in, nd = need;
-        xpTrack.post(() -> { android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) xpFill.getLayoutParams(); lp.width = xpTrack.getWidth() * frac / nd; xpFill.setLayoutParams(lp); });
+        int lv = Level.level(this); float fr = Level.fraction(this);
+        levelTv.setText(getString(R.string.hub_level, lv)); xpTv.setText("");
+        xpTrack.post(() -> { android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) xpFill.getLayoutParams(); lp.width = Math.round(xpTrack.getWidth() * fr); xpFill.setLayoutParams(lp); });
+        if ((GiftBox.pending(this) > 0 || GiftBox.showing(this)) && !Overlay.isShowing(this)) startActivity(new Intent(this, BoxActivity.class));
     }
 
     @Override protected void onPause() { super.onPause(); if (boy != null) boy.stopAll(); if (page[PAGE_SHOP] instanceof StorePanel) ((StorePanel) page[PAGE_SHOP]).endPreview(); }

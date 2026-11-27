@@ -70,7 +70,7 @@ public final class Wallet {
     /** Pays a finished match once. matchId must be unique per match, so a repeat pays nothing. Returns Coins added. */
     public static int awardMatch(Context c, String matchId, String game, java.util.Map<String, Integer> facts, int level) {
         if (facts.containsKey("complete")) sp(c).edit().putLong("match_day", today(c)).commit();   // a completed match unlocks today's login bonus
-        if (facts.containsKey("complete")) Account.addXp(c, "xp:" + matchId, Account.XP_COMPLETE + (facts.containsKey("win") ? Account.XP_WIN : 0));
+        if (facts.containsKey("complete")) Level.onMatch(c, matchId, facts.containsKey("win"), level);
         int n = RewardConfig.get(c).matchCoins(game, facts, level);
         return n > 0 && addCoins(c, "match:" + matchId, n) ? n : 0;
     }
@@ -102,6 +102,6 @@ public final class Wallet {
         return r;
     }
 
-    static void reset(Context c) { sp(c).edit().clear().commit(); CloudSync.reset(c); Session.reset(c); }
+    static void reset(Context c) { Level.reset(c); GiftBox.reset(c); Dances.reset(c); sp(c).edit().clear().commit(); CloudSync.reset(c); Session.reset(c); }
     static void setTestDay(Context c, long day) { sp(c).edit().putLong("testday", day).commit(); }
 }

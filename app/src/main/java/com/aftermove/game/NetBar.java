@@ -46,7 +46,10 @@ final class NetBar {
         com.aftermove.game.net.RoomClient.DanceListener cl = (seat, idx) -> h.post(() -> show(a, boy, who, stage, h, seat, idx, me, hub));
         if (hub != null) hub.setDanceListener((seat, idx) -> h.post(() -> show(a, boy, who, stage, h, seat, idx, me, hub))); else client.setDanceListener(cl);
         final int[] next = {0};
-        dance.setOnClickListener(v -> { int i = next[0]++ % com.aftermove.game.net.RoomHub.DANCES; if (hub != null) hub.dance(i); else client.dance(i); });
+        dance.setOnClickListener(v -> {
+            java.util.List<Integer> mine = new java.util.ArrayList<>(); for (int q = 0; q < Dances.COUNT && q < com.aftermove.game.net.RoomHub.DANCES; q++) if (Dances.owned(a, q)) mine.add(q);
+            if (mine.isEmpty()) { Toast.makeText(a, R.string.store_locked, Toast.LENGTH_SHORT).show(); return; }
+            int i = mine.get(next[0]++ % mine.size()); if (hub != null) hub.dance(i); else client.dance(i); });
     }
     private static void show(Activity a, BoyView boy, android.widget.TextView who, LinearLayout stage, android.os.Handler h, int seat, int idx, int me, com.aftermove.game.net.RoomHub hub) {
         if (a.isFinishing() || idx < 0 || idx >= BoyView.DANCES.length) return;

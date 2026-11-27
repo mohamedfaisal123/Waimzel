@@ -36,6 +36,12 @@ final class Outfits {
         c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).edit().putString("bought", b.isEmpty() ? String.valueOf(id) : b + "," + id).commit();
         return BOUGHT;
     }
+    /** Gives an outfit without payment (reward boxes). */
+    static void grant(Context c, int id) {
+        if (id < 0 || id > COUNT || owned(c, id)) return;
+        String b = bought(c);
+        c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).edit().putString("bought", b.isEmpty() ? String.valueOf(id) : b + "," + id).commit();
+    }
     static boolean buy(Context c, int id) { return tryBuy(c, id) == BOUGHT; }
     static int current(Context c) {
         int o = c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).getInt("current", DEFAULT);

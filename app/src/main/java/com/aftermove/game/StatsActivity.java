@@ -128,18 +128,18 @@ public class StatsActivity extends BaseActivity implements WzDialog.OverPage {
         LinearLayout right = box(true); right.setTag("stats_right");
         body.addView(right, lp(0, -1, 72, 6, 0, 0, 0));
         LinearLayout tabs = box(false); tabs.setTag("stats_tabs");
-        int[] names = {R.string.stats_tab_overview, R.string.stats_tab_games, R.string.stats_tab_achievements, R.string.stats_tab_history};
-        String[] tags = {"tab_overview", "tab_games", "tab_achievements", "tab_history"};
-        for (int i = 0; i < 4; i++) {
+        int[] names = {R.string.stats_tab_overview, R.string.stats_tab_games, R.string.stats_tab_achievements, R.string.stats_tab_history, R.string.stats_tab_levels};
+        String[] tags = {"tab_overview", "tab_games", "tab_achievements", "tab_history", "tab_levels"};
+        for (int i = 0; i < 5; i++) {
             final int k = i; LinearLayout cell = box(true); cell.setGravity(Gravity.CENTER_HORIZONTAL);
-            TextView t = Wz.text(this, getString(names[i]), 16, tab == i ? GOLD : SOFT); t.setTag(tags[i]); t.setGravity(Gravity.CENTER); t.setSingleLine(true); t.setClickable(true); t.setOnClickListener(x -> { tab = k; render(); });
+            TextView t = Wz.text(this, getString(names[i]), 11, tab == i ? GOLD : SOFT); t.setTag(tags[i]); t.setGravity(Gravity.CENTER); t.setSingleLine(true); t.setClickable(true); t.setOnClickListener(x -> { tab = k; render(); });
             cell.addView(t, lp(-2, 0, 1, 0, 0, 0, 0));
             View ul = new View(this); ul.setBackgroundColor(tab == i ? GOLD : 0x33FFFFFF); cell.addView(ul, lp(-1, Math.max(2, dp(2)), 0, 0, 2, 0, 0));
             tabs.addView(cell, lp(0, -1, 1, 3, 0, 3, 0));
         }
         right.addView(tabs, lp(-1, dp(36) , 0, 0, 0, 0, 7));
         ((LinearLayout.LayoutParams) tabs.getLayoutParams()).height = dp(34);
-        View content = tab == 0 ? buildOverview() : tab == 1 ? buildGames() : tab == 2 ? buildAchievements() : buildHistory();
+        View content = tab == 0 ? buildOverview() : tab == 1 ? buildGames() : tab == 2 ? buildAchievements() : tab == 3 ? buildHistory() : buildLevels();
         right.addView(content, lp(-1, 0, 1, 0, 0, 0, 0));
     }
 
@@ -163,17 +163,17 @@ public class StatsActivity extends BaseActivity implements WzDialog.OverPage {
             nr.addView(ed, lp(dp(22), dp(22), 0, 6, 0, 0, 0));
         }
         col.addView(nr, lp(-1, -2, 0, 0, 0, 0, 2));
-        int lv = Account.level(c);
-        TextView lt = Wz.text(this, getString(R.string.stats_level_title, lv, getString(lv < 5 ? R.string.stats_rank1 : lv < 15 ? R.string.stats_rank2 : lv < 25 ? R.string.stats_rank3 : R.string.stats_rank4)), 14, GOLD);
+        int lv = Level.level(c);
+        TextView lt = Wz.text(this, getString(R.string.box_title_level, lv, getString(Level.titleRes(lv))), 14, GOLD);
         lt.setTag("stats_level"); lt.setGravity(Gravity.CENTER); lt.setSingleLine(true);
         col.addView(lt, lp(-1, -2, 0, 0, 0, 0, 3));
-        int xp = Account.xpInLevel(c), need = Account.need(lv);
+        int xp = Math.round(Level.fraction(c) * 1000), need = 1000;
         FrameLayout barF = new FrameLayout(this); barF.setTag("stats_xpbar"); barF.setBackground(Wz.panel(this, 0xCC0C1446, 0xFF6A5BD8, 9));
         LinearLayout bar = box(false); bar.setPadding(dp(2), dp(2), dp(2), dp(2));
         View fillV = new View(this); fillV.setBackground(Wz.fill(this, 0xFFFFD34D, 0xFFE59A12, 7));
         bar.addView(fillV, lp(0, -1, Math.max(0.001f, xp), 0, 0, 0, 0)); bar.addView(new View(this), lp(0, -1, Math.max(0.001f, need - xp), 0, 0, 0, 0));
         barF.addView(bar, new FrameLayout.LayoutParams(-1, -1));
-        TextView xt = Wz.text(this, getString(R.string.stats_xp, xp, need), 12, Color.WHITE); xt.setGravity(Gravity.CENTER); xt.setTag("stats_xp"); barF.addView(xt, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+        
         col.addView(barF, lp(-1, dp(18), 0, 0, 0, 0, 4));
         LinearLayout wal = box(false); wal.setGravity(Gravity.CENTER); wal.setTag("stats_wallet");
         ImageView ci = refImg("refcoin.webp"); wal.addView(ci, lp(dp(22), dp(22), 0, 0, 0, 4, 0));
@@ -317,6 +317,25 @@ public class StatsActivity extends BaseActivity implements WzDialog.OverPage {
     }
 
     // ---- Achievements
+    /** All 16 levels with their titles. No points are shown: passed levels are gold, the current one is framed, later ones are dim. */
+    private View buildLevels() {
+        final Context c = this; int cur = Level.level(c);
+        LinearLayout in = box(true); in.setTag("page_levels");
+        LinearLayout rowL = null;
+        for (int l = 1; l <= Level.MAX; l++) {
+            if ((l - 1) % 2 == 0) { rowL = box(false); in.addView(rowL, lp(-1, dp(44), 0, 0, 0, 0, 6)); }
+            boolean done = l < cur, now = l == cur;
+            LinearLayout t = box(false); t.setTag("level_" + l); t.setGravity(Gravity.CENTER_VERTICAL); t.setPadding(dp(10), dp(4), dp(10), dp(4));
+            t.setBackground(Wz.panel(this, now ? 0x55FFC93C : done ? 0x33FFFFFF : 0x22000000, now ? GOLD : done ? 0x88FFE27A : 0x33FFFFFF, 12));
+            TextView n = Wz.text(this, done ? "\u2713" : String.valueOf(l), 18, done || now ? GOLD : 0x88FFFFFF); n.setGravity(Gravity.CENTER); n.setTypeface(Wz.heavy()); n.setShadowLayer(0, 0, 0, 0);
+            TextView nm = Wz.text(this, getString(Level.titleRes(l)), 14, now ? GOLD : done ? Color.WHITE : 0x88FFFFFF); nm.setGravity(Gravity.CENTER_VERTICAL); nm.setMaxLines(1); nm.setIncludeFontPadding(false); nm.setShadowLayer(0, 0, 0, 0);
+            t.addView(n, lp(dp(26), -2, 0, 0, 0, 8, 0)); t.addView(nm, lp(0, -2, 1, 0, 0, 0, 0));
+            rowL.addView(t, lp(0, -1, 1, 3, 0, 3, 0));
+        }
+        ScrollView sv = vscroll("card_levels", in); cardBg(sv, 14);
+        return sv;
+    }
+
     private View buildAchievements() {
         final Context c = this;
         LinearLayout in = box(true); in.setTag("page_ach");

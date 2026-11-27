@@ -140,7 +140,7 @@ final class StorePanel extends FrameLayout {
             Runnable[] go = new Runnable[7];
             for (int d = 0; d < 5; d++) { final int dd = d; go[d] = () -> boy.play(BoyView.DANCES[dd], 2, 140); }
             go[5] = () -> boy.play(BoyView.WAVE, 2, 120); go[6] = () -> boy.spin();
-            for (int i = 0; i < 7; i++) { final int k = i; (i % 2 == 0 ? rowTop : rowBottom).addView(card(front(cur), n[i], null, 0, false, "dance" + i, () -> go[k].run()), cardLp()); }
+            for (int i = 0; i < 7; i++) { final int k = i; boolean locked = i < 5 && !Dances.owned(act, i); (i % 2 == 0 ? rowTop : rowBottom).addView(card(front(cur), n[i], locked ? act.getString(R.string.store_locked) : null, 0, false, "dance" + i, () -> { if (!locked) go[k].run(); }), cardLp()); }
             nameTv.setText(R.string.store_emotes);
             updateBuy();
         }

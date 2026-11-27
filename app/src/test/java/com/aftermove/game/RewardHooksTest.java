@@ -48,30 +48,31 @@ public class RewardHooksTest {
         a.stateForTest().winner = winner; call(a, "result");
     }
 
-    @Test public void aftermoveWinVsMediumPays32AndShowsLabel() throws Exception {
+        // Owner rule: games against the computer pay nothing (no Coins, no label). The old reward formulas are covered through online matches in WalletTest.
+    @Test public void aftermoveWinVsComputerPaysNothing() throws Exception {
         GameActivity a = am(new int[]{0, 2, -1, -1});
         finishAm(a, 0, 4);                       // (20 + 4x2 + 12) = 40, x0.8
-        assertEquals(32, Wallet.coins(app()));
-        assertTrue(body(a), body(a).contains("+32 Coins"));
+        assertEquals(0, Wallet.coins(app()));
+        assertFalse(body(a), body(a).contains("Coins"));
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "result_coins_aftermove.png");
     }
     @Test public void aftermoveHardWinPaysFullAndLossPaysCompletion() throws Exception {
         GameActivity a = am(new int[]{0, 3, -1, -1});
         finishAm(a, 0, 4);
-        assertEquals(40, Wallet.coins(app()));
+        assertEquals(0, Wallet.coins(app()));
         GameActivity b = am(new int[]{0, 2, -1, -1});
         finishAm(b, 1, 1);                       // (20 + 2) x0.8 = 17.6 -> 18
-        assertEquals(18, Wallet.coins(app()));
+        assertEquals(0, Wallet.coins(app()));
     }
     @Test public void aftermoveDrawPaysDrawBonus() throws Exception {
         GameActivity a = am(new int[]{0, 2, -1, -1});
         finishAm(a, Game.DRAW, 2);               // (20 + 4 + 8) x0.8 = 25.6 -> 26
-        assertEquals(26, Wallet.coins(app()));
+        assertEquals(0, Wallet.coins(app()));
     }
     @Test public void aftermoveSameResultTwicePaysOnce() throws Exception {
         GameActivity a = am(new int[]{0, 2, -1, -1});
         finishAm(a, 0, 4); finishAm(a, 0, 4);
-        assertEquals(32, Wallet.coins(app()));
+        assertEquals(0, Wallet.coins(app()));
     }
     @Test public void aftermoveHumanOnlyAndEarlyQuitPayNothing() throws Exception {
         GameActivity a = am(new int[]{0, 0, -1, -1});
@@ -85,24 +86,24 @@ public class RewardHooksTest {
         GameActivity a = am(new int[]{0, 2, -1, -1});
         finishAm(a, 0, 4);
         HubActivity h = Robolectric.buildActivity(HubActivity.class).setup().get();
-        assertEquals("32", ((TextView) h.getWindow().getDecorView().findViewWithTag("coins")).getText().toString());
+        assertEquals("0", ((TextView) h.getWindow().getDecorView().findViewWithTag("coins")).getText().toString());
     }
-    @Test public void wallWarWinVsMediumPays28AndShowsLabel() throws Exception {
+    @Test public void wallWarWinVsComputerPaysNothing() throws Exception {
         InkActivity a = ww(new int[]{0, 2, -1, -1});
         finishWw(a, 0);                          // (20 + 15) x0.8 = 28
-        assertEquals(28, Wallet.coins(app()));
-        assertTrue(body(a), body(a).contains("+28 Coins"));
+        assertEquals(0, Wallet.coins(app()));
+        assertFalse(body(a), body(a).contains("Coins"));
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "result_coins_wallwar.png");
     }
     @Test public void wallWarLossDrawTwiceAndHumanOnly() throws Exception {
         InkActivity a = ww(new int[]{0, 2, -1, -1});
         finishWw(a, 1);                          // 20 x0.8 = 16
-        assertEquals(16, Wallet.coins(app()));
+        assertEquals(0, Wallet.coins(app()));
         finishWw(a, 1);
-        assertEquals(16, Wallet.coins(app()));
+        assertEquals(0, Wallet.coins(app()));
         InkActivity d = ww(new int[]{0, 1, -1, -1});
         finishWw(d, InkGame.DRAW);               // (20 + 8) x0.6 = 16.8 -> 17
-        assertEquals(17, Wallet.coins(app()));
+        assertEquals(0, Wallet.coins(app()));
         InkActivity h = ww(new int[]{0, 0, -1, -1});
         finishWw(h, 0);
         assertEquals(0, Wallet.coins(app()));

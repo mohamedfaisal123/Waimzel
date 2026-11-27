@@ -84,13 +84,14 @@ public class BoyView extends View {
 
     @Override public boolean onTouchEvent(MotionEvent e) {
         switch (e.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN: lastX = e.getX(); lastT = e.getEventTime(); vel = 0; stopAll(); getParent().requestDisallowInterceptTouchEvent(true); return true;
+            case MotionEvent.ACTION_DOWN: touching = true; lastX = e.getX(); lastT = e.getEventTime(); vel = 0; stopAll(); getParent().requestDisallowInterceptTouchEvent(true); return true;
             case MotionEvent.ACTION_MOVE: {
                 float dx = e.getX() - lastX;
                 angle = norm(angle + dx * DEG_PER_PX);          // drag right turns him to the right, like grabbing his shoulder
                 lastX = e.getX(); lastT = e.getEventTime(); invalidate(); return true;
             }
             case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL:
+                touching = false;
                 angle = norm(Math.round(norm(angle) / STEP_DEG) * STEP_DEG);   // lifting the finger settles on exactly one of the 11 directions, never in between
                 invalidate(); if (e.getActionMasked() == MotionEvent.ACTION_UP) performClick(); return true;
             default: return true;
@@ -130,9 +131,28 @@ public class BoyView extends View {
         }});
     }
 
+    // ---- idle breathing: a slow squash and stretch of the existing art around his feet, so he never stands frozen. Original frames only.
+    private boolean idleMotion = true, touching;
+    private long phaseOverride = -1;       // tests set a fixed time
+    void setIdleMotion(boolean on) { idleMotion = on; invalidate(); }
+    void setPhaseForTest(long ms) { phaseOverride = ms; invalidate(); }
+    /** {scaleX, scaleY} for breathing at a time. Period 3.2 s, 1.3 percent taller at the top of the breath, width follows so the area stays about equal. */
+    static float[] breath(long ms) {
+        double w = Math.sin(2 * Math.PI * (ms % 3200L) / 3200.0);
+        return new float[]{(float) (1 - 0.006 * w), (float) (1 + 0.013 * w)};
+    }
+    private boolean resting() { return idleMotion && !touching && frameOverride == null && seq == null && !spinning; }
+
     @Override protected void onDraw(Canvas c) {
         if (frameOverride != null) { drawFrame(c, frameOverride, false, 255); return; }
-        int i = facing(); drawFrame(c, VIEWS[i], MIRROR[i], 255);   // exactly one of the 11 directions, no cross-fade between two
+        int i = facing();
+        if (resting()) {
+            float[] k = breath(phaseOverride >= 0 ? phaseOverride : android.os.SystemClock.uptimeMillis());
+            c.save(); c.scale(k[0], k[1], getWidth() / 2f, getHeight()); drawFrame(c, VIEWS[i], MIRROR[i], 255); c.restore();
+            if (phaseOverride < 0 && isAttachedToWindow()) postInvalidateOnAnimation();
+            return;
+        }
+        drawFrame(c, VIEWS[i], MIRROR[i], 255);   // exactly one of the 11 directions, no cross-fade between two
     }
     private void drawFrame(Canvas c, String name, boolean mirrored, int alpha) {
         Bitmap b = bmp(name);

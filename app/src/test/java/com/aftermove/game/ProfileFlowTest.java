@@ -69,16 +69,15 @@ public class ProfileFlowTest {
         assertEquals(p.getString(R.string.profile_err_pw), ((android.widget.TextView) root.findViewWithTag("profile_error")).getText().toString());
         UiTest.save(root, 2340, 1080, "profile_create.png");
         Session.setAccount(p, "acct123abc");
-        ProfileActivity q = Robolectric.buildActivity(ProfileActivity.class).setup().get();
+        ProfileActivity redir = Robolectric.buildActivity(ProfileActivity.class).setup().get();
+        assertTrue("signed in: Profile opens the player profile, not the account box", redir.isFinishing());
+        ProfileActivity q = Robolectric.buildActivity(ProfileActivity.class, new android.content.Intent().putExtra("account", true)).setup().get();
         View r2 = q.getWindow().getDecorView();
         assertTrue(((android.widget.TextView) r2.findViewWithTag("profile_id")).getText().toString().contains("acct123abc"));
         assertNull("signed in: no sign-in buttons", r2.findViewWithTag("profile_signin"));
         UiTest.save(r2, 2340, 1080, "profile_signed.png");
-        r2.findViewWithTag("profile_sign_out").performClick();
-        assertFalse("signed out", Session.hasAccount(p));
-        assertTrue("welcome flag kept", Session.welcomed(p));
-        assertNull(r2.findViewWithTag("profile_id"));
-        assertNotNull(r2.findViewWithTag("profile_signin"));
+        assertNull("sign out lives in Settings", r2.findViewWithTag("profile_sign_out"));
+        Session.logout(p); assertFalse("signed out", Session.hasAccount(p)); assertTrue("welcome flag kept", Session.welcomed(p));
     }
 
     @Test public void forgotPasswordIsVisiblyUnavailableUntilMailWorks() throws Exception {

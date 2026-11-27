@@ -547,4 +547,6 @@
     <string name="set_version">Version %1$s</string>
     <string name="set_newgames">New games</string>
     <string name="set_sound_band">Sound and vibration</string>
+    <string name="set_sign_out_ask">Sign out of this account?</string>
+    <string name="set_music">Music</string>
 </resources>

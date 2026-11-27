@@ -57,8 +57,8 @@ final class WzDialog {
         dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = new LinearLayout(a); box.setOrientation(LinearLayout.HORIZONTAL); box.setGravity(Gravity.CENTER_VERTICAL);
         box.setTag("wz_dialog");
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xEE2A1B6B, 0xEE160F40});
-        bg.setCornerRadius(px(22)); bg.setStroke(px(1.5f), 0x99FFE27A);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xB02A1B6B, 0xA6160F40});
+        bg.setCornerRadius(px(22)); bg.setStroke(px(1.5f), 0xAAFFFFFF);
         box.setBackground(bg); box.setPadding(px(26), px(34), px(26), px(20));
         if (boyOutfit >= 0) {
             BoyView bv = new BoyView(a); bv.setTag("dialog_boy"); bv.setOutfit(boyOutfit);
@@ -66,7 +66,7 @@ final class WzDialog {
         }
         LinearLayout col = new LinearLayout(a); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_HORIZONTAL);
         col.addView(text(title, 22, 0xFFFFE27A, true), new LinearLayout.LayoutParams(-1, -2));
-        TextView m = text(msg, 16, 0xFFEAF0FF, false); m.setPadding(0, px(8), 0, px(14)); col.addView(m, new LinearLayout.LayoutParams(-1, -2));
+        TextView m = text(msg, 16, Color.WHITE, false); m.setShadowLayer(px(2), 0, px(1), 0xCC000000); m.setPadding(0, px(8), 0, px(14)); col.addView(m, new LinearLayout.LayoutParams(-1, -2));
         if (onInput != null) {
             field = new android.widget.EditText(a); field.setTag("dialog_input"); field.setHint(hint); field.setSingleLine(true); field.setTextColor(Color.WHITE); field.setHintTextColor(0x99FFFFFF);
             field.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -88,6 +88,9 @@ final class WzDialog {
         frame.addView(badge, new android.widget.FrameLayout.LayoutParams(px(44), px(44), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
         dlg.setContentView(frame, new ViewGroup.LayoutParams(w, -2));
         if (dlg.getWindow() != null) { dlg.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT)); dlg.getWindow().setLayout(w, -2); }
+        if (dlg.getWindow() != null && android.os.Build.VERSION.SDK_INT >= 31) {
+            try { dlg.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND); dlg.getWindow().getAttributes().setBlurBehindRadius(px(18)); dlg.getWindow().setBackgroundBlurRadius(px(24)); } catch (Throwable ignored) { }
+        }
         if (modal) dlg.setCancelable(false);
         dlg.show();
         return dlg;

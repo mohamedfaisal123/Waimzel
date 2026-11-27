@@ -43,7 +43,7 @@ public class SettingsActivity extends BaseActivity {
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); tl.topMargin = dp(17); tl.setMarginEnd(Math.round(10f * d) + dp(8));
         root.addView(title, tl);
         View back = Wz.back(this); backV = back;
-        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(46), dp(42), Gravity.TOP | Gravity.START); bl.setMargins(Math.round(12.5f * d), dp(10), 0, 0);
+        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP | Gravity.START); bl.setMargins(Math.round(12.5f * d), dp(10), 0, 0);
         root.addView(back, bl);
         final float S = getResources().getDisplayMetrics().heightPixels / 720f;
         chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome");
@@ -85,7 +85,7 @@ public class SettingsActivity extends BaseActivity {
 
     private LinearLayout toggleRow(String tag, String label, boolean on, Runnable flip) {
         LinearLayout r = box(false); r.setGravity(Gravity.CENTER_VERTICAL); r.setTag(tag); r.setPadding(dp(4), dp(2), dp(10), dp(2));
-        TextView t = tv(label, 16, Color.WHITE); t.setSingleLine(true); r.addView(t, lp(0, -2, 1, 0, 0, 6, 0));
+        TextView t = tv(label, 15, Color.WHITE); t.setSingleLine(true); r.addView(t, lp(0, -2, 1, 0, 0, 6, 0));
         TextView st = Wz.text(this, getString(on ? R.string.on : R.string.off), 14, on ? GOLD : SOFT); st.setShadowLayer(0, 0, 0, 0); r.addView(st, lp(-2, -2, 0, 0, 0, 8, 0));
         FrameLayout track = new FrameLayout(this); track.setBackground(Wz.panel(this, on ? 0xFF35B56A : 0xFF4A3E7A, on ? 0xFF1E7A44 : 0xFF2A2250, 14));
         View knob = new View(this); knob.setBackground(Wz.panel(this, 0xFFFFFFFF, 0xFFD0C8F0, 12));
@@ -137,20 +137,16 @@ public class SettingsActivity extends BaseActivity {
         LinearLayout r2 = box(false); r2.setGravity(Gravity.CENTER_VERTICAL);
         r2.addView(toggleRow("set_sound", getString(R.string.set_sound), Feedback.sound(this), () -> { Feedback.setSound(this, !Feedback.sound(this)); render(); }), lp(0, -2, 1, 0, 0, 14, 0));
         r2.addView(toggleRow("set_haptics", getString(R.string.set_haptics), Feedback.haptics(this), () -> { Feedback.setHaptics(this, !Feedback.haptics(this)); render(); }), lp(0, -2, 1, 0, 0, 14, 0));
-        r2.addView(segRow("set_volume", getString(R.string.set_volume), new String[]{getString(R.string.vol_low), getString(R.string.vol_med), getString(R.string.vol_high)}, Feedback.volume(this) - 1, k -> { Feedback.setVolume(this, k + 1); Sfx.tab(this); }), lp(0, -2, 1.3f, 0, 0, 0, 0));
+        r2.addView(toggleRow("set_music", getString(R.string.set_music), Feedback.music(this), () -> { Feedback.setMusic(this, !Feedback.music(this)); Music.sync(this); render(); }), lp(0, -2, 1, 0, 0, 14, 0));
+        r2.addView(segRow("set_volume", getString(R.string.set_volume), new String[]{getString(R.string.vol_low), getString(R.string.vol_med), getString(R.string.vol_high)}, Feedback.volume(this) - 1, k -> { Feedback.setVolume(this, k + 1); Music.sync(this); Sfx.tab(this); }), lp(0, -2, 1.3f, 0, 0, 0, 0));
         b2.addView(r2, lp(-1, -2, 0, 0, 0, 0, 0));
-        // band 3: defaults for new games
-        LinearLayout b3 = band("band_games", getString(R.string.set_newgames));
-        LinearLayout r3 = box(false); r3.setGravity(Gravity.CENTER_VERTICAL);
-        r3.addView(segRow("set_level", getString(R.string.set_level), new String[]{getString(R.string.stats_ai_easy), getString(R.string.stats_ai_medium), getString(R.string.stats_ai_hard)}, Feedback.level(this) - 1, k -> Feedback.setLevel(this, k + 1)), lp(0, -2, 1, 0, 0, 24, 0));
-        r3.addView(segRow("set_players", getString(R.string.set_players), new String[]{"2", "3", "4"}, Feedback.players(this) - 2, k -> Feedback.setPlayers(this, k + 2)), lp(0, -2, 1, 0, 0, 0, 0));
-        b3.addView(r3, lp(-1, -2, 0, 0, 0, 0, 0));
         // band 4: account and data
         LinearLayout b4 = band("band_account", getString(R.string.set_account));
         boolean in = Session.hasAccount(this);
         LinearLayout r4 = box(false); r4.setGravity(Gravity.CENTER_VERTICAL);
         TextView st = tv(getString(in ? R.string.profile_signed_in : R.string.set_guest), 15, in ? 0xFF7CE6A0 : SOFT); st.setTag("set_account_state"); st.setShadowLayer(0, 0, 0, 0); r4.addView(st, lp(0, -2, 1, 0, 0, 8, 0));
-        TextView prof = btn(getString(in ? R.string.set_open_profile : R.string.set_sign_in), "set_open_account", !in, () -> startActivity(new android.content.Intent(this, ProfileActivity.class))); prof.setTextSize(14); r4.addView(prof, lp(0, -2, 1.3f, 0, 0, 6, 0));
+        if (in) { TextView so = btn(getString(R.string.profile_sign_out), "set_sign_out", false, () -> new WzDialog(this).title(getString(R.string.profile_sign_out)).message(getString(R.string.set_sign_out_ask))
+            .no(getString(R.string.stats_reset_no)).yes(getString(R.string.profile_sign_out), () -> { Session.logout(this); render(); }).show()); so.setTextSize(14); r4.addView(so, lp(0, -2, 1, 0, 0, 6, 0)); }
         TextView sts = btn(getString(R.string.stats_open), "set_open_stats", false, () -> startActivity(new android.content.Intent(this, StatsActivity.class))); sts.setTextSize(14); r4.addView(sts, lp(0, -2, 1, 0, 0, 6, 0));
         TextView rst = btn(getString(R.string.stats_reset), "set_reset_stats", false, () -> new WzDialog(this).title(getString(R.string.stats_reset)).message(getString(R.string.stats_reset_ask))
             .no(getString(R.string.stats_reset_no)).yes(getString(R.string.stats_reset_yes), () -> { PlayerStats.resetStats(this); android.widget.Toast.makeText(this, R.string.set_stats_cleared, android.widget.Toast.LENGTH_SHORT).show(); }).show());

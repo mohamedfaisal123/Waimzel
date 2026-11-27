@@ -57,9 +57,7 @@ public class CaseZeroActivity extends BaseActivity {
         head.setGravity(Gravity.CENTER);
         FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-1, dp(44), Gravity.TOP); hl.setMargins(dp(112), dp(10), dp(112), 0);
         root.addView(head, hl);
-        TextView back = new TextView(this);
-        back.setText("<"); back.setTextColor(Color.WHITE); back.setTextSize(18); back.setGravity(Gravity.CENTER); back.setTag("back");
-        back.setBackground(Ui.shape(this, 0xFF3A3F55, 0x88FFFFFF, 1.5f, 18)); back.setOnClickListener(v -> GameChrome.confirmLeave(this));
+        View back = Wz.back(this, () -> GameChrome.confirmLeave(this));
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(48), dp(40), Gravity.TOP | Gravity.START); bl.setMargins(dp(10), dp(10), 0, 0);
         root.addView(back, bl);
         GameChrome.addHelp(this, root, R.array.help_casezero);

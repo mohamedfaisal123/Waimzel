@@ -58,6 +58,7 @@ public class StatsActivity extends BaseActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (!Session.hasAccount(this)) { startActivity(new android.content.Intent(this, ProfileActivity.class)); finish(); return; }
         Look.apply(Points.skin(this));
         FrameLayout root = new FrameLayout(this); root.setBackgroundColor(0xFF14122A);
         android.graphics.Bitmap bg = Wz.asset(this, "home/bg_blur.webp", 1400);
@@ -67,7 +68,7 @@ public class StatsActivity extends BaseActivity {
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); tl.topMargin = dp(17); tl.setMarginEnd(Math.round(10f * d) + dp(8));
         root.addView(title, tl);
         View back = Wz.back(this); backV = back;
-        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(46), dp(42), Gravity.TOP | Gravity.START); bl.setMargins(Math.round(12.5f * d), dp(10), 0, 0);
+        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP | Gravity.START); bl.setMargins(Math.round(12.5f * d), dp(10), 0, 0);
         root.addView(back, bl);
         final float S = getResources().getDisplayMetrics().heightPixels / 720f;
         chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome");
@@ -185,6 +186,8 @@ public class StatsActivity extends BaseActivity {
         ImageView gi = refImg("refgem.webp"); wal.addView(gi, lp(dp(22), dp(22), 0, 0, 0, 4, 0));
         gemsTv.setTextColor(Color.WHITE); gemsTv.setTextSize(15); gemsTv.setTag("diamonds"); gemsTv.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)); gemsTv.setText(String.valueOf(Wallet.diamonds(c))); wal.addView(gemsTv, lp(-2, -2, 0, 0, 0, 0, 0));
         col.addView(wal, lp(-1, -2, 0, 0, 0, 0, 4));
+        TextView acct = btn(getString(R.string.set_account), "stats_account", false, () -> startActivity(new android.content.Intent(this, ProfileActivity.class).putExtra("account", true)));
+        acct.setTextSize(12); acct.setPadding(dp(10), dp(3), dp(10), dp(5)); col.addView(acct, lp(-2, -2, 0, 0, 0, 0, 4));
         PlayerStats.Ach at = PlayerStats.activeTitle(c);
         TextView tt = tv(getString(R.string.stats_title_label, at == null ? getString(R.string.stats_no_title) : getString(at.titleRes)), 13, Color.WHITE); tt.setTag("stats_title_line");
         if (PlayerStats.titlesEarned(c).size() > 1) {

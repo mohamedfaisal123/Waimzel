@@ -29,21 +29,24 @@ public class ProfileActivity extends BaseActivity {
     private TextView errTv, submitTv;
     private int dp(float v) { return Ui.dp(this, v); }
 
+    private boolean accountView;
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        accountView = getIntent() != null && getIntent().getBooleanExtra("account", false);
+        if (Session.hasAccount(this) && !accountView) { startActivity(new android.content.Intent(this, StatsActivity.class)); finish(); return; }
         Look.apply(Points.skin(this));
         FrameLayout root = new FrameLayout(this); root.setBackgroundColor(0xFF14122A);
         android.graphics.Bitmap bg = Wz.asset(this, "home/bg_blur.webp", 1400);
         if (bg != null) { android.widget.ImageView iv = new android.widget.ImageView(this); iv.setImageBitmap(bg); iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); root.addView(iv, new FrameLayout.LayoutParams(-1, -1)); }
-        TextView title = Wz.text(this, getString(R.string.profile_title), 24, Color.WHITE);
+        TextView title = Wz.text(this, getString(R.string.profile_title), 26, 0xFFFFE27A);
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); tl.topMargin = dp(18); tl.rightMargin = dp(18);
         root.addView(title, tl);
-        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(46), dp(42), Gravity.TOP | Gravity.START); bl.setMargins(dp(12), dp(10), 0, 0);
+        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP | Gravity.START); bl.setMargins(dp(12), dp(10), 0, 0);
         root.addView(Wz.back(this), bl);
         box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setGravity(Gravity.CENTER_HORIZONTAL); box.setTag("profile_box");
         android.graphics.Bitmap card = Wz.asset(this, "ui/card_purple.webp", 1000);
-        if (card != null) { android.graphics.drawable.BitmapDrawable bd = new android.graphics.drawable.BitmapDrawable(getResources(), card); bd.setFilterBitmap(true); bd.setAlpha(230); box.setBackground(bd); }
-        box.setPadding(dp(26), dp(18), dp(26), dp(18));
+        if (false && card != null) { android.graphics.drawable.BitmapDrawable bd = new android.graphics.drawable.BitmapDrawable(getResources(), card); bd.setFilterBitmap(true); bd.setAlpha(230); box.setBackground(bd); }
+        box.setPadding(dp(26), dp(18), dp(26), dp(18)); box.setBackground(null);
         root.addView(box, new FrameLayout.LayoutParams(dp(380), -2, Gravity.CENTER));
         setContentView(root);
         render();
@@ -68,13 +71,12 @@ public class ProfileActivity extends BaseActivity {
 
     private void render() {
         box.removeAllViews(); busy = false;
-        if (mode == MENU || Session.hasAccount(this)) box.addView(purple(getString(R.string.stats_open), "profile_stats", () -> startActivity(new android.content.Intent(this, StatsActivity.class))), row());
+        if (Session.hasAccount(this) && !accountView) { startActivity(new android.content.Intent(this, StatsActivity.class)); finish(); return; }
         if (Session.hasAccount(this)) {
             TextView h = Wz.text(this, getString(R.string.profile_signed_in), 22, 0xFFFFE27A); h.setTag("profile_state"); h.setGravity(Gravity.CENTER); box.addView(h);
             TextView id = Wz.text(this, getString(R.string.profile_id, Session.accountId(this)), 14, Color.WHITE); id.setTag("profile_id"); id.setGravity(Gravity.CENTER); id.setSingleLine(false);
             box.addView(id, row());
             addVerifyBlock();
-            box.addView(purple(getString(R.string.profile_sign_out), "profile_sign_out", () -> { Session.logout(this); mode = MENU; render(); }), row());
             return;
         }
         if (mode == MENU) {

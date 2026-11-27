@@ -53,7 +53,7 @@ public class RewardsActivity extends BaseActivity {
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); tl.topMargin = dp(18); tl.rightMargin = Math.round(10f * getResources().getDisplayMetrics().density) + dp(8);
         root.addView(title, tl);
         View back = Wz.back(this); backV = back;
-        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(46), dp(42), Gravity.TOP | Gravity.START); bl.setMargins(Math.round(12.5f * getResources().getDisplayMetrics().density), dp(10), 0, 0);
+        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP | Gravity.START); bl.setMargins(Math.round(12.5f * getResources().getDisplayMetrics().density), dp(10), 0, 0);
         root.addView(back, bl);
         // Coin and Diamond pills: the same pictures, sizes and reference positions as Home, in the same layout with the same side insets.
         final float S = getResources().getDisplayMetrics().heightPixels / 720f;

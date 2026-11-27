@@ -514,4 +514,6 @@
     <string name="set_version">الإصدار %1$s</string>
     <string name="set_newgames">ألعاب جديدة</string>
     <string name="set_sound_band">الصوت والاهتزاز</string>
+    <string name="set_sign_out_ask">تسجيل الخروج من هذا الحساب؟</string>
+    <string name="set_music">الموسيقى</string>
 </resources>

@@ -77,9 +77,14 @@ final class Wz {
         t.setTag(tag); t.setClickable(true); t.setOnClickListener(v -> r.run()); return t;
     }
 
-    static View back(Activity a) {
-        ImageView b = new ImageView(a); b.setImageResource(R.drawable.ic_back); b.setPadding(dp(a, 9), dp(a, 9), dp(a, 9), dp(a, 12));
-        b.setBackground(button(a, PURPLE, PURPLE_D, 0xFF241060, 20)); b.setTag("back"); b.setContentDescription(a.getString(R.string.menu));
-        b.setOnClickListener(v -> a.finish()); return b;
+    /** Round glossy purple back button with a light rim and a gold arrow; the arrow flips in right-to-left languages. */
+    static View back(Activity a) { return back(a, a::finish); }
+    static View back(Activity a, Runnable onBack) {
+        ImageView b = new ImageView(a); b.setImageResource(R.drawable.ic_back_arrow); b.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int p = dp(a, 10); b.setPadding(p, p, p, p + dp(a, 2));
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF8A5CF0, PURPLE, PURPLE_D});
+        g.setShape(android.graphics.drawable.GradientDrawable.OVAL); g.setStroke(dp(a, 2), 0xCCFFFFFF);
+        b.setBackground(g); b.setTag("back"); b.setContentDescription(a.getString(R.string.menu)); b.setElevation(dp(a, 3));
+        b.setOnClickListener(v -> onBack.run()); return b;
     }
 }

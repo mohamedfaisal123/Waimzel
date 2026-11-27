@@ -18,6 +18,9 @@ public final class Feedback {
     public static boolean sound(Context c) { return sp(c).getBoolean("sound", true); }
     public static boolean haptics(Context c) { return sp(c).getBoolean("haptics", true); }
     public static void setSound(Context c, boolean on) { sp(c).edit().putBoolean("sound", on).apply(); }
+    /** Calm background music, on unless the player turns it off. */
+    public static boolean music(Context c) { return sp(c).getBoolean("music", true); }
+    public static void setMusic(Context c, boolean on) { sp(c).edit().putBoolean("music", on).apply(); }
     public static void setHaptics(Context c, boolean on) { sp(c).edit().putBoolean("haptics", on).apply(); }
 
     /** Effects volume 1 (low) to 3 (high); 2 is the normal level the game had before this setting existed. */

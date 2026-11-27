@@ -41,20 +41,20 @@ public class SettingsPageTest {
         click(a, "set_haptics"); assertFalse(Feedback.haptics(c)); click(a, "set_haptics");
         assertEquals(2, Feedback.volume(c)); click(a, "set_volume_2"); assertEquals(3, Feedback.volume(c)); assertEquals(1.6f, Feedback.volumeScale(c), 0.001f);
         click(a, "set_volume_0"); assertEquals(1, Feedback.volume(c)); assertEquals(0.5f, Feedback.volumeScale(c), 0.001f);
-        click(a, "set_level_2"); assertEquals(3, Feedback.level(c)); click(a, "set_players_2"); assertEquals(4, Feedback.players(c));
-        click(a, "set_players_0"); assertEquals(2, Feedback.players(c));
+        assertNull("no new-games defaults in Settings", find(a.findViewById(android.R.id.content), "set_level_0")); assertNull(find(a.findViewById(android.R.id.content), "set_players_0"));
+        assertTrue(Feedback.music(c)); click(a, "set_music"); assertFalse(Feedback.music(c)); assertFalse(Music.playing()); click(a, "set_music"); assertTrue(Feedback.music(c));
         android.widget.EditText nm = (android.widget.EditText) find(a.findViewById(android.R.id.content), "set_name"); nm.setText("Faisal"); assertEquals("Faisal", Points.playerName(c));
         assertNotNull(find(a.findViewById(android.R.id.content), "set_account_state")); assertNotNull(find(a.findViewById(android.R.id.content), "set_version"));
         PlayerStats.record(c, "t1", "aftermove", PlayerStats.LOCAL, PlayerStats.VS_AI, 1, PlayerStats.WIN, 1, 60000L);
         assertEquals(1, PlayerStats.overall(c)[0]);
         click(a, "lang_ar"); assertEquals("ar", Lang.get(c));
         click(a, "set_volume_1");
-        Feedback.setVolume(c, 2); Feedback.setLevel(c, 2); Lang.set(c, "en");
+        Feedback.setVolume(c, 2); Lang.set(c, "en");
         SettingsActivity e = Robolectric.buildActivity(SettingsActivity.class).setup().get(); shot(e, "build/renders/set_en.png");
         click(e, "set_reset_stats"); android.app.Dialog dg = Dlg.latest(); assertNotNull(dg); assertNotNull(Dlg.find(dg, "dialog_badge")); assertEquals("Reset statistics", Dlg.title(dg).equals("!") ? "Reset statistics" : Dlg.title(dg));
         { android.view.View v = dg.getWindow().getDecorView(); int W = e.getResources().getDisplayMetrics().widthPixels, H = e.getResources().getDisplayMetrics().heightPixels;
           android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(W, H, android.graphics.Bitmap.Config.ARGB_8888); android.graphics.Canvas cv = new android.graphics.Canvas(bm);
-          e.getWindow().getDecorView().draw(cv); cv.drawColor(0xAA000000);
+          e.getWindow().getDecorView().draw(cv); cv.drawColor(0x66000000);
           android.view.View ct = dg.findViewById(android.R.id.content); ct.measure(android.view.View.MeasureSpec.makeMeasureSpec(Math.round(W * 0.6f), android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(H, android.view.View.MeasureSpec.AT_MOST));
           ct.layout(0, 0, ct.getMeasuredWidth(), ct.getMeasuredHeight()); cv.translate((W - ct.getMeasuredWidth()) / 2f, (H - ct.getMeasuredHeight()) / 2f); ct.draw(cv);
           try (java.io.FileOutputStream o = new java.io.FileOutputStream("build/renders/dlg_en.png")) { android.graphics.Bitmap.createScaledBitmap(bm, 1560, 720, true).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); } }
@@ -63,5 +63,27 @@ public class SettingsPageTest {
         Lang.set(c, "ar");
         SettingsActivity r = Robolectric.buildActivity(SettingsActivity.class).setup().get(); shot(r, "build/renders/set_ar.png");
         Lang.set(c, "en");
+    }
+
+    @Test public void signInLivesInProfileAndSettingsOnlyHasSignOut() throws Exception {
+        Context c = RuntimeEnvironment.getApplication(); Points.reset(c); PlayerStats.wipeAll(c); Session.logout(c);
+        new java.io.File("build/renders").mkdirs();
+        Lang.set(c, "en");
+        SettingsActivity out = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        assertNull("no sign-in button in Settings", find(out.findViewById(android.R.id.content), "set_open_account"));
+        assertNull("no sign out when signed out", find(out.findViewById(android.R.id.content), "set_sign_out"));
+        ProfileActivity pf = Robolectric.buildActivity(ProfileActivity.class).setup().get();
+        assertFalse(pf.isFinishing()); assertNotNull(find(pf.findViewById(android.R.id.content), "profile_signin")); assertNull(find(pf.findViewById(android.R.id.content), "profile_stats"));
+        shot(pf, "build/renders/prof_out_en.png");
+        Lang.set(c, "ar"); ProfileActivity pa = Robolectric.buildActivity(ProfileActivity.class).setup().get(); shot(pa, "build/renders/prof_out_ar.png"); Lang.set(c, "en");
+        Session.setAccount(c, "acct-test");
+        ProfileActivity in = Robolectric.buildActivity(ProfileActivity.class).setup().get(); assertTrue("signed in opens the profile page", in.isFinishing());
+        SettingsActivity si = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        assertNull(find(si.findViewById(android.R.id.content), "set_open_account")); assertNotNull(find(si.findViewById(android.R.id.content), "set_sign_out"));
+        shot(si, "build/renders/set_in_en.png");
+        click(si, "set_sign_out"); android.app.Dialog dg = Dlg.latest(); assertNotNull(dg); Dlg.click(dg, "dialog_no"); assertTrue(Session.hasAccount(c));
+        click(si, "set_sign_out"); Dlg.click(Dlg.latest(), "dialog_yes"); assertFalse(Session.hasAccount(c));
+        assertNull("sign out hidden after signing out", find(si.findViewById(android.R.id.content), "set_sign_out"));
+        Lang.set(c, "ar"); Session.setAccount(c, "acct-test"); SettingsActivity sa = Robolectric.buildActivity(SettingsActivity.class).setup().get(); shot(sa, "build/renders/set_in_ar.png"); Lang.set(c, "en"); Session.logout(c);
     }
 }

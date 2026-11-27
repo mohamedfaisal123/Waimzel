@@ -31,7 +31,8 @@ public class BaseActivity extends Activity {
             getWindow().setAttributes(lp);
         }
     }
-    @Override protected void onResume() { super.onResume(); if (!lang.equals(Lang.get(this))) recreate(); }
+    @Override protected void onResume() { super.onResume(); Music.screenShown(this); if (!lang.equals(Lang.get(this))) recreate(); }
+    @Override protected void onPause() { super.onPause(); Music.screenHidden(); }
 
     /** Screens that lay out under the bars themselves (the board) return false and read {@link #bars}. */
     protected boolean padForSystemBars() { return true; }

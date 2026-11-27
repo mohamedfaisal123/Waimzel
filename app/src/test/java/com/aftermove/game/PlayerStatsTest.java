@@ -126,7 +126,7 @@ public class PlayerStatsTest {
         new java.io.File("build/renders").mkdirs();
         for (String lang : new String[]{"en", "ar"}) {
             Lang.set(app, lang);
-            StatsActivity a = Robolectric.buildActivity(StatsActivity.class).setup().get();
+            Session.setAccount(RuntimeEnvironment.getApplication(), "acct-test"); StatsActivity a = Robolectric.buildActivity(StatsActivity.class).setup().get();
             android.view.View root = a.findViewById(android.R.id.content);
             TextViewHolder.check(find(root, "stats_overall"), "3");
             assertNotNull(find(root, "stats_id")); assertNotNull(find(root, "stats_boy")); assertNotNull(find(root, "recent_0")); assertNotNull(find(root, "perf_wallwar"));
@@ -141,7 +141,7 @@ public class PlayerStatsTest {
     private static final class TextViewHolder { static void check(android.view.View v, String contains) { assertNotNull(v); assertTrue(((android.widget.TextView) v).getText().toString().contains(contains)); } }
 
     @Test public void emptyProfileShowsDashNotFakeZeroRate() {
-        StatsActivity a = Robolectric.buildActivity(StatsActivity.class).setup().get();
+        Session.setAccount(RuntimeEnvironment.getApplication(), "acct-test"); StatsActivity a = Robolectric.buildActivity(StatsActivity.class).setup().get();
         android.view.View root = a.findViewById(android.R.id.content);
         assertEquals("-", ((android.widget.TextView) find(root, "stats_rate")).getText().toString());
         assertNotNull(find(root, "stats_play"));

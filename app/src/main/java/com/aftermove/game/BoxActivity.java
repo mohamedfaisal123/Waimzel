@@ -18,6 +18,9 @@ public class BoxActivity extends BaseActivity implements WzDialog.OverPage {
     private GiftBoxView scene; private TextView title, hint; private View collect;
     private List<GiftBox.Gift> gifts; private SoundPool pool; private final java.util.Map<String, Integer> snd = new java.util.HashMap<>(); private boolean soundsReady;
 
+    /** The reveal draws edge to edge, under the camera cutout; its centred texts and cards stay clear of the cutout on their own. */
+    @Override protected boolean padForSystemBars() { return false; }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         FrameLayout root = new FrameLayout(this); root.setBackgroundColor(0xFF1B0F4A);
@@ -36,7 +39,10 @@ public class BoxActivity extends BaseActivity implements WzDialog.OverPage {
         int lv = Integer.parseInt(k[1]);
         title.setText("L".equals(k[0]) ? getString(R.string.box_title_level, lv, getString(Level.titleRes(lv))) : getString(R.string.box_title_ach));
         scene.setListener(new GiftBoxView.Listener() {
-            @Override public void onTap() { gifts = GiftBox.open(BoxActivity.this, new Random()); if (gifts != null) prepare(); hint.setVisibility(View.INVISIBLE); }
+            @Override public void onTap() {
+                try { gifts = GiftBox.open(BoxActivity.this, new Random()); if (gifts != null) prepare(); }
+                catch (Throwable e) { CrashLog.note(BoxActivity.this, e); if (gifts != null) { try { scene.setGifts(gifts, new Bitmap[gifts.size()], fallbackLabels(), fallbackCaps(), new boolean[gifts.size()]); } catch (Throwable ignored) { } } }
+                hint.setVisibility(View.INVISIBLE); }
             @Override public void onSound(String n) { play(n); }
             @Override public void onFinished() { collect.setVisibility(View.VISIBLE); collect.setAlpha(0f); collect.animate().alpha(1f).setDuration(260).start(); }
         });
@@ -45,6 +51,8 @@ public class BoxActivity extends BaseActivity implements WzDialog.OverPage {
         initSound();
     }
 
+    private String[] fallbackLabels() { String[] l = new String[gifts.size()]; for (int i = 0; i < l.length; i++) l[i] = gifts.get(i).amount > 0 ? "+" + gifts.get(i).amount : "?"; return l; }
+    private String[] fallbackCaps() { String[] l = new String[gifts.size()]; for (int i = 0; i < l.length; i++) l[i] = ""; return l; }
     /** Builds the card pictures and texts from the rolled gifts. */
     void prepare() {
         int n = gifts.size(); Bitmap[] ic = new Bitmap[n]; String[] lab = new String[n], cap = new String[n]; boolean[] rare = new boolean[n];

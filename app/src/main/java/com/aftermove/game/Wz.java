@@ -106,4 +106,29 @@ final class Wz {
         tl.setMarginStart(st); tl.topMargin = bars[1] + dp(a, 17); bl.setMarginEnd(en); bl.topMargin = bars[1] + dp(a, 10);
         title.setLayoutParams(tl); back.setLayoutParams(bl);
     }
+
+    /**
+     * Card and label text rule: text starts from the language's own side (right in Arabic, left in English),
+     * and a label that is too wide for its box scrolls like a news ticker (loops from the start) instead of being cut.
+     * Safe to call again and again; it only touches single-line labels.
+     */
+    static void fit(View v) {
+        if (v instanceof TextView && !(v instanceof android.widget.EditText)) fitOne((TextView) v);
+        if (v instanceof android.view.ViewGroup) { android.view.ViewGroup g = (android.view.ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) fit(g.getChildAt(i)); }
+    }
+    private static void fitOne(TextView t) {
+        if (t.getWidth() <= 0 || t.getText() == null || t.getText().length() == 0) return;
+        t.setTextDirection(View.TEXT_DIRECTION_LOCALE);
+        boolean one = t.getMaxLines() == 1 || t.getLineCount() <= 1;
+        if (!one && t.getEllipsize() == null) return;                     // a wrapping paragraph, not a label
+        if (t.getEllipsize() == android.text.TextUtils.TruncateAt.MARQUEE) return;
+        float avail = t.getWidth() - t.getCompoundPaddingLeft() - t.getCompoundPaddingRight();
+        float need = t.getPaint().measureText(t.getText().toString());
+        boolean cut = need > avail + 1 || (t.getLayout() != null && t.getLayout().getEllipsisCount(0) > 0);
+        if (!cut) return;
+        t.setMaxLines(1); t.setHorizontallyScrolling(true);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.MARQUEE); t.setMarqueeRepeatLimit(-1);
+        t.setGravity((t.getGravity() & ~android.view.Gravity.HORIZONTAL_GRAVITY_MASK) | android.view.Gravity.START);
+        t.setSelected(true);
+    }
 }

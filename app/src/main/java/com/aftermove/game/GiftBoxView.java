@@ -50,6 +50,9 @@ final class GiftBoxView extends View {
     private static float back(float x) { x = Math.max(0, Math.min(1, x)); float c1 = 1.9f, c3 = c1 + 1; return 1 + c3 * (float) Math.pow(x - 1, 3) + c1 * (float) Math.pow(x - 1, 2); }
 
     @Override protected void onDraw(Canvas cv) {
+        try { draw1(cv); } catch (RuntimeException e) { CrashLog.note(getContext(), e); if (running) { running = false; finished = true; if (l != null) l.onFinished(); } }
+    }
+    private void draw1(Canvas cv) {
         if (running) { clock = (System.nanoTime() - start) / 1e9f; }
         int w = getWidth(), h = getHeight(); float u = h / 360f * 1.2f;
         float t = clock, idle = (System.nanoTime() / 1e9f);

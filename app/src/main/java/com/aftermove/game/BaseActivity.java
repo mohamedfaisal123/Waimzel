@@ -68,6 +68,7 @@ public class BaseActivity extends Activity {
         shell.setSystemUiVisibility(IMMERSIVE_FLAGS);
         shell.setOnApplyWindowInsetsListener((view, in) -> { applyBars(in); return in; });
         super.setContentView(shell);
+        shell.getViewTreeObserver().addOnGlobalLayoutListener(() -> Wz.fit(shell));
         shell.requestApplyInsets();
     }
 

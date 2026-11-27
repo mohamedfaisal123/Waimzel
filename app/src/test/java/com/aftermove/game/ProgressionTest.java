@@ -18,7 +18,7 @@ import org.robolectric.annotation.GraphicsMode;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w780dp-h360dp-notnight-xxhdpi")
 public class ProgressionTest {
-    private Context ctx() { Context c = RuntimeEnvironment.getApplication(); Lang.set(c, "en"); Wallet.reset(c); c.getSharedPreferences("waimzel_outfit", Context.MODE_PRIVATE).edit().clear().commit(); return c; }
+    private Context ctx() { Context c = RuntimeEnvironment.getApplication(); Lang.set(c, "en"); Wallet.reset(c); Store.prefs(c, "waimzel_outfit").edit().clear().commit(); return c; }
 
     @Test public void curveEarlyLevelsQuickLastLevelHuge() {
         assertEquals(1000, Level.need(1)); assertEquals(1000, Level.need(2));
@@ -122,7 +122,7 @@ public class ProgressionTest {
     @Test public void threeCardsWithADanceAndAnOutfitEnAndAr() throws Exception {
         for (String lang : new String[]{"en", "ar"}) {
             Context c = ctx(); Lang.set(c, lang);
-            c.getSharedPreferences("waimzel_box", Context.MODE_PRIVATE).edit().putString("last", "0,1850,0;3,0,9;2,0,3").putString("lastkind", "L:11").putBoolean("showing", true).commit();
+            Store.prefs(c, "waimzel_box").edit().putString("last", "0,1850,0;3,0,9;2,0,3").putString("lastkind", "L:11").putBoolean("showing", true).commit();
             BoxActivity a = Robolectric.buildActivity(BoxActivity.class).setup().get();
             for (float t : new float[]{2.3f, 6f}) { a.scene().showAt(t); if (t > 5) a.collectButton().setVisibility(android.view.View.VISIBLE); UiTest.save(a.findViewById(android.R.id.content), 1560, 720, "box3_" + lang + (t > 5 ? "_end" : "_mid") + ".png"); }
         }
@@ -179,7 +179,7 @@ public class ProgressionTest {
         GiftBox.reset(c); Level.reset(c); Level.setPoints(c, Level.totalFor(6) + 1);
         Level.onMatch(c, "h1", true, 2, Level.SRC_ONLINE, 8, true, "a"); Level.onMatch(c, "h2", true, 2, Level.SRC_ONLINE, 8, true, "a");
         Level.onMatch(c, "hl", false, 2, Level.SRC_ONLINE, 8, false, "a"); Level.onMatch(c, "h3", true, 2, Level.SRC_ONLINE, 8, true, "a");
-        assertEquals(c.getSharedPreferences("waimzel_box", Context.MODE_PRIVATE).getString("pending", ""), 0, achievementCount(c));
+        assertEquals(Store.prefs(c, "waimzel_box").getString("pending", ""), 0, achievementCount(c));
         // wins that are not close, or against easy computers, never count
         GiftBox.reset(c); Level.reset(c); Level.setPoints(c, Level.totalFor(6) + 1);
         for (int i = 0; i < 6; i++) Level.onMatch(c, "n" + i, true, 1, Level.SRC_NONE, -1, true, "a");
@@ -193,7 +193,7 @@ public class ProgressionTest {
         Level.onMatch(c, "lh2", true, 2, Level.SRC_ONLINE, 15, true, "a");      // level 6 is not a low level: no legend hunter
         assertTrue(GiftBox.peek(c) == null || !"B".equals(GiftBox.peek(c)[0]));
     }
-    private int achievementCount(Context c) { int n = 0; String p = c.getSharedPreferences("waimzel_box", Context.MODE_PRIVATE).getString("pending", ""); if (p.isEmpty()) return 0; for (String e : p.split(",")) if (e.startsWith("M:") || e.startsWith("B:")) n++; return n; }
+    private int achievementCount(Context c) { int n = 0; String p = Store.prefs(c, "waimzel_box").getString("pending", ""); if (p.isEmpty()) return 0; for (String e : p.split(",")) if (e.startsWith("M:") || e.startsWith("B:")) n++; return n; }
 
     @Test public void strongerBoxesPayMore() {
         Context c = ctx(); Random r = new Random(4); long weak = 0, strong = 0; int nw = 0, ns = 0;

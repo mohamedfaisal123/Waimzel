@@ -22,6 +22,9 @@ public final class InkLink {
     }
     public InkGame.State state() { return state; }
     public void close() { t.close(); }
+    /** The other phone's level, sent by it as "P|level" (-1 until it arrives or when the other app is older). */
+    public volatile int oppLevel = -1;
+    public void sendLevel(int level) { t.send("P|" + level); }
 
     public void start(int first) {
         state = InkGame.newGame(2); state.first = first; turnIndex = 0;
@@ -75,6 +78,7 @@ public final class InkLink {
                     if (Integer.parseInt(a[0]) == turnIndex - 1 && Integer.parseInt(a[1]) != hash(state)) { ev.onRejected("out of sync"); t.close(); }
                     break;
                 }
+                case "P": { int lv = Integer.parseInt(p[1].trim()); oppLevel = lv >= 1 && lv <= 99 ? lv : -1; break; }
                 default: break;
             }
         } catch (RuntimeException e) { ev.onRejected("bad line"); }

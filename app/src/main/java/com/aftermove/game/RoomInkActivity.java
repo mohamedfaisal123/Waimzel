@@ -88,7 +88,8 @@ public class RoomInkActivity extends BaseActivity implements InkUi.Listener {
     private void result(InkGame.State s) {
         if (finished) return; finished = true; board.setSelecting(false);
         String title = s.winner == InkGame.DRAW ? getString(R.string.draw) : getString(R.string.winner_is, getString(R.string.player_n, s.winner + 1));
-        Overlay.show(this, title, "", R.string.menu, this::finish, 0, null);
+        String body = session == null ? "" : RoomActivity.award(this, "wallwar", "wallwar:room:" + System.identityHashCode(session), session.mySeat, session.humans, s.winner, InkGame.DRAW, s.walls, "");
+        Overlay.show(this, title, body, R.string.menu, this::finish, 0, null);
     }
 
     @Override protected void onDestroy() { super.onDestroy(); if (live == this) live = null; }

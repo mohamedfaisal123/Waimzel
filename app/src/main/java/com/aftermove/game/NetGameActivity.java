@@ -31,6 +31,7 @@ public class NetGameActivity extends BaseActivity implements BoardView.Listener,
         Transport t = pendingTransport; host = pendingHost; pendingTransport = null;
         if (t == null) { finish(); return; }
         link = new MatchLink(t, host, host ? 0 : 1, this);
+        link.sendLevel(Level.level(this));
         if (host) link.start(new Random().nextInt(Points.FREE_TEMPLATES), 2, new Random().nextInt(2));
     }
 
@@ -55,6 +56,7 @@ public class NetGameActivity extends BaseActivity implements BoardView.Listener,
             title = getString(R.string.winner_is, getString(R.string.player_n, s.winner + 1));
             int d = Points.humanMatch(this, won);
         }
+        body = Wallet.awardHuman(this, "aftermove:net:" + startedAt, "aftermove", Level.SRC_FRIEND, link == null ? -1 : link.oppLevel, s.winner == Game.DRAW ? 0 : (s.winner == me ? 1 : -1), s.score, s.winner, body);
         Overlay.show(this, title, body, R.string.menu, this::finish, 0, null);
     }
 

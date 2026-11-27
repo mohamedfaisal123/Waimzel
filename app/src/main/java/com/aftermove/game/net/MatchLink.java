@@ -33,6 +33,9 @@ public final class MatchLink {
 
     public Game.State state() { return state; }
     public void close() { t.close(); }
+    /** The other phone's level, sent by it as "P|level" (-1 until it arrives or when the other app is older). */
+    public volatile int oppLevel = -1;
+    public void sendLevel(int level) { t.send("P|" + level); }
 
     /** Host: start the match and tell the guest. */
     public void start(int template, int players, int first) {
@@ -110,6 +113,7 @@ public final class MatchLink {
                     if (s != null) { state = s; resyncs++; ev.onState(state); }
                     break;
                 }
+                case "P": { int lv = Integer.parseInt(p[1].trim()); oppLevel = lv >= 1 && lv <= 99 ? lv : -1; break; }
                 default: break;
             }
         } catch (RuntimeException e) { ev.onRejected("bad line"); }

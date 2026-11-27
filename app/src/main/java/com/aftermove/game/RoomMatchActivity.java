@@ -55,7 +55,8 @@ public class RoomMatchActivity extends BaseActivity implements BoardView.Listene
     private void result(Game.State s) {
         if (finished) return; finished = true;
         String title = s.winner == Game.DRAW ? getString(R.string.draw) : getString(R.string.winner_is, getString(R.string.player_n, s.winner + 1));
-        Overlay.show(this, title, "", R.string.menu, this::finish, 0, null);
+        String body = session == null ? "" : RoomActivity.award(this, "aftermove", "aftermove:room:" + System.identityHashCode(session) + ":" + s.n, session.mySeat, session.humans, s.winner, Game.DRAW, s.score, "");
+        Overlay.show(this, title, body, R.string.menu, this::finish, 0, null);
     }
 
     @Override public void onMoveChosen(Game.Move m) { if (session != null && !Overlay.isShowing(this)) session.local(m); }

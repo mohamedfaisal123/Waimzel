@@ -12,6 +12,10 @@ g.snd("A|move 3"); ok("guest action reaches host with seat stamp",(await take(ho
 g.snd("C|hello"); ok("guest chat reaches host",(await take(host,"1|C|hello"))!==null);
 host.snd("@all|G|ink|7"); ok("host broadcast reaches guest",(await take(g,"G|ink|7"))!==null);
 host.snd("@1|B|0|x"); ok("host targeted action reaches guest",(await take(g,"B|0|x"))!==null);
+g.snd("R|1"); ok("guest ready line reaches host",(await take(host,"1|R|1"))!==null);
+host.snd("@all|Y|10"); ok("host ready broadcast",(await take(g,"Y|10"))!==null);
+host.snd("@all|N|5,3"); ok("host levels broadcast",(await take(g,"N|5,3"))!==null);
+g.snd("E|2"); ok("guest dance line reaches host",(await take(host,"1|E|2"))!==null);
 const g2=await conn(j.code); g2.snd("H|guest|Two"); ok("second guest seat 2",(await take(g2,"OK|2|"))!==null);
 g.close(); ok("host told guest left",(await take(host,"1|Z"))!==null);
 const g3=await conn(j.code); g3.snd("H|rejoin|1|"+tok); ok("guest rejoin with token",(await take(g3,"OK|1"))!==null);

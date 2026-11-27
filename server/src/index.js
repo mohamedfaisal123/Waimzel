@@ -13,8 +13,8 @@
 
 const MAX_LINE = 4096, MAX_SEATS = 4, MSG_PER_SEC = 30, JOIN_FAILS_PER_MIN = 20, ROOM_TTL_MS = 2 * 3600 * 1000;
 const B32 = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
-const GUEST_OK = new Set(["J", "C", "V", "S", "A", "F", "Q"]);
-const HOST_OK = new Set(["W", "L", "T", "B", "G", "F", "X"]);
+const GUEST_OK = new Set(["J", "C", "V", "S", "A", "F", "Q", "R", "E"]);
+const HOST_OK = new Set(["W", "L", "T", "B", "G", "F", "X", "Y", "E", "N"]);
 
 function rand(n) { const b = new Uint8Array(n); crypto.getRandomValues(b); return b; }
 function hex(b) { return [...b].map(x => x.toString(16).padStart(2, "0")).join(""); }

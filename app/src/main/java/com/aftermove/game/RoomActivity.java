@@ -133,11 +133,11 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
             hub = new RoomHub(Points.playerName(this), 4, this, System::currentTimeMillis);
             for (Transport t : pendingHostLinks) hub.addLink(t);
             pendingHostLinks.clear(); mySeat = 0;
-            hub.setHostOutfit(Outfits.current(this)); names = hub.names(); liveHub = hub; liveClient = null;
+            hub.setHostOutfit(Outfits.current(this)); hub.setHostLevel(Level.level(this)); names = hub.names(); liveHub = hub; liveClient = null;
         } else {
             Transport t = pendingGuest; pendingGuest = null;
             if (t == null) { finish(); return; }
-            client = new RoomClient(t, pendingName, Outfits.current(this), this); liveClient = client; liveHub = null;
+            client = new RoomClient(t, pendingName, Outfits.current(this), Level.level(this), this); liveClient = client; liveHub = null;
         }
         refresh();
     }
@@ -247,6 +247,18 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
     // ---- guest events (called on any thread)
     @Override public void onSeat(int seat) { main.post(() -> { mySeat = seat; refresh(); }); }
     @Override public void onLobby(String[] n) { main.post(() -> { names = java.util.Arrays.copyOf(n, 4); refresh(); }); }
+    static volatile int[] guestLevels = new int[0];
+    /** Everyone's claimed level by seat, -1 when unknown. */
+    static int[] levelsNow() { RoomHub h = liveHub; return h != null ? h.levels() : guestLevels; }
+    /** Pays a finished room match to this phone. Counts only when 2 or more people played; the other people's best level is the opponent level. winner is a seat, or the draw value. */
+    static String award(android.content.Context c, String game, String matchId, int mySeat, int humans, int winner, int drawValue, int[] scores, String body) {
+        if (humans < 2) return body;
+        int[] lv = levelsNow(); int opp = -1;
+        for (int i = 0; i < humans && i < lv.length; i++) if (i != mySeat) opp = Math.max(opp, lv[i]);
+        int res = winner == drawValue ? 0 : winner == mySeat ? 1 : -1;
+        return Wallet.awardHuman(c, matchId, game, Level.SRC_FRIEND, opp, res, scores, winner, body);
+    }
+    @Override public void onLevels(int[] l) { guestLevels = l; }
     @Override public void onGuestOutfits(int[] o) { main.post(() -> { outfitState = java.util.Arrays.copyOf(o, 4); refresh(); }); }
     @Override public void onGuestReady(boolean[] r) { main.post(() -> { readyState = java.util.Arrays.copyOf(r, 4); if (client != null && mySeat < 4) myReady = readyState[mySeat]; refresh(); }); }
     @Override public void onChat(int seat, String text) { main.post(() -> addChat(seat, text)); }

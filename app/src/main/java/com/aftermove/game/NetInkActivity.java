@@ -44,6 +44,7 @@ public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkL
         Transport t = NetGameActivity.pendingTransport; host = NetGameActivity.pendingHost; NetGameActivity.pendingTransport = null;
         if (t == null) { finish(); return; }
         link = new InkLink(t, host, this);
+        link.sendLevel(Level.level(this));
         if (host) link.start(new Random().nextInt(2));
     }
 
@@ -75,6 +76,7 @@ public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkL
             int d = Points.humanMatch(this, s.winner == (host ? 0 : 1));
             title = getString(R.string.winner_is, getString(R.string.player_n, s.winner + 1));
         }
+        body = Wallet.awardHuman(this, "wallwar:net:" + startedAt, "wallwar", Level.SRC_FRIEND, link == null ? -1 : link.oppLevel, s.winner == InkGame.DRAW ? 0 : (s.winner == (host ? 0 : 1) ? 1 : -1), s.walls, s.winner, body);
         Overlay.show(this, title, body, R.string.menu, this::finish, 0, null);
     }
 

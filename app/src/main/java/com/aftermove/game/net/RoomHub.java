@@ -52,6 +52,10 @@ public final class RoomHub {
     private final boolean[] ready = new boolean[MAX_SEATS];
     private final int[] outfit = {1, 1, 1, 1};   // cosmetic claim sent by each phone, range-checked only (not proof of ownership)
     public static final int OUTFIT_MAX = 6;
+    private final int[] level = {-1, -1, -1, -1};   // each phone's own claim of its level, range-checked only; used for rewards on that phone, never trusted for anything else
+    public void setHostLevel(int l) { level[0] = cleanLevel(l); broadcastLobby(); }
+    static int cleanLevel(int l) { return l >= 1 && l <= 99 ? l : -1; }
+    public int[] levels() { int[] a = new int[seatLimit]; for (int i = 0; i < seatLimit; i++) a[i] = level[i]; return a; }
     private boolean started;
     public int rejectedGuests;
     private ActionListener actions;
@@ -98,10 +102,12 @@ public final class RoomHub {
                 int free = -1;
                 for (int i = 1; i < seatLimit; i++) if (links[i] == null) { free = i; break; }
                 if (free < 0) { rejectedGuests++; t.send("X"); t.close(); return; }
-                seat[0] = free; links[free] = t; String[] jp = (p.length > 1 ? p[1] : "").split("\\|", 2);
+                seat[0] = free; links[free] = t; String[] jp = (p.length > 1 ? p[1] : "").split("\\|", 3);
                 names[free] = cleanName(jp[0], free);
                 int oc = 1; try { if (jp.length > 1) oc = Integer.parseInt(jp[1].trim()); } catch (NumberFormatException e) { oc = 1; }
                 outfit[free] = cleanOutfit(oc);
+                int lv = -1; try { if (jp.length > 2) lv = Integer.parseInt(jp[2].trim()); } catch (NumberFormatException e) { lv = -1; }
+                level[free] = cleanLevel(lv);
                 micTarget[free] = TO_NOBODY; soundOn[free] = true; ready[free] = false;
                 t.send("W|" + free);
                 broadcastLobby(); broadcastReady();
@@ -170,6 +176,8 @@ public final class RoomHub {
         StringBuilder sb = new StringBuilder("L|");
         for (int i = 0; i < seatLimit; i++) { String n = i == 0 || links[i] != null ? names[i] : null; sb.append(i).append(':').append(n == null ? "" : outfit[i] + ":" + n).append(';'); }
         sendAll(sb.toString());
+        StringBuilder lv = new StringBuilder("N|"); for (int i = 0; i < seatLimit; i++) lv.append(i == 0 ? "" : ",").append(i == 0 || links[i] != null ? level[i] : -1);
+        sendAll(lv.toString());
         ev.onLobby(names());
     }
 

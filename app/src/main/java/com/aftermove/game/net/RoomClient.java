@@ -13,6 +13,7 @@ public final class RoomClient {
         void onClosed();
         default void onGuestReady(boolean[] ready) { }
         default void onGuestOutfits(int[] outfits) { }
+        default void onLevels(int[] levels) { }
     }
     public interface ActionListener { void onAction(int seat, String payload); }
     private final Transport t; private Events ev; private ActionListener actions;
@@ -23,13 +24,14 @@ public final class RoomClient {
     public int seat = -1;
 
     public RoomClient(Transport t, String name, Events ev) { this(t, name, 1, ev); }
-    public RoomClient(Transport t, String name, int outfit, Events ev) {
+    public RoomClient(Transport t, String name, int outfit, Events ev) { this(t, name, outfit, -1, ev); }
+    public RoomClient(Transport t, String name, int outfit, int level, Events ev) {
         this.t = t; this.ev = ev;
         t.setListener(new Transport.Listener() {
             @Override public void onLine(String l) { handle(l); }
             @Override public void onClosed() { RoomClient.this.ev.onClosed(); if (closedListener != null) closedListener.run(); }
         });
-        t.send("J|" + name.replace("|", "") + "|" + outfit);
+        t.send("J|" + name.replace("|", "") + "|" + outfit + (level >= 1 ? "|" + level : ""));
     }
     public void say(String text) { t.send("C|" + text); }
     public void setMic(int target) { t.send("V|" + target); }
@@ -60,6 +62,7 @@ public final class RoomClient {
                         names[i] = nm.isEmpty() ? null : nm; n++; }
                     ev.onLobby(names); ev.onGuestOutfits(outs); break;
                 }
+                case "N": { String[] a = line.substring(2).split(","); int[] lv = new int[a.length]; for (int i = 0; i < a.length; i++) lv[i] = Integer.parseInt(a[i].trim()); ev.onLevels(lv); break; }
                 case "T": ev.onChat(Integer.parseInt(p[1]), p.length > 2 ? p[2] : ""); break;
                 case "B": { int s = Integer.parseInt(p[1]); String pl = p.length > 2 ? p[2] : ""; ev.onAction(s, pl); if (actions != null) actions.onAction(s, pl); break; }
                 case "E": { int sd = Integer.parseInt(p[1]), d = Integer.parseInt(p[2]); if (d >= 0 && d < RoomHub.DANCES && danceListener != null) danceListener.onDance(sd, d); break; }

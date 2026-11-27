@@ -75,6 +75,15 @@ public final class Wallet {
         return n > 0 && addCoins(c, "match:" + matchId, n) ? n : 0;
     }
 
+    /** Pays a finished match against another person (Bluetooth or room). result: 1 win, 0 draw, -1 loss. Returns the text to show: body plus the Coins line. */
+    public static String awardHuman(Context c, String matchId, String game, int src, int oppLevel, int result, int[] scores, int winner, String body) {
+        java.util.Map<String, Integer> f = new java.util.HashMap<>();
+        f.put("complete", 1); f.put("src", src); f.put("opp", oppLevel);
+        if (result > 0) { f.put("win", 1); if (Level.closeScore(scores, winner)) f.put("close", 1); } else if (result == 0) f.put("draw", 1);
+        int got = awardMatch(c, matchId, game, f, Math.max(1, oppLevel));
+        return got > 0 ? (body == null || body.isEmpty() ? "" : body + "\n") + c.getString(R.string.coins_earned, got) : body;
+    }
+
     // ---- rewarded ad limits (per calendar day on this phone)
     public static int coinAdsLeft(Context c) { return Math.max(0, RewardConfig.get(c).coinAdDaily() - used(c, "cad")); }
     private static int used(Context c, String k) { SharedPreferences s = sp(c); return s.getLong(k + "_day", -1) == today(c) ? s.getInt(k, 0) : 0; }

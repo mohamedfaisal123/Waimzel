@@ -26,6 +26,8 @@ final class GiftBox {
         String e = kind + ":" + level + ":" + Math.round(Math.max(0f, Math.min(1f, quality)) * 100);
         String p = sp(c).getString("pending", ""); sp(c).edit().putString("pending", p.isEmpty() ? e : p + "," + e).commit();
     }
+    static String pendingRaw(Context c) { return sp(c).getString("pending", ""); }
+    static void setPending(Context c, String p) { sp(c).edit().putString("pending", p == null ? "" : p).commit(); }
     static int pending(Context c) { String p = sp(c).getString("pending", ""); return p.isEmpty() ? 0 : p.split(",").length; }
     /** Kind and level of the next box, or null. */
     static String[] peek(Context c) { String p = sp(c).getString("pending", ""); return p.isEmpty() ? null : p.split(",")[0].split(":"); }

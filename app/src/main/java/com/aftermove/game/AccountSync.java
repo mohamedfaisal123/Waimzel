@@ -1,0 +1,100 @@
+package com.aftermove.game;
+
+import android.content.Context;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * Keeps the player's data on the server (v0.38). The server holds the truth: coins and diamonds (from validated events only), owned outfits and dances,
+ * and the progress snapshot (xp points, worn outfit, nickname, queued boxes). After sign-in the phone pulls and takes the server's copy; changes go up with
+ * a revision number, and when the server says the copy is stale the server's version replaces the phone's. A guest has no account and nothing to sync.
+ */
+public final class AccountSync {
+    private AccountSync() {}
+    /** The network seam: signed GET and POST of the account Worker, returning the JSON text (also of refused requests) or null when offline. */
+    interface Api { String get(String path); String post(String path, String body); }
+    private static android.content.SharedPreferences sp(Context c) { return Store.prefs(c, "waimzel_sync"); }
+    static int rev(Context c) { return sp(c).getInt("rev", 0); }
+
+    static Api http(Context c) {
+        final String token = TokenStore.get(c);
+        try { final HttpTransport t = new HttpTransport(CloudConfig.ENDPOINT);
+            return new Api() { @Override public String get(String path) { return t.signed("GET", path, token, null); } @Override public String post(String path, String body) { return t.signed("POST", path, token, body); } };
+        } catch (Exception e) { return null; }
+    }
+
+    /** What the phone sends: progress only. Balances and items are never part of it; the server ignores them anyway. */
+    static JSONObject build(Context c) throws org.json.JSONException {
+        JSONObject d = new JSONObject();
+        d.put("points", (int) Math.min(5000000L, Level.points(c)));
+        d.put("worn", Outfits.current(c));
+        String nick = PlayerStats.nickname(c); if (nick != null && nick.length() <= 24) d.put("nick", nick);
+        String boxes = GiftBox.pendingRaw(c); if (boxes.matches("[A-Z0-9:,]{0,400}")) d.put("boxes", boxes);
+        return d;
+    }
+
+    /** Applies a server snapshot answer ({rev,data,inventory,state}) to this phone. The server's copy wins. */
+    static boolean restore(Context c, JSONObject snap) {
+        if (snap == null) return false;
+        try {
+            JSONObject st = snap.optJSONObject("state");
+            if (st != null) Wallet.setFromServer(c, st.optInt("coins"), st.optInt("diamonds"));
+            JSONObject inv = snap.optJSONObject("inventory");
+            if (inv != null) {
+                JSONArray o = inv.optJSONArray("outfits"), d = inv.optJSONArray("dances");
+                for (int i = 0; o != null && i < o.length(); i++) Outfits.grant(c, o.getInt(i));
+                for (int i = 0; d != null && i < d.length(); i++) Dances.unlock(c, d.getInt(i));
+            }
+            JSONObject data = snap.optJSONObject("data");
+            if (data != null) {
+                if (data.has("points")) Level.setPoints(c, data.getLong("points"));
+                if (data.has("worn")) Outfits.wear(c, data.getInt("worn"));
+                if (data.has("nick")) PlayerStats.setNickname(c, data.getString("nick"));
+                if (data.has("boxes")) GiftBox.setPending(c, data.getString("boxes"));
+            }
+            sp(c).edit().putInt("rev", snap.optInt("rev", 0)).commit();
+            return true;
+        } catch (org.json.JSONException e) { return false; }
+    }
+
+    /** After sign-in or on start: take the server's copy. Returns true when the phone now shows the server's data. */
+    static boolean pull(Context c, Api api) {
+        if (!Session.hasAccount(c) || api == null) return false;
+        try { String r = api.get("/acct/snapshot"); return r != null && restore(c, new JSONObject(r)); } catch (Exception e) { return false; }
+    }
+    /** Sends the progress snapshot. A stale answer (another phone wrote first) replaces the local copy with the server's. Returns true when the server holds the phone's data. */
+    static boolean push(Context c, Api api) {
+        if (!Session.hasAccount(c) || api == null) return false;
+        try {
+            JSONObject body = new JSONObject().put("rev", rev(c)).put("data", build(c));
+            String r = api.post("/acct/snapshot", body.toString()); if (r == null) return false;
+            JSONObject a = new JSONObject(r);
+            if ("stale".equals(a.optString("error"))) { restore(c, a.optJSONObject("snapshot")); return false; }
+            if (a.optBoolean("ok")) { sp(c).edit().putInt("rev", a.optInt("rev")).commit(); return true; }
+            return false;
+        } catch (Exception e) { return false; }
+    }
+    /** Buys an outfit at the server's price. The answer carries the server's balance and items, which replace the local ones. */
+    static boolean buy(Context c, Api api, int id) {
+        if (!Session.hasAccount(c) || api == null) return false;
+        try {
+            String r = api.post("/acct/buy", new JSONObject().put("id", id).toString()); if (r == null) return false;
+            JSONObject a = new JSONObject(r); if (!a.optBoolean("ok")) return false;
+            JSONObject st = a.optJSONObject("state"); if (st != null) Wallet.setFromServer(c, st.optInt("coins"), st.optInt("diamonds"));
+            JSONObject inv = a.optJSONObject("inventory"); JSONArray o = inv == null ? null : inv.optJSONArray("outfits");
+            for (int i = 0; o != null && i < o.length(); i++) Outfits.grant(c, o.getInt(i));
+            return true;
+        } catch (Exception e) { return false; }
+    }
+    /** Runs a sync in the background: pull first (server wins), then push the phone's progress. Safe to call often. */
+    static void syncAsync(Context c, Runnable onDone) {
+        final Context app = c.getApplicationContext();
+        if (!CloudConfig.configured() || !Session.hasAccount(app)) return;
+        new Thread(() -> {
+            Api api = http(app); if (api == null) return;
+            boolean first = rev(app) == 0;
+            pull(app, api); if (first || !Wallet.tampered(app)) push(app, api);
+            if (onDone != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(onDone);
+        }).start();
+    }
+}

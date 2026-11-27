@@ -14,8 +14,26 @@ public final class Wallet {
     private static final String PREFS = "waimzel_wallet";
 
     private static SharedPreferences sp(Context c) { return Store.prefs(c, PREFS); }
-    public static int coins(Context c) { return sp(c).getInt("coins", 0); }
-    public static int diamonds(Context c) { return sp(c).getInt("diamonds", 0); }
+    public static int coins(Context c) { return checked(c).getInt("coins", 0); }
+    public static int diamonds(Context c) { return checked(c).getInt("diamonds", 0); }
+    private static String sealOf(Context c, int coins, int diamonds) { return Seal.mac(c, Session.accountId(c) + "|" + coins + "|" + diamonds); }
+    /**
+     * The wallet file, after the tamper check: the stored seal must match the balance. A file with no seal is an older save (sealed now);
+     * a seal that does not match means the file was edited or an old copy was put back: the balance reads zero and the phone asks the server for the real one.
+     */
+    private static SharedPreferences checked(Context c) {
+        SharedPreferences s = sp(c);
+        int co = s.getInt("coins", 0), di = s.getInt("diamonds", 0);
+        String seal = s.getString("seal", "");
+        if (seal.isEmpty()) { if (co != 0 || di != 0) s.edit().putString("seal", sealOf(c, co, di)).commit(); return s; }
+        if (!seal.equals(sealOf(c, co, di))) s.edit().putInt("coins", 0).putInt("diamonds", 0).putBoolean("tampered", true).putString("seal", sealOf(c, 0, 0)).commit();
+        return s;
+    }
+    static boolean tampered(Context c) { return checked(c).getBoolean("tampered", false); }
+    /** The server's balance replaces the local one (restore after sign-in, or after a failed tamper check). The server always wins. */
+    static void setFromServer(Context c, int coins, int diamonds) {
+        synchronized (Wallet.class) { sp(c).edit().putInt("coins", coins).putInt("diamonds", diamonds).putString("seal", sealOf(c, coins, diamonds)).putBoolean("tampered", false).commit(); }
+    }
     /** Total earned since this counter started (balance minus spending is not lifetime). */
     public static int lifetimeCoins(Context c) { return sp(c).getInt("life_coins", 0); }
     public static int lifetimeDiamonds(Context c) { return sp(c).getInt("life_diamonds", 0); }
@@ -40,12 +58,13 @@ public final class Wallet {
     private static boolean apply(Context c, String key, String txId, int delta) {
         if (txId == null || txId.isEmpty() || delta == 0) return false;
         if (delta > 0 && !Store.canEarn(c)) return false;   // a signed-out phone earns nothing
-        SharedPreferences s = sp(c);
+        SharedPreferences s = checked(c);
         synchronized (Wallet.class) {
             if (seen(s, txId)) return false;
             int cur = s.getInt(key, 0);
             if (cur + delta < 0) return false;
-            SharedPreferences.Editor ed = s.edit().putInt(key, cur + delta).putString("tx", remember(s, txId));
+            int nc = key.equals("coins") ? cur + delta : s.getInt("coins", 0), nd = key.equals("diamonds") ? cur + delta : s.getInt("diamonds", 0);
+            SharedPreferences.Editor ed = s.edit().putInt(key, cur + delta).putString("seal", sealOf(c, nc, nd)).putString("tx", remember(s, txId));
             if (delta > 0) ed.putInt("life_" + key, s.getInt("life_" + key, 0) + delta);
             ed.commit();
             CloudSync.record(c, key, txId, delta);
@@ -56,11 +75,12 @@ public final class Wallet {
     static boolean applyServer(Context c, String kind, String txId, int n) {
         if (!Store.canEarn(c)) return false;
         if (n <= 0 || txId == null || txId.isEmpty() || !(kind.equals("coins") || kind.equals("diamonds"))) return false;
-        SharedPreferences s = sp(c);
+        SharedPreferences s = checked(c);
         synchronized (Wallet.class) {
             String id = "srv:" + txId;
             if (seen(s, id)) return false;
-            s.edit().putInt(kind, s.getInt(kind, 0) + n).putInt("life_" + kind, s.getInt("life_" + kind, 0) + n).putLong("match_day", today(c)).putString("tx", remember(s, id)).commit();   // an online match the server ran also unlocks today's login bonus
+            int nc = kind.equals("coins") ? s.getInt("coins", 0) + n : s.getInt("coins", 0), nd = kind.equals("diamonds") ? s.getInt("diamonds", 0) + n : s.getInt("diamonds", 0);
+            s.edit().putString("seal", sealOf(c, nc, nd)).putInt(kind, s.getInt(kind, 0) + n).putInt("life_" + kind, s.getInt("life_" + kind, 0) + n).putLong("match_day", today(c)).putString("tx", remember(s, id)).commit();   // an online match the server ran also unlocks today's login bonus
             return true;
         }
     }

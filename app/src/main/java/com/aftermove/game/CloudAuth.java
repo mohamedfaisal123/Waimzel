@@ -132,7 +132,11 @@ final class CloudAuth {
     static void drainAsync(Context c) {
         final Context app = c.getApplicationContext();
         if (!CloudConfig.configured() || !Session.hasAccount(app)) return;
-        new Thread(() -> { try { CloudSync.drain(app, new HttpTransport(CloudConfig.ENDPOINT), TokenStore.get(app)); } catch (Exception ignored) {} }).start();
+        new Thread(() -> {
+            try { CloudSync.drain(app, new HttpTransport(CloudConfig.ENDPOINT), TokenStore.get(app)); } catch (Exception ignored) {}
+            // events first, so the server balance already holds what the phone earned; then the server's copy replaces the phone's and progress goes up
+            try { AccountSync.Api api = AccountSync.http(app); if (api != null) { AccountSync.pull(app, api); if (!Wallet.tampered(app)) AccountSync.push(app, api); } } catch (Exception ignored) {}
+        }).start();
     }
 
     /**

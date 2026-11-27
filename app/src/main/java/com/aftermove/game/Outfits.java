@@ -34,6 +34,8 @@ final class Outfits {
         if (!ok) return REFUSED;
         String b = bought(c);
         Store.prefs(c, "waimzel_outfit").edit().putString("bought", b.isEmpty() ? String.valueOf(id) : b + "," + id).commit();
+        final Context app = c.getApplicationContext(); final int bid = id;
+        if (Session.hasAccount(app) && CloudConfig.configured()) new Thread(() -> { try { AccountSync.buy(app, AccountSync.http(app), bid); } catch (Exception ignored) {} }).start();   // the server prices it too; its answer wins
         return BOUGHT;
     }
     /** Gives an outfit without payment (reward boxes). */

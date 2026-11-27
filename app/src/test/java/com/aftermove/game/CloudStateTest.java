@@ -15,7 +15,7 @@ import org.robolectric.annotation.GraphicsMode;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w891dp-h411dp-notnight-xxhdpi")
 public class CloudStateTest {
-    private android.content.Context app() { android.content.Context a = RuntimeEnvironment.getApplication(); Wallet.reset(a); Points.reset(a); Lang.set(a, "en"); return a; }
+    private android.content.Context app() { android.content.Context a = RuntimeEnvironment.getApplication(); Wallet.reset(a); Session.reset(a); Store.wipeGuest(a); Points.reset(a); Lang.set(a, "en"); return a; }
 
     @Test public void guestByDefaultAndNoCloud() {
         android.content.Context a = app();
@@ -33,7 +33,7 @@ public class CloudStateTest {
         assertNull("non-https endpoint refused", CloudAuth.post("http://example.invalid", "/acct/create", "{}"));
     }
     @Test public void walletChangesGoToOutboxOncePerId() {
-        android.content.Context a = app();
+        android.content.Context a = app(); Session.setAccount(a, "acct-test");
         assertEquals(0, CloudSync.pending(a));
         assertTrue(Wallet.addCoins(a, "t1", 50));
         assertFalse(Wallet.addCoins(a, "t1", 50));

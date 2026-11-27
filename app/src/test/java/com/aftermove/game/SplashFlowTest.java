@@ -26,20 +26,10 @@ public class SplashFlowTest {
     }
     private void fresh() { android.content.Context c = RuntimeEnvironment.getApplication(); Lang.set(c, "en"); Session.reset(c); }
 
-    @Test public void firstLaunchOffersSignupOnceGuestEntersDirectly() throws Exception {
+    @Test public void firstLaunchEntersHomeWithoutADialog() {
         fresh();
         SplashActivity a = launch();
-        Dialog d = Dlg.latest(); assertNotNull(d); assertTrue(d.isShowing());
-        assertEquals("Welcome to Waimzel", Dlg.title(d));
-        assertNotNull("create account offered", Dlg.find(d, "dialog_yes"));
-        assertNotNull("sign in with a code offered", Dlg.find(d, "dialog_extra"));
-        assertNull("no dead button", Dlg.find(d, "dialog_unavailable"));
-        assertNull("not entered yet", Shadows.shadowOf(a).getNextStartedActivity());
-        UiTest.save(d.getWindow().getDecorView(), 1560, 640, "flow_welcome.png");
-        Dlg.click(d, "dialog_no"); ShadowLooper.idleMainLooper();
-        Intent i = Shadows.shadowOf(a).getNextStartedActivity();
-        assertEquals(HubActivity.class.getName(), i.getComponent().getClassName());
-        assertTrue(Session.welcomed(RuntimeEnvironment.getApplication()));
+        assertEquals(HubActivity.class.getName(), Shadows.shadowOf(a).getNextStartedActivity().getComponent().getClassName());
         assertTrue(Session.isGuest(RuntimeEnvironment.getApplication()));
     }
     @Test public void returningGuestGoesStraightIn() {

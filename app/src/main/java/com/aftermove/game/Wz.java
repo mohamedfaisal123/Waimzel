@@ -113,8 +113,22 @@ final class Wz {
      * Safe to call again and again; it only touches single-line labels.
      */
     static void fit(View v) {
+        mirrorMargins(v);
         if (v instanceof TextView && !(v instanceof android.widget.EditText)) fitOne((TextView) v);
         if (v instanceof android.view.ViewGroup) { android.view.ViewGroup g = (android.view.ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) fit(g.getChildAt(i)); }
+    }
+    /**
+     * In a right-to-left screen a child placed with Gravity.START or END lands on the opposite side, but plain setMargins(left, ..., right) keeps the numbers on the old sides,
+     * so the child sat flush against the screen edge (clipped chips and back arrows). Swap the two margins once per child. Children that already use start/end margins are left alone.
+     */
+    private static void mirrorMargins(View v) {
+        if (v.getLayoutDirection() != View.LAYOUT_DIRECTION_RTL || v.getTag(R.id.mirrored_margins) != null) return;
+        android.view.ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (!(lp instanceof android.widget.FrameLayout.LayoutParams)) return;
+        android.widget.FrameLayout.LayoutParams f = (android.widget.FrameLayout.LayoutParams) lp;
+        if ((f.gravity & android.view.Gravity.RELATIVE_LAYOUT_DIRECTION) == 0 || (f.gravity & 6) == 0 || f.isMarginRelative()) return;
+        int l = f.leftMargin; f.leftMargin = f.rightMargin; f.rightMargin = l;
+        v.setTag(R.id.mirrored_margins, Boolean.TRUE); v.setLayoutParams(f);
     }
     private static void fitOne(TextView t) {
         if (t.getWidth() <= 0 || t.getText() == null || t.getText().length() == 0) return;

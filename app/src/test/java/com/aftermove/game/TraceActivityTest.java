@@ -37,7 +37,7 @@ public class TraceActivityTest {
             for (int k = 0; k < 9000 && !r.e.isOver(); k++) r.step();
             assertTrue("players " + n, r.e.isOver());
             for (int k = 0; k < 20; k++) r.step();   // extra steps never pay twice
-            assertTrue("paid players " + n, Wallet.coins(a) > 0 && Wallet.coins(a) <= 60);
+            assertEquals("pass-and-play on one phone pays nothing (owner rule), players " + n, 0, Wallet.coins(a));
         }
         TraceActivity a = open(2);
         TraceActivity.Maze r = (TraceActivity.Maze) a.getWindow().getDecorView().findViewWithTag("maze");

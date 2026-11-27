@@ -53,6 +53,7 @@ public class LevelExchangeTest {
 
     @Test public void friendMatchPaysByTheFriendsLevel() {
         android.content.Context c = org.robolectric.RuntimeEnvironment.getApplication();
+        Wallet.reset(c); Level.reset(c);
         Wallet.awardHuman(c, "t:low", "aftermove", Level.SRC_FRIEND, 1, 1, new int[]{10, 9}, 0, "", true);
         long low = Level.points(c);
         Level.reset(c);

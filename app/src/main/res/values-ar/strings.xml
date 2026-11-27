@@ -557,7 +557,7 @@
     <string name="stage_code">كود الغرفة: %s</string>
     <string name="stage_invite">دعوة</string>
     <string name="stage_invite_text">ادخل غرفتي في وايمزيل: %1$s (الكود %2$s)</string>
-    <string name="stage_talk">اضغط واتكلم</string>
+    <string name="stage_talk">اضغط&#160;واتكلم</string>
     <string name="stage_no_dances">لسه معندكش رقصات. افتح الصناديق تكسب رقصات.</string>
     <string name="stage_mic_denied">المايك مقفول. اسمح بيه من الإعدادات.</string>
     <string name="stage_failed">مقدرتش أتصل. شوف النت وجرب تاني.</string>
@@ -573,4 +573,8 @@
     <string name="stage_players_n">%d لاعبين</string>
     <string name="stage_copy">نسخ</string>
     <string name="stage_copied">اتنسخ كود الغرفة</string>
+    <string name="stage_start">ابدأ</string>
+    <string name="stage_stop">وقف</string>
+    <string name="stage_locked">مقفولة</string>
+    <string name="stage_talking">بتتكلم</string>
 </resources>

@@ -590,7 +590,7 @@
     <string name="stage_code">Room code: %s</string>
     <string name="stage_invite">Invite</string>
     <string name="stage_invite_text">Join my Waimzel room: %1$s (code %2$s)</string>
-    <string name="stage_talk">Hold to talk</string>
+    <string name="stage_talk">Hold&#160;to&#160;talk</string>
     <string name="stage_no_dances">No dances yet. Open boxes to win dances.</string>
     <string name="stage_mic_denied">Microphone is off. Allow it in settings to talk.</string>
     <string name="stage_failed">Could not connect. Check the internet and try again.</string>
@@ -606,4 +606,8 @@
     <string name="stage_players_n">%d players</string>
     <string name="stage_copy">Copy</string>
     <string name="stage_copied">Room code copied</string>
+    <string name="stage_start">Start</string>
+    <string name="stage_stop">Stop</string>
+    <string name="stage_locked">Locked</string>
+    <string name="stage_talking">Talking</string>
 </resources>

@@ -95,10 +95,13 @@ public class StageTest {
         for (int k = 0; k < 4; k++) { srv.ends.get(0).pump(); a.clientForTest(); ShadowLooper.idleMainLooper(); }
         pumpAct(srv, t, a);
         assertEquals("me and 5 others", 6, a.stageForTest().count());
-        assertNull("no unowned dance buttons", a.findViewById(android.R.id.content).findViewWithTag("stage_dance_0"));
-        assertNotNull(a.findViewById(android.R.id.content).findViewWithTag("stage_dance_1"));
-        assertNotNull(a.findViewById(android.R.id.content).findViewWithTag("stage_dance_3"));
-        assertNull(a.findViewById(android.R.id.content).findViewWithTag("stage_dance_2"));
+        android.view.View root = a.findViewById(android.R.id.content);
+        assertEquals("the list is closed until the dance icon is pressed", android.view.View.GONE, root.findViewWithTag("stage_dance_list").getVisibility());
+        root.findViewWithTag("stage_dance_btn").performClick();
+        assertEquals(android.view.View.VISIBLE, root.findViewWithTag("stage_dance_list").getVisibility());
+        for (int i = 0; i < 5; i++) assertNotNull("every dance is listed with its name", root.findViewWithTag("stage_dance_" + i));
+        assertNull("no Start for a dance he does not own", root.findViewWithTag("stage_dance_start_0"));
+        assertNotNull(root.findViewWithTag("stage_dance_start_1")); assertNotNull(root.findViewWithTag("stage_dance_start_3")); assertNull(root.findViewWithTag("stage_dance_start_2"));
         // others move, turn and dance live
         c[1].sendPresence(250, 620, 2, -1); c[2].sendPresence(430, 800, 8, 3); c[3].sendPresence(640, 690, 5, -1); c[4].sendPresence(800, 860, 9, 1); c[5].sendPresence(120, 880, 0, -1);
         pumpAct(srv, t, a);
@@ -107,9 +110,9 @@ public class StageTest {
         pumpAct(srv, t, a);
         boolean sawMe = false; for (String s : r[1].log) if (s.startsWith("P0:") && s.endsWith(",1")) sawMe = true;
         assertTrue("others see my position and my dance", sawMe);
-        r[1].log.clear(); a.findViewById(android.R.id.content).findViewWithTag("stage_dance_1").performClick(); pumpAct(srv, t, a);   // the same button again stops
+        r[1].log.clear(); a.findViewById(android.R.id.content).findViewWithTag("stage_dance_btn").performClick(); a.findViewById(android.R.id.content).findViewWithTag("stage_dance_start_1").performClick(); pumpAct(srv, t, a);   // Stop on the same dance
         assertEquals(-1, a.stageForTest().myDance());
-        a.findViewById(android.R.id.content).findViewWithTag("stage_dance_1").performClick(); pumpAct(srv, t, a);
+        a.findViewById(android.R.id.content).findViewWithTag("stage_dance_btn").performClick(); a.findViewById(android.R.id.content).findViewWithTag("stage_dance_start_1").performClick(); pumpAct(srv, t, a);
         assertEquals(1, a.stageForTest().myDance());
         a.stageForTest().setClockForTest(1000);
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "stage_room.png");
@@ -185,7 +188,9 @@ public class StageTest {
             for (int i = 1; i < n; i++) c[i].sendPresence(500, 500, (i * 3) % 11, i % 3 == 0 ? i % 5 : -1);
             pumpAct(srv, t, a); a.stageForTest().turnMe(1);
             a.stageForTest().setClockForTest(1000); a.stageForTest().talking(n > 3 ? 4 : 1);
+            if (n == 10) a.micUiForTest(true);
             UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "stage_room_n" + n + ".png");
+            if (n == 10) { a.micUiForTest(false); a.findViewById(android.R.id.content).findViewWithTag("stage_dance_btn").performClick(); UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "stage_room_dances.png"); }
         }
     }
 }

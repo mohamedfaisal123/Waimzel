@@ -31,7 +31,7 @@ public class StageActivity extends BaseActivity implements StageClient.Events {
     static Transport testTransport;
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    private StageView stage; private TextView status, codeLabel; private LinearLayout danceRow;
+    private StageView stage; private TextView status, codeLabel, micLabel; private LinearLayout danceList; private MicView mic;
     private StageClient client; private VoiceSession voice; private String code = "";
     private int[] lastSent = null; private long lastSentAt;
     private volatile boolean closed; private boolean talking;
@@ -44,36 +44,40 @@ public class StageActivity extends BaseActivity implements StageClient.Events {
         FrameLayout root = new FrameLayout(this); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         stage = new StageView(this); stage.setMe((x, y, f, d) -> sendPresence(true));
         root.addView(stage, new FrameLayout.LayoutParams(-1, -1));
-        LinearLayout top = new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL); top.setPadding(dp(12), dp(8), dp(12), 0);
-        top.addView(Wz.back(this), new LinearLayout.LayoutParams(dp(48), dp(48)));
-        LinearLayout mid = new LinearLayout(this); mid.setOrientation(LinearLayout.VERTICAL); mid.setPadding(dp(14), dp(4), dp(14), dp(4));
-        mid.setBackground(Wz.panel(this, 0xB31C1747, 0x66FFFFFF, 16));
-        status = new TextView(this); status.setTextColor(0xFFFFE27A); status.setTextSize(15); status.setTypeface(Wz.heavy()); status.setTag("stage_status"); status.setText(R.string.stage_connecting);
-        codeLabel = new TextView(this); codeLabel.setTextColor(0xFFFFFFFF); codeLabel.setTextSize(12); codeLabel.setTag("stage_code");
-        LinearLayout codeRow = new LinearLayout(this); codeRow.setGravity(Gravity.CENTER_VERTICAL); codeRow.addView(codeLabel);
-        TextView copy = new TextView(this); copy.setText(R.string.stage_copy); copy.setTextColor(0xFF2B1459); copy.setTextSize(11); copy.setTypeface(Wz.heavy()); copy.setGravity(Gravity.CENTER); copy.setTag("stage_copy");
-        copy.setBackground(Wz.fill(this, 0xFFFFE27A, 0xFFE08A00, 10)); copy.setPadding(dp(10), 0, dp(10), 0); copy.setVisibility(View.GONE); copy.setOnClickListener(v -> copyCode());
-        LinearLayout.LayoutParams cpl = new LinearLayout.LayoutParams(-2, dp(20)); cpl.leftMargin = dp(8); codeRow.addView(copy, cpl);
-        mid.addView(status); mid.addView(codeRow);
-        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2); ml.leftMargin = dp(10); ml.rightMargin = dp(10);
-        top.addView(mid, ml); top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-        Button invite = pill(getString(R.string.stage_invite), v -> invite()); invite.setTag("stage_invite");
-        invite.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_send, 0, 0, 0); invite.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(0xFFFFE27A)); invite.setCompoundDrawablePadding(dp(6)); invite.setPadding(dp(16), 0, dp(18), 0);
-        top.addView(invite, new LinearLayout.LayoutParams(-2, dp(48)));
-        root.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+        int pad = dp(14);
+        // top left: back, room code with Copy, player count. Top right: Invite. Small dark glass chips, nothing glossy.
+        LinearLayout top = new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL);
+        android.widget.ImageView back = new android.widget.ImageView(this); back.setImageResource(R.drawable.ic_back_arrow); back.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFE27A)); back.setPadding(dp(10), dp(10), dp(10), dp(10));
+        back.setBackground(glass(24)); back.setTag("back"); back.setContentDescription(getString(R.string.close)); back.setOnClickListener(v -> finish());
+        top.addView(back, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        LinearLayout codeChip = new LinearLayout(this); codeChip.setGravity(Gravity.CENTER_VERTICAL); codeChip.setBackground(glass(22)); codeChip.setPadding(dp(14), 0, dp(6), 0);
+        codeLabel = chipText(0xFFFFE27A, 15); codeLabel.setTag("stage_code");
+        TextView copy = chipText(0xFFFFFFFF, 12); copy.setText(R.string.stage_copy); copy.setTag("stage_copy"); copy.setBackground(Wz.panel(this, 0x22FFFFFF, 0x88FFFFFF, 12)); copy.setPadding(dp(10), dp(3), dp(10), dp(3)); copy.setVisibility(View.GONE); copy.setOnClickListener(v -> copyCode());
+        codeChip.addView(codeLabel); LinearLayout.LayoutParams cpl = new LinearLayout.LayoutParams(-2, -2); cpl.leftMargin = dp(8); codeChip.addView(copy, cpl);
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, dp(40)); cl.leftMargin = dp(10); top.addView(codeChip, cl);
+        status = chipText(0xFFFFFFFF, 14); status.setTag("stage_status"); status.setText(R.string.stage_connecting); status.setBackground(glass(20)); status.setPadding(dp(14), 0, dp(14), 0); status.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, dp(40)); sl.leftMargin = dp(10); top.addView(status, sl);
+        FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START); tp.setMargins(pad, dp(10), 0, 0); root.addView(top, tp);
+        TextView invite = chipText(0xFFFFE27A, 15); invite.setText(R.string.stage_invite); invite.setTag("stage_invite"); invite.setBackground(glass(22)); invite.setGravity(Gravity.CENTER); invite.setPadding(dp(20), 0, dp(20), 0); invite.setOnClickListener(v -> invite());
+        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(-2, dp(44), Gravity.TOP | Gravity.END); ip.setMargins(0, dp(10), pad, 0); root.addView(invite, ip);
 
-        LinearLayout bottom = new LinearLayout(this); bottom.setGravity(Gravity.CENTER_VERTICAL); bottom.setPadding(dp(14), 0, dp(14), dp(10));
-        danceRow = new LinearLayout(this); danceRow.setGravity(Gravity.CENTER_VERTICAL);
-        bottom.addView(danceRow, new LinearLayout.LayoutParams(0, -2, 1f));
-        View left = round(R.drawable.ic_back_arrow, 0xFF8A63F0, Wz.PURPLE, 0xCCFFFFFF, 56, false); left.setTag("stage_turn_left"); left.setOnClickListener(v -> stage.turnMe(-1)); left.setContentDescription("turn left");
-        View right = round(R.drawable.ic_back_arrow, 0xFF8A63F0, Wz.PURPLE, 0xCCFFFFFF, 56, true); right.setTag("stage_turn_right"); right.setOnClickListener(v -> stage.turnMe(1)); right.setContentDescription("turn right");
-        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(dp(56), dp(56)); al.leftMargin = dp(8);
-        bottom.addView(left, al); bottom.addView(right, new LinearLayout.LayoutParams(al));
-        View talk = round(R.drawable.ic_mic, 0xFFFFE27A, Wz.GOLD, Wz.GOLD_D, 76, false); talk.setTag("stage_talk"); talk.setContentDescription(getString(R.string.stage_talk));
-        talk.setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { talk(true); return true; } if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) { talk(false); return true; } return true; });
-        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(dp(76), dp(76)); tl.leftMargin = dp(18);
-        bottom.addView(talk, tl);
-        root.addView(bottom, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        // bottom: one dance icon (left); turn arrows and the mic (right). Floating circles, no plates.
+        View danceBtn = icon(R.drawable.ic_dance, 48); danceBtn.setTag("stage_dance_btn"); danceBtn.setContentDescription(getString(R.string.dance_btn)); danceBtn.setOnClickListener(v -> toggleDanceList());
+        FrameLayout.LayoutParams dbp = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.BOTTOM | Gravity.START); dbp.setMargins(pad, 0, 0, dp(14)); root.addView(danceBtn, dbp);
+        LinearLayout right = new LinearLayout(this); right.setGravity(Gravity.CENTER_VERTICAL);
+        View l = icon(R.drawable.ic_back_arrow, 40); l.setTag("stage_turn_left"); l.setContentDescription("turn left"); l.setOnClickListener(v -> stage.turnMe(-1));
+        View r = icon(R.drawable.ic_back_arrow, 40); r.setScaleX(-1f); r.setTag("stage_turn_right"); r.setContentDescription("turn right"); r.setOnClickListener(v -> stage.turnMe(1));
+        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(dp(40), dp(40)); al.rightMargin = dp(12);
+        right.addView(l, al); right.addView(r, new LinearLayout.LayoutParams(al));
+        mic = new MicView(this); mic.setTag("stage_talk"); mic.setContentDescription(getString(R.string.stage_talk));
+        mic.setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { talk(true); return true; } if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) { talk(false); return true; } return true; });
+        LinearLayout micCol = new LinearLayout(this); micCol.setOrientation(LinearLayout.VERTICAL); micCol.setGravity(Gravity.CENTER_HORIZONTAL);
+        micLabel = chipText(0xFFFFFFFF, 11); micLabel.setText(R.string.stage_talk); micLabel.setMaxLines(1); micLabel.setGravity(Gravity.CENTER); micLabel.setShadowLayer(6, 0, 2, 0xFF140838); micCol.addView(micLabel); micCol.addView(mic, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        right.addView(micCol, new LinearLayout.LayoutParams(dp(96), -2));
+        FrameLayout.LayoutParams rp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END); rp.setMargins(0, 0, pad, dp(10)); root.addView(right, rp);
+
+        danceList = new LinearLayout(this); danceList.setOrientation(LinearLayout.VERTICAL); danceList.setTag("stage_dance_list"); danceList.setBackground(Wz.panel(this, 0xE6180C46, 0x66FFFFFF, 18)); danceList.setPadding(dp(16), dp(10), dp(16), dp(10)); danceList.setVisibility(View.GONE);
+        FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(dp(250), -2, Gravity.BOTTOM | Gravity.START); dlp.setMargins(pad, 0, 0, dp(70)); root.addView(danceList, dlp);
         setContentView(root);
         buildDances();
 
@@ -81,33 +85,48 @@ public class StageActivity extends BaseActivity implements StageClient.Events {
         else connect(getIntent().getStringExtra(EXTRA_MODE), getIntent().getStringExtra(EXTRA_CODE));
     }
 
-    private Button pill(String s, View.OnClickListener l) {
-        Button x = new Button(this); x.setText(s); x.setAllCaps(false); x.setTextColor(0xFFFFFFFF); x.setTypeface(Wz.heavy()); x.setBackground(Wz.button(this, 0xFF8A63F0, Wz.PURPLE, Wz.GOLD, 14)); x.setOnClickListener(l); return x;
+    private android.graphics.drawable.Drawable glass(int radiusDp) { return Wz.panel(this, 0x99140838, 0x55FFFFFF, radiusDp); }
+    private TextView chipText(int color, int sp) { TextView t = new TextView(this); t.setTextColor(color); t.setTextSize(sp); t.setTypeface(Wz.heavy()); t.setGravity(Gravity.CENTER_VERTICAL); return t; }
+    /** A small floating circle with a white icon: dark glass fill, thin white ring, no plate. */
+    private View icon(int res, int sizeDp) {
+        android.widget.ImageView v = new android.widget.ImageView(this); v.setImageResource(res); v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        int p = dp(sizeDp / 4); v.setPadding(p, p, p, p); v.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setShape(android.graphics.drawable.GradientDrawable.OVAL); g.setColor(0x80140838); g.setStroke(dp(2), 0xCCFFFFFF); v.setBackground(g); return v;
     }
 
-    /** A round glossy purple or gold button with an icon, the same look as the back button. */
-    private View round(int icon, int top, int bottom, int rim, int sizeDp, boolean flip) {
-        android.widget.ImageView v = new android.widget.ImageView(this); v.setImageResource(icon); v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        int p = dp(sizeDp / 4); v.setPadding(p, p, p, p); if (flip) v.setScaleX(-1f);
-        boolean gold = top == 0xFFFFE27A; v.setImageTintList(android.content.res.ColorStateList.valueOf(gold ? 0xFF2B1459 : 0xFFFFFFFF));
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bottom, gold ? Wz.GOLD_D : Wz.PURPLE_D});
-        g.setShape(android.graphics.drawable.GradientDrawable.OVAL); g.setStroke(dp(3), rim); v.setBackground(g); v.setElevation(dp(3)); return v;
-    }
-
-    /** One button per dance the player owns; tapping again stops it. */
-    private void buildDances() {
-        danceRow.removeAllViews(); int n = 0;
-        for (int i = 0; i < Dances.COUNT; i++) {
-            if (!Dances.owned(this, i)) continue;
-            final int d = i; n++;
-            FrameLayout f = new FrameLayout(this); f.setTag("stage_dance_" + i); f.setContentDescription("dance " + (i + 1));
-            f.addView(round(R.drawable.ic_dance, 0xFF8A63F0, Wz.PURPLE, 0xCCFFFFFF, 56, false), new FrameLayout.LayoutParams(dp(56), dp(56)));
-            TextView nb = new TextView(this); nb.setText(String.valueOf(i + 1)); nb.setTextColor(0xFF2B1459); nb.setTextSize(11); nb.setTypeface(Wz.heavy()); nb.setGravity(Gravity.CENTER); nb.setBackground(Wz.fill(this, 0xFFFFE27A, 0xFFE08A00, 9));
-            nb.setElevation(dp(8)); f.addView(nb, new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.BOTTOM | Gravity.END));
-            f.setOnClickListener(v -> stage.danceMe(stage.myDance() == d ? -1 : d));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(56), dp(56)); lp.rightMargin = dp(8); danceRow.addView(f, lp);
+    /** Microphone circle: muted (grey, slashed) until the button is held, then open (green ring and glow). */
+    static final class MicView extends View {
+        boolean open; private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG); private final android.graphics.drawable.Drawable ic;
+        MicView(android.content.Context c) { super(c); ic = c.getDrawable(R.drawable.ic_mic).mutate(); }
+        void set(boolean o) { open = o; invalidate(); }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), cx = w / 2f, cy = getHeight() / 2f, r = w * .42f;
+            if (open) { p.setStyle(android.graphics.Paint.Style.FILL); p.setColor(0x5550E68C); c.drawCircle(cx, cy, w * .5f, p); }
+            p.setStyle(android.graphics.Paint.Style.FILL); p.setColor(open ? 0x99143C28 : 0x80140838); c.drawCircle(cx, cy, r, p);
+            p.setStyle(android.graphics.Paint.Style.STROKE); p.setStrokeWidth(w * .05f); p.setColor(open ? 0xFF5AF096 : 0x99FFFFFF); c.drawCircle(cx, cy, r, p);
+            int s = (int) (r * 1.05f); ic.setBounds((int) (cx - s / 2f), (int) (cy - s / 2f), (int) (cx + s / 2f), (int) (cy + s / 2f)); ic.setTint(open ? 0xFFFFFFFF : 0xFFC8C8D7); ic.draw(c);
+            if (!open) { p.setColor(0xFFFF5A5A); p.setStrokeWidth(w * .06f); p.setStrokeCap(android.graphics.Paint.Cap.ROUND); c.drawLine(cx - r * .6f, cy - r * .6f, cx + r * .6f, cy + r * .6f, p); }
         }
-        if (n == 0) { TextView t = new TextView(this); t.setText(R.string.stage_no_dances); t.setTextColor(0xFFFFFFFF); t.setTextSize(13); t.setBackground(Wz.panel(this, 0xB31C1747, 0x66FFFFFF, 14)); t.setPadding(dp(12), dp(6), dp(12), dp(6)); t.setTag("stage_no_dances"); danceRow.addView(t); }
+    }
+
+    // ---- dances: one floating button opens the list; each dance has its name and a Start (or Stop) button; unowned ones are greyed
+    private void toggleDanceList() { buildDances(); danceList.setVisibility(danceList.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE); }
+    private void buildDances() {
+        danceList.removeAllViews();
+        TextView h = chipText(0xFFFFE27A, 16); h.setText(R.string.dance_btn); h.setPadding(0, 0, 0, dp(6)); danceList.addView(h);
+        int[] names = {R.string.dance_1, R.string.dance_2, R.string.dance_3, R.string.dance_4, R.string.dance_5};
+        for (int i = 0; i < Dances.COUNT; i++) {
+            final int d = i; boolean own = Dances.owned(this, i), on = stage != null && stage.myDance() == i;
+            LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setTag("stage_dance_" + i); row.setPadding(0, dp(5), 0, dp(5));
+            TextView nm = chipText(own ? 0xFFFFFFFF : 0xFF9A9AB0, 15); nm.setText(names[i]); row.addView(nm, new LinearLayout.LayoutParams(0, -2, 1f));
+            TextView act = chipText(0xFFFFE27A, 13); act.setGravity(Gravity.CENTER); act.setPadding(dp(14), dp(5), dp(14), dp(5));
+            if (own) {
+                act.setText(on ? R.string.stage_stop : R.string.stage_start); act.setTag("stage_dance_start_" + i);
+                if (on) { act.setBackground(Wz.fill(this, 0xFFFFE27A, 0xFFE08A00, 14)); act.setTextColor(0xFF2B1459); } else act.setBackground(Wz.panel(this, 0x22FFFFFF, 0xFFFFE27A, 14));
+                act.setOnClickListener(v -> { stage.danceMe(stage.myDance() == d ? -1 : d); danceList.setVisibility(View.GONE); });
+            } else { act.setText(R.string.stage_locked); act.setTextColor(0xFF9A9AB0); }
+            row.addView(act); danceList.addView(row);
+        }
     }
 
     // ---- connecting
@@ -145,7 +164,7 @@ public class StageActivity extends BaseActivity implements StageClient.Events {
     }
 
     private void showCode() {
-        codeLabel.setText(code.isEmpty() ? "" : getString(R.string.stage_code, code));
+        codeLabel.setText(code.isEmpty() ? "" : code);
         View c = findViewById(android.R.id.content).findViewWithTag("stage_copy"); if (c != null) c.setVisibility(code.isEmpty() ? View.GONE : View.VISIBLE);
     }
     void setCodeForTest(String c) { code = c; showCode(); }
@@ -172,6 +191,7 @@ public class StageActivity extends BaseActivity implements StageClient.Events {
     void talk(boolean on) {
         if (on && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC); return; }
         talking = on;
+        mic.set(on); micLabel.setText(on ? R.string.stage_talking : R.string.stage_talk);
         if (on) { startVoice(); if (voice != null) voice.setMicOn(true); if (client != null && client.seat() >= 0) stage.talking(client.seat()); }
         else { if (voice != null) voice.setMicOn(false); if (client != null) client.flushVoice(); }
     }
@@ -199,5 +219,6 @@ public class StageActivity extends BaseActivity implements StageClient.Events {
 
     @Override protected void onDestroy() { super.onDestroy(); closed = true; main.removeCallbacksAndMessages(null); stopVoice(); if (client != null) client.close(); }
 
+    void micUiForTest(boolean on) { mic.set(on); micLabel.setText(on ? R.string.stage_talking : R.string.stage_talk); }
     StageView stageForTest() { return stage; } StageClient clientForTest() { return client; } TextView statusForTest() { return status; }
 }

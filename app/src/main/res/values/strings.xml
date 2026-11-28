@@ -535,7 +535,7 @@
     <string name="stats_play">Play a game</string>
     <plurals name="stats_matches_n"><item quantity="one">%d match</item><item quantity="other">%d matches</item></plurals>
     <plurals name="stats_wins_n"><item quantity="one">%d win</item><item quantity="other">%d wins</item></plurals>
-    <string name="set_volume">Sound volume</string>
+    <string name="set_volume">Sound effects volume</string>
     <string name="vol_low">Low</string>
     <string name="vol_med">Medium</string>
     <string name="vol_high">High</string>
@@ -707,4 +707,5 @@
     <string name="store_refused">The server did not accept this purchase.</string>
     <string name="box_offline">No connection. Tap to open the box when you are online.</string>
     <string name="ad_not_paid">The ad was not paid (no connection or daily limit reached).</string>
+    <string name="set_music_volume">Music volume</string>
 </resources>

@@ -26,6 +26,10 @@ public final class Feedback {
     /** Effects volume 1 (low) to 3 (high); 2 is the normal level the game had before this setting existed. */
     public static int volume(Context c) { return Math.max(1, Math.min(3, sp(c).getInt("volume", 2))); }
     public static void setVolume(Context c, int v) { sp(c).edit().putInt("volume", Math.max(1, Math.min(3, v))).apply(); }
+    /** Music volume, separate from the sound effects volume above (1 low, 2 medium, 3 high). */
+    public static int musicVolume(Context c) { return Math.max(1, Math.min(3, sp(c).getInt("music_volume", 2))); }
+    public static void setMusicVolume(Context c, int v) { sp(c).edit().putInt("music_volume", Math.max(1, Math.min(3, v))).apply(); }
+    public static float musicScale(Context c) { int v = musicVolume(c); return v == 1 ? 0.5f : v == 3 ? 1.6f : 1f; }
     public static float volumeScale(Context c) { int v = volume(c); return v == 1 ? 0.5f : v == 3 ? 1.6f : 1f; }
 
     /** Computer level used for new seats: 1 to 3. */

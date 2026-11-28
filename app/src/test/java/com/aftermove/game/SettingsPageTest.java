@@ -41,6 +41,8 @@ public class SettingsPageTest {
         click(a, "set_haptics"); assertFalse(Feedback.haptics(c)); click(a, "set_haptics");
         assertEquals(2, Feedback.volume(c)); click(a, "set_volume_2"); assertEquals(3, Feedback.volume(c)); assertEquals(1.6f, Feedback.volumeScale(c), 0.001f);
         click(a, "set_volume_0"); assertEquals(1, Feedback.volume(c)); assertEquals(0.5f, Feedback.volumeScale(c), 0.001f);
+        assertEquals("music volume is its own setting", 2, Feedback.musicVolume(c)); click(a, "set_music_volume_2"); assertEquals(3, Feedback.musicVolume(c)); assertEquals(1, Feedback.volume(c)); assertEquals(1.6f, Feedback.musicScale(c), 0.001f);
+        assertTrue("music level follows only the music volume", Music.level(c) > 0.4f); click(a, "set_music_volume_0"); assertEquals(1, Feedback.musicVolume(c)); click(a, "set_music_volume_1");
         assertNull("no new-games defaults in Settings", find(a.findViewById(android.R.id.content), "set_level_0")); assertNull(find(a.findViewById(android.R.id.content), "set_players_0"));
         assertTrue(Feedback.music(c)); click(a, "set_music"); assertFalse(Feedback.music(c)); assertFalse(Music.playing()); click(a, "set_music"); assertTrue(Feedback.music(c));
         android.widget.EditText nm = (android.widget.EditText) find(a.findViewById(android.R.id.content), "set_name"); nm.setText("Faisal"); assertEquals("Faisal", Points.playerName(c));

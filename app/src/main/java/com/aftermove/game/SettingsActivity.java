@@ -134,8 +134,11 @@ public class SettingsActivity extends BaseActivity implements WzDialog.OverPage 
         r2.addView(toggleRow("set_sound", getString(R.string.set_sound), Feedback.sound(this), () -> { Feedback.setSound(this, !Feedback.sound(this)); render(); }), lp(0, -2, 1, 0, 0, 14, 0));
         r2.addView(toggleRow("set_haptics", getString(R.string.set_haptics), Feedback.haptics(this), () -> { Feedback.setHaptics(this, !Feedback.haptics(this)); render(); }), lp(0, -2, 1, 0, 0, 14, 0));
         r2.addView(toggleRow("set_music", getString(R.string.set_music), Feedback.music(this), () -> { Feedback.setMusic(this, !Feedback.music(this)); Music.sync(this); render(); }), lp(0, -2, 1, 0, 0, 14, 0));
-        r2.addView(segRow("set_volume", getString(R.string.set_volume), new String[]{getString(R.string.vol_low), getString(R.string.vol_med), getString(R.string.vol_high)}, Feedback.volume(this) - 1, k -> { Feedback.setVolume(this, k + 1); Music.sync(this); Sfx.tab(this); }), lp(0, -2, 1.3f, 0, 0, 0, 0));
+        LinearLayout r3 = box(false); r3.setGravity(Gravity.CENTER_VERTICAL);
+        r3.addView(segRow("set_volume", getString(R.string.set_volume), new String[]{getString(R.string.vol_low), getString(R.string.vol_med), getString(R.string.vol_high)}, Feedback.volume(this) - 1, k -> { Feedback.setVolume(this, k + 1); Sfx.tab(this); }), lp(0, -2, 1, 0, 0, 14, 0));
+        r3.addView(segRow("set_music_volume", getString(R.string.set_music_volume), new String[]{getString(R.string.vol_low), getString(R.string.vol_med), getString(R.string.vol_high)}, Feedback.musicVolume(this) - 1, k -> { Feedback.setMusicVolume(this, k + 1); Music.sync(this); }), lp(0, -2, 1, 0, 0, 0, 0));
         b2.addView(r2, lp(-1, -2, 0, 0, 0, 0, 0));
+        b2.addView(r3, lp(-1, -2, 0, 8, 0, 0, 0));
         // band 4: account and data
         LinearLayout b4 = band("band_account", getString(R.string.set_account));
         boolean in = Session.hasAccount(this);

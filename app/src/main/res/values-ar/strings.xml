@@ -502,7 +502,7 @@
     <string name="stats_play">العب الآن</string>
     <plurals name="stats_matches_n"><item quantity="zero">%d مباراة</item><item quantity="one">مباراة واحدة</item><item quantity="two">مباراتان</item><item quantity="few">%d مباريات</item><item quantity="many">%d مباراة</item><item quantity="other">%d مباراة</item></plurals>
     <plurals name="stats_wins_n"><item quantity="zero">%d انتصار</item><item quantity="one">انتصار واحد</item><item quantity="two">انتصاران</item><item quantity="few">%d انتصارات</item><item quantity="many">%d انتصارًا</item><item quantity="other">%d انتصار</item></plurals>
-    <string name="set_volume">مستوى الصوت</string>
+    <string name="set_volume">مستوى المؤثرات الصوتية</string>
     <string name="vol_low">منخفض</string>
     <string name="vol_med">متوسط</string>
     <string name="vol_high">عالي</string>
@@ -674,4 +674,5 @@
     <string name="store_refused">السيرفر مقبلش الشراء ده.</string>
     <string name="box_offline">مفيش اتصال. اضغط لفتح الصندوق لما تبقى أونلاين.</string>
     <string name="ad_not_paid">الإعلان متحسبش (مفيش اتصال أو خلصت الحد اليومي).</string>
+    <string name="set_music_volume">مستوى الموسيقى</string>
 </resources>

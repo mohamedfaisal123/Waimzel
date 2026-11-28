@@ -1,1 +1,1 @@
-Background music (app/src/main/assets/music/calm.ogg) is original audio generated from scratch by tools/gen_calm_music.py (sine pads and soft bell notes). No samples or third-party material.
+Background music (app/src/main/assets/music/energetic.ogg) is original audio generated from scratch by tools/gen_energetic_music.py (synth kick, clap, hats, bass and an arpeggio lead, 128 BPM, 30 s seamless loop). No samples or third-party material. To use another track, replace energetic.ogg with an ogg of the same name.

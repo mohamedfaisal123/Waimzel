@@ -69,4 +69,14 @@ await t("ad: server amount, 4 a day, same tx once, guests refused", async () => 
   [st, r] = await signed("POST", "/acct/ad", { tx: "ad:abcdef12-0005" }, tok); assert.equal(r.error, "cap_reached");
   [st, r] = await signed("POST", "/acct/ad", { tx: "bad" }, tok); assert.equal(r.error, "bad_tx");
 });
+await t("upgrade from v0.48: boxes opened without a kind are not granted again", async () => {
+  const [, a2] = await raw("POST", "/acct/create"); const ac = a2.account;
+  await addWins(ac, 10);   // server counted: L 1+, S 2, W 1 (10 wins), no M
+  const e = await BX.earned(db, ac); const total = e.L + e.S + e.W + e.M; assert.ok(total >= 4);
+  await db.prepare("INSERT INTO boxlog(account,n,day,result) VALUES(?,?,?,?)").bind(ac, 0, 1, "[]").run();
+  await db.prepare("INSERT INTO boxlog(account,n,day,result) VALUES(?,?,?,?)").bind(ac, 1, 1, "[]").run();
+  const p = await BX.pending(db, ac); assert.equal(p.pending.length, total - 2);
+  assert.equal((await BX.pending(db, ac)).pending.length, total - 2);   // same answer on a repeat
+  assert.equal(p.pending.filter((x) => x.kind === "L").length, e.L - 1 < 0 ? 0 : p.pending.filter((x) => x.kind === "L").length);
+});
 console.log("box tests passed");

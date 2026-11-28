@@ -66,14 +66,18 @@ export async function earned(db, account) {
   }
   return { level: levelFor(pts), L: levelFor(pts) - 1, S, W: MILESTONES.filter((m) => wins >= m).length, M: Math.floor(rows.length / 25), played: rows.length, wins };
 }
-async function openedCounts(db, account) {
+async function openedCounts(db, account, e) {
   const rows = (await db.prepare("SELECT kind, COUNT(*) c FROM boxlog WHERE account=? GROUP BY kind").bind(account).all()).results;
-  const o = { L: 0, S: 0, W: 0, M: 0 }; for (const r of rows) if (r.kind in o) o[r.kind] = r.c; return o;
+  const o = { L: 0, S: 0, W: 0, M: 0 }; let legacy = 0;
+  for (const r of rows) { if (r.kind in o) o[r.kind] = r.c; else legacy += r.c; }
+  // v0.48 opened boxes were logged without a kind. They already paid out, so they use up earned boxes first (L, W, S, M); this never grants more than the server counted.
+  for (const k of ["L", "W", "S", "M"]) { const take = Math.min(legacy, Math.max(0, e[k] - o[k])); o[k] += take; legacy -= take; }
+  return o;
 }
 /** Boxes waiting for this account: [{kind, level}] in a fixed order (levels first). */
 export async function pending(db, account) {
   await ensure(db);
-  const e = await earned(db, account), o = await openedCounts(db, account), out = [];
+  const e = await earned(db, account), o = await openedCounts(db, account, e), out = [];
   for (let i = o.L; i < e.L; i++) out.push({ kind: "L", level: i + 2 });
   for (const k of ["W", "S", "M"]) for (let i = o[k]; i < e[k]; i++) out.push({ kind: k, level: e.level });
   return { pending: out, level: e.level };

@@ -14,7 +14,7 @@ import android.widget.TextView;
  */
 final class InkScreen {
     final FrameLayout root; final InkUi.Board board; final InkUi.Hud hud;
-    final View moveBtn, wallBtn, okBtn, homeBtn, helpBtn; final View restartBtn;
+    final View moveBtn, wallBtn, okBtn, cancelBtn, homeBtn, helpBtn; final View restartBtn;
     private final Activity a;
 
     private static LinearLayout tool(Activity a, int icon, int label, int top, int bottom, String tag) {
@@ -37,7 +37,8 @@ final class InkScreen {
         moveBtn = Wz.iconButton(a, R.drawable.ic_move, R.string.ink_move, 0xFF4DA3FF, 0xFF2A63C8, "mode_move", () -> { }, 30);
         wallBtn = Wz.iconButton(a, R.drawable.ic_wall, R.string.ink_wall, 0xFFFFB347, 0xFFE0701A, "mode_wall", () -> { }, 30);
         okBtn = Wz.iconButton(a, R.drawable.ic_check, R.string.ink_confirm, 0xFF5BD68C, 0xFF1C8A4C, "confirm", () -> { }, 30);
-        View[] vs = {moveBtn, wallBtn, okBtn};
+        cancelBtn = Wz.iconButton(a, R.drawable.ic_close, R.string.ink_cancel, 0xFFE58A8A, 0xFFB03A3A, "cancel", () -> { }, 30);
+        View[] vs = {moveBtn, wallBtn, okBtn, cancelBtn};
         for (View v : vs) { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Wz.dp(a, 50), -2); lp.bottomMargin = Wz.dp(a, 3); panel.addView(v, lp); }
         FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.CENTER_VERTICAL); pp.setMargins(0, 0, Wz.dp(a, 8), 0);
         root.addView(panel, pp); panelLp = pp; panelView = panel;
@@ -81,6 +82,7 @@ final class InkScreen {
         moveBtn.setOnClickListener(v -> { if (!Overlay.isShowing(a)) board.setBuild(false); });
         wallBtn.setOnClickListener(v -> { if (!Overlay.isShowing(a)) board.setBuild(true); });
         okBtn.setOnClickListener(v -> onConfirm.run());
+        cancelBtn.setOnClickListener(v -> { if (!Overlay.isShowing(a)) board.clearPreview(); });
         homeBtn.setOnClickListener(v -> { if (!Overlay.isShowing(a)) Overlay.show(a, a.getString(R.string.ww_leave_title), leaveBody != null ? leaveBody.get() : a.getString(R.string.ww_leave_body), R.string.ww_leave, onHome, R.string.ww_stay, null); });
         helpBtn.setOnClickListener(v -> { if (!Overlay.isShowing(a)) Overlay.showView(a, new InkUi.Legend(a), R.string.close, null); });
         if (restartBtn != null && onRestart != null) restartBtn.setOnClickListener(v -> onRestart.run());

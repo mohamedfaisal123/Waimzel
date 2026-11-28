@@ -80,7 +80,7 @@ public class CaseZeroActivity extends BaseActivity {
     private String matchKey = "0";
     void newCase() {
         boolean[] human = new boolean[players]; human[0] = true;
-        long seed = System.nanoTime(); matchKey = Long.toString(seed);
+        long seed = getIntent().getLongExtra("seed", System.nanoTime()); matchKey = Long.toString(seed);   // tests pin the seed; the app never sets it
         e.start(players, human, seed);
         paid = false; earned = 0;
         myOrder.clear(); builtPhase = -1; lastSig = -1;

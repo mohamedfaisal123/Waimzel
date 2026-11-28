@@ -251,8 +251,8 @@
     <string name="ww_count_ready">%1$d players ready</string>
     <string name="lg_move">Move: step one tile toward the star. If a runner is in front of you, jump over it.</string>
     <string name="lg_wall">Wall: place one wall to slow the others down. You can never block anyone completely.</string>
-    <string name="lg_confirm">Confirm: tap a tile or a wall spot to preview it, then press Confirm. One move or one wall per turn.</string>
-    <string name="lg_win">Win: the first runner to reach the star in the centre.</string>
+    <string name="lg_confirm">Confirm: tap a tile or a wall spot to preview it. Press Confirm to play it, or Cancel to pick again. One move or one wall per turn.</string>
+    <string name="lg_win">Win: be the first runner to reach the star in the centre. Walls only slow the others down; nobody can be blocked completely. In an online match the server decides the winner.</string>
     <string name="ww_leave_title">Leave this match?</string>
     <string name="ww_leave_body">The match will be lost.</string>
     <string name="ww_leave">Leave</string>
@@ -647,4 +647,7 @@
     <string name="ww_resume_body">You have a Wall War match running. Go back to it?</string>
     <string name="ww_resume_done">Your last match has finished. See the result?</string>
     <string name="ww_resume">Resume</string>
+    <string name="task_inprogress">In progress</string>
+    <string name="task_claimed">Claimed</string>
+    <string name="ink_cancel">Cancel</string>
 </resources>

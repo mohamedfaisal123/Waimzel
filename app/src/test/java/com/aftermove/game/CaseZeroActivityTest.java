@@ -22,7 +22,7 @@ public class CaseZeroActivityTest {
     private CaseZeroActivity open(int players) {
         android.content.Context app = RuntimeEnvironment.getApplication();
         Points.reset(app); Wallet.reset(app); Lang.set(app, "en");
-        return Robolectric.buildActivity(CaseZeroActivity.class, new Intent(app, CaseZeroActivity.class).putExtra("players", players)).setup().get();
+        return Robolectric.buildActivity(CaseZeroActivity.class, new Intent(app, CaseZeroActivity.class).putExtra("players", players).putExtra("seed", 12345L)).setup().get();
     }
     private View tag(CaseZeroActivity a, String t) { return a.getWindow().getDecorView().findViewWithTag(t); }
 

@@ -117,6 +117,8 @@ final class InkUi {
         }
         void setLen(int l) { preview = -1; invalidate(); }
         int preview() { return preview; }
+        /** Cancel: drop the previewed move or wall so nothing is sent; the player can pick again. */
+        void clearPreview() { preview = -1; invalidate(); }
         void setPreviewForTest(int p) { preview = p; }
 
         /** Slides each runner along its steps (a small hop per tile), turning it the way it goes, then calls done. */

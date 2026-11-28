@@ -89,7 +89,8 @@ public class DailyActivity extends BaseActivity {
                 TextView nm = Wz.text(this, getString(taskName(id)) + "   " + getString(R.string.task_progress, t.optInt("have"), t.optInt("need")), 15, Color.WHITE);
                 row.addView(nm, new LinearLayout.LayoutParams(0, -2, 1f));
                 boolean ready = t.optInt("have") >= t.optInt("need"), got = t.optBoolean("claimed");
-                TextView b = got ? glossy(getString(R.string.task_done), false, "task_btn_" + id) : glossy(getString(R.string.task_claim, t.optInt("coins")), ready, "task_btn_" + id);
+                TextView b = got ? glossy(getString(R.string.task_claimed), false, "task_btn_" + id) : ready ? glossy(getString(R.string.task_claim, t.optInt("coins")), true, "task_btn_" + id) : glossy(getString(R.string.task_inprogress), false, "task_btn_" + id);
+                b.setContentDescription(got ? "claimed" : ready ? "claim" : "progress");
                 if (ready && !got) b.setOnClickListener(v -> claim("task", id));
                 row.addView(b); LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2); rp.setMargins(0, dp(4), 0, dp(4)); box.addView(row, rp);
             }

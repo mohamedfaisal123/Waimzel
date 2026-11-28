@@ -250,8 +250,8 @@
     <string name="ww_count_ready">%1$d لاعبين جاهزين</string>
     <string name="lg_move">تحرّك: اتحرك خانة ناحية النجمة. لو قدامك لاعب اقفز من فوقه.</string>
     <string name="lg_wall">حائط: حط حائط واحد يبطّئ الباقي. ممنوع تقفل الطريق على حد تمامًا.</string>
-    <string name="lg_confirm">تأكيد: اضغط على خانة أو مكان حائط عشان تشوفه، وبعدين اضغط تأكيد. في كل دور حركة واحدة أو حائط واحد.</string>
-    <string name="lg_win">الفوز: أول لاعب يوصل للنجمة اللي في النص.</string>
+    <string name="lg_confirm">تأكيد: اضغط على خانة أو مكان حائط عشان تشوفه. اضغط تأكيد عشان تلعبه، أو إلغاء عشان تختار تاني. في كل دور حركة واحدة أو حائط واحد.</string>
+    <string name="lg_win">الفوز: أول لاعب يوصل للنجمة اللي في النص. الحيطان بتبطّئ الباقي بس، ومحدش بيتقفل عليه تمامًا. في المباراة الأونلاين السيرفر هو اللي بيحدد الفائز.</string>
     <string name="ww_leave_title">تخرج من المباراة؟</string>
     <string name="ww_leave_body">المباراة هتضيع.</string>
     <string name="ww_leave">اخرج</string>
@@ -614,4 +614,7 @@
     <string name="ww_resume_body">عندك مباراة حائط الحرب شغالة. ترجع لها؟</string>
     <string name="ww_resume_done">مباراتك الأخيرة خلصت. تشوف النتيجة؟</string>
     <string name="ww_resume">استئناف</string>
+    <string name="task_inprogress">شغّال</string>
+    <string name="task_claimed">تم الاستلام</string>
+    <string name="ink_cancel">إلغاء</string>
 </resources>

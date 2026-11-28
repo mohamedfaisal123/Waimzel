@@ -43,6 +43,8 @@ public class DailyActivityTest {
         assertEquals(1, posts); assertEquals(900, Wallet.coins(c));
         assertFalse(a.getWindow().getDecorView().findViewWithTag("daily_claim").hasOnClickListeners());
         assertFalse("not done task has no click", a.getWindow().getDecorView().findViewWithTag("task_btn_play3").hasOnClickListeners());
+        assertEquals("progress", a.getWindow().getDecorView().findViewWithTag("task_btn_play3").getContentDescription().toString());
+        assertEquals("claim", a.getWindow().getDecorView().findViewWithTag("task_btn_play1").getContentDescription().toString());
         assertTrue(a.getWindow().getDecorView().findViewWithTag("task_btn_play1").hasOnClickListeners());
     }
     @Test public void offlineShowsMessage() {

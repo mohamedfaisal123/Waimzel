@@ -3,6 +3,7 @@ import * as A from "./account.js";
 import * as M from "./wwmatch.js";
 import * as S from "./snap.js";
 import * as DY from "./daily.js";
+import * as IV from "./invite.js";
 
 const JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -61,6 +62,8 @@ export async function handleAccount(req, env, now = Date.now()) {
   if (req.method === "POST" && path === "/acct/buy") { const r = await S.buyOutfit(db, s, body.id, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/box-item") { const r = await S.boxItem(db, s, body.kind, body.id, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/report") { const r = await S.report(db, s, body, now); return r.error ? sErr(r) : json(r); }
+  if (req.method === "GET" && path === "/acct/invite") { const r = await IV.mine(db, bearer(req), now); return r.error ? fail(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/invite/redeem") { const r = await IV.redeem(db, bearer(req), body.code, now); return r.error ? fail(r) : json(r); }
   if (req.method === "GET" && path === "/acct/daily") return json(await DY.status(db, s.account, now));
   if (req.method === "POST" && path === "/acct/daily/claim") { const r = await DY.claimDaily(db, s, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/task/claim") { const r = await DY.claimTask(db, s, body.id, now); return r.error ? sErr(r) : json(r); }

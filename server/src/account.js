@@ -23,7 +23,7 @@ export async function sha256(s) { return hex(await crypto.subtle.digest("SHA-256
 export function newRecoveryCode() { const b = rand(26); let s = ""; for (const x of b) s += B32[x % B32.length]; return s.match(/.{1,5}/g).join("-"); }
 const day = (t) => Math.floor(t / 86400e3);
 
-async function limited(db, key, win, max, now) {
+export async function limited(db, key, win, max, now) {
   const w = Math.floor(now / win);
   await db.prepare("INSERT INTO rl(k,win,n) VALUES(?,?,1) ON CONFLICT(k,win) DO UPDATE SET n=n+1").bind(key, w).run();
   const r = await db.prepare("SELECT n FROM rl WHERE k=? AND win=?").bind(key, w).first();

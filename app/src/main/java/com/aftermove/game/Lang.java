@@ -12,13 +12,11 @@ public final class Lang {
     public static final String[] NAMES = {"العربية", "English", "中文", "Deutsch", "Español", "Italiano"};
     private static SharedPreferences sp(Context c) { return c.getSharedPreferences("aftermove_settings", Context.MODE_PRIVATE); }
 
-    /** Saved choice; first run follows the phone language when it is one of the six, else English. */
+    /** Saved choice; first run is Arabic. */
     public static String get(Context c) {
         String s = sp(c).getString("lang", null);
         if (s != null) return s;
-        String sys = Locale.getDefault().getLanguage();
-        for (String k : CODES) if (k.equals(sys)) return k;
-        return "en";
+        return System.getProperty("waimzel.defaultLang", "ar");   // Arabic is the default on first run; the player can switch in Settings
     }
     public static void set(Context c, String code) { sp(c).edit().putString("lang", code).apply(); }
 

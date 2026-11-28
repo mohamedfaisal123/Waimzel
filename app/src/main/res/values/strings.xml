@@ -687,6 +687,8 @@
     <string name="board_empty">Nobody has points this week yet. Play an online match.</string>
     <string name="board_prizes">Weekly prizes (paid once for the week that ended; you need %1$d online matches against %2$d different players):</string>
     <string name="board_prize_line">%1$d coins + %2$d diamonds</string>
+    <string name="board_prize_chip">%1$d coins</string>
+    <string name="board_prize_chip_gems">+%1$d gems</string>
     <string name="board_prize_claim">Last week you ranked #%1$d. Collect %2$d coins + %3$d diamonds</string>
     <string name="board_prize_done">Last week prize (#%1$d) collected</string>
     <string name="tasks_title">Tasks</string>
@@ -712,4 +714,10 @@
     <string name="box_offline">No connection. Tap to open the box when you are online.</string>
     <string name="ad_not_paid">The ad was not paid (no connection or daily limit reached).</string>
     <string name="set_music_volume">Music volume</string>
+    <string name="hud_computer">Computer</string>
+    <string name="hud_opponent">Opponent</string>
+    <string name="match_time">Match time</string>
+    <string name="btn_selected">selected</string>
+    <string name="btn_unavailable">not available now</string>
+    <string name="player_default">Player</string>
 </resources>

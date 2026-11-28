@@ -51,7 +51,7 @@ public class ProfileFlowTest {
         ProfileActivity p = Robolectric.buildActivity(ProfileActivity.class).setup().get();
         View root = p.getWindow().getDecorView();
         assertNotNull(root.findViewWithTag("profile_signin")); assertNotNull(root.findViewWithTag("profile_create"));
-        assertNull("Google button is live now that the client id is set", root.findViewWithTag("profile_google_na")); assertTrue(CloudConfig.googleConfigured());
+        assertNull("Google button stays hidden until the Android client is registered", root.findViewWithTag("profile_google")); assertFalse(CloudConfig.googleConfigured());
         UiTest.save(root, 2340, 1080, "profile_guest.png");
         root.findViewWithTag("profile_signin").performClick(); ShadowLooper.idleMainLooper();
         assertNotNull(root.findViewWithTag("profile_email")); assertNotNull(root.findViewWithTag("profile_password"));

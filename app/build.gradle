@@ -6,10 +6,10 @@ android {
         applicationId 'com.aftermove.game'
         minSdk 24
         targetSdk 34
-        versionCode 52
-        versionName '0.52'
+        versionCode 53
+        versionName '0.53'
     }
-    testOptions { unitTests { includeAndroidResources = true } }
+    testOptions { unitTests { includeAndroidResources = true; all { systemProperty 'waimzel.defaultLang', 'en' } } }
     defaultConfig.resConfigs 'en','ar','de','es','it','zh'
     buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; signingConfig signingConfigs.debug } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }

@@ -63,9 +63,17 @@ public class BoardActivity extends BaseActivity {
             TextView note = Wz.text(this, getString(R.string.board_note), 12, Color.WHITE); box.addView(note);
             JSONArray pz = d.optJSONArray("prizes");
             if (pz != null && pz.length() > 0) {
-                StringBuilder sb = new StringBuilder(getString(R.string.board_prizes, d.optInt("minMatches"), d.optInt("minOpponents"))); int from = 1;
-                for (int i = 0; i < pz.length(); i++) { JSONObject p = pz.getJSONObject(i); int to = p.getInt("to"); sb.append('\n').append(from == to ? "#" + to : "#" + from + "-" + to).append(": ").append(getString(R.string.board_prize_line, p.getInt("coins"), p.getInt("gems"))); from = to + 1; }
-                TextView pt0 = Wz.text(this, sb.toString(), 12, 0xFFFFE27A); pt0.setTag("board_prizes"); LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-2, -2); pl.topMargin = dp(6); box.addView(pt0, pl);
+                TextView ph = Wz.text(this, getString(R.string.board_prizes, d.optInt("minMatches"), d.optInt("minOpponents")), 12, 0xFFFFE27A); ph.setTag("board_prizes"); LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-2, -2); pl.topMargin = dp(6); box.addView(ph, pl);
+                LinearLayout chips = new LinearLayout(this); chips.setOrientation(LinearLayout.HORIZONTAL); chips.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); chips.setGravity(Gravity.CENTER); int from = 1;
+                for (int i = 0; i < pz.length(); i++) {
+                    JSONObject p = pz.getJSONObject(i); int to = p.getInt("to");
+                    LinearLayout ch = new LinearLayout(this); ch.setOrientation(LinearLayout.VERTICAL); ch.setGravity(Gravity.CENTER); ch.setTag("board_prize_" + to); ch.setBackground(Wz.button(this, 0xFF4A3A8A, 0xFF2E2260, 0xFF2E2260, 12)); ch.setPadding(dp(8), dp(4), dp(8), dp(5));
+                    ch.addView(Wz.text(this, from == to ? "#" + to : "#" + from + "-" + to, 12, 0xFFFFE27A));
+                    ch.addView(Wz.text(this, getString(R.string.board_prize_chip, p.getInt("coins")), 12, Color.WHITE));
+                    if (p.getInt("gems") > 0) ch.addView(Wz.text(this, getString(R.string.board_prize_chip_gems, p.getInt("gems")), 11, 0xFF9FE6FF));
+                    LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2); cp.leftMargin = dp(3); cp.rightMargin = dp(3); chips.addView(ch, cp); from = to + 1;
+                }
+                LinearLayout.LayoutParams cl2 = new LinearLayout.LayoutParams(-2, -2); cl2.topMargin = dp(4); box.addView(chips, cl2);
             }
             JSONObject pr = d.optJSONObject("prize");
             if (pr != null && pr.optInt("rank") > 0) {
@@ -82,6 +90,7 @@ public class BoardActivity extends BaseActivity {
                 r.setBackground(mine ? Wz.button(this, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 14) : Wz.button(this, 0xFF4A3A8A, 0xFF2E2260, 0xFF2E2260, 14)); r.setPadding(dp(14), dp(7), dp(14), dp(7));
                 int fg = mine ? 0xFF3A2200 : Color.WHITE;
                 TextView rk = Wz.text(this, "#" + p.getInt("rank"), 16, fg), cd = Wz.text(this, p.getString("code"), 16, fg), pt = Wz.text(this, String.valueOf(p.getInt("points")), 16, fg);
+                rk.setGravity(Gravity.LEFT); cd.setGravity(Gravity.LEFT); pt.setGravity(Gravity.RIGHT); rk.setTextDirection(View.TEXT_DIRECTION_LTR); cd.setTextDirection(View.TEXT_DIRECTION_LTR); pt.setTextDirection(View.TEXT_DIRECTION_LTR);
                 r.addView(rk, new LinearLayout.LayoutParams(dp(52), -2)); r.addView(cd, new LinearLayout.LayoutParams(0, -2, 1f)); r.addView(pt);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(360), -2); lp.topMargin = dp(5); box.addView(r, lp);
             }

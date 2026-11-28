@@ -51,7 +51,7 @@ public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkL
     @Override public void onPreview(int idx) { }
 
     @Override public void onState(final InkGame.State s, List<InkGame.Step> steps) {
-        hud.set(s, new int[4]);
+        hud.set(s, new int[4]); hud.setMine(host ? 0 : 1);
         if (steps != null && !steps.isEmpty()) {
             animating = true; board.setSelecting(false);
             board.setState(s);
@@ -60,7 +60,7 @@ public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkL
     }
 
     private void refresh(InkGame.State s) {
-        hud.set(s, new int[4]);
+        hud.set(s, new int[4]); hud.setMine(host ? 0 : 1);
         if (s.winner >= 0) { finish(s); return; }
         board.setSelecting(s.placer() == (host ? 0 : 1));
         if (s.winner < 0 && s.placer() == (host ? 0 : 1) && InkGame.legalActions(s).isEmpty() && link != null) link.place(-1);

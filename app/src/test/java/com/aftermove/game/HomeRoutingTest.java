@@ -63,16 +63,13 @@ public class HomeRoutingTest {
     @Test public void gridTilesAreLabelled() {
         HubActivity a = fresh();
         // landscape home is a fixed 4x2 grid, no scrolling shelf
-        String[] names = {"AFTERMOVE", "BOMB TAG", "CASE ZERO", "TRACE", "ROOFTOP RUMBLE", "COURT 404", "BLIND DRIVER"};
-        for (int k = 0; k < 8; k++) {
+        for (int k = 0; k < 2; k++) {
             View t = tag(a, "tile" + k);
             assertTrue(t.isClickable());
-            assertNotNull(t.getContentDescription());
             assertTrue(t.getContentDescription().length() > 3);
-            assertTrue(t.getWidth() >= 0);
         }
-        assertTrue(tag(a, "tile7").getContentDescription().toString().contains("BLIND DRIVER"));
-        assertTrue(tag(a, "tile2").getContentDescription().toString().contains("BOMB TAG"));
+        // unfinished games are hidden, not shown as "coming soon"
+        for (int k = 2; k < 8; k++) assertNull("tile" + k, tag(a, "tile" + k));
     }
     @Test public void gamesStillReachableAfterWalletHasValue() {
         android.content.Context app = RuntimeEnvironment.getApplication();

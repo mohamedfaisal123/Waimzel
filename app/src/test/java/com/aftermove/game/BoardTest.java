@@ -38,7 +38,7 @@ public class BoardTest {
             BoardActivity a = Robolectric.buildActivity(BoardActivity.class).setup().get();
             View root = a.findViewById(android.R.id.content);
             for (int k = 0; k < 40 && root.findViewWithTag("board_claim") == null; k++) { Thread.sleep(50); ShadowLooper.idleMainLooper(); }
-            assertTrue(((TextView) root.findViewWithTag("board_prizes")).getText().toString().contains("3000 coins + 30 diamonds"));
+            assertTrue(root.findViewWithTag("board_prize_1") != null);
             TextView cl = root.findViewWithTag("board_claim"); assertTrue(cl.getText().toString().contains("#1"));
             cl.performClick(); cl.performClick();
             for (int k = 0; k < 40 && !cl.getText().toString().contains("You got"); k++) { Thread.sleep(50); ShadowLooper.idleMainLooper(); }

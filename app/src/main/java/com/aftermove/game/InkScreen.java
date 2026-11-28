@@ -1,6 +1,7 @@
 package com.aftermove.game;
 
 import android.app.Activity;
+import android.graphics.Color;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -30,7 +31,7 @@ final class InkScreen {
         board = new InkUi.Board(a); board.setListener(l);
         root.addView(board, new FrameLayout.LayoutParams(-1, -1));
         hud = new InkUi.Hud(a);
-        FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(Wz.dp(a, 84), -2, Gravity.TOP | Gravity.START); hp.setMargins(Wz.dp(a, 4), Wz.dp(a, 6), 0, 0);
+        FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(Wz.dp(a, 124), -2, Gravity.TOP | Gravity.START); hp.setMargins(Wz.dp(a, 4), Wz.dp(a, 6), 0, 0);
         root.addView(hud, hp); hudLp = hp;
         LinearLayout panel = new LinearLayout(a); panel.setOrientation(LinearLayout.VERTICAL); panel.setGravity(Gravity.CENTER_HORIZONTAL);
         panel.setBackground(Wz.panel(a, 0x881C1747, 0x44FFFFFF, 18)); panel.setPadding(Wz.dp(a, 4), Wz.dp(a, 4), Wz.dp(a, 4), Wz.dp(a, 2));
@@ -51,6 +52,10 @@ final class InkScreen {
         small.addView(helpBtn, smallLp()); small.addView(homeBtn, smallLp());
         FrameLayout.LayoutParams sm = new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.TOP); sm.setMargins(0, Wz.dp(a, 6), Wz.dp(a, 8), 0);
         root.addView(small, sm); smallLpF = sm; smallView = small;
+        timerTv = Wz.text(a, "0:00", 14, 0xFFFFE27A); timerTv.setTag("match_timer"); timerTv.setGravity(Gravity.CENTER); timerTv.setPadding(Wz.dp(a, 12), Wz.dp(a, 3), Wz.dp(a, 12), Wz.dp(a, 3));
+        timerTv.setBackground(Wz.panel(a, 0xAA1C1747, 0x55FFFFFF, 14)); timerTv.setContentDescription(a.getString(R.string.match_time));
+        FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL); tp.topMargin = Wz.dp(a, 6); root.addView(timerTv, tp); timerLp = tp;
+        startMs = android.os.SystemClock.elapsedRealtime(); tick.run();
         board.setBuildListener(this::sync); sync();
     }
 
@@ -66,14 +71,38 @@ final class InkScreen {
     void applyBars(int[] b) {
         board.setBarInsets(b[0], b[1], b[2], b[3]);
         int d = Wz.dp(a, 8);
+        if (timerLp != null) { timerLp.topMargin = Wz.dp(a, 6) + b[1]; timerTv.setLayoutParams(timerLp); }
         if (hudLp != null) { hudLp.setMargins(d + b[0], Wz.dp(a, 6) + b[1], 0, 0); hud.setLayoutParams(hudLp); }
         if (smallLpF != null) { smallLpF.setMargins(0, Wz.dp(a, 6) + b[1], d + b[2], 0); smallView.setLayoutParams(smallLpF); }
         if (panelLp != null) { panelLp.setMargins(0, b[1], d + b[2], b[3]); panelLp.gravity = Gravity.END | Gravity.CENTER_VERTICAL; panelView.setLayoutParams(panelLp); }
     }
-    private LinearLayout panelView;
+    private LinearLayout panelView; private TextView timerTv; private FrameLayout.LayoutParams timerLp; private long startMs;
+    private final Runnable tick = new Runnable() { public void run() {
+        long sec = (android.os.SystemClock.elapsedRealtime() - startMs) / 1000; timerTv.setText(String.format(java.util.Locale.ENGLISH, "%d:%02d", sec / 60, sec % 60));
+        timerTv.postDelayed(this, 1000); } };
+    /** Elapsed match time (there is no turn limit in the rules, so this counts up). Stops when the screen goes away. */
+    long elapsedSec() { return (android.os.SystemClock.elapsedRealtime() - startMs) / 1000; }
+    void stopTimer() { timerTv.removeCallbacks(tick); }
+
 
     /** Highlights the active mode: Move is the default, Wall shows the wall spots. */
-    void sync() { boolean b = board.isBuild(); moveBtn.setAlpha(b ? .55f : 1f); wallBtn.setAlpha(b ? 1f : .55f); }
+    void sync() {
+        boolean sel = board.isSelecting(), b = board.isBuild(), pv = board.preview() != -1;
+        state(moveBtn, sel, sel && !b); state(wallBtn, sel, sel && b); state(okBtn, sel && pv, false); state(cancelBtn, sel && pv, false);
+    }
+
+    /** Three clear states: selected (gold ring, gold label), normal, and disabled (faded, not clickable, announced as unavailable). */
+    private void state(View btn, boolean enabled, boolean selected) {
+        LinearLayout col = (LinearLayout) btn; View plate = col.getChildAt(0); TextView lab = (TextView) col.getChildAt(1);
+        btn.setEnabled(enabled); btn.setClickable(enabled); btn.setSelected(selected);
+        btn.setAlpha(!enabled ? .32f : 1f);
+        lab.setTextColor(selected ? 0xFFFFE27A : Color.WHITE); lab.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        if (selected) { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setCornerRadius(Wz.dp(a, 14)); g.setStroke(Wz.dp(a, 3), 0xFFFFE27A); g.setColor(0); plate.setForeground(g); }
+        else plate.setForeground(null);
+        btn.setScaleX(selected ? 1.08f : 1f); btn.setScaleY(selected ? 1.08f : 1f);
+        String base = a.getString(btn == moveBtn ? R.string.ink_move : btn == wallBtn ? R.string.ink_wall : btn == okBtn ? R.string.ink_confirm : R.string.ink_cancel);
+        btn.setContentDescription(!enabled ? base + ", " + a.getString(R.string.btn_unavailable) : selected ? base + ", " + a.getString(R.string.btn_selected) : base);
+    }
 
     /** Optional text for the leave dialog, read when it opens (so it can state the exact point cost). */
     java.util.function.Supplier<CharSequence> leaveBody;

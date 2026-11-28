@@ -65,13 +65,13 @@ public class RoomInkActivity extends BaseActivity implements InkUi.Listener {
     @Override public void onPreview(int a) { }
 
     private void onState(final InkGame.State s, List<InkGame.Step> steps) {
-        hud.set(s, new int[4]);
+        hud.set(s, new int[4]); hud.setMine(session == null ? -1 : session.mySeat);
         if (steps != null && !steps.isEmpty()) { animating = true; board.setState(s); board.play(steps, () -> { animating = false; after(s); }); }
         else { board.setState(s); after(s); }
     }
 
     private void after(InkGame.State s) {
-        board.setState(s); hud.set(s, new int[4]);
+        board.setState(s); hud.set(s, new int[4]); hud.setMine(session == null ? -1 : session.mySeat);
         if (s.winner >= 0) { result(s); return; }
         int me = session.mySeat;
         board.setSelecting(s.placer() == me);

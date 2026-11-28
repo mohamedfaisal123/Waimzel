@@ -185,16 +185,16 @@ public class InkUiTest {
         java.util.ArrayList<android.view.View> out = new java.util.ArrayList<>();
         a.getWindow().getDecorView().findViewsWithText(out, a.getString(R.string.ink_wall), android.view.View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
         assertEquals(1, out.size()); wallBtn = out.get(0);
-        assertEquals(.55f, wallBtn.getAlpha(), .001f);
+        assertFalse(wallBtn.isSelected());
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "wall_move_mode_full.png");
         wallBtn.performClick();
         assertTrue(b.isBuild());
-        assertEquals(1f, wallBtn.getAlpha(), .001f);
+        assertTrue(wallBtn.isSelected()); assertEquals(1f, wallBtn.getAlpha(), .001f);
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "wall_build_mode_full.png");
         java.util.ArrayList<android.view.View> mv = new java.util.ArrayList<>();
         a.getWindow().getDecorView().findViewsWithText(mv, a.getString(R.string.ink_move), android.view.View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
         assertEquals(1, mv.size()); mv.get(0).performClick();
         assertFalse(b.isBuild());
-        assertEquals(.55f, wallBtn.getAlpha(), .001f);
+        assertFalse(wallBtn.isSelected());
     }
 }

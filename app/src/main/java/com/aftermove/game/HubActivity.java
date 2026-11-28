@@ -122,12 +122,41 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         float S = getResources().getDisplayMetrics().heightPixels / 720f;
         int[] lbl = {R.string.nav_home, R.string.nav_board, R.string.nav_shop, R.string.nav_more};
         int[] icn = {R.drawable.ic_home, R.drawable.ic_trophy, R.drawable.ic_cart, R.drawable.ic_grid};
-        // every state of the bar is one picture in Home's own style: Home uses rc_nav, the others are composed from the same icons, labels and glow
-        String[] st = {"rc_nav.webp", "nav_state_board.webp", "nav_state_shop.webp", "nav_state_more.webp"};
-        navBg.setImageBitmap(asset(st[Math.max(0, Math.min(3, cur))]));
+        navBg.setImageBitmap(navBitmap(lbl, icn, Math.max(0, Math.min(3, cur))));
         navBg.setVisibility(View.VISIBLE); navPlain.setVisibility(View.INVISIBLE);
         for (int k = 0; k < 3; k++) navGlow[k].setVisibility(View.INVISIBLE);
         for (int i = 0; i < 4; i++) { TextView h = navTab[i]; h.setBackground(new android.graphics.drawable.ColorDrawable(0)); h.setText(""); h.setCompoundDrawables(null, null, null, null); }
+    }
+
+    /** The bottom bar drawn in code so every label is in the app language (the old pictures had English words baked in). Current page: gold plate and dark label. */
+    private Bitmap navBitmap(int[] lbl, int[] icn, int sel) {
+        final int K = 2, W = 546 * K, H = 102 * K; final int[] x = {8, 148, 296, 418}, w = {138, 148, 122, 118};
+        Bitmap bm = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); android.graphics.Canvas cv = new android.graphics.Canvas(bm);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xEE1C1747); cv.drawRoundRect(new android.graphics.RectF(0, 12 * K, W, H - 4 * K), 30 * K, 30 * K, p);
+        p.setStyle(android.graphics.Paint.Style.STROKE); p.setStrokeWidth(3 * K); p.setColor(0xFFFFD34D); cv.drawRoundRect(new android.graphics.RectF(2 * K, 14 * K, W - 2 * K, H - 6 * K), 28 * K, 28 * K, p);
+        p.setStyle(android.graphics.Paint.Style.FILL);
+        for (int i = 0; i < 4; i++) {
+            boolean on = i == sel; float l = x[i] * K, r = (x[i] + w[i]) * K;
+            if (on) { p.setShader(new android.graphics.LinearGradient(0, 18 * K, 0, H - 10 * K, 0xFFFFD34D, 0xFFF2A81D, android.graphics.Shader.TileMode.CLAMP)); cv.drawRoundRect(new android.graphics.RectF(l, 20 * K, r, H - 12 * K), 22 * K, 22 * K, p); p.setShader(null); }
+            android.graphics.drawable.Drawable d = getResources().getDrawable(icn[i], null).mutate(); d.setTint(on ? 0xFF3A2200 : 0xFFFFFFFF);
+            int cx = (int) ((l + r) / 2), is = 34 * K; d.setBounds(cx - is / 2, 26 * K, cx + is / 2, 26 * K + is); d.draw(cv);
+            p.setColor(on ? 0xFF3A2200 : 0xFFFFFFFF); p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); p.setTextAlign(android.graphics.Paint.Align.CENTER);
+            String t = getString(lbl[i]); float ts = 15 * K; p.setTextSize(ts); while (p.measureText(t) > (r - l) - 10 * K && ts > 8 * K) { ts -= K; p.setTextSize(ts); }
+            cv.drawText(t, cx, H - 20 * K, p);
+        }
+        return bm;
+    }
+
+    /** The Rewards shortcut: the picture has the English word baked in, so its label strip is repainted with the app-language word. */
+    private Bitmap rewardsBitmap() {
+        Bitmap src = asset("refrewards.webp"); if (src == null) return null;
+        Bitmap b = src.copy(Bitmap.Config.ARGB_8888, true); float k = b.getWidth() / 96f;
+        android.graphics.Canvas cv = new android.graphics.Canvas(b); android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFF3E3A66); cv.drawRoundRect(new android.graphics.RectF(11 * k, 61 * k, 85 * k, 81 * k), 6 * k, 6 * k, p);
+        p.setColor(Color.WHITE); p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); p.setTextAlign(android.graphics.Paint.Align.CENTER);
+        String t = getString(R.string.rewards); float ts = 15 * k; p.setTextSize(ts); while (p.measureText(t) > 68 * k && ts > 6 * k) { ts -= .5f * k; p.setTextSize(ts); }
+        cv.drawText(t, 48 * k, 76 * k, p); return b;
     }
 
     private TextView navTab(int label, int iconRes, int idx, String tag, float S) {
@@ -194,23 +223,21 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         home.addRef(boy, 187, 277, 210, 289, HomeShapes.RefLayout.SCENE);
         boy.setOutfit(Outfits.current(this));
         String[] names = {getString(R.string.game_aftermove), getString(R.string.game_inkwar), "BOMB TAG", "CASE ZERO", "TRACE", "ROOFTOP RUMBLE", "COURT 404", "BLIND DRIVER"};
-        int[][] cr = {{2,423,176,614,367},{3,626,176,832,367},{4,843,176,1042,367},{5,1053,174,1252,367},{6,423,378,619,567},{7,626,378,832,567},{0,843,378,1042,567},{1,1053,376,1252,567}};
+        // Only the finished games are shown (Wall War is the main one, Aftermove the second). The other six stay in the code but are hidden until they are ready.
+        int[][] cr = {{1, 470, 178, 356, 380}, {0, 868, 178, 356, 380}};
         for (int[] q : cr) {
             final int s = q[0];
             FrameLayout card = new FrameLayout(this);
             ImageView iv = new ImageView(this);
-            iv.setImageBitmap(asset("refcard" + s + ".webp")); iv.setScaleType(ImageView.ScaleType.FIT_XY);
+            iv.setImageBitmap(cardBitmap(s, names[s])); iv.setScaleType(ImageView.ScaleType.FIT_XY);
             iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
             card.setTag("tile" + s); card.setContentDescription(names[s]);
             card.setOnClickListener(v -> open(s));
-            // grid box in ref units was x437-1266, y174-567; then 6 dp shorter, 8 dp wider, 2 dp up and left; then 5 dp more left and 6 dp wider; then 14 dp wider and 7 dp more left (x397-1282) (widened on the left side, so the right edge sits 10 ref units further from the screen edge). 1 dp = 2 ref units
-            final float ox = 437f, oy = 174f, ow = 829f, oh = 393f, nx = 397f, ny = 170f, nw = 885f, nh = 381f;
-            float fx = nw / ow, fy = nh / oh;
-            home.addRef(card, nx + (q[1] + 14 - ox) * fx, ny + (q[2] - oy) * fy, (q[3] - q[1]) * fx, (q[4] - q[2]) * fy, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
+            home.addRef(card, q[1], q[2], q[3], q[4], HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         }
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
-        ImageView rw = new ImageView(this); rw.setImageBitmap(asset("refrewards.webp")); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
+        ImageView rw = new ImageView(this); rw.setImageBitmap(rewardsBitmap()); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
         rw.setClickable(true); rw.setOnClickListener(v -> Sfx.open(this, new Intent(this, RewardsActivity.class), false));
         home.addRef(rw, 12, 424, 132, 132, HomeShapes.RefLayout.LEFT);
         page[PAGE_HOME] = home;
@@ -256,7 +283,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         ar(chrome, face, 22, 16, 78, 78, HomeShapes.RefLayout.LEFT, 1.15f);
         ar(chrome, refImg("rc_ring.webp"), 9, 5, 104, 102, HomeShapes.RefLayout.LEFT, 1.15f);
         ImageView crown = refImg("rc_crown.webp"); crown.setTag("crown"); ar(chrome, crown, 117, 7, 48, 34, HomeShapes.RefLayout.LEFT, 1.15f);
-        TextView nameTv = Wz.text(this, Points.playerName(this), 13, Color.WHITE); nameTv.setTag("profile_name"); nameTv.setSingleLine(true);
+        TextView nameTv = Wz.text(this, "Player".equals(Points.playerName(this)) ? getString(R.string.player_default) : Points.playerName(this), 13, Color.WHITE); nameTv.setTag("profile_name"); nameTv.setSingleLine(true);
         nameTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 28 * 0.92f * S); nameTv.setGravity(Gravity.CENTER_VERTICAL); nameTv.setShadowLayer(0, 0, 0, 0);
         ar(chrome, nameTv, 126, 33, 165, 32, HomeShapes.RefLayout.LEFT, 1.15f);
         levelTv = Wz.text(this, "", 11, Color.WHITE); levelTv.setTag("level"); levelTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 20 * 0.92f * S); levelTv.setGravity(Gravity.CENTER_VERTICAL); levelTv.setShadowLayer(0, 0, 0, 0);

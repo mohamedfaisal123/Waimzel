@@ -56,7 +56,8 @@ final class InkUi {
             int dx = InkGame.centreC(cols) - c, dy = InkGame.centreR(rows) - r;
             return InkAvatars.facing8(dx, dy);
         }
-        void setSelecting(boolean b) { selecting = b; preview = -1; if (!b) setBuild(false); invalidate(); }
+        void setSelecting(boolean b) { selecting = b; preview = -1; if (!b) setBuild(false); invalidate(); if (buildListener != null) buildListener.run(); }
+        boolean isSelecting() { return selecting; }
         void setBuildListener(Runnable r) { buildListener = r; }
         boolean isBuild() { return build; }
         /** Build mode: legal wall spots show as dots in the mover's colour and a tap picks one. Move mode is the normal state. */
@@ -118,7 +119,7 @@ final class InkUi {
         void setLen(int l) { preview = -1; invalidate(); }
         int preview() { return preview; }
         /** Cancel: drop the previewed move or wall so nothing is sent; the player can pick again. */
-        void clearPreview() { preview = -1; invalidate(); }
+        void clearPreview() { preview = -1; invalidate(); if (buildListener != null) buildListener.run(); }
         void setPreviewForTest(int p) { preview = p; }
 
         /** Slides each runner along its steps (a small hop per tile), turning it the way it goes, then calls done. */
@@ -195,7 +196,7 @@ final class InkUi {
                 int idx = actionForTouch(e.getX(), e.getY());
                 boolean legalPick = idx >= 0 && InkGame.legal(state, idx);
                 if (!legalPick) return true;   // taps on tiles or spots that are not legal change nothing, the current selection stays
-                if (idx != preview) { preview = idx; invalidate(); if (listener != null) listener.onPreview(idx); }
+                if (idx != preview) { preview = idx; invalidate(); if (listener != null) listener.onPreview(idx); if (buildListener != null) buildListener.run(); }
                 return true;
             }
             return super.onTouchEvent(e);
@@ -640,6 +641,15 @@ final class InkUi {
         Hud(Context c) { super(c); outfits = InkAvatars.outfits(c, 4); }
         Hud(Context c, android.util.AttributeSet a) { super(c, a); outfits = InkAvatars.outfits(c, 4); }
         void set(InkGame.State s, int[] t) { state = s; types = t; invalidate(); }
+        private int mine = -1;
+        /** The seat that is this phone's player (online and room matches); -1 = same device. */
+        void setMine(int seat) { if (seat != mine) { mine = seat; invalidate(); } }
+        String label(int p) {
+            Context c = getContext(); if (types[p] > 0) return c.getString(R.string.hud_computer);
+            int me = mine; if (me < 0) { boolean anyCpu = false; for (int i = 0; i < state.players; i++) if (types[i] > 0) anyCpu = true; if (anyCpu) { for (int i = 0; i < state.players; i++) if (types[i] == 0) { me = i; break; } } }
+            if (me >= 0) return p == me ? c.getString(R.string.ww_you) : c.getString(R.string.hud_opponent);
+            return c.getString(R.string.player_n, p + 1);
+        }
         private final Paint txt = new Paint(Paint.ANTI_ALIAS_FLAG);
         private float cardH() { return 38 * getResources().getDisplayMetrics().density; }
         private float gapH() { return 4 * getResources().getDisplayMetrics().density; }
@@ -670,11 +680,14 @@ final class InkUi {
                     cv.restore();
                 }
                 line.setStrokeWidth(ch * .06f); line.setAlpha(255); cv.drawCircle(ax, cy, r, line);
-                // wall count: one small wall plank and the number left
+                // name label on top, wall plank and the number left underneath
                 float wx = ch * 1.05f;
-                fill.setColor(0xFFB9783E); cv.drawRoundRect(wx, cy - ch * .2f, wx + ch * .16f, cy + ch * .2f, 3, 3, fill);
-                fill.setColor(Look.COLORS[p]); cv.drawRoundRect(wx, cy - ch * .2f, wx + ch * .16f, cy - ch * .06f, 3, 3, fill);
-                cv.drawText(String.valueOf(state.walls[p]), wx + ch * .3f, cy + ch * .15f, txt);
+                txt.setTextSize(ch * .29f); txt.setColor(types[p] > 0 ? 0xFF9FE6FF : 0xFFFFE27A); cv.drawText(label(p), wx, t + ch * .42f, txt);
+                txt.setTextSize(ch * .36f); txt.setColor(0xFFFFFFFF);
+                float wy = t + ch * .72f;
+                fill.setColor(0xFFB9783E); cv.drawRoundRect(wx, wy - ch * .17f, wx + ch * .14f, wy + ch * .17f, 3, 3, fill);
+                fill.setColor(Look.COLORS[p]); cv.drawRoundRect(wx, wy - ch * .17f, wx + ch * .14f, wy - ch * .05f, 3, 3, fill);
+                cv.drawText(String.valueOf(state.walls[p]), wx + ch * .26f, wy + ch * .13f, txt);
                 for (int i = 0; i < types[p]; i++) {   // computer level bars
                     fill.setColor(Look.COLORS[p]);
                     float bx = w - ch * .1f - (5 - i) * ch * .09f;

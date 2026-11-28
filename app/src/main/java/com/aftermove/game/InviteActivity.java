@@ -44,11 +44,13 @@ public class InviteActivity extends BaseActivity {
         TextView have = Wz.text(this, getString(R.string.invite_have), 14, Color.WHITE); have.setTag("invite_have"); have.setGravity(Gravity.CENTER);
         have.setBackground(Wz.button(this, 0xFF6B4FD8, 0xFF4B33A8, 0xFFFFD34D, 16)); have.setPadding(dp(14), dp(8), dp(14), dp(8));
         have.setOnClickListener(v -> new WzDialog(this).title(getString(R.string.invite_have)).message(getString(R.string.invite_have_msg)).input("ABC1234", c -> redeem(c)).yes(getString(android.R.string.ok), null).show());
-        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(dp(360), -2); hp.topMargin = dp(8); box.addView(have, hp);
+        LinearLayout row2 = new LinearLayout(this); row2.setOrientation(LinearLayout.HORIZONTAL); row2.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(0, -2, 1f); hp.setMarginEnd(dp(6)); row2.addView(have, hp);
         TextView fb = Wz.text(this, getString(R.string.friends_title), 14, Color.WHITE); fb.setTag("invite_friends"); fb.setGravity(Gravity.CENTER);
         fb.setBackground(Wz.button(this, 0xFF6B4FD8, 0xFF4B33A8, 0xFFFFD34D, 16)); fb.setPadding(dp(14), dp(8), dp(14), dp(8));
         fb.setOnClickListener(v -> startActivity(new android.content.Intent(this, FriendsActivity.class)));
-        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(dp(360), -2); fp.topMargin = dp(8); box.addView(fb, fp);
+        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(0, -2, 1f); fp.setMarginStart(dp(6)); row2.addView(fb, fp);
+        LinearLayout.LayoutParams r2p = new LinearLayout.LayoutParams(dp(360), -2); r2p.topMargin = dp(8); box.addView(row2, r2p);
         status = Wz.text(this, "", 13, 0xFFFFE27A); status.setTag("invite_status"); status.setGravity(Gravity.CENTER); box.addView(status);
         setContentView(root); onBarsChanged();
         load();

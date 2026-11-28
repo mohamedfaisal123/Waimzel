@@ -100,6 +100,7 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
             gb.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_google_g, 0, 0, 0); gb.setCompoundDrawablePadding(dp(10)); gb.setPadding(dp(18), 0, dp(18), 0);
             gb.setAlpha(g ? 1f : 0.7f); gb.setClickable(true);
             gb.setOnClickListener(x -> { if (g) startGoogle(); else Toast.makeText(this, getString(R.string.profile_google_na), Toast.LENGTH_SHORT).show(); });
+            if (!g) { box.removeView(or); return; }   // Google sign-in stays hidden until the Android client is registered (see CloudConfig)
             box.addView(gb, gap(14, 48));
             if (!g) { TextView na = Wz.text(this, getString(R.string.profile_google_na), 12, 0xFFD6CCFF); na.setGravity(Gravity.CENTER); na.setTag("profile_google_na"); box.addView(na, gap(6, 0)); }
             return;

@@ -77,7 +77,7 @@ public class OnlineInkActivity extends BaseActivity implements InkUi.Listener {
         if (waitingShown) { waitingShown = false; Overlay.dismiss(this); }
         InkGame.State s = WwApi.toState(r.optJSONObject("state"));
         if (s == null) { fatal(getString(R.string.ww_net_failed)); return; }
-        if (v != ver || cur == null) { ver = v; cur = s; board.setState(s); hud.set(s, new int[4]); }
+        if (v != ver || cur == null) { ver = v; cur = s; board.setState(s); hud.set(s, new int[4]); hud.setMine(seat); }
         org.json.JSONArray oth = r.optJSONArray("others"); boolean opp = false;
         for (int i = 0; oth != null && i < oth.length(); i++) if (oth.optJSONObject(i).optBoolean("reconnecting")) opp = true;
         if (opp && !oppShown) android.widget.Toast.makeText(this, R.string.ww_opp_reconnecting, android.widget.Toast.LENGTH_LONG).show();

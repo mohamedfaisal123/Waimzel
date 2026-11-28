@@ -720,4 +720,7 @@
     <string name="btn_selected">selected</string>
     <string name="btn_unavailable">not available now</string>
     <string name="player_default">Player</string>
+    <string name="hero_title">Main game</string>
+    <string name="hero_soon">Coming soon</string>
+    <string name="play_big">Play</string>
 </resources>

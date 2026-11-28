@@ -720,4 +720,7 @@
     <string name="ww_reward_server">المكافأة اتسجلت على حسابك: %1$d عملة.</string>
     <string name="ww_no_reward">مفيش مكافأة للمباراة دي.</string>
     <string name="player_default">لاعب</string>
+    <string name="hero_title">اللعبة الرئيسية</string>
+    <string name="hero_soon">قريباً</string>
+    <string name="play_big">العب</string>
 </resources>

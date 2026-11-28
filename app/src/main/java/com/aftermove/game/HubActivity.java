@@ -224,7 +224,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         boy.setOutfit(Outfits.current(this));
         String[] names = {getString(R.string.game_aftermove), getString(R.string.game_inkwar), "BOMB TAG", "CASE ZERO", "TRACE", "ROOFTOP RUMBLE", "COURT 404", "BLIND DRIVER"};
         // Only the finished games are shown (Wall War is the main one, Aftermove the second). The other six stay in the code but are hidden until they are ready.
-        int[][] cr = {{1, 470, 178, 356, 380}, {0, 868, 178, 356, 380}};
+        int[][] cr = {{0, 760, 190, 230, 256}, {1, 1010, 190, 230, 256}};   // the two trial games are small cards; the big hero slot is reserved for the 7th game
         for (int[] q : cr) {
             final int s = q[0];
             FrameLayout card = new FrameLayout(this);
@@ -236,6 +236,13 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             card.setOnClickListener(v -> open(s));
             home.addRef(card, q[1], q[2], q[3], q[4], HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         }
+        // Hero slot: reserved for the 7th game (its logic is not given yet). HERO_GAME_READY flips on when it exists; until then the slot is a clearly labelled placeholder, not a fake game.
+        LinearLayout hero = new LinearLayout(this); hero.setOrientation(LinearLayout.VERTICAL); hero.setGravity(Gravity.CENTER); hero.setTag("hero_slot");
+        hero.setBackground(Wz.button(this, 0xFF4A3A8A, 0xFF2E2260, 0xFFFFD34D, 26)); hero.setPadding(dp(16), dp(10), dp(16), dp(14));
+        TextView ht = Wz.text(this, getString(R.string.hero_title), 20, 0xFFFFE27A); ht.setGravity(Gravity.CENTER);
+        TextView hs = Wz.text(this, getString(R.string.hero_soon), 15, Color.WHITE); hs.setGravity(Gravity.CENTER);
+        hero.addView(ht); hero.addView(hs); hero.setContentDescription(getString(R.string.hero_title) + ", " + getString(R.string.hero_soon)); hero.setEnabled(false);
+        home.addRef(hero, 440, 190, 300, 256, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
         ImageView rw = new ImageView(this); rw.setImageBitmap(rewardsBitmap()); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
         rw.setClickable(true); rw.setOnClickListener(v -> Sfx.open(this, new Intent(this, RewardsActivity.class), false));

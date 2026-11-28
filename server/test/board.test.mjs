@@ -54,4 +54,15 @@ await t("leaderboard: server matches score, guests and offline add nothing, code
   assert.equal(e.top.filter((x) => x.me).length, 1);
   T += 7 * 86400e3; [, e] = await call("GET", "/acct/leaderboard", null, a.token); assert.equal(e.top.length, 0, "new week starts empty");
 });
+await t("match record: opponent and xp before the match are kept once per player, guests have none", async () => {
+  const a = await acct(), b = await acct();
+  const { code } = await play(a, b, runner);
+  const db = env.DB;
+  const rows = (await db.prepare("SELECT account,opp,opp_xp,own_xp,result FROM mrec WHERE code=?").bind(code).all()).results;
+  assert.equal(rows.length, 2, "one row per player");
+  for (const r of rows) { assert.notEqual(r.account, r.opp); assert.equal(r.own_xp, 0); assert.equal(r.opp_xp, 0); assert.ok([1, 0, -1].includes(r.result)); }
+  const a2 = (await db.prepare("SELECT COUNT(*) c FROM mrec WHERE code=?").bind(code).first()).c; assert.equal(a2, 2);
+  const g = (await call("POST", "/acct/guest"))[1];
+  if (g && g.token) { const r2 = await play(a, g, runner); const gr = (await db.prepare("SELECT COUNT(*) c FROM mrec WHERE code=? AND account=?").bind(r2.code, g.account).first()).c; assert.equal(gr, 0); const ar = await db.prepare("SELECT opp_xp, own_xp FROM mrec WHERE code=? AND account=?").bind(r2.code, a.account).first(); assert.ok(ar.own_xp > 0, "second match records xp from the first"); }
+});
 console.log("board tests", n);

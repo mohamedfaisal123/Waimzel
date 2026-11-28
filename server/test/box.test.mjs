@@ -79,4 +79,15 @@ await t("upgrade from v0.48: boxes opened without a kind are not granted again",
   assert.equal((await BX.pending(db, ac)).pending.length, total - 2);   // same answer on a repeat
   assert.equal(p.pending.filter((x) => x.kind === "L").length, e.L - 1 < 0 ? 0 : p.pending.filter((x) => x.kind === "L").length);
 });
+await t("a repeated box number never pays twice", async () => {
+  const [, a3] = await raw("POST", "/acct/create"); const tk = a3.token;
+  await addWins(a3.account, 40);
+  const before = (await raw("GET", "/acct/state", null, tk))[1].state;
+  let [st, r] = await signed("POST", "/acct/box/open", { kind: "W", n: 1 }, tk); assert.equal(st, 200);
+  const mid = (await raw("GET", "/acct/state", null, tk))[1].state;
+  [st, r] = await signed("POST", "/acct/box/open", { kind: "W", n: 1 }, tk); assert.equal(r.repeat, true);
+  const after = (await raw("GET", "/acct/state", null, tk))[1].state; assert.equal(after.coins, mid.coins); assert.equal(after.diamonds, mid.diamonds);
+  const cnt = (await db.prepare("SELECT COUNT(*) c FROM boxlog WHERE account=?").bind(a3.account).first()).c; assert.equal(cnt, 1);
+  assert.ok(before.coins <= mid.coins);
+});
 console.log("box tests passed");

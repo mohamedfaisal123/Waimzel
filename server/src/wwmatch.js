@@ -125,8 +125,12 @@ async function settle(db, code, st, now) {
   }
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++)
     await db.prepare("INSERT INTO pairs(day,a,b,n) VALUES(?,?,?,1) ON CONFLICT(day,a,b) DO UPDATE SET n=n+1").bind(d, ids[i], ids[j]).run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS mrec (account TEXT NOT NULL, code TEXT NOT NULL, opp TEXT NOT NULL, opp_xp INTEGER NOT NULL, own_xp INTEGER NOT NULL, result INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (account, code))").bind().run();
+  const xps = {}; for (const x of seats) { const r = await db.prepare("SELECT xp FROM accounts WHERE id=?").bind(x.account).first(); xps[x.account] = r ? r.xp : 0; }
   for (const x of seats) {
     if (isGuest(x.account)) continue;                            // guests play for fun and earn nothing
+    // v0.51: data only. Record who the opponent was and how much XP each side had BEFORE this match (no reward uses it yet).
+    for (const o of seats) if (o.account !== x.account) await db.prepare("INSERT OR IGNORE INTO mrec(account,code,opp,opp_xp,own_xp,result,ts) VALUES(?,?,?,?,?,?,?)").bind(x.account, code, o.account, xps[o.account], xps[x.account], st.winner === x.seat ? 1 : st.winner === W.DRAW ? 0 : -1, now).run();
     const first = !(await db.prepare("SELECT 1 x FROM ledger WHERE account=? AND source='ww_match'").bind(x.account).first());
     const amount = WW.COMPLETE + (st.winner === x.seat ? WW.WIN : st.winner === W.DRAW ? WW.DRAW : 0);
     const paid = await creditCapped(db, x.account, "coins", { amount, daily: WW.DAILY_REWARDED }, "ww_match", "ww:" + code, now);

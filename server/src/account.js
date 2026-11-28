@@ -97,6 +97,14 @@ export async function createWithRecoveryCode(db, ip, now) {
   const id = await newAccount(db, "recovery_hash", [await sha256(code)], now);
   return { account: id, recoveryCode: code, token: await issueSession(db, id, now) };
 }
+/** Guest account for Play now / Guest match: it can queue and play a server match, but it can never hold or earn anything. No recovery code is shown. */
+export const isGuest = (id) => typeof id === "string" && id.startsWith("gst_");
+export async function createGuest(db, ip, now) {
+  if (await limited(db, "guest:" + ip, 3600e3, 30, now)) return { error: "rate_limited" };
+  const id = "gst_" + hex(rand(10));
+  await db.prepare("INSERT INTO accounts(id,created,recovery_hash) VALUES(?,?,?)").bind(id, now, await sha256(hex(rand(32)))).run();
+  return { account: id, guest: true, token: await issueSession(db, id, now) };
+}
 export async function signInRecoveryCode(db, code, ip, now) {
   if (await limited(db, "login:" + ip, 600e3, CFG.LOGIN_PER_10MIN, now)) return { error: "rate_limited" };
   const a = typeof code === "string" ? await db.prepare("SELECT id FROM accounts WHERE recovery_hash=?").bind(await sha256(code.toUpperCase().trim())).first() : null;
@@ -151,6 +159,8 @@ export async function applyEvents(db, token, events, now) {
 }
 /** Credit with a per-day count cap, in ONE statement so concurrent requests cannot pass the cap together. Returns false when the cap is reached or the tx was used. */
 export async function creditCapped(db, account, kind, rule, source, tx, now) {
+  if (isGuest(account)) return false;
+  if (isGuest(account)) return false;
   const ins = await db.prepare("INSERT INTO ledger(account,tx,kind,delta,source,day,ts) SELECT ?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM ledger WHERE account=? AND source=? AND day=?) < ? AND NOT EXISTS (SELECT 1 FROM ledger WHERE account=? AND tx=?)")
     .bind(account, tx, kind, rule.amount, source, day(now), now, account, source, day(now), rule.daily, account, tx).run();
   if (ins.meta.changes !== 1) return false;
@@ -160,6 +170,7 @@ export async function creditCapped(db, account, kind, rule, source, tx, now) {
 /** Server-side credit from a source the server verified itself (ad network callback with a verified signature, a server-run online match, a verified purchase). */
 export async function creditVerified(db, account, kind, amount, source, tx, now) {
   if (!KINDS.has(kind) || !Number.isInteger(amount) || amount <= 0) throw new Error("bad credit");
+  if (isGuest(account)) return false;
   const ins = await db.prepare("INSERT OR IGNORE INTO ledger(account,tx,kind,delta,source,day,ts) VALUES(?,?,?,?,?,?,?)").bind(account, tx, kind, amount, source, day(now), now).run();
   if (ins.meta.changes !== 1) return false;
   await db.prepare(`UPDATE accounts SET ${kind}=${kind}+?, ver=ver+1 WHERE id=?`).bind(amount, account).run();

@@ -40,6 +40,7 @@ export async function handleAccount(req, env, now = Date.now()) {
   if (req.method === "POST" && path === "/acct/email/reset/send") { const r = await A.sendReset(db, env, body.email, ip, now); return r.error ? mailErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/email/reset") { const r = await A.confirmReset(db, body.email, body.code, body.password, ip, now); return r.error ? mailErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/email/login") { const r = await A.signInEmail(db, body.email, body.password, ip, now); return r.error ? json({ error: r.error }, r.error === "rate_limited" ? 429 : 401) : json(r); }
+  if (req.method === "POST" && path === "/acct/guest") { const r = await A.createGuest(db, ip, now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/create") { const r = await A.createWithRecoveryCode(db, ip, now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/login") { const r = await A.signInRecoveryCode(db, body.recoveryCode, ip, now); return r.error ? json({ error: r.error }, r.error === "rate_limited" ? 429 : 401) : json(r); }
   const s = await A.auth(db, bearer(req), now);

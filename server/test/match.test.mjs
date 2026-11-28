@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { handleAccount } from "../src/api.js";
 import * as W from "../src/wallwar.js";
 import { CFG as __CFG } from "../src/account.js"; __CFG.START_COINS = 0;   // older tests count exact balances from zero; the start grant has its own test in snap.test.mjs
+import { WW as __WW } from "../src/wwmatch.js"; __WW.WELCOME = 0;   // the welcome bonus has its own test in guest.test.mjs
 
 function d1() {
   const s = new DatabaseSync(":memory:"); s.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));

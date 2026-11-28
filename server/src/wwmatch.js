@@ -2,9 +2,9 @@
 // Seats belong to ACCOUNTS (session token), not to room codes: a code only says which match to join, it never authorizes a move.
 // Rewards are credited only here, only for a match the server saw finish, with per-account daily cap and a per-pair cap against two accounts farming each other.
 import * as W from "./wallwar.js";
-import { auth, creditCapped, rand, CFG } from "./account.js";
+import { auth, creditCapped, creditVerified, isGuest, rand, CFG } from "./account.js";
 
-export const WW = {
+export const WW = { WELCOME: 100,
   XP_COMPLETE: 10, XP_WIN: 20, XP_DRAW: 5,   // experience for a witnessed online match (computer, Bluetooth and offline games give none)
   COMPLETE: 20, WIN: 15, DRAW: 8,   // same values as assets/economy.json "wallwar" played against people
   MIN_TURNS: 8,                     // a match shorter than this earns nothing (provisional)
@@ -126,8 +126,11 @@ async function settle(db, code, st, now) {
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++)
     await db.prepare("INSERT INTO pairs(day,a,b,n) VALUES(?,?,?,1) ON CONFLICT(day,a,b) DO UPDATE SET n=n+1").bind(d, ids[i], ids[j]).run();
   for (const x of seats) {
+    if (isGuest(x.account)) continue;                            // guests play for fun and earn nothing
+    const first = !(await db.prepare("SELECT 1 x FROM ledger WHERE account=? AND source='ww_match'").bind(x.account).first());
     const amount = WW.COMPLETE + (st.winner === x.seat ? WW.WIN : st.winner === W.DRAW ? WW.DRAW : 0);
     const paid = await creditCapped(db, x.account, "coins", { amount, daily: WW.DAILY_REWARDED }, "ww_match", "ww:" + code, now);
+    if (paid && first && WW.WELCOME > 0) await creditVerified(db, x.account, "coins", WW.WELCOME, "welcome", "welcome", now);   // once per account, first completed match after registration
     if (paid) {                                                  // XP rides on the same caps as the coins, one ledger row per match
       const xp = WW.XP_COMPLETE + (st.winner === x.seat ? WW.XP_WIN : st.winner === W.DRAW ? WW.XP_DRAW : 0);
       const ins = await db.prepare("INSERT OR IGNORE INTO ledger(account,tx,kind,delta,source,day,ts) VALUES(?,?,?,?,?,?,?)").bind(x.account, "wwxp:" + code, "xp", xp, "ww_xp", day(now), now).run();

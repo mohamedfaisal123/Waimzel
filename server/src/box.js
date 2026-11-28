@@ -5,7 +5,8 @@ import * as S from "./snap.js";
 import { mrecEnsure } from "./wwmatch.js";
 const day = (t) => Math.floor(t / 86400e3);
 export const B = {
-  KINDS: /^[LSWAMBX]$/, MASTER_COINS: 50000, MASTER_STREAK: 11, MASTER_MIN_OPP_LEVEL: 8, MASTER_MIN_DISTINCT: 6, MASTER_GAP_MS: 30 * 86400e3,
+  KINDS: /^[LSWAMBXD]$/, MASTER_COINS: 50000, MASTER_STREAK: 11, MASTER_MIN_OPP_LEVEL: 8, MASTER_MIN_DISTINCT: 6, MASTER_GAP_MS: 30 * 86400e3,
+  GIANT_GAP: 5, GIANT_PER_BOX: 3, HARD_OPP_MIN: 10, HARD_PER_BOX: 5, EVEN_PER_BOX: 10, VARIETY_OPPONENTS: 5, ACH_DISTINCT: [10, 25, 50, 100],
   UNDERDOG_GAP: 3, UNDERDOG_PER_BOX: 3, LEGEND_OWN_MAX: 5, LEGEND_OPP_MIN: 14, MAX_LEVEL: 16, DAILY: 12,
   COINS: [[100, 500], [300, 1200], [800, 2500], [1500, 4000], [2500, 5000]],
   GEMS: [[1, 3], [1, 5], [2, 8], [3, 12], [5, 15]],
@@ -70,7 +71,7 @@ export async function earned(db, account) {
 }
 async function openedCounts(db, account, e) {
   const rows = (await db.prepare("SELECT kind, COUNT(*) c FROM boxlog WHERE account=? GROUP BY kind").bind(account).all()).results;
-  const o = { L: 0, S: 0, W: 0, M: 0, B: 0, X: 0 }; let legacy = 0;
+  const o = { L: 0, S: 0, W: 0, M: 0, B: 0, X: 0, D: 0, A: 0 }; let legacy = 0;
   for (const r of rows) { if (r.kind in o) o[r.kind] = r.c; else legacy += r.c; }
   // v0.48 opened boxes were logged without a kind. They already paid out, so they use up earned boxes first (L, W, S, M); this never grants more than the server counted.
   for (const k of ["L", "W", "S", "M"]) { const take = Math.min(legacy, Math.max(0, e[k] - o[k])); o[k] += take; legacy -= take; }
@@ -81,11 +82,21 @@ async function openedCounts(db, account, e) {
 // X (hidden Master box): 11 wins in a row, each over a level 8+ opponent who is not below you, against at least 6 different accounts; at most one per 30 days.
 export async function extra(db, account) {
   await mrecEnsure(db);
-  const rows = (await db.prepare("SELECT opp, result, ts, opp_lv, own_lv FROM mrec WHERE account=? AND opp_lv>0 AND own_lv>0 ORDER BY ts, code").bind(account).all()).results;
-  let under = 0, legend = 0, X = 0, run = [], lastX = -Infinity;
+  const rows = (await db.prepare("SELECT code, opp, result, ts, opp_lv, own_lv FROM mrec WHERE account=? AND opp_lv>0 AND own_lv>0 ORDER BY ts, code").bind(account).all()).results;
+  let under = 0, legend = 0, giant = 0, hard = 0, even = 0, X = 0, run = [], lastX = -Infinity, firstWin = 0, firstUp = 0;
+  const opps = new Set(), byDay = {};
   for (const r of rows) {
-    if (r.result === 1 && r.opp_lv - r.own_lv >= B.UNDERDOG_GAP) under++;
-    if (r.result === 1 && r.own_lv <= B.LEGEND_OWN_MAX && r.opp_lv >= B.LEGEND_OPP_MIN) legend++;
+    opps.add(r.opp);
+    const d = Math.floor(r.ts / 86400e3); (byDay[d] = byDay[d] || []).push(r.opp);
+    if (r.result === 1) {
+      firstWin = 1;
+      if (r.opp_lv > r.own_lv) firstUp = 1;
+      if (r.opp_lv - r.own_lv >= B.UNDERDOG_GAP) under++;
+      if (r.opp_lv - r.own_lv >= B.GIANT_GAP) giant++;
+      if (r.opp_lv >= B.HARD_OPP_MIN) hard++;
+      if (Math.abs(r.opp_lv - r.own_lv) <= 1) even++;
+      if (r.own_lv <= B.LEGEND_OWN_MAX && r.opp_lv >= B.LEGEND_OPP_MIN) legend++;
+    }
     if (r.result === 1 && r.opp_lv >= B.MASTER_MIN_OPP_LEVEL && r.opp_lv >= r.own_lv) {
       run.push(r);
       if (run.length >= B.MASTER_STREAK) {
@@ -95,16 +106,20 @@ export async function extra(db, account) {
       }
     } else run = [];
   }
-  return { B: Math.floor(under / B.UNDERDOG_PER_BOX) + legend, X };
+  let D = 0; for (const d in byDay) if (byDay[d].length >= B.VARIETY_OPPONENTS && new Set(byDay[d]).size >= B.VARIETY_OPPONENTS) D++;
+  const A = firstWin + firstUp + B.ACH_DISTINCT.filter((n) => opps.size >= n).length;
+  return { B: Math.floor(under / B.UNDERDOG_PER_BOX) + legend + Math.floor(even / B.EVEN_PER_BOX), M: Math.floor(giant / B.GIANT_PER_BOX) + Math.floor(hard / B.HARD_PER_BOX), X, D, A };
 }
 /** Boxes waiting for this account: [{kind, level}] in a fixed order (levels first). */
 export async function pending(db, account) {
   await ensure(db);
-  const e = await earned(db, account), o = await openedCounts(db, account, e), out = [];
+  const e = await earned(db, account), o = await openedCounts(db, account, e), out = [], x = await extra(db, account);
+  e.M += x.M;
   for (let i = o.L; i < e.L; i++) out.push({ kind: "L", level: i + 2 });
   for (const k of ["W", "S", "M"]) for (let i = o[k]; i < e[k]; i++) out.push({ kind: k, level: e.level });
-  const x = await extra(db, account);
   for (let i = o.B; i < x.B; i++) out.push({ kind: "B", level: e.level });
+  for (let i = o.D; i < x.D; i++) out.push({ kind: "D", level: e.level });
+  for (let i = o.A; i < x.A; i++) out.push({ kind: "A", level: e.level });
   for (let i = o.X; i < x.X; i++) out.push({ kind: "X", level: e.level });   // hidden: only listed once earned
   return { pending: out, level: e.level };
 }
@@ -121,7 +136,7 @@ export async function open(db, s, body, now) {
   const pd = await pending(db, s.account);
   const box = pd.pending.find((x) => x.kind === kind);
   if (!box) return { error: "none_pending" };                 // the server counts what was earned; the phone cannot ask for a box it did not earn
-  const level = box.level, q = kind === "M" ? 0.3 : kind === "B" ? 0.6 : 0;
+  const level = box.level, q = kind === "M" || kind === "D" ? 0.3 : kind === "B" ? 0.6 : 0;
   const inv = await S.inventory(db, s.account);
   const used = (await db.prepare("SELECT COUNT(*) c FROM inv WHERE account=? AND src='box' AND ts>=?").bind(s.account, d * 86400e3).first()).c;
   const gifts = kind === "X" ? [{ type: 0, amount: B.MASTER_COINS, id: 0 }] : roll(level, q, inv, Math.max(0, S.LIM.BOX_ITEMS_DAILY - used));

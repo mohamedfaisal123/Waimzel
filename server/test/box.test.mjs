@@ -140,4 +140,24 @@ await t("underdog and legend hunter boxes come back from the match record", asyn
   await addRec(a9.account, "u10", -1, 4, 15, T + 10);
   assert.equal((await BX.extra(db, a9.account)).B, 3, "a loss adds nothing");
 });
+await t("giant, hard, even-match, variety and achievement boxes come from the match record", async () => {
+  const [, g1] = await raw("POST", "/acct/create"); const ac = g1.account;
+  for (let i = 0; i < 3; i++) await addRec(ac, "gi" + i, 1, 2, 8, T + i);          // 3 wins over a level gap of 6
+  let x = await BX.extra(db, ac); assert.equal(x.M, 1, "3 giant wins = 1 M box"); assert.equal(x.A, 2 + 0, "first win, first win over a higher level");
+  const [, g2] = await raw("POST", "/acct/create");
+  for (let i = 0; i < 5; i++) await addRec(g2.account, "h" + i, 1, 11, 11, T + i);  // hard (level 10+) and even
+  x = await BX.extra(db, g2.account); assert.equal(x.M, 1, "5 hard wins = 1 M box"); assert.equal(x.B, 0, "5 even wins are not enough");
+  for (let i = 5; i < 10; i++) await addRec(g2.account, "h" + i, 1, 11, 11, T + i);
+  x = await BX.extra(db, g2.account); assert.equal(x.B, 1, "10 even wins = 1 B box"); assert.equal(x.M, 2); assert.equal(x.A, 1 + 1 * 0 + 1, "first win, 10 distinct opponents");
+  const [, g3] = await raw("POST", "/acct/create"); const day = 86400e3 * 20;
+  for (let i = 0; i < 4; i++) await addRec(g3.account, "v" + i, -1, 3, 3, day + i);
+  assert.equal((await BX.extra(db, g3.account)).D, 0, "4 opponents in a day is not enough");
+  await addRec(g3.account, "v4", -1, 3, 3, day + 5); await addRec(g3.account, "v4", -1, 3, 3, day + 6);
+  assert.equal((await BX.extra(db, g3.account)).D, 1, "5 different opponents in one day, wins or losses");
+  assert.equal((await BX.extra(db, g3.account)).A, 0, "losses earn no achievement boxes");
+  // they can be opened, once each, and the server pays
+  await signed("POST", "/acct/box/open", { kind: "A", n: 3001 }, g1.token).then(([st, r]) => assert.equal(st, 200));
+  const [st2, r2] = await signed("POST", "/acct/box/open", { kind: "A", n: 3002 }, g1.token); assert.equal(st2, 200);
+  const [, r3] = await signed("POST", "/acct/box/open", { kind: "A", n: 3003 }, g1.token); assert.equal(r3.error, "none_pending");
+});
 console.log("box tests passed");

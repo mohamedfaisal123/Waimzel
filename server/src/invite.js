@@ -1,7 +1,9 @@
 // Waimzel v0.45: invite code and link. Mechanics only. Reward amounts are config and stay 0 until the owner approves them: nothing is paid while they are 0.
 import { sha256, auth, isGuest, creditVerified, limited } from "./account.js";
 export const INV = {
-  INVITER_COINS: 0, INVITEE_COINS: 0,    // owner decision pending: 0 means no payout
+  INVITER_COINS: 1000, INVITER_GEMS: 10, INVITEE_COINS: 500, INVITEE_GEMS: 5,   // owner decision: inviter 1000 coins + 10 gems, invitee 500 coins + 5 gems (0 = no payout)
+  MAX_REWARDED: 10,                      // rewarded friends per inviter (more can still join, they just pay nothing)
+  IP_DAYS: 7,                            // a network (hashed IP) can earn one invite reward per 7 days
   WINDOW_MS: 7 * 86400e3,                // an invite can be used only by an account created in the last 7 days
   MAX_PER_INVITER: 20,
 };
@@ -11,6 +13,7 @@ async function ensure(db) {
   if (ready.has(db)) return;
   await db.prepare("CREATE TABLE IF NOT EXISTS invites (account TEXT PRIMARY KEY, code TEXT UNIQUE NOT NULL)").bind().run();
   await db.prepare("CREATE TABLE IF NOT EXISTS invite_uses (invitee TEXT PRIMARY KEY, inviter TEXT NOT NULL, ts INTEGER NOT NULL)").bind().run();
+  for (const col of ["ip TEXT", "paid INTEGER NOT NULL DEFAULT 0"]) { try { await db.prepare("ALTER TABLE invite_uses ADD COLUMN " + col).bind().run(); } catch (e) { } }
   ready.add(db);
 }
 export async function codeFor(db, account) {
@@ -29,10 +32,12 @@ export async function mine(db, token, now) {
   if (isGuest(s.account)) return { error: "needs_account" };
   await ensure(db);
   const code = await codeFor(db, s.account); if (!code) return { error: "busy" };
+  await settle(db, s.account, now);
   const n = (await db.prepare("SELECT COUNT(*) n FROM invite_uses WHERE inviter=?").bind(s.account).first()).n;
-  return { code, joined: n, reward: { inviter: INV.INVITER_COINS, invitee: INV.INVITEE_COINS } };
+  const paid = (await db.prepare("SELECT COUNT(*) n FROM invite_uses WHERE inviter=? AND paid=1").bind(s.account).first()).n;
+  return { code, joined: n, rewarded: paid, maxRewarded: INV.MAX_REWARDED, reward: { inviter: INV.INVITER_COINS, inviterGems: INV.INVITER_GEMS, invitee: INV.INVITEE_COINS, inviteeGems: INV.INVITEE_GEMS } };
 }
-export async function redeem(db, token, code, now) {
+export async function redeem(db, token, code, now, ip) {
   const s = await auth(db, token, now); if (!s) return { error: "unauthorized" };
   if (isGuest(s.account)) return { error: "needs_account" };
   await ensure(db);
@@ -45,10 +50,26 @@ export async function redeem(db, token, code, now) {
   if (!me || now - me.created > INV.WINDOW_MS) return { error: "too_late" };
   const cnt = (await db.prepare("SELECT COUNT(*) n FROM invite_uses WHERE inviter=?").bind(inv.account).first()).n;
   if (cnt >= INV.MAX_PER_INVITER) return { error: "inviter_full" };
-  const ins = await db.prepare("INSERT OR IGNORE INTO invite_uses(invitee,inviter,ts) VALUES(?,?,?)").bind(s.account, inv.account, now).run();
+  const ins = await db.prepare("INSERT OR IGNORE INTO invite_uses(invitee,inviter,ts,ip,paid) VALUES(?,?,?,?,0)").bind(s.account, inv.account, now, await sha256("ip|" + (ip || "")) ).run();
   if (ins.meta.changes !== 1) return { error: "already_used" };
-  let paid = 0;
-  if (INV.INVITEE_COINS > 0 && await creditVerified(db, s.account, "coins", INV.INVITEE_COINS, "invite", "inv-in", now)) paid = INV.INVITEE_COINS;
-  if (INV.INVITER_COINS > 0) await creditVerified(db, inv.account, "coins", INV.INVITER_COINS, "invite", "inv-out:" + s.account, now);
-  return { ok: true, paid };
+  return { ok: true, paid: 0, pending: true };      // the reward comes after the first server match
+}
+/** Pays pending invite rewards that are now earned. Safe to call often: each use is paid once (paid flag + ledger tx). */
+export async function settle(db, account, now) {
+  await ensure(db);
+  const rows = (await db.prepare("SELECT invitee,inviter,ts,ip FROM invite_uses WHERE paid=0 AND (invitee=? OR inviter=?) LIMIT 20").bind(account, account).all()).results;
+  for (const u of rows) {
+    const m = await db.prepare("SELECT substr(tx,6) code FROM ledger WHERE account=? AND source='ww_xp' AND ts>=? ORDER BY ts LIMIT 5").bind(u.invitee, u.ts).all();
+    let ok = false;
+    for (const r of m.results) { const o = await db.prepare("SELECT 1 x FROM mseats WHERE code=? AND account=?").bind(r.code, u.inviter).first(); if (!o) { ok = true; break; } }   // a match against the inviter does not count
+    if (!ok) continue;
+    const cnt = (await db.prepare("SELECT COUNT(*) n FROM invite_uses WHERE inviter=? AND paid=1").bind(u.inviter).first()).n;
+    const sameNet = u.ip ? await db.prepare("SELECT 1 x FROM invite_uses WHERE ip=? AND paid=1 AND ts>? AND invitee<>?").bind(u.ip, now - INV.IP_DAYS * 86400e3, u.invitee).first() : null;
+    const flag = cnt >= INV.MAX_REWARDED || sameNet ? 2 : 1;       // 2 = joined but no reward (limit or same network)
+    const up = await db.prepare("UPDATE invite_uses SET paid=? WHERE invitee=? AND paid=0").bind(flag, u.invitee).run();
+    if (up.meta.changes !== 1 || flag !== 1) continue;
+    const pay = async (acct, kind, n, tx) => { if (n > 0) await creditVerified(db, acct, kind, n, "invite", tx, now); };
+    await pay(u.invitee, "coins", INV.INVITEE_COINS, "inv-in:c"); await pay(u.invitee, "diamonds", INV.INVITEE_GEMS, "inv-in:g");
+    await pay(u.inviter, "coins", INV.INVITER_COINS, "inv-out:c:" + u.invitee); await pay(u.inviter, "diamonds", INV.INVITER_GEMS, "inv-out:g:" + u.invitee);
+  }
 }

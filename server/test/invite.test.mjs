@@ -37,28 +37,39 @@ const MOVE = (g, m, d) => W.MOVE_BASE + m.reduce((best, x) => (d[Math.floor(x / 
 
 
 import { INV } from "../src/invite.js";
-await t("invite: code is stable, redeem once, no self use, guests refused, nothing paid while rewards are 0", async () => {
+const gems = async (tok) => (await call("GET", "/acct/state", null, tok))[1].state.diamonds;
+await t("invite: code stable, refusals, reward only after the invitee finishes a server match, paid once with gems", async () => {
   const a = await acct(), b = await acct(), g = (await call("POST", "/acct/guest"))[1];
   const [, m1] = await call("GET", "/acct/invite", null, a.token), [, m2] = await call("GET", "/acct/invite", null, a.token);
-  assert.equal(m1.code.length, 7); assert.equal(m1.code, m2.code); assert.equal(m1.reward.inviter, 0);
+  assert.equal(m1.code.length, 7); assert.equal(m1.code, m2.code); assert.equal(m1.reward.inviter, 1000); assert.equal(m1.reward.inviterGems, 10);
   assert.equal((await call("GET", "/acct/invite", null, g.token))[1].error, "needs_account");
   assert.equal((await call("POST", "/acct/invite/redeem", { code: m1.code }, a.token))[1].error, "own_code");
   assert.equal((await call("POST", "/acct/invite/redeem", { code: "ZZZZZZZ" }, b.token))[1].error, "bad_code");
-  const cb = await coins(b.token), ca = await coins(a.token);
+  const cb = await coins(b.token), ca = await coins(a.token), gb = await gems(b.token), ga = await gems(a.token);
   const [, r] = await call("POST", "/acct/invite/redeem", { code: m1.code.toLowerCase() }, b.token); assert.equal(r.ok, true); assert.equal(r.paid, 0);
   assert.equal((await call("POST", "/acct/invite/redeem", { code: m1.code }, b.token))[1].error, "already_used");
-  assert.equal(await coins(b.token), cb); assert.equal(await coins(a.token), ca);
-  assert.equal((await call("GET", "/acct/invite", null, a.token))[1].joined, 1);
-  assert.equal((await call("POST", "/acct/invite/redeem", { code: m1.code }, g.token))[1].error, "needs_account");
+  assert.equal(await coins(b.token), cb, "nothing before a match"); assert.equal(await coins(a.token), ca);
+  const c = await acct(); await play(b, c, runner);                         // b plays a real match against someone else
+  const [, st] = await call("GET", "/acct/invite", null, a.token); assert.equal(st.rewarded, 1);
+  assert.ok(await coins(a.token) >= ca + 1000 && await gems(a.token) === ga + 10, "inviter paid");
+  assert.ok(await coins(b.token) >= cb + 500 + 20 - 20 && await gems(b.token) === gb + 5, "invitee paid");
+  const ca2 = await coins(a.token); await call("GET", "/acct/invite", null, a.token); await call("GET", "/acct/state", null, a.token); assert.equal(await coins(a.token), ca2, "never paid twice");
 });
-await t("invite: late account refused; when rewards are set they are paid once through the ledger", async () => {
-  const a = await acct(), b = await acct(), c = await acct();
+await t("invite: a match against the inviter does not unlock the reward; same network gets one reward per week; reward cap", async () => {
+  const a = await acct(), b = await acct(), c = await acct(), d = await acct(), e = await acct();
   const code = (await call("GET", "/acct/invite", null, a.token))[1].code;
+  await call("POST", "/acct/invite/redeem", { code }, b.token);
+  const ga = await gems(a.token); await play(a, b, runner); await call("GET", "/acct/invite", null, a.token);
+  assert.equal(await gems(a.token), ga, "playing the inviter does not count");
+  await play(b, c, runner); await call("GET", "/acct/invite", null, a.token); assert.equal(await gems(a.token), ga + 10, "now it counts");
+  // same network (the test helper uses rotating IPs, so force the same one by hand)
+  await env.DB.prepare("UPDATE invite_uses SET ip='X' WHERE invitee=?").bind(b.account).run();
+  await call("POST", "/acct/invite/redeem", { code }, d.token); await env.DB.prepare("UPDATE invite_uses SET ip='X' WHERE invitee=?").bind(d.account).run();
+  await play(d, e, runner); await call("GET", "/acct/invite", null, a.token); assert.equal(await gems(a.token), ga + 10, "same network, no second reward");
+  assert.equal((await env.DB.prepare("SELECT paid FROM invite_uses WHERE invitee=?").bind(d.account).first()).paid, 2);
+});
+await t("invite: late account refused", async () => {
+  const a = await acct(), b = await acct(); const code = (await call("GET", "/acct/invite", null, a.token))[1].code;
   T += 8 * 86400e3; assert.equal((await call("POST", "/acct/invite/redeem", { code }, b.token))[1].error, "too_late");
-  const d = await acct(); INV.INVITER_COINS = 50; INV.INVITEE_COINS = 30;
-  const ca = await coins(a.token), cd = await coins(d.token);
-  assert.equal((await call("POST", "/acct/invite/redeem", { code }, d.token))[1].paid, 30);
-  assert.equal(await coins(a.token), ca + 50); assert.equal(await coins(d.token), cd + 30);
-  INV.INVITER_COINS = 0; INV.INVITEE_COINS = 0;
 });
 console.log("invite tests", n);

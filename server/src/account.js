@@ -6,7 +6,7 @@ import { creditOfflineClaim, storeSigKey } from "./snap.js";
 export const CFG = {
   SESSION_MS: 30 * 86400e3,
   LOGIN_PER_10MIN: 10, EVENTS_PER_MIN: 30, BATCH_MAX: 50,
-  START_COINS: 1000,                   // new accounts only (Telegram 28145897 via main); existing balances are never touched
+  START_COINS: 1000,                   // new accounts only; existing balances are never touched
   DAILY_LOGIN_COINS: 50,               // provisional, mirrors the app default; the app's RewardConfig stays the product source
   OFFLINE_CLAIM_DAILY_CAP: 0,          // 0 = offline claims never become trusted balance (owner decision pending)
   MAX_ABS_DELTA: 100000,

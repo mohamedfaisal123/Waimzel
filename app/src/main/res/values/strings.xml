@@ -686,4 +686,9 @@
     <string name="friends_now">You are friends now.</string>
     <string name="friends_removed">Done.</string>
     <string name="friends_err">That did not work (wrong code, already added, or a limit was reached).</string>
+    <string name="wk_board_title">Weekly leaderboard</string>
+    <string name="board_me">You: rank %1$d, %2$d points</string>
+    <string name="board_me_none">You have no points this week yet.</string>
+    <string name="board_note">Points are XP from online matches this week (Monday to Sunday). Computer, Bluetooth and guest games do not count.</string>
+    <string name="board_empty">Nobody has points this week yet. Play an online match.</string>
 </resources>

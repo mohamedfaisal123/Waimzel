@@ -653,4 +653,9 @@
     <string name="friends_now">بقيتوا أصحاب.</string>
     <string name="friends_removed">تمام.</string>
     <string name="friends_err">ده معملش (كود غلط، مضاف قبل كده، أو وصلت للحد).</string>
+    <string name="wk_board_title">لوحة الأسبوع</string>
+    <string name="board_me">انت: المركز %1$d، %2$d نقطة</string>
+    <string name="board_me_none">لسه معاكش نقط الأسبوع ده.</string>
+    <string name="board_note">النقط هي الخبرة من المباريات الأونلاين الأسبوع ده (من الاثنين للأحد). ألعاب الكمبيوتر والبلوتوث والضيف مبتتحسبش.</string>
+    <string name="board_empty">لسه محدش معاه نقط الأسبوع ده. العب مباراة أونلاين.</string>
 </resources>

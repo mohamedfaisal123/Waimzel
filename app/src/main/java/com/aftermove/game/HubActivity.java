@@ -226,6 +226,10 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         FrameLayout.LayoutParams boardLp = null;
         board.setMinimumWidth((getResources().getDisplayMetrics().widthPixels + dp(408)) / 2);   // side distance halved (was a 408 dp wide card)
         board.addView(bt, new LinearLayout.LayoutParams(-2, -2)); board.addView(bm, new LinearLayout.LayoutParams(dp(360), -2));
+        TextView wk = Wz.text(this, getString(R.string.wk_board_title), 16, 0xFF3A2200); wk.setTag("board_weekly"); wk.setGravity(Gravity.CENTER);
+        wk.setBackground(Wz.button(this, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 16)); wk.setPadding(dp(14), dp(8), dp(14), dp(8));
+        wk.setOnClickListener(v -> Session.requireAccount(this, R.string.wk_board_title, () -> startActivity(new Intent(this, BoardActivity.class))));
+        LinearLayout.LayoutParams wkp = new LinearLayout.LayoutParams(-2, -2); wkp.topMargin = dp(12); board.addView(wk, wkp);
         FrameLayout boardWrap = new FrameLayout(this); boardWrap.setTag("board_wrap");
         boardWrap.addView(board, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         page[PAGE_BOARD] = boardWrap;

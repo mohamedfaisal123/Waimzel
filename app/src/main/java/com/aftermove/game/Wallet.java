@@ -54,6 +54,16 @@ public final class Wallet {
         return sb.toString();
     }
 
+    /** Ledger journal: one line per applied change, "time|currency|delta|reason|opId|balanceAfter". Last 200 lines. Home and Shop read the same balance. */
+    private static String journalWith(SharedPreferences s, String key, String txId, int delta) {
+        String old = s.getString("journal", ""); String[] ls = old.isEmpty() ? new String[0] : old.split("\n");
+        int bal = s.getInt(key, 0) + delta; int i = txId.indexOf(':'); String why = i > 0 ? txId.substring(0, i) : txId;
+        StringBuilder sb = new StringBuilder();
+        for (int k = Math.max(0, ls.length - 199); k < ls.length; k++) sb.append(ls[k]).append('\n');
+        return sb.append(System.currentTimeMillis()).append('|').append(key).append('|').append(delta).append('|').append(why).append('|').append(txId).append('|').append(bal).toString();
+    }
+    static String[] journal(Context c) { String j = sp(c).getString("journal", ""); return j.isEmpty() ? new String[0] : j.split("\n"); }
+
     /** Applies a signed change once per id. Returns false when the id was used before or a debit would go below zero. */
     private static boolean apply(Context c, String key, String txId, int delta) {
         if (txId == null || txId.isEmpty() || delta == 0) return false;
@@ -66,6 +76,7 @@ public final class Wallet {
             int nc = key.equals("coins") ? cur + delta : s.getInt("coins", 0), nd = key.equals("diamonds") ? cur + delta : s.getInt("diamonds", 0);
             SharedPreferences.Editor ed = s.edit().putInt(key, cur + delta).putString("seal", sealOf(c, nc, nd)).putString("tx", remember(s, txId));
             if (delta > 0) ed.putInt("life_" + key, s.getInt("life_" + key, 0) + delta);
+            ed.putString("journal", journalWith(s, key, txId, delta));
             ed.commit();
             CloudSync.record(c, key, txId, delta);
             return true;

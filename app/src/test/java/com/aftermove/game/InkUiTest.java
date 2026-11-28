@@ -74,17 +74,6 @@ public class InkUiTest {
         play(a, 2, "ink_4p_mid.png", null);
     }
 
-    @Test public void legendAndSetupAndHubEntry() throws Exception {
-        InkActivity a = ink(new int[]{0, 0, 0, -1});
-        assertEquals(3, a.stateForTest().players);
-        a.findViewById(android.R.id.content).getRootView();
-        SetupActivity s = Robolectric.buildActivity(SetupActivity.class, new Intent(RuntimeEnvironment.getApplication(), SetupActivity.class).putExtra("game", 1)).setup().get();
-        UiTest.save(s.getWindow().getDecorView(), 2340, 1080, "ink_setup.png");
-        HubActivity h = Robolectric.buildActivity(HubActivity.class).setup().get();
-        UiTest.save(h.getWindow().getDecorView(), 2340, 1080, "ink_hub.png");
-        // legend
-        a.findViewById(android.R.id.content);
-    }
 
     @Test public void moveModeIsDefaultAndOnlyBuildModeShowsWallDots() throws Exception {
         InkActivity a = ink(new int[]{0, 1, -1, -1});

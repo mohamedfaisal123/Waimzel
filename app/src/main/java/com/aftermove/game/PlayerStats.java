@@ -22,7 +22,7 @@ public final class PlayerStats {
     static final int SCHEMA = 1, MAX_RECORDS = 100;
 
     /** Stable game ids. Must match the ids used for rewards. */
-    public static final String[] GAMES = {"aftermove", "wallwar"};
+    public static final String[] GAMES = {"wallwar"};
     public static final String LOCAL = "local", BLUETOOTH = "bluetooth", INVITE = "invite", RANDOM = "random";
     public static final String VS_AI = "ai", VS_HUMAN = "human";
     public static final int WIN = 1, DRAW = 0, LOSS = -1;
@@ -170,7 +170,6 @@ public final class PlayerStats {
         new Ach("streak_5", 5, R.string.ach_streak_5, R.string.ach_streak_5_d, 0),
         new Ach("outfits_5", 5, R.string.ach_outfits_5, R.string.ach_outfits_5_d, R.string.title_collector),
         new Ach("human_win", 1, R.string.ach_human_win, R.string.ach_human_win_d, 0),
-        new Ach("both_games", 2, R.string.ach_both_games, R.string.ach_both_games_d, 0),
     };
     /** Current progress toward an achievement, measured from real data. */
     public static int progress(Context c, String id) {
@@ -182,7 +181,6 @@ public final class PlayerStats {
             case "streak_5": { long b = 0; for (String g : GAMES) b = Math.max(b, game(c, g)[5]); return (int) b; }
             case "outfits_5": return Math.max(0, outfitsOwned(c) - 3);   // the three free starter outfits do not count
             case "human_win": return mode(c, BLUETOOTH)[1] + mode(c, INVITE)[1] + mode(c, RANDOM)[1];
-            case "both_games": { int n = 0; for (String g : GAMES) if (game(c, g)[0] > 0) n++; return n; }
             default: return 0;
         }
     }

@@ -131,8 +131,8 @@ public class BluetoothActivity extends BaseActivity implements Ui.Themed {
         }
         runOnUiThread(() -> {
             busy = false;
-            NetGameActivity.pendingTransport = t; NetGameActivity.pendingHost = host;
-            startActivity(new Intent(this, getIntent().getIntExtra("game", 0) == 1 ? NetInkActivity.class : NetGameActivity.class));
+            NetInkActivity.pendingTransport = t; NetInkActivity.pendingHost = host;
+            startActivity(new Intent(this, NetInkActivity.class));
             finish();
         });
     }

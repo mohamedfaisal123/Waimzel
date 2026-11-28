@@ -17,7 +17,7 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
     @Override protected boolean padForSystemBars() { return false; }
     @Override protected void onBarsChanged() { if (screen != null) screen.applyBars(bars); }
     static final String EXTRA_GUEST = "guest";
-    static final String EXTRA_SEATS = GameActivity.EXTRA_SEATS, EXTRA_TEMPLATE = GameActivity.EXTRA_TEMPLATE;
+    static final String EXTRA_SEATS = "seats", EXTRA_TEMPLATE = "template";
     private InkUi.Board board;
     private InkUi.Hud hud;
     private View okBtn;

@@ -103,7 +103,7 @@ public class StatsActivity extends BaseActivity implements WzDialog.OverPage {
         return t;
     }
 
-    private String gameName(String g) { return getString("wallwar".equals(g) ? R.string.stats_game_wallwar : R.string.stats_game_aftermove); }
+    private String gameName(String g) { return getString(R.string.stats_game_wallwar); }
     private String rate(long[] g) { int w = PlayerStats.winRate(g); return w < 0 ? "-" : NumberFormat.getPercentInstance(loc()).format(w / 100.0); }
     private String time(long ms) { long m = ms / 60000; return m >= 60 ? (m / 60) + "h " + (m % 60) + "m" : m + " min"; }
     private String aiName(int l) { return getString(l == 1 ? R.string.stats_ai_easy : l == 2 ? R.string.stats_ai_medium : R.string.stats_ai_hard); }
@@ -368,7 +368,6 @@ public class StatsActivity extends BaseActivity implements WzDialog.OverPage {
         fr.addView(chip(getString(R.string.stats_filter_win), "f_win", histRes == PlayerStats.WIN, () -> { histRes = histRes == PlayerStats.WIN ? Integer.MIN_VALUE : PlayerStats.WIN; render(); }), lp(0, -2, 1, 0, 0, 4, 0));
         fr.addView(chip(getString(R.string.stats_filter_loss), "f_loss", histRes == PlayerStats.LOSS, () -> { histRes = histRes == PlayerStats.LOSS ? Integer.MIN_VALUE : PlayerStats.LOSS; render(); }), lp(0, -2, 1, 0, 0, 4, 0));
         fr.addView(chip(getString(R.string.stats_filter_draw), "f_draw", histRes == PlayerStats.DRAW, () -> { histRes = histRes == PlayerStats.DRAW ? Integer.MIN_VALUE : PlayerStats.DRAW; render(); }), lp(0, -2, 1, 0, 0, 0, 0));
-        fr2.addView(chip(getString(R.string.stats_game_aftermove), "f_g1", "aftermove".equals(histGame), () -> { histGame = "aftermove".equals(histGame) ? null : "aftermove"; render(); }), lp(0, -2, 1.3f, 0, 0, 4, 0));
         fr2.addView(chip(getString(R.string.stats_game_wallwar), "f_g2", "wallwar".equals(histGame), () -> { histGame = "wallwar".equals(histGame) ? null : "wallwar"; render(); }), lp(0, -2, 1.3f, 0, 0, 4, 0));
         fr2.addView(chip(getString(R.string.stats_filter_ai), "f_ai", PlayerStats.VS_AI.equals(histOpp), () -> { histOpp = PlayerStats.VS_AI.equals(histOpp) ? null : PlayerStats.VS_AI; render(); }), lp(0, -2, 1.5f, 0, 0, 4, 0));
         fr2.addView(chip(getString(R.string.stats_filter_human), "f_human", PlayerStats.VS_HUMAN.equals(histOpp), () -> { histOpp = PlayerStats.VS_HUMAN.equals(histOpp) ? null : PlayerStats.VS_HUMAN; render(); }), lp(0, -2, 1, 0, 0, 0, 0));

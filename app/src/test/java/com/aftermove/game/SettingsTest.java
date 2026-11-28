@@ -28,8 +28,8 @@ public class SettingsTest {
             Lang.set(app(), code);
             android.content.Context c = Lang.wrap(app());
             assertEquals(code, c.getResources().getConfiguration().getLocales().get(0).getLanguage());
-            String w = c.getString(R.string.game_inkwar), a = c.getString(R.string.game_aftermove);
-            assertFalse(w.isEmpty()); names.add(code + ":" + w + ":" + a);
+            String w = c.getString(R.string.game_inkwar);
+            assertFalse(w.isEmpty()); names.add(code + ":" + w);
             assertNotEquals("settings title translated in " + code, code.equals("en") ? "" : "Settings", c.getString(R.string.settings_title));
             assertEquals(Lang.NAMES[java.util.Arrays.asList(Lang.CODES).indexOf(code)].isEmpty(), false);
             assertTrue(code.equals("ar") || c.getString(R.string.ad_got, 10).contains("10"));
@@ -40,18 +40,6 @@ public class SettingsTest {
         Lang.set(app(), "en"); assertEquals("WALL WAR", Lang.wrap(app()).getString(R.string.game_inkwar));
     }
 
-    @Test public void hubAndSettingsRenderInAllSixLanguages() throws Exception {
-        for (String code : Lang.CODES) {
-            Points.reset(app()); Lang.set(app(), code);
-            HubActivity h = Robolectric.buildActivity(HubActivity.class).setup().get();
-            UiTest.save(h.getWindow().getDecorView(), 2340, 1080, "hub_" + code + ".png");
-            SettingsActivity s = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-            UiTest.save(s.getWindow().getDecorView(), 2340, 1080, "settings_" + code + ".png");
-            SetupActivity su = Robolectric.buildActivity(SetupActivity.class).setup().get();
-            UiTest.save(su.getWindow().getDecorView(), 2340, 1080, "setup_" + code + ".png");
-        }
-        Lang.set(app(), "ar");
-    }
 
     @Test public void adRewardOnlyOnRewardCappedDailyAndFailureAddsNothing() {
         Points.reset(app()); Lang.set(app(), "en");
@@ -117,22 +105,4 @@ public class SettingsTest {
         b.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_UP, x, y, 0));
     }
 
-    @Test public void controlsPersistAndSetupFollowsDefaults() {
-        android.content.Context c = RuntimeEnvironment.getApplication();
-        assertTrue(Feedback.sound(c)); assertTrue(Feedback.haptics(c));
-        Feedback.setSound(c, false); Feedback.setHaptics(c, false);
-        assertFalse(Feedback.sound(c)); assertFalse(Feedback.haptics(c));
-        Feedback.move(c, null);   // does nothing when both are off
-        Feedback.setLevel(c, 3); Feedback.setPlayers(c, 4);
-        assertEquals(3, Feedback.level(c)); assertEquals(4, Feedback.players(c));
-        Feedback.setLevel(c, 9); Feedback.setPlayers(c, 1);
-        assertEquals(3, Feedback.level(c)); assertEquals(2, Feedback.players(c));
-        Feedback.setPlayers(c, 3);
-        SetupActivity a = Robolectric.buildActivity(SetupActivity.class).create().get();
-        a.recreate();
-        for (String code : new String[]{"ar", "en", "zh", "de", "es", "it"}) {
-            Lang.set(c, code);
-            Robolectric.buildActivity(SettingsActivity.class).create().get();
-        }
-    }
 }

@@ -223,7 +223,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         home.addRef(boy, 187, 277, 210, 289, HomeShapes.RefLayout.SCENE);
         boy.setOutfit(Outfits.current(this));
         // Wall War is the only game for now, a small side card. The big main-game slot (play button) is left empty on purpose: nothing is drawn there until that game exists.
-        String[] names = {getString(R.string.game_aftermove), getString(R.string.game_inkwar)};
+        String[] names = {"", getString(R.string.game_inkwar)};
         for (int[] q : new int[][]{{1, 1010, 190, 230, 256}}) {
             final int s = q[0];
             FrameLayout card = new FrameLayout(this);

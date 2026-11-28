@@ -13,6 +13,8 @@ import java.util.Random;
 
 /** INK WAR between two phones over Bluetooth. Host is seat 1. Unverified on real devices. */
 public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkLink.Events {
+    static Transport pendingTransport;          // handed over by BluetoothActivity (or a test)
+    static boolean pendingHost;
     @Override protected boolean padForSystemBars() { return false; }
     @Override protected void onBarsChanged() { if (screen != null) screen.applyBars(bars); }
     private InkScreen screen;
@@ -41,7 +43,7 @@ public class NetInkActivity extends BaseActivity implements InkUi.Listener, InkL
             if (link != null && !animating && idx >= 0 && InkGame.legal(link.state(), idx) && !Overlay.isShowing(this)) link.place(idx);
         }, this::withdraw, null);
         screen.leaveBody = () -> finished ? getString(R.string.ww_leave_body) : getString(R.string.ww_leave_cost, Math.min(Points.balance(this), Points.HUMAN_LOSS));
-        Transport t = NetGameActivity.pendingTransport; host = NetGameActivity.pendingHost; NetGameActivity.pendingTransport = null;
+        Transport t = pendingTransport; host = pendingHost; pendingTransport = null;
         if (t == null) { finish(); return; }
         link = new InkLink(t, host, this);
         link.sendLevel(Level.level(this));

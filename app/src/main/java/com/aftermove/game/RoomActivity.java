@@ -164,12 +164,9 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
         if (humans + c < 2) return;
         if (humans + c > 4) c = 4 - humans;
         int[] lv = new int[c]; java.util.Arrays.fill(lv, CPU[cpuSetting][1]);
-        if (inkGame) {
+        {
             RoomInkActivity.pendingSession = com.aftermove.game.net.InkRoomSession.host(hub, humans, lv, System.nanoTime(), RoomInkActivity.listener());
             startActivity(new Intent(this, RoomInkActivity.class));
-        } else {
-            RoomMatchActivity.pendingSession = com.aftermove.game.net.MatchRoomSession.host(hub, humans, lv, new java.util.Random().nextInt(Points.FREE_TEMPLATES), System.nanoTime(), RoomMatchActivity.listener());
-            startActivity(new Intent(this, RoomMatchActivity.class));
         }
     }
 
@@ -265,11 +262,6 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
     @Override public void onAction(int seat, String payload) { }
     @Override public void onGameStart(String game, String param) {
         if (client == null) return;
-        if (game.equals("aftermove")) {
-            RoomMatchActivity.pendingSession = com.aftermove.game.net.MatchRoomSession.guest(client, param, RoomMatchActivity.listener());
-            main.post(() -> startActivity(new Intent(this, RoomMatchActivity.class)));
-            return;
-        }
         if (!game.equals("ink")) return;
         // create the session right here so no broadcast that follows the start line can be missed
         RoomInkActivity.pendingSession = com.aftermove.game.net.InkRoomSession.guest(client, param, RoomInkActivity.listener());

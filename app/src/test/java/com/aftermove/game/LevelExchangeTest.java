@@ -42,14 +42,6 @@ public class LevelExchangeTest {
         assertEquals(-1, hub.levels()[1]); assertEquals(-1, hub.levels()[2]);
     }
 
-    @Test public void twoPhoneLinkExchangesLevels() {
-        FakeTransport[] p = FakeTransport.pair();
-        MatchLink a = new MatchLink(p[0], true, 0, new MatchLink.Events() { public void onState(Game.State s) { } public void onRejected(String w) { } public void onClosed() { } });
-        MatchLink b = new MatchLink(p[1], false, 1, new MatchLink.Events() { public void onState(Game.State s) { } public void onRejected(String w) { } public void onClosed() { } });
-        a.sendLevel(9); b.sendLevel(3);
-        for (int k = 0; k < 4; k++) { p[0].pump(); p[1].pump(); }
-        assertEquals(3, a.oppLevel); assertEquals(9, b.oppLevel);
-    }
 
     @Test public void friendMatchPaysByTheFriendsLevel() {
         android.content.Context c = org.robolectric.RuntimeEnvironment.getApplication();

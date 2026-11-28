@@ -121,26 +121,6 @@ public class RoomUiTest {
         assertArrayEquals(new boolean[]{true, false, false, false}, host.readyForTest());
     }
 
-    @Test @Config(qualifiers = "ar-w411dp-h891dp-xxhdpi")
-    public void arabicRoomAndRoomGames() throws Exception {
-        Points.reset(RuntimeEnvironment.getApplication());
-        FakeTransport[] a = FakeTransport.pair();
-        RoomActivity.pendingHost = true; RoomActivity.pendingHostLinks.clear(); RoomActivity.pendingHostLinks.add(a[0]);
-        RoomActivity host = Robolectric.buildActivity(RoomActivity.class, new Intent(RuntimeEnvironment.getApplication(), RoomActivity.class)).setup().get();
-        RoomActivity.pendingHost = false; RoomActivity.pendingGuest = a[1]; RoomActivity.pendingName = "Sara";
-        Robolectric.buildActivity(RoomActivity.class, new Intent(RuntimeEnvironment.getApplication(), RoomActivity.class)).setup().get();
-        pump(a);
-        UiTest.save(host.getWindow().getDecorView(), 2340, 1080, "ui_room_ar.png");
-        com.aftermove.game.net.RoomHub hub = host.hubForTest();
-        RoomMatchActivity.pendingSession = com.aftermove.game.net.MatchRoomSession.host(hub, 2, new int[]{2, 2}, 0, 9, RoomMatchActivity.listener());
-        RoomMatchActivity m = Robolectric.buildActivity(RoomMatchActivity.class).setup().get();
-        assertEquals(4, m.sessionForTest().players);
-        for (int k = 0; k < 6; k++) { ShadowLooper.idleMainLooper(); org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(700)); }
-        UiTest.save(m.getWindow().getDecorView(), 2340, 1080, "ui_room_aftermove_ar.png");
-        RoomInkActivity.pendingSession = com.aftermove.game.net.InkRoomSession.host(hub, 2, new int[]{2}, 9, RoomInkActivity.listener());
-        RoomInkActivity i = Robolectric.buildActivity(RoomInkActivity.class).setup().get();
-        UiTest.save(i.getWindow().getDecorView(), 2340, 1080, "ui_room_ink_ar.png");
-    }
 
     @Test @Config(qualifiers = "ar-w411dp-h891dp-xxhdpi")
     public void guestSeesHostLeftOverlayInArabic() throws Exception {

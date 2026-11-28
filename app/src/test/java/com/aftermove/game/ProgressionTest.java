@@ -103,20 +103,6 @@ public class ProgressionTest {
         }
     }
 
-    @Test public void overlayPanelsUseTheGlassLookAndProfileShowsLevel() throws Exception {
-        for (String lang : new String[]{"en", "ar"}) {
-            Context c = ctx(); Lang.set(c, lang); Level.setPoints(c, Level.totalFor(5) + 500); Session.setAccount(c, "acct-test");
-            StatsActivity a = Robolectric.buildActivity(StatsActivity.class).setup().get();
-            android.view.View root = a.findViewById(android.R.id.content);
-            UiTest.save(root, 1560, 720, "lvl_prof_" + lang + ".png");
-            root.findViewWithTag("tab_levels").performClick(); org.robolectric.shadows.ShadowLooper.idleMainLooper();
-            UiTest.save(root, 1560, 720, "lvl_tab_" + lang + ".png");
-            GameActivity g = Robolectric.buildActivity(GameActivity.class).setup().get();
-            Overlay.show(g, g.getString(R.string.play_again), "Red wins\nScore 12 : 7", R.string.play_again, null, R.string.menu, null);
-            org.robolectric.shadows.ShadowLooper.idleMainLooper();
-            UiTest.save(g.findViewById(android.R.id.content), 1560, 720, "overlay_" + lang + ".png");
-        }
-    }
 
     @Test public void lossesCostPointsOnlyAtHighLevelsAndLessThanWinsGain() {
         assertEquals(0, Level.lossPenalty(3, 3));                    // early levels lose nothing

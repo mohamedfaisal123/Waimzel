@@ -670,4 +670,20 @@
     <string name="invite_no_reward">Invite rewards are not active yet.</string>
     <string name="invite_redeemed">Code accepted.</string>
     <string name="invite_err">This code cannot be used (own code, already used, too late, or wrong).</string>
+    <string name="friends_title">Friends</string>
+    <string name="friends_add">Add a friend</string>
+    <string name="friends_add_msg">Enter your friend\'s code (they find it under Invite a friend).</string>
+    <string name="friends_mine">Your code: %1$s</string>
+    <string name="friends_requests">Requests</string>
+    <string name="friends_list">Your friends</string>
+    <string name="friends_none">No friends yet.</string>
+    <string name="friends_waiting">Waiting for an answer</string>
+    <string name="friends_accept">Accept</string>
+    <string name="friends_decline">Decline</string>
+    <string name="friends_remove">Remove</string>
+    <string name="friends_cancel">Cancel</string>
+    <string name="friends_asked">Request sent.</string>
+    <string name="friends_now">You are friends now.</string>
+    <string name="friends_removed">Done.</string>
+    <string name="friends_err">That did not work (wrong code, already added, or a limit was reached).</string>
 </resources>

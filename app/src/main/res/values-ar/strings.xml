@@ -637,4 +637,20 @@
     <string name="invite_no_reward">مكافآت الدعوة لسه مش شغالة.</string>
     <string name="invite_redeemed">الكود اتقبل.</string>
     <string name="invite_err">الكود ده مينفعش يتستخدم (كودك انت، اتستخدم قبل كده، متأخر، أو غلط).</string>
+    <string name="friends_title">الأصحاب</string>
+    <string name="friends_add">ضيف صاحب</string>
+    <string name="friends_add_msg">اكتب كود صاحبك (بيلاقيه في ادعو صاحبك).</string>
+    <string name="friends_mine">كودك: %1$s</string>
+    <string name="friends_requests">الطلبات</string>
+    <string name="friends_list">أصحابك</string>
+    <string name="friends_none">لسه معندكش أصحاب.</string>
+    <string name="friends_waiting">مستني الرد</string>
+    <string name="friends_accept">قبول</string>
+    <string name="friends_decline">رفض</string>
+    <string name="friends_remove">حذف</string>
+    <string name="friends_cancel">إلغاء</string>
+    <string name="friends_asked">الطلب اتبعت.</string>
+    <string name="friends_now">بقيتوا أصحاب.</string>
+    <string name="friends_removed">تمام.</string>
+    <string name="friends_err">ده معملش (كود غلط، مضاف قبل كده، أو وصلت للحد).</string>
 </resources>

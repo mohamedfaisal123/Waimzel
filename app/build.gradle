@@ -6,8 +6,8 @@ android {
         applicationId 'com.aftermove.game'
         minSdk 24
         targetSdk 34
-        versionCode 50
-        versionName '0.50'
+        versionCode 51
+        versionName '0.51'
     }
     testOptions { unitTests { includeAndroidResources = true } }
     defaultConfig.resConfigs 'en','ar','de','es','it','zh'

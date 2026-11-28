@@ -652,6 +652,10 @@
     <string name="board_me_none">لسه معاكش نقط الأسبوع ده.</string>
     <string name="board_note">النقط هي الخبرة من المباريات الأونلاين الأسبوع ده (من الاثنين للأحد). ألعاب الكمبيوتر والبلوتوث والضيف مبتتحسبش.</string>
     <string name="board_empty">لسه محدش معاه نقط الأسبوع ده. العب مباراة أونلاين.</string>
+    <string name="board_prizes">جوايز الأسبوع (بتتدفع مرة واحدة عن الأسبوع اللي خلص، ولازم تلعب %1$d مباريات أونلاين ضد %2$d لاعبين مختلفين):</string>
+    <string name="board_prize_line">%1$d عملة + %2$d ماسة</string>
+    <string name="board_prize_claim">الأسبوع اللي فات كنت في المركز #%1$d. استلم %2$d عملة + %3$d ماسة</string>
+    <string name="board_prize_done">جايزة الأسبوع اللي فات (#%1$d) اتستلمت</string>
     <string name="tasks_title">المهام</string>
     <string name="tasks_daily">يومية</string>
     <string name="tasks_weekly">أسبوعية</string>

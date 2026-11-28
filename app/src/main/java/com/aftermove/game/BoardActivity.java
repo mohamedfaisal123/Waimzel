@@ -41,6 +41,19 @@ public class BoardActivity extends BaseActivity {
         }).start();
     }
 
+    private void claim(final TextView btn) {
+        btn.setOnClickListener(null); final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            String m = getString(R.string.invite_offline);
+            try { AccountSync.Api a = testApi != null ? testApi : AccountSync.http(app); String r = a == null ? null : a.post("/acct/leaderboard/claim", "{}");
+                if (r != null) { JSONObject j = new JSONObject(r);
+                    if (j.optBoolean("ok")) { m = getString(R.string.tasks_got, j.optInt("coins"), j.optInt("gems")); String st = a.get("/acct/state"); if (st != null) { JSONObject s2 = new JSONObject(st).optJSONObject("state"); if (s2 != null) Wallet.setFromServer(app, s2.optInt("coins"), s2.optInt("diamonds")); } }
+                    else m = getString(R.string.tasks_err); }
+            } catch (Exception e) { }
+            final String mm = m; runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) { btn.setText(mm); btn.setBackground(null); } });
+        }).start();
+    }
+
     private void render(JSONObject d) {
         box.removeAllViews();
         if (d == null) { TextView t = Wz.text(this, getString(R.string.invite_offline), 16, Color.WHITE); t.setTag("board_offline"); box.addView(t); return; }
@@ -48,6 +61,19 @@ public class BoardActivity extends BaseActivity {
             JSONObject me = d.getJSONObject("me");
             TextView h = Wz.text(this, me.optInt("rank") > 0 ? getString(R.string.board_me, me.optInt("rank"), me.optInt("points")) : getString(R.string.board_me_none), 16, 0xFFFFE27A); h.setTag("board_me"); box.addView(h);
             TextView note = Wz.text(this, getString(R.string.board_note), 12, Color.WHITE); box.addView(note);
+            JSONArray pz = d.optJSONArray("prizes");
+            if (pz != null && pz.length() > 0) {
+                StringBuilder sb = new StringBuilder(getString(R.string.board_prizes, d.optInt("minMatches"), d.optInt("minOpponents"))); int from = 1;
+                for (int i = 0; i < pz.length(); i++) { JSONObject p = pz.getJSONObject(i); int to = p.getInt("to"); sb.append('\n').append(from == to ? "#" + to : "#" + from + "-" + to).append(": ").append(getString(R.string.board_prize_line, p.getInt("coins"), p.getInt("gems"))); from = to + 1; }
+                TextView pt0 = Wz.text(this, sb.toString(), 12, 0xFFFFE27A); pt0.setTag("board_prizes"); LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-2, -2); pl.topMargin = dp(6); box.addView(pt0, pl);
+            }
+            JSONObject pr = d.optJSONObject("prize");
+            if (pr != null && pr.optInt("rank") > 0) {
+                final int rk0 = pr.optInt("rank"), c0 = pr.optInt("coins"), g0 = pr.optInt("gems");
+                TextView cl = Wz.text(this, pr.optBoolean("claimed") ? getString(R.string.board_prize_done, rk0) : getString(R.string.board_prize_claim, rk0, c0, g0), 15, pr.optBoolean("claimed") ? Color.WHITE : 0xFF3A2200); cl.setTag("board_claim"); cl.setGravity(Gravity.CENTER); cl.setPadding(dp(14), dp(8), dp(14), dp(8));
+                if (!pr.optBoolean("claimed")) { cl.setBackground(Wz.button(this, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 14)); cl.setOnClickListener(v -> claim(cl)); }
+                LinearLayout.LayoutParams cll = new LinearLayout.LayoutParams(-2, -2); cll.topMargin = dp(8); box.addView(cl, cll);
+            }
             JSONArray top = d.getJSONArray("top");
             if (top.length() == 0) { TextView e = Wz.text(this, getString(R.string.board_empty), 14, Color.WHITE); e.setTag("board_empty"); box.addView(e); }
             for (int i = 0; i < top.length(); i++) {

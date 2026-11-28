@@ -685,6 +685,10 @@
     <string name="board_me_none">You have no points this week yet.</string>
     <string name="board_note">Points are XP from online matches this week (Monday to Sunday). Computer, Bluetooth and guest games do not count.</string>
     <string name="board_empty">Nobody has points this week yet. Play an online match.</string>
+    <string name="board_prizes">Weekly prizes (paid once for the week that ended; you need %1$d online matches against %2$d different players):</string>
+    <string name="board_prize_line">%1$d coins + %2$d diamonds</string>
+    <string name="board_prize_claim">Last week you ranked #%1$d. Collect %2$d coins + %3$d diamonds</string>
+    <string name="board_prize_done">Last week prize (#%1$d) collected</string>
     <string name="tasks_title">Tasks</string>
     <string name="tasks_daily">Daily</string>
     <string name="tasks_weekly">Weekly</string>

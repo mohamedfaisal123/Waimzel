@@ -25,8 +25,7 @@ public class NoBannerTest {
     }
     @Test public void noScreenShowsABanner() {
         android.content.Context app = RuntimeEnvironment.getApplication();
-        Class<?>[] screens = {HubActivity.class, SettingsActivity.class, LobbyActivity.class, WallWarEntryActivity.class, SetupActivity.class,
-            BombTagActivity.class, CaseZeroActivity.class, TraceActivity.class, RooftopActivity.class, Court404Activity.class, BlindDriverActivity.class};
+        Class<?>[] screens = {HubActivity.class, SettingsActivity.class, LobbyActivity.class, WallWarEntryActivity.class, SetupActivity.class};
         assertFalse(Ads.BANNERS_ENABLED);
         for (Class<?> c : screens) {
             Points.reset(app); Wallet.reset(app); Lang.set(app, "en");

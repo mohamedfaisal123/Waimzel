@@ -30,15 +30,15 @@ public class HomeRoutingTest {
         HubActivity a = fresh();
         assertEquals("0", ((TextView) tag(a, "coins")).getText().toString());
         assertEquals("0", ((TextView) tag(a, "diamonds")).getText().toString());
-        assertEquals(View.GONE, tag(a, "continue").getVisibility());
+        assertNull("no Continue button: Aftermove is off the home screen", tag(a, "continue"));
         UiTest.save(a.getWindow().getDecorView(), 2340, 1080, "home_fresh_zero.png");
     }
-    @Test public void aftermoveOpensSetupForGameZero() {
+    @Test public void onlyWallWarIsOnHomeAndTheMainSlotIsEmpty() {
         HubActivity a = fresh();
-        tag(a, "tile0").performClick();
-        Intent i = Shadows.shadowOf(a).getNextStartedActivity();
-        assertEquals(SetupActivity.class.getName(), i.getComponent().getClassName());
-        assertFalse(i.hasExtra("game"));
+        assertNull("Aftermove card removed", tag(a, "tile0"));
+        for (int k = 2; k <= 7; k++) assertNull("trial game card " + k + " removed", tag(a, "tile" + k));
+        assertNull("no placeholder card in the main slot", tag(a, "hero_slot"));
+        assertNotNull(tag(a, "tile1"));
     }
     @Test public void wallWarOpensSetupForGameOne() {
         HubActivity a = fresh();
@@ -63,7 +63,7 @@ public class HomeRoutingTest {
     @Test public void gridTilesAreLabelled() {
         HubActivity a = fresh();
         // landscape home is a fixed 4x2 grid, no scrolling shelf
-        for (int k = 0; k < 2; k++) {
+        for (int k = 1; k < 2; k++) {
             View t = tag(a, "tile" + k);
             assertTrue(t.isClickable());
             assertTrue(t.getContentDescription().length() > 3);

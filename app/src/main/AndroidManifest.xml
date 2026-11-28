@@ -22,12 +22,6 @@
             </intent-filter>
         </activity>
         <activity android:name=".HubActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
-        <activity android:name=".BombTagActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
-        <activity android:name=".CaseZeroActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
-        <activity android:name=".RooftopActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
-        <activity android:name=".Court404Activity" android:exported="false" android:screenOrientation="sensorLandscape"/>
-        <activity android:name=".BlindDriverActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
-        <activity android:name=".TraceActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".ProfileActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".StatsActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".TasksActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>

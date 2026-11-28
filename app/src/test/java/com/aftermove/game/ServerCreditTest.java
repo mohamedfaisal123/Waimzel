@@ -21,7 +21,7 @@ public class ServerCreditTest {
         assertEquals(135, Wallet.coins(c));
         assertEquals("not queued back to the server", queued, CloudSync.pending(c));
         assertFalse(Wallet.applyServer(c, "coins", "ww:NEG", -5));
-        assertFalse("unknown kind refused", Wallet.applyServer(c, "xp", "ww:X", 5));
+        assertFalse("unknown kind refused", Wallet.applyServer(c, "gold", "ww:X", 5));
         assertTrue(Wallet.applyServer(c, "diamonds", "ww:D1", 3)); assertEquals(3, Wallet.diamonds(c));
     }
     @Test public void guestPullDoesNothing() {

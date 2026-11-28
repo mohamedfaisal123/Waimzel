@@ -13,7 +13,7 @@ async function ensure(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS invite_uses (invitee TEXT PRIMARY KEY, inviter TEXT NOT NULL, ts INTEGER NOT NULL)").bind().run();
   ready.add(db);
 }
-async function codeFor(db, account) {
+export async function codeFor(db, account) {
   const have = await db.prepare("SELECT code FROM invites WHERE account=?").bind(account).first(); if (have) return have.code;
   const h = await sha256("invite|" + account);
   for (let salt = 0; salt < 8; salt++) {

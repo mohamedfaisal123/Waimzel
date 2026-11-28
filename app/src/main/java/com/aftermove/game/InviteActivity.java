@@ -64,8 +64,8 @@ public class InviteActivity extends BaseActivity {
             runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return;
                 if (d == null || d.has("error") || d.optString("code").isEmpty()) { info.setText(R.string.invite_offline); return; }
                 code = d.optString("code"); codeTv.setText(code);
-                JSONObject rw = d.optJSONObject("reward"); int a = rw == null ? 0 : rw.optInt("inviter"), c = rw == null ? 0 : rw.optInt("invitee");
-                info.setText(getString(R.string.invite_joined, d.optInt("joined")) + "\n" + (a > 0 || c > 0 ? getString(R.string.invite_reward, a, c) : getString(R.string.invite_no_reward)));
+                JSONObject rw = d.optJSONObject("reward"); int a = rw == null ? 0 : rw.optInt("inviter"), c = rw == null ? 0 : rw.optInt("invitee"), ag = rw == null ? 0 : rw.optInt("inviterGems"), cg = rw == null ? 0 : rw.optInt("inviteeGems");
+                info.setText(getString(R.string.invite_joined, d.optInt("joined")) + "\n" + (a > 0 || c > 0 ? getString(R.string.invite_reward, a, ag, c, cg) : getString(R.string.invite_no_reward)));
             });
         }).start();
     }

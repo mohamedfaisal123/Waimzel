@@ -633,7 +633,7 @@
     <string name="invite_have">معايا كود</string>
     <string name="invite_have_msg">اكتب كود صاحبك. بيشتغل مرة واحدة، في أول 7 أيام من الحساب الجديد.</string>
     <string name="invite_joined">الأصحاب اللي انضموا: %1$d</string>
-    <string name="invite_reward">المكافآت: انت %1$d عملة، وصاحبك %2$d عملة</string>
+    <string name="invite_reward">المكافآت: انت %1$d عملة و%2$d جوهرة، وصاحبك %3$d عملة و%4$d جوهرة. بتتدفع بعد ما صاحبك يخلص مباراة أونلاين واحدة.</string>
     <string name="invite_no_reward">مكافآت الدعوة لسه مش شغالة.</string>
     <string name="invite_redeemed">الكود اتقبل.</string>
     <string name="invite_err">الكود ده مينفعش يتستخدم (كودك انت، اتستخدم قبل كده، متأخر، أو غلط).</string>

@@ -666,7 +666,7 @@
     <string name="invite_have">I have a code</string>
     <string name="invite_have_msg">Enter a friend\'s code. It works once, in the first 7 days of a new account.</string>
     <string name="invite_joined">Friends joined: %1$d</string>
-    <string name="invite_reward">Rewards: you %1$d coins, your friend %2$d coins</string>
+    <string name="invite_reward">Rewards: you %1$d coins and %2$d gems, your friend %3$d coins and %4$d gems. Paid after your friend finishes one online match.</string>
     <string name="invite_no_reward">Invite rewards are not active yet.</string>
     <string name="invite_redeemed">Code accepted.</string>
     <string name="invite_err">This code cannot be used (own code, already used, too late, or wrong).</string>

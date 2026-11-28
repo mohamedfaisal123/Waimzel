@@ -16,7 +16,10 @@ public final class AccountSync {
     private static android.content.SharedPreferences sp(Context c) { return Store.prefs(c, "waimzel_sync"); }
     static int rev(Context c) { return sp(c).getInt("rev", 0); }
 
+    /** Test seam: a fake server. Null in the app. */
+    static Api override;
     static Api http(Context c) {
+        if (override != null) return override;
         final String token = TokenStore.get(c);
         try { final HttpTransport t = new HttpTransport(CloudConfig.ENDPOINT);
             return new Api() { @Override public String get(String path) { return t.signed("GET", path, token, null); } @Override public String post(String path, String body) { return t.signed("POST", path, token, body); } };
@@ -85,6 +88,46 @@ public final class AccountSync {
             for (int i = 0; o != null && i < o.length(); i++) Outfits.grant(c, o.getInt(i));
             return true;
         } catch (Exception e) { return false; }
+    }
+    static final int BUY_OK = 0, BUY_INSUFFICIENT = 1, BUY_REFUSED = 2, BUY_OFFLINE = 3;
+    /** Buys at the server: the server prices it, debits it and keeps the item. Returns BUY_OK, BUY_INSUFFICIENT, BUY_REFUSED or BUY_OFFLINE. */
+    static int buyCode(Context c, Api api, int id) {
+        if (!Session.hasAccount(c) || api == null) return BUY_OFFLINE;
+        try {
+            String r = api.post("/acct/buy", new JSONObject().put("id", id).toString()); if (r == null) return BUY_OFFLINE;
+            JSONObject a = new JSONObject(r);
+            if (!a.optBoolean("ok")) return "insufficient".equals(a.optString("error")) ? BUY_INSUFFICIENT : BUY_REFUSED;
+            JSONObject st = a.optJSONObject("state"); if (st != null) Wallet.setFromServer(c, st.optInt("coins"), st.optInt("diamonds"));
+            JSONObject inv = a.optJSONObject("inventory"); JSONArray o = inv == null ? null : inv.optJSONArray("outfits");
+            for (int i = 0; o != null && i < o.length(); i++) Outfits.grant(c, o.getInt(i));
+            return BUY_OK;
+        } catch (Exception e) { return BUY_OFFLINE; }
+    }
+    /** Opens reward box number n on the server. Returns the server answer (gifts, state, inventory) or null when offline or refused. */
+    static JSONObject openBox(Context c, Api api, String kind, int level, int q, int n) {
+        if (!Session.hasAccount(c) || api == null) return null;
+        try {
+            String r = api.post("/acct/box/open", new JSONObject().put("kind", kind).put("level", level).put("q", q).put("n", n).toString()); if (r == null) return null;
+            JSONObject a = new JSONObject(r); if (!a.optBoolean("ok")) return null;
+            JSONObject st = a.optJSONObject("state"); if (st != null) Wallet.setFromServer(c, st.optInt("coins"), st.optInt("diamonds"));
+            JSONObject inv = a.optJSONObject("inventory");
+            if (inv != null) {
+                JSONArray o = inv.optJSONArray("outfits"), d = inv.optJSONArray("dances");
+                for (int i = 0; o != null && i < o.length(); i++) Outfits.grant(c, o.getInt(i));
+                for (int i = 0; d != null && i < d.length(); i++) Dances.unlock(c, d.getInt(i));
+            }
+            return a;
+        } catch (Exception e) { return null; }
+    }
+    /** One finished rewarded ad, paid by the server. Returns Coins added, 0 when refused or offline. */
+    static int ad(Context c, Api api, String tx) {
+        if (!Session.hasAccount(c) || api == null) return 0;
+        try {
+            String r = api.post("/acct/ad", new JSONObject().put("tx", tx).toString()); if (r == null) return 0;
+            JSONObject a = new JSONObject(r); if (!a.optBoolean("ok")) return 0;
+            JSONObject st = a.optJSONObject("state"); if (st != null) Wallet.setFromServer(c, st.optInt("coins"), st.optInt("diamonds"));
+            return a.optInt("coins");
+        } catch (Exception e) { return 0; }
     }
     /** Runs a sync in the background: pull first (server wins), then push the phone's progress. Safe to call often. */
     static void syncAsync(Context c, Runnable onDone) {

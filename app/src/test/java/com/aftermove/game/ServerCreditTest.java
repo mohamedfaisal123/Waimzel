@@ -13,7 +13,7 @@ import org.robolectric.annotation.Config;
 public class ServerCreditTest {
     @Test public void serverCreditAppliesOnceAndIsNotSentBack() {
         android.content.Context c = RuntimeEnvironment.getApplication(); Wallet.reset(c);
-        assertTrue(Wallet.addCoins(c, "test-fund", 100));
+        assertTrue(Wallet.seedCoins(c, "test-fund", 100));
         int queued = CloudSync.pending(c);
         assertTrue(Wallet.applyServer(c, "coins", "ww:ABC234", 35));
         assertEquals(135, Wallet.coins(c));

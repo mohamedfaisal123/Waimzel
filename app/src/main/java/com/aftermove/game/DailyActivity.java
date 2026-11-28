@@ -11,7 +11,7 @@ import android.widget.TextView;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Daily rewards (v0.41): 7-day ladder with a streak, three daily tasks and the monthly season. The server decides every amount and day; this page shows them and asks to claim. */
+/** Daily rewards (v0.41): 7-day ladder with a streak and the monthly season (the old three daily tasks were removed in v0.48; see TasksActivity). The server decides every amount and day; this page shows them and asks to claim. */
 public class DailyActivity extends BaseActivity {
     /** Test seam: a fake server. Null in the app. */
     static AccountSync.Api testApi;
@@ -59,7 +59,6 @@ public class DailyActivity extends BaseActivity {
             runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return; if (g > 0) refresh(); else if (status != null) status.setText(R.string.daily_offline); });
         }).start();
     }
-    private int taskName(String id) { return "play1".equals(id) ? R.string.task_play1 : "play3".equals(id) ? R.string.task_play3 : R.string.task_win1; }
 
     private void render(JSONObject d) {
         box.removeAllViews();
@@ -81,19 +80,6 @@ public class DailyActivity extends BaseActivity {
             TextView go = claimed ? glossy(getString(R.string.daily_claimed), false, "daily_claim") : glossy(getString(R.string.daily_claim, d.optInt("nextCoins")), true, "daily_claim");
             if (!claimed) go.setOnClickListener(v -> claim("daily", null));
             box.addView(go);
-            TextView th = Wz.text(this, getString(R.string.daily_tasks), 18, 0xFFFFE27A); th.setPadding(0, dp(16), 0, dp(4)); box.addView(th);
-            JSONArray tasks = d.getJSONArray("tasks");
-            for (int i = 0; i < tasks.length(); i++) {
-                final JSONObject t = tasks.getJSONObject(i); final String id = t.getString("id");
-                LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL); row.setTag("task_" + id);
-                TextView nm = Wz.text(this, getString(taskName(id)) + "   " + getString(R.string.task_progress, t.optInt("have"), t.optInt("need")), 15, Color.WHITE);
-                row.addView(nm, new LinearLayout.LayoutParams(0, -2, 1f));
-                boolean ready = t.optInt("have") >= t.optInt("need"), got = t.optBoolean("claimed");
-                TextView b = got ? glossy(getString(R.string.task_claimed), false, "task_btn_" + id) : ready ? glossy(getString(R.string.task_claim, t.optInt("coins")), true, "task_btn_" + id) : glossy(getString(R.string.task_inprogress), false, "task_btn_" + id);
-                b.setContentDescription(got ? "claimed" : ready ? "claim" : "progress");
-                if (ready && !got) b.setOnClickListener(v -> claim("task", id));
-                row.addView(b); LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2); rp.setMargins(0, dp(4), 0, dp(4)); box.addView(row, rp);
-            }
             JSONObject se = d.getJSONObject("season");
             TextView sh = Wz.text(this, getString(R.string.season_title, se.optInt("points"), se.optInt("endsInDays")), 16, 0xFFFFE27A); sh.setTag("season_title"); sh.setPadding(0, dp(16), 0, dp(4)); box.addView(sh);
             JSONArray tiers = se.optJSONArray("tiers"); StringBuilder sb = new StringBuilder();

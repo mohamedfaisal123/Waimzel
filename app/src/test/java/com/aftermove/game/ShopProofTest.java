@@ -19,7 +19,7 @@ public class ShopProofTest {
         android.content.Context app = RuntimeEnvironment.getApplication();
         Points.reset(app); Wallet.reset(app); Lang.set(app, "en");
         app.getSharedPreferences("waimzel_outfit", android.content.Context.MODE_PRIVATE).edit().clear().commit();
-        Wallet.addCoins(app, "t1", 1250); Wallet.addDiamonds(app, "t2", 7);
+        Wallet.seedCoins(app, "t1", 1250); Wallet.seedDiamonds(app, "t2", 7);
         HubActivity a = Robolectric.buildActivity(HubActivity.class).setup().get();
         View root = a.getWindow().getDecorView();
         root.findViewWithTag("nav_shop").performClick(); ShadowLooper.idleMainLooper(600, java.util.concurrent.TimeUnit.MILLISECONDS);

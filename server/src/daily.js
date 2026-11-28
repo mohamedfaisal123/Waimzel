@@ -3,7 +3,6 @@
 import * as A from "./account.js";
 export const D = {
   LADDER: [60, 80, 100, 120, 150, 180, 300],
-  TASKS: { play1: { need: 1, coins: 40 }, play3: { need: 3, coins: 80 }, win1: { need: 1, coins: 60 } },
   SEASON_TIERS: [{ pts: 1500, coins: 4000 }, { pts: 600, coins: 1500 }, { pts: 200, coins: 500 }],
 };
 const day = (t) => Math.floor(t / 86400e3);
@@ -32,13 +31,7 @@ export async function status(db, account, now) {
   const alive = row && row.last_day >= d - 1;
   const streak = alive ? row.streak : 0, claimed = !!row && row.last_day === d;
   const nextIdx = claimed ? streak % 7 : streak % 7;      // index of the ladder step the next claim pays
-  const { played, won } = await matchesToday(db, account, d);
-  const prog = { play1: played, play3: played, win1: won };
-  const tasks = [];
-  for (const [id, t] of Object.entries(D.TASKS)) {
-    const done = await db.prepare("SELECT 1 x FROM ledger WHERE account=? AND tx=?").bind(account, "task:" + id + ":" + d).first();
-    tasks.push({ id, need: t.need, have: Math.min(prog[id], t.need), coins: t.coins, claimed: !!done });
-  }
+  const tasks = [];   // v0.48: the old three daily tasks are gone; the Tasks section (tasks.js) replaces them
   const m = monthOf(now), pts = await seasonPoints(db, account, m), prev = await seasonPoints(db, account, m - 1);
   const pt = tier(prev), got = pt && await db.prepare("SELECT 1 x FROM ledger WHERE account=? AND tx=?").bind(account, "season:" + (m - 1)).first();
   return { day: d, streak, claimed, nextCoins: D.LADDER[nextIdx], ladder: D.LADDER, tasks,
@@ -60,13 +53,7 @@ export async function claimDaily(db, s, now) {
 
 export async function claimTask(db, s, id, now) {
   await ensure(db);
-  const t = D.TASKS[id]; if (!t) return { error: "bad_task" };
-  const d = day(now), { played, won } = await matchesToday(db, s.account, d);
-  if ((id === "win1" ? won : played) < t.need) return { error: "not_done" };
-  const tx = "task:" + id + ":" + d;
-  if (await db.prepare("SELECT 1 x FROM ledger WHERE account=? AND tx=?").bind(s.account, tx).first()) return { error: "already_today" };
-  await A.creditVerified(db, s.account, "coins", t.coins, "task", tx, now);
-  return { ok: true, coins: t.coins };
+  return { error: "removed" };   // v0.48: no payout for the old daily tasks
 }
 
 export async function claimSeason(db, s, now) {

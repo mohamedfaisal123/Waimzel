@@ -23,7 +23,7 @@ public class AccountDataTest {
 
     @Test public void signedOutPhoneIsAtZeroAndEarnsNothing() {
         Application a = app();
-        assertFalse(Wallet.addCoins(a, "t1", 500)); assertFalse(Wallet.addDiamonds(a, "t2", 5));
+        assertFalse(Wallet.seedCoins(a, "t1", 500)); assertFalse(Wallet.seedDiamonds(a, "t2", 5));
         assertEquals(0, Account.addXp(a, "x", 50) + 1);   // -1 = refused
         GiftBox.queue(a, "L", 2, 0f); assertEquals(0, GiftBox.pending(a));
         assertEquals(0, Wallet.grantAd(a, "ad:1")); assertEquals(0, Wallet.coins(a));
@@ -34,16 +34,16 @@ public class AccountDataTest {
     @Test public void eachAccountKeepsItsOwnCoinsOutfitsAndDances() {
         Application a = app();
         Session.setAccount(a, "acct-A");
-        assertTrue(Wallet.addCoins(a, "a1", 5000)); assertTrue(Wallet.addDiamonds(a, "a2", 7));
+        assertTrue(Wallet.seedCoins(a, "a1", 5000)); assertTrue(Wallet.seedDiamonds(a, "a2", 7));
         Dances.unlock(a, 1); Outfits.grant(a, 4); Outfits.wear(a, 4);
         assertEquals(5000, Wallet.coins(a)); assertEquals(4, Outfits.current(a)); assertTrue(Dances.owned(a, 1));
         Session.logout(a);
         assertEquals("signed out: zero coins", 0, Wallet.coins(a)); assertEquals(0, Wallet.diamonds(a));
         assertEquals("signed out: base outfit only", Outfits.DEFAULT, Outfits.current(a)); assertFalse(Outfits.owned(a, 4)); assertFalse(Dances.owned(a, 1));
-        assertFalse("and nothing is earned while signed out", Wallet.addCoins(a, "g1", 100)); assertEquals(0, Wallet.coins(a));
+        assertFalse("and nothing is earned while signed out", Wallet.seedCoins(a, "g1", 100)); assertEquals(0, Wallet.coins(a));
         Session.setAccount(a, "acct-B");
         assertEquals("another account starts empty", 0, Wallet.coins(a)); assertFalse(Outfits.owned(a, 4)); assertFalse(Dances.owned(a, 1));
-        assertTrue(Wallet.addCoins(a, "b1", 30)); assertEquals(30, Wallet.coins(a));
+        assertTrue(Wallet.seedCoins(a, "b1", 30)); assertEquals(30, Wallet.coins(a));
         Session.logout(a);
         Session.setAccount(a, "acct-A");
         assertEquals("signing back in restores that account", 5000, Wallet.coins(a)); assertEquals(7, Wallet.diamonds(a));
@@ -69,9 +69,10 @@ public class AccountDataTest {
             assertNotNull(cb[0]);
             act.finish(); ShadowLooper.idleMainLooper();
             int before = Wallet.coins(a);
-            cb[0].onRewarded(); ShadowLooper.idleMainLooper();
+            AccountSync.override = new FakeServer(0, 0);
+            cb[0].onRewarded(); for (int w = 0; w < 60 && Wallet.coins(a) <= before; w++) { try { Thread.sleep(25); } catch (InterruptedException ie) { } ShadowLooper.idleMainLooper(); }
             assertTrue("the coins were still paid", Wallet.coins(a) > before);
-        } finally { RewardedAds.provider = old; }
+        } finally { RewardedAds.provider = old; AccountSync.override = null; }
     }
 
     @Test public void guestCannotWatchRewardedAd() {

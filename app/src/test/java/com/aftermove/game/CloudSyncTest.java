@@ -21,7 +21,7 @@ public class CloudSyncTest {
         android.content.Context a = RuntimeEnvironment.getApplication(); Wallet.reset(a);
         CloudSync.TEST_OVERRIDE = true;
         try {
-            Wallet.addCoins(a, "match:m1", 30); Wallet.spendCoins(a, "outfit:2", 10); Wallet.addCoins(a, "ad:x", 5);
+            Wallet.seedCoins(a, "match:m1", 30); Wallet.seedSpendCoins(a, "outfit:2", 10); Wallet.seedCoins(a, "ad:x", 5);
             assertEquals(3, CloudSync.pending(a));
             Fake f = new Fake(); f.reply = "{\"results\":[{\"tx\":\"match:m1\",\"status\":\"unverified_claim\"},{\"tx\":\"outfit:2\",\"status\":\"applied\"},{\"tx\":\"ad:x\",\"status\":\"stale_seq\"}]}";
             assertEquals(2, CloudSync.drain(a, f, "tok"));

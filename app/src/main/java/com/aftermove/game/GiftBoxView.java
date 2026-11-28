@@ -33,6 +33,9 @@ final class GiftBoxView extends View {
     }
     void setListener(Listener x) { l = x; }
     void setGifts(List<GiftBox.Gift> g, Bitmap[] ic, String[] lab, String[] cap, boolean[] rr) { gifts = g; icons = ic; labels = lab; captions = cap; rare = rr; }
+    private boolean busy;
+    /** The server has not answered yet: allow a new tap. */
+    void reset() { busy = false; }
     boolean isOpened() { return opened; }
     boolean isFinished() { return finished; }
     /** Starts the opening sequence. */
@@ -42,7 +45,7 @@ final class GiftBoxView extends View {
     float cardsDoneAt() { return CARD_START + (gifts == null ? 0 : gifts.size() - 1) * CARD_GAP + CARD_TIME; }
 
     @Override public boolean onTouchEvent(MotionEvent e) {
-        if (e.getAction() == MotionEvent.ACTION_UP && !opened) { if (l != null) l.onTap(); play(); }
+        if (e.getAction() == MotionEvent.ACTION_UP && !opened && !busy) { busy = true; if (l != null) l.onTap(); else play(); }
         return true;
     }
     private void sh(Shader x) { p.setColor(0xFF000000); p.setShader(x); }

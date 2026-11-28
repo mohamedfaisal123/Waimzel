@@ -15,7 +15,7 @@ public class HomeProofTest {
     private void shot(String name, int w, int h) throws Exception {
         android.content.Context app = RuntimeEnvironment.getApplication();
         Points.reset(app); Wallet.reset(app); Lang.set(app, "en");
-        Wallet.addCoins(app, "t1", 1250); Wallet.addDiamonds(app, "t2", 7);
+        Wallet.seedCoins(app, "t1", 1250); Wallet.seedDiamonds(app, "t2", 7);
         HubActivity a = Robolectric.buildActivity(HubActivity.class).setup().get();
         UiTest.save(a.getWindow().getDecorView(), w, h, name);
     }

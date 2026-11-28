@@ -23,28 +23,28 @@ final class Outfits {
     static boolean featured(int id) { return diamondPrice(id) > 0; }
     private static String bought(Context c) { return Store.prefs(c, "waimzel_outfit").getString("bought", ""); }
     static boolean owned(Context c, int id) { return id >= 0 && id <= COUNT && (STARTER[id] || (","+bought(c)+",").contains(","+id+",")); }
-    static final int BOUGHT = 0, NOT_ENOUGH = 1, REFUSED = 2;
-    /** Buys an outfit with in-game Coins (or Diamonds for Featured). Never touches real money. */
+    static final int BOUGHT = 0, NOT_ENOUGH = 1, REFUSED = 2, OFFLINE = 3;
+    /** Buys an outfit at the SERVER (v0.48): the server prices it, takes the Coins or Diamonds and keeps the item. Never touches real money. Call off the UI thread. */
     static int tryBuy(Context c, int id) {
         if (id < 0 || id > COUNT || owned(c, id)) return REFUSED;
         boolean dia = featured(id); int cost = dia ? diamondPrice(id) : price(id);
         if (cost <= 0) return REFUSED;
-        if ((dia ? Wallet.diamonds(c) : Wallet.coins(c)) < cost) return NOT_ENOUGH;
-        boolean ok = dia ? Wallet.spendDiamonds(c, "outfit:" + id, cost) : Wallet.spendCoins(c, "outfit:" + id, cost);
-        if (!ok) return REFUSED;
-        String b = bought(c);
-        Store.prefs(c, "waimzel_outfit").edit().putString("bought", b.isEmpty() ? String.valueOf(id) : b + "," + id).commit();
-        final Context app = c.getApplicationContext(); final int bid = id;
-        if (Session.hasAccount(app) && CloudConfig.configured()) new Thread(() -> { try { AccountSync.buy(app, AccountSync.http(app), bid); } catch (Exception ignored) {} }).start();   // the server prices it too; its answer wins
-        return BOUGHT;
+        if ((dia ? Wallet.diamonds(c) : Wallet.coins(c)) < cost) return NOT_ENOUGH;   // the shown balance is the server's last answer; the server checks again
+        int r = AccountSync.buyCode(c, AccountSync.http(c), id);
+        return r == AccountSync.BUY_OK ? (owned(c, id) ? BOUGHT : REFUSED) : r == AccountSync.BUY_INSUFFICIENT ? NOT_ENOUGH : r == AccountSync.BUY_OFFLINE ? OFFLINE : REFUSED;
     }
-    /** Gives an outfit without payment (reward boxes). */
+    interface Done { void run(int result); }
+    /** Same as tryBuy on a background thread; the answer arrives on the UI thread. */
+    static void buyAsync(final android.app.Activity a, final int id, final Done done) {
+        final Context app = a.getApplicationContext();
+        new Thread(() -> { final int r = tryBuy(app, id); a.runOnUiThread(() -> { if (!a.isFinishing() && !a.isDestroyed()) done.run(r); }); }).start();
+    }
+    /** Shows an outfit the server says the player owns (purchase, box or restore). */
     static void grant(Context c, int id) {
         if (id < 0 || id > COUNT || owned(c, id)) return;
         String b = bought(c);
         Store.prefs(c, "waimzel_outfit").edit().putString("bought", b.isEmpty() ? String.valueOf(id) : b + "," + id).commit();
     }
-    static boolean buy(Context c, int id) { return tryBuy(c, id) == BOUGHT; }
     static int current(Context c) {
         int o = Store.prefs(c, "waimzel_outfit").getInt("current", DEFAULT);
         return owned(c, o) ? o : DEFAULT;

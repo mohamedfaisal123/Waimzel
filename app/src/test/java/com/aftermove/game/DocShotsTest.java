@@ -21,7 +21,7 @@ public class DocShotsTest {
     @Test public void scrollKeptAndDialogs() throws Exception {
         android.content.Context app = RuntimeEnvironment.getApplication();
         app.getSharedPreferences("waimzel_outfit", android.content.Context.MODE_PRIVATE).edit().clear().commit();
-        Points.reset(app); Lang.set(app, "en"); Wallet.reset(app); assertTrue(Wallet.addCoins(app, "test-fund", 5000));
+        Points.reset(app); Lang.set(app, "en"); Wallet.reset(app); assertTrue(Wallet.seedCoins(app, "test-fund", 5000));
         HubActivity a = Robolectric.buildActivity(HubActivity.class).setup().get();
         View root = a.getWindow().getDecorView();
         root.findViewWithTag("nav_shop").performClick(); ShadowLooper.idleMainLooper(600, TimeUnit.MILLISECONDS);

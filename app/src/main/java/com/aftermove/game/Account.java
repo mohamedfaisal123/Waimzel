@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 /**
  * Account XP and level, stored on this phone. Rules from the user's economy spec: finishing a match +20 XP, winning +10 more,
  * a level needs 100 XP at the start and a little more each level (the +10 growth per level is a provisional choice, the spec leaves it open).
- * Coin level rewards from the spec are paid once per level (Level 2 100, Level 5 200, Level 15 300, Level 25 200 Coins).
+ * Level-up coin rewards are not paid here any more: the server holds all money.
  * Box, frame, emote and title rewards need systems that are not built yet and are NOT granted.
  */
 public final class Account {
@@ -38,7 +38,7 @@ public final class Account {
         s.edit().putInt("xp", total).putString("tx", sb.toString()).commit();
         CloudSync.record(c, "xp", txId, xp);
         int after = levelFor(total);
-        for (int l = before + 1; l <= after; l++) { int r = coinReward(l); if (r > 0) Wallet.addCoins(c, "level:" + l, r); }
+        // v0.48: level-up rewards are no longer credited on the phone (boxes for level-ups are opened on the server)
         return after;
     }
     static void reset(Context c) { sp(c).edit().clear().commit(); }

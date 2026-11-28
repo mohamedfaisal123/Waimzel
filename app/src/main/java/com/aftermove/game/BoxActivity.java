@@ -11,7 +11,6 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import java.util.List;
-import java.util.Random;
 
 /** Opens the next queued reward box: shake, burst, then the gift cards flip over one by one. Simulation: the animation is drawn code, sounds are generated files. */
 public class BoxActivity extends BaseActivity implements WzDialog.OverPage {
@@ -40,9 +39,19 @@ public class BoxActivity extends BaseActivity implements WzDialog.OverPage {
         title.setText("L".equals(k[0]) ? getString(R.string.box_title_level, lv, getString(Level.titleRes(lv))) : getString(R.string.box_title_ach));
         scene.setListener(new GiftBoxView.Listener() {
             @Override public void onTap() {
-                try { gifts = GiftBox.open(BoxActivity.this, new Random()); if (gifts != null) prepare(); }
-                catch (Throwable e) { CrashLog.note(BoxActivity.this, e); if (gifts != null) { try { scene.setGifts(gifts, new Bitmap[gifts.size()], fallbackLabels(), fallbackCaps(), new boolean[gifts.size()]); } catch (Throwable ignored) { } } }
-                hint.setVisibility(View.INVISIBLE); }
+                hint.setVisibility(View.INVISIBLE);
+                final android.content.Context app = getApplicationContext();
+                new Thread(() -> {
+                    List<GiftBox.Gift> r; try { r = GiftBox.open(app); } catch (Throwable e) { CrashLog.note(app, e); r = new java.util.ArrayList<>(); }
+                    final List<GiftBox.Gift> res = r;
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (res == null || res.isEmpty()) { hint.setText(R.string.box_offline); hint.setVisibility(View.VISIBLE); scene.reset(); return; }
+                        gifts = res;
+                        try { prepare(); scene.play(); }
+                        catch (Throwable e) { CrashLog.note(BoxActivity.this, e); try { scene.setGifts(gifts, new Bitmap[gifts.size()], fallbackLabels(), fallbackCaps(), new boolean[gifts.size()]); scene.play(); } catch (Throwable ignored) { } }
+                    });
+                }).start(); }
             @Override public void onSound(String n) { play(n); }
             @Override public void onFinished() { try { collect.setVisibility(View.VISIBLE); collect.setAlpha(0f); collect.animate().alpha(1f).setDuration(260).start(); } catch (RuntimeException e) { CrashLog.note(BoxActivity.this, e); collect.setAlpha(1f); } }
         });

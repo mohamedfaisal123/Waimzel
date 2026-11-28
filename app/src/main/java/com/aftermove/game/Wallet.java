@@ -4,9 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * Coins and Diamonds wallet. Stored on this phone only (no server), so values are not tamper-proof.
- * Every credit or debit carries a transaction id; an id that was already applied is ignored,
- * so a repeated callback (ad reward, match result, purchase check) can never pay or charge twice.
+ * Coins and Diamonds as SHOWN on this phone (v0.48). The server holds every balance and makes every credit and debit; this class only keeps the last
+ * balance the server sent so the screens can show it. Nothing here pays or charges: purchases, boxes, ads, tasks and matches all go through the server.
  */
 public final class Wallet {
     private Wallet() {}
@@ -103,10 +102,11 @@ public final class Wallet {
             return true;
         }
     }
-    public static boolean addCoins(Context c, String txId, int n) { return n > 0 && apply(c, "coins", txId, n); }
-    public static boolean addDiamonds(Context c, String txId, int n) { return n > 0 && apply(c, "diamonds", txId, n); }
-    public static boolean spendCoins(Context c, String txId, int n) { return n > 0 && apply(c, "coins", txId, -n); }
-    public static boolean spendDiamonds(Context c, String txId, int n) { return n > 0 && apply(c, "diamonds", txId, -n); }
+    /** Test-only seeding of the displayed balance. The app never calls these. */
+    static boolean seedCoins(Context c, String txId, int n) { return n > 0 && apply(c, "coins", txId, n); }
+    static boolean seedDiamonds(Context c, String txId, int n) { return n > 0 && apply(c, "diamonds", txId, n); }
+    static boolean seedSpendCoins(Context c, String txId, int n) { return n > 0 && apply(c, "coins", txId, -n); }
+    static boolean seedSpendDiamonds(Context c, String txId, int n) { return n > 0 && apply(c, "diamonds", txId, -n); }
 
     /** Pays a finished match once. matchId must be unique per match, so a repeat pays nothing. Returns Coins added. */
     public static int awardMatch(Context c, String matchId, String game, java.util.Map<String, Integer> facts, int level) {
@@ -115,8 +115,7 @@ public final class Wallet {
         if (!facts.containsKey("online") || !Store.canEarn(c)) return 0;
         if (facts.containsKey("complete")) sp(c).edit().putLong("match_day", today(c)).commit();   // a completed match unlocks today's login bonus
         if (facts.containsKey("complete")) Level.onMatch(c, matchId, facts.containsKey("win"), level, facts.containsKey("src") ? facts.get("src") : 0, facts.containsKey("opp") ? facts.get("opp") : -1, facts.containsKey("close"), game);
-        int n = RewardConfig.get(c).matchCoins(game, facts, level);
-        return n > 0 && addCoins(c, "match:" + matchId, n) ? n : 0;
+        return 0;   // v0.48: the server pays matches it ran; nothing is credited here
     }
 
     /** Pays a finished match against another person (Bluetooth or room). result: 1 win, 0 draw, -1 loss. Returns the text to show: body plus the Coins line. */
@@ -135,27 +134,17 @@ public final class Wallet {
     private static int used(Context c, String k) { SharedPreferences s = sp(c); return s.getLong(k + "_day", -1) == today(c) ? s.getInt(k, 0) : 0; }
     private static void markUsed(Context c, String k) { SharedPreferences s = sp(c); s.edit().putInt(k, used(c, k) + 1).putLong(k + "_day", today(c)).commit(); }
 
-    /** One finished rewarded ad pays its Coins and its Diamond together and counts once toward the daily limit. Returns Coins added (0 when blocked). */
+    /** One finished rewarded ad: the SERVER pays it (amounts, daily limit) and the answer replaces the shown balance. Call off the UI thread. Returns Coins added (0 when blocked or offline). */
     public static int grantAd(Context c, String adTxId) {
-        RewardConfig rc = RewardConfig.get(c);
         if (coinAdsLeft(c) <= 0) return 0;
-        if (!addCoins(c, adTxId, rc.coinAdReward())) return 0;
-        addDiamonds(c, adTxId + ":g", rc.diamondAdReward());
-        markUsed(c, "cad");
-        return rc.coinAdReward();
+        int g = AccountSync.ad(c, AccountSync.http(c), adTxId);
+        if (g > 0) markUsed(c, "cad");
+        return g;
     }
 
-    // ---- daily login: available after the first completed match of the day, once per day
+    // ---- daily login: paid by the server's daily ladder (AccountSync.claim); the phone only remembers that a server match happened today
     public static boolean dailyLoginReady(Context c) { SharedPreferences s = sp(c); return s.getLong("match_day", -1) == today(c) && s.getLong("login_day", -1) != today(c); }
     public static boolean dailyLoginClaimed(Context c) { return sp(c).getLong("login_day", -1) == today(c); }
-    /** Returns Coins added (0 when not ready or already claimed today). */
-    public static int claimDailyLogin(Context c) {
-        if (!dailyLoginReady(c)) return 0;
-        int r = RewardConfig.get(c).dailyLogin();
-        if (!addCoins(c, "login:" + today(c), r)) return 0;
-        sp(c).edit().putLong("login_day", today(c)).commit();
-        return r;
-    }
 
     static void reset(Context c) { Session.setAccount(c, "test-account"); Level.reset(c); GiftBox.reset(c); Dances.reset(c); sp(c).edit().clear().commit(); CloudSync.reset(c); }
     static void setTestDay(Context c, long day) { sp(c).edit().putLong("testday", day).commit(); }

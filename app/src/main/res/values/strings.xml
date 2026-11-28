@@ -624,12 +624,6 @@
     <string name="daily_claim">Claim %1$d coins</string>
     <string name="daily_claimed">Claimed today. Come back tomorrow.</string>
     <string name="daily_streak">Streak: %1$d days</string>
-    <string name="daily_tasks">Today\'s tasks (online Wall War)</string>
-    <string name="task_play1">Play 1 online match</string>
-    <string name="task_play3">Play 3 online matches</string>
-    <string name="task_win1">Win 1 online match</string>
-    <string name="task_progress">%1$d / %2$d</string>
-    <string name="task_claim">Claim %1$d</string>
     <string name="task_done">Done</string>
     <string name="season_title">Monthly season: %1$d points, %2$d days left</string>
     <string name="season_claim">Last season reward: claim %1$d coins</string>
@@ -709,4 +703,8 @@
     <string name="tt_opp">Play against %1$d different players</string>
     <string name="tt_streak">Win %1$d online matches in a row</string>
     <string name="tt_login">Claim your daily reward on %1$d day(s)</string>
+    <string name="store_offline">No connection. Nothing was bought. Try again online.</string>
+    <string name="store_refused">The server did not accept this purchase.</string>
+    <string name="box_offline">No connection. Tap to open the box when you are online.</string>
+    <string name="ad_not_paid">The ad was not paid (no connection or daily limit reached).</string>
 </resources>

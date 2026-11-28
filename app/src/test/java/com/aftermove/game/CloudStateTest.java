@@ -35,10 +35,10 @@ public class CloudStateTest {
     @Test public void walletChangesGoToOutboxOncePerId() {
         android.content.Context a = app(); Session.setAccount(a, "acct-test");
         assertEquals(0, CloudSync.pending(a));
-        assertTrue(Wallet.addCoins(a, "t1", 50));
-        assertFalse(Wallet.addCoins(a, "t1", 50));
-        assertTrue(Wallet.spendCoins(a, "t2", 20));
-        assertFalse(Wallet.spendCoins(a, "t3", 999));
+        assertTrue(Wallet.seedCoins(a, "t1", 50));
+        assertFalse(Wallet.seedCoins(a, "t1", 50));
+        assertTrue(Wallet.seedSpendCoins(a, "t2", 20));
+        assertFalse(Wallet.seedSpendCoins(a, "t3", 999));
         assertEquals(2, CloudSync.pending(a));
         assertEquals(30, Wallet.coins(a));
         assertFalse(CloudSync.savedToCloud(a));

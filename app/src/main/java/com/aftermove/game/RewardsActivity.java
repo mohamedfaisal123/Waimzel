@@ -192,9 +192,11 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
             @Override public void onRewarded() {
                 // the credit goes through the application context, so it lands even if this page was recreated or closed while the ad was on screen
                 final Context app = getApplicationContext();
-                final int g = Wallet.grantAd(app, tx);
-                if (isFinishing() || isDestroyed()) return;
-                try { build(); say(g > 0 ? getString(R.string.ad_card_got, g, RewardConfig.get(app).diamondAdReward()) : ""); } catch (RuntimeException e) { CrashLog.note(app, e); }
+                new Thread(() -> {
+                    final int g = Wallet.grantAd(app, tx);
+                    runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return;
+                        try { build(); say(g > 0 ? getString(R.string.ad_card_got, g, RewardConfig.get(app).diamondAdReward()) : getString(R.string.ad_not_paid)); } catch (RuntimeException e) { CrashLog.note(app, e); } });
+                }).start();
             }
             @Override public void onUnavailable() { if (!isFinishing() && !isDestroyed()) say(getString(R.string.ad_unavailable)); }
         });

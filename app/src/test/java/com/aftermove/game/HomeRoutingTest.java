@@ -77,7 +77,7 @@ public class HomeRoutingTest {
     @Test public void gamesStillReachableAfterWalletHasValue() {
         android.content.Context app = RuntimeEnvironment.getApplication();
         HubActivity a = fresh();
-        Wallet.addCoins(app, "x", 5);
+        Wallet.seedCoins(app, "x", 5);
         a = Robolectric.buildActivity(HubActivity.class).setup().get();
         assertEquals("5", ((TextView) tag(a, "coins")).getText().toString());
     }

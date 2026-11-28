@@ -87,7 +87,7 @@ public class PlayerStatsTest {
 
     @Test public void resetKeepsCoinsDiamondsOutfitsLevelAchievementsAndId() {
         String id = PlayerStats.playerId(app);
-        Wallet.addCoins(app, "t1", 500); Wallet.addDiamonds(app, "t2", 7); Account.addXp(app, "x", 250);
+        Wallet.seedCoins(app, "t1", 500); Wallet.seedDiamonds(app, "t2", 7); Account.addXp(app, "x", 250);
         rec("r1", "aftermove", PlayerStats.WIN, 1);
         int lvl = Account.level(app), owned = PlayerStats.outfitsOwned(app), coins = Wallet.coins(app);
         PlayerStats.resetStats(app);
@@ -103,7 +103,7 @@ public class PlayerStatsTest {
     }
 
     @Test public void lifetimeEarnedIsNotTheBalance() {
-        Wallet.addCoins(app, "l1", 300); Wallet.spendCoins(app, "l2", 200);
+        Wallet.seedCoins(app, "l1", 300); Wallet.seedSpendCoins(app, "l2", 200);
         assertEquals(100, Wallet.coins(app)); assertEquals(300, Wallet.lifetimeCoins(app));
     }
 

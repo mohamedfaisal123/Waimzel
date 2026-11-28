@@ -162,10 +162,12 @@ public class BoyTest {
         ShadowLooper.idleMainLooper(2000, TimeUnit.MILLISECONDS);
         assertEquals("front", sb.currentFrame());
     }
+    private static void pump() { for (int i = 0; i < 60; i++) { try { Thread.sleep(25); } catch (InterruptedException e) { } ShadowLooper.idleMainLooper(); } }
+    @org.junit.After public void unfakeServer() { AccountSync.override = null; }
     @Test public void storeFreeThreeBuyConfirmAndNotEnough() throws Exception {
         android.content.Context app = RuntimeEnvironment.getApplication();
         app.getSharedPreferences("waimzel_outfit", android.content.Context.MODE_PRIVATE).edit().clear().commit();
-        Wallet.reset(app); assertTrue(Wallet.addCoins(app, "test-fund", 5000));
+        Wallet.reset(app); assertTrue(Wallet.seedCoins(app, "test-fund", 5000)); AccountSync.override = new FakeServer(5000, 0);
         assertEquals(Outfits.DEFAULT, Outfits.current(app));
         for (int id : new int[]{1, 2, 6}) assertTrue("free " + id, Outfits.owned(app, id));
         for (int id : new int[]{0, 3, 4, 5, 7, 19, 20, 21}) assertFalse("outfit " + id, Outfits.owned(app, id));
@@ -187,14 +189,14 @@ public class BoyTest {
         buy.performClick();                                          // confirm dialog, nothing spent yet
         android.app.Dialog dlg = Dlg.latest();
         assertNotNull(dlg); assertNotNull(Dlg.find(dlg, "dialog_boy")); assertEquals(5000, Wallet.coins(app)); assertFalse(Outfits.owned(app, 3));
-        Dlg.click(dlg, "dialog_yes"); ShadowLooper.idleMainLooper();
+        Dlg.click(dlg, "dialog_yes"); pump();
         assertTrue(Outfits.owned(app, 3)); assertEquals(4200, Wallet.coins(app)); assertEquals(3, Outfits.current(app));
         assertEquals(View.GONE, buy.getVisibility());
         // not enough Coins: dialog that points to Rewards, nothing spent
         root.findViewWithTag("outfit19").performClick();
         assertEquals(View.VISIBLE, buy.getVisibility());
         buy.performClick();
-        Dlg.click(Dlg.latest(), "dialog_yes"); ShadowLooper.idleMainLooper();
+        Dlg.click(Dlg.latest(), "dialog_yes"); pump();
         assertEquals(4200, Wallet.coins(app)); assertFalse(Outfits.owned(app, 19));
         android.app.Dialog poor = Dlg.latest();
         assertTrue(poor.isShowing());

@@ -193,9 +193,11 @@ final class StorePanel extends FrameLayout {
         new WzDialog(act).title(act.getString(R.string.store_confirm_title)).boy(id)
             .message(act.getString(dia ? R.string.store_confirm_gems : R.string.store_confirm_coins, outfitName(id), cost))
             .yes(act.getString(R.string.store_buy), () -> {
-                int r = Outfits.tryBuy(act, id);
-                if (r == Outfits.BOUGHT) { Outfits.wear(act, id); preview = id; boy.setOutfit(id); rebuild(); }
-                else if (r == Outfits.NOT_ENOUGH) notEnough(dia);
+                Outfits.buyAsync(act, id, r -> {
+                    if (r == Outfits.BOUGHT) { Outfits.wear(act, id); preview = id; boy.setOutfit(id); rebuild(); }
+                    else if (r == Outfits.NOT_ENOUGH) notEnough(dia);
+                    else android.widget.Toast.makeText(act, r == Outfits.OFFLINE ? R.string.store_offline : R.string.store_refused, android.widget.Toast.LENGTH_SHORT).show();
+                });
             }).no(act.getString(android.R.string.cancel)).show();
     }
 

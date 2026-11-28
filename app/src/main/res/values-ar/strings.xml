@@ -591,12 +591,6 @@
     <string name="daily_claim">استلم %1$d عملة</string>
     <string name="daily_claimed">استلمت النهارده. تعالى بكرة.</string>
     <string name="daily_streak">أيام متتالية: %1$d</string>
-    <string name="daily_tasks">مهام النهارده (حائط الحرب أونلاين)</string>
-    <string name="task_play1">العب مباراة أونلاين</string>
-    <string name="task_play3">العب 3 مباريات أونلاين</string>
-    <string name="task_win1">اكسب مباراة أونلاين</string>
-    <string name="task_progress">%1$d / %2$d</string>
-    <string name="task_claim">استلم %1$d</string>
     <string name="task_done">تم</string>
     <string name="season_title">موسم الشهر: %1$d نقطة، فاضل %2$d يوم</string>
     <string name="season_claim">مكافأة الموسم اللي فات: استلم %1$d عملة</string>
@@ -676,4 +670,8 @@
     <string name="tt_opp">العب ضد %1$d لاعبين مختلفين</string>
     <string name="tt_streak">اكسب %1$d مباريات أونلاين ورا بعض</string>
     <string name="tt_login">خد مكافأة اليوم في %1$d يوم</string>
+    <string name="store_offline">مفيش اتصال. محصلش شراء. جرب تاني وإنت أونلاين.</string>
+    <string name="store_refused">السيرفر مقبلش الشراء ده.</string>
+    <string name="box_offline">مفيش اتصال. اضغط لفتح الصندوق لما تبقى أونلاين.</string>
+    <string name="ad_not_paid">الإعلان متحسبش (مفيش اتصال أو خلصت الحد اليومي).</string>
 </resources>

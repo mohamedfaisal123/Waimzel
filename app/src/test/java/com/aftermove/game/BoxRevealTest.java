@@ -19,6 +19,10 @@ import org.robolectric.shadows.ShadowLooper;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w411dp-h891dp-xxhdpi")
 public class BoxRevealTest {
+    @org.junit.Before public void fake() { AccountSync.override = new FakeServer(0, 0); }
+    @org.junit.After public void unfake() { AccountSync.override = null; }
+    /** The box opens on the server in the background: wait for the answer to arrive on the UI thread. */
+    private void waitOpen(BoxActivity b) throws Exception { for (int i = 0; i < 80 && !b.scene().isOpened(); i++) { Thread.sleep(25); ShadowLooper.idleMainLooper(); } }
     private void run(boolean signedIn, int level, int outfit, String lang) throws Exception {
         Application a = RuntimeEnvironment.getApplication(); Wallet.reset(a); Session.reset(a); Store.wipeGuest(a);
         Lang.set(a, lang);
@@ -30,6 +34,7 @@ public class BoxRevealTest {
         if (b.isFinishing()) return;                                   // nothing to show for this account: closes cleanly
         long t = android.os.SystemClock.uptimeMillis();
         b.scene().dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_UP, 10, 10, 0));
+        waitOpen(b);
         for (float s = 0f; s < 7f; s += 0.25f) { b.scene().showAt(s); b.findViewById(android.R.id.content).measure(View.MeasureSpec.makeMeasureSpec(2340, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY)); ShadowLooper.idleMainLooper(); }
         UiTest.save(b.findViewById(android.R.id.content), 2340, 1080, "box_full_" + lang + ".png");
     }
@@ -44,6 +49,7 @@ public class BoxRevealTest {
         View root = b.findViewById(android.R.id.content);
         long t = android.os.SystemClock.uptimeMillis();
         b.scene().dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_UP, 10, 10, 0));
+        waitOpen(b);
         android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(1170, 540, android.graphics.Bitmap.Config.ARGB_8888);
         root.measure(View.MeasureSpec.makeMeasureSpec(1170, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY)); root.layout(0, 0, 1170, 540);
         for (int i = 0; i < 70; i++) { Thread.sleep(120); b.scene().draw(new android.graphics.Canvas(bm)); ShadowLooper.idleMainLooper(); }

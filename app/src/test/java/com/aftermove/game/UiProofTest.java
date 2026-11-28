@@ -19,7 +19,7 @@ import org.robolectric.shadows.ShadowLooper;
 public class UiProofTest {
     @Test public void homeAndShopRenders() throws Exception {
         android.content.Context app = RuntimeEnvironment.getApplication();
-        Points.reset(app); Lang.set(app, "en"); Wallet.reset(app); assertTrue(Wallet.addCoins(app, "test-fund", 5000));
+        Points.reset(app); Lang.set(app, "en"); Wallet.reset(app); assertTrue(Wallet.seedCoins(app, "test-fund", 5000));
         HubActivity a = Robolectric.buildActivity(HubActivity.class).setup().get();
         View root = a.getWindow().getDecorView();
         assertNull("wordmark removed from Home", root.findViewWithTag("wordmark"));

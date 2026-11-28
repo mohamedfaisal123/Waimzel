@@ -50,48 +50,19 @@ public class ProgressionTest {
         assertTrue(GiftBox.pending(c) > before);
     }
 
-    @Test public void boxRangesLevelOneAndNeverGiveOwnedThings() {
-        Context c = ctx(); Random r = new Random(1);
-        boolean sawDance = false, sawOutfit = false; int maxCount = 0, minCount = 9;
-        for (int i = 0; i < 4000; i++) {
-            List<GiftBox.Gift> g = GiftBox.roll(c, 1, r); maxCount = Math.max(maxCount, g.size()); minCount = Math.min(minCount, g.size());
-            Set<Integer> types = new HashSet<>();
-            for (GiftBox.Gift x : g) {
-                assertTrue("one of each type", types.add(x.type));
-                if (x.type == GiftBox.COIN) assertTrue(x.amount >= 100 && x.amount <= 500);
-                if (x.type == GiftBox.DIAMOND) assertTrue(x.amount >= 1 && x.amount <= 3);
-                if (x.type == GiftBox.DANCE) { sawDance = true; assertFalse(Dances.owned(c, x.id)); }
-                if (x.type == GiftBox.OUTFIT) { sawOutfit = true; assertFalse(Outfits.owned(c, x.id)); assertTrue(Outfits.price(x.id) <= 1500 && !Outfits.featured(x.id)); }
-            }
-        }
-        assertEquals(1, minCount); assertEquals(3, maxCount); assertTrue(sawDance && sawOutfit);
-        for (int i = 0; i < 3000; i++) for (GiftBox.Gift x : GiftBox.roll(c, 16, r)) {
-            if (x.type == GiftBox.COIN) assertTrue(x.amount >= 2500 && x.amount <= 5000);
-            if (x.type == GiftBox.DIAMOND) assertTrue(x.amount >= 5 && x.amount <= 15);
-        }
-    }
-
-    @Test public void rareGiftsAreRareAtLevelOneAndMoreLikelyLater() {
-        Context c = ctx(); Random r = new Random(2); int low = 0, high = 0;
-        for (int i = 0; i < 3000; i++) { for (GiftBox.Gift x : GiftBox.roll(c, 1, r)) if (x.type >= 2) low++; for (GiftBox.Gift x : GiftBox.roll(c, 15, r)) if (x.type >= 2) high++; }
-        assertTrue("low " + low + " high " + high, low * 2 < high);
-    }
-
-    @Test public void everythingOwnedFallsBackToCurrency() {
-        Context c = ctx(); for (int i = 0; i < Dances.COUNT; i++) Dances.unlock(c, i); for (int id = 1; id <= Outfits.COUNT; id++) Outfits.grant(c, id);
-        for (int i = 0; i < 500; i++) for (GiftBox.Gift x : GiftBox.roll(c, 14, new Random(i))) assertTrue(x.type <= 1);
-    }
-
-    @Test public void openingPaysOnceAndSurvivesARestart() {
-        Context c = ctx(); GiftBox.queue(c, "L", 2);
-        int coins0 = Wallet.coins(c), gems0 = Wallet.diamonds(c);
-        List<GiftBox.Gift> g = GiftBox.open(c, new Random(3));
-        int coins = 0, gems = 0; for (GiftBox.Gift x : g) { if (x.type == GiftBox.COIN) coins += x.amount; if (x.type == GiftBox.DIAMOND) gems += x.amount; }
-        assertEquals(coins0 + coins, Wallet.coins(c)); assertEquals(gems0 + gems, Wallet.diamonds(c));
-        assertEquals(0, GiftBox.pending(c));
-        List<GiftBox.Gift> again = GiftBox.open(c, new Random(99));        // app restarted before Collect
-        assertEquals(g.size(), again.size()); assertEquals(coins0 + coins, Wallet.coins(c));
-        GiftBox.done(c); assertNull(GiftBox.open(c, new Random(4)));
+    @Test public void openingGoesToTheServerPaysOnceAndSurvivesARestart() {
+        FakeServer fs = new FakeServer(0, 0); AccountSync.override = fs;
+        try {
+            Context c = ctx(); GiftBox.queue(c, "L", 2);
+            List<GiftBox.Gift> g = GiftBox.open(c);
+            assertEquals(2, g.size()); assertEquals(150, Wallet.coins(c)); assertEquals(2, Wallet.diamonds(c)); assertEquals(0, GiftBox.pending(c));
+            List<GiftBox.Gift> again = GiftBox.open(c);        // app restarted before Collect: shown from the saved result, no second call
+            assertEquals(2, again.size()); assertEquals(150, Wallet.coins(c)); assertEquals(1, fs.boxCalls);
+            GiftBox.done(c); assertNull(GiftBox.open(c));
+            GiftBox.queue(c, "L", 3); fs.offline = true;
+            assertTrue("offline: nothing opened", GiftBox.open(c).isEmpty()); assertEquals(1, GiftBox.pending(c)); assertEquals(150, Wallet.coins(c));
+            fs.offline = false; assertEquals(2, GiftBox.open(c).size()); assertEquals(300, Wallet.coins(c)); assertEquals(0, GiftBox.pending(c));
+        } finally { AccountSync.override = null; }
     }
 
     @Test public void dancesStartLockedAndTheStoreAndRoomsHonourThat() {
@@ -99,7 +70,9 @@ public class ProgressionTest {
         assertTrue(Dances.unlock(c, 2)); assertTrue(Dances.owned(c, 2)); assertFalse(Dances.unlock(c, 2));
     }
 
+    @org.junit.After public void unfake() { AccountSync.override = null; }
     @Test public void hubSendsPlayerToThePendingBoxAndTheScreenWorks() throws Exception {
+        AccountSync.override = new FakeServer(0, 0);
         Context c = ctx(); GiftBox.queue(c, "L", 3);
         HubActivity hub = Robolectric.buildActivity(HubActivity.class).setup().get();
         Intent i = org.robolectric.Shadows.shadowOf(hub).getNextStartedActivity();
@@ -111,6 +84,7 @@ public class ProgressionTest {
         a.scene().performClick(); // no-op for accessibility, the real tap is below
         long t = android.os.SystemClock.uptimeMillis();
         a.scene().dispatchTouchEvent(android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_UP, 10, 10, 0));
+        for (int w = 0; w < 80 && !a.scene().isOpened(); w++) { try { Thread.sleep(25); } catch (InterruptedException ie) { } org.robolectric.shadows.ShadowLooper.idleMainLooper(); }
         assertTrue(a.scene().isOpened()); assertEquals(0, GiftBox.pending(c)); assertTrue(GiftBox.showing(c));
         List<GiftBox.Gift> g = GiftBox.lastOpened(c);
         // one frame per moment of the animation
@@ -141,12 +115,6 @@ public class ProgressionTest {
             org.robolectric.shadows.ShadowLooper.idleMainLooper();
             UiTest.save(g.findViewById(android.R.id.content), 1560, 720, "overlay_" + lang + ".png");
         }
-    }
-
-    @Test public void giftCountOdds() {
-        Context c = ctx(); Random r = new Random(7); int[] n = new int[4];
-        for (int i = 0; i < 6000; i++) n[GiftBox.roll(c, 5, r).size()]++;
-        assertTrue("1 most common " + Arrays.toString(n), n[1] > n[2] && n[2] > n[3]); assertTrue("3 is rare", n[3] < 0.15 * 6000);
     }
 
     @Test public void lossesCostPointsOnlyAtHighLevelsAndLessThanWinsGain() {
@@ -194,12 +162,6 @@ public class ProgressionTest {
         assertTrue(GiftBox.peek(c) == null || !"B".equals(GiftBox.peek(c)[0]));
     }
     private int achievementCount(Context c) { int n = 0; String p = Store.prefs(c, "waimzel_box").getString("pending", ""); if (p.isEmpty()) return 0; for (String e : p.split(",")) if (e.startsWith("M:") || e.startsWith("B:")) n++; return n; }
-
-    @Test public void strongerBoxesPayMore() {
-        Context c = ctx(); Random r = new Random(4); long weak = 0, strong = 0; int nw = 0, ns = 0;
-        for (int i = 0; i < 3000; i++) { for (GiftBox.Gift x : GiftBox.roll(c, 8, r, 0f)) if (x.type == GiftBox.COIN) { weak += x.amount; nw++; } for (GiftBox.Gift x : GiftBox.roll(c, 8, r, 1f)) if (x.type == GiftBox.COIN) { strong += x.amount; ns++; } }
-        assertTrue((double) strong / ns > 1.15 * weak / nw);
-    }
 
     @Test public void currencyArtAndCollectButtonRender() throws Exception {
         android.graphics.Bitmap a = CurrencyArt.coin(512), b = CurrencyArt.gem(512);

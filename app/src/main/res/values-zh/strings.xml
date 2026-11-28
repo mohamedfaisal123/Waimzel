@@ -77,11 +77,11 @@
     <string name="boy_dance">跳舞</string>
     <string name="boy_spin">旋转</string>
     <string name="boy_outfit">服装</string>
-    <string name="nav_board">Leaderboard</string>
-    <string name="board_title">Leaderboard</string>
-    <string name="board_soon">Rankings come with online play. Nothing is ranked yet because there is no online service in this build.</string>
-    <string name="mail_title">Mail</string>
-    <string name="mail_soon">Messages come with online play. There is no mail in this build.</string>
+    <string name="nav_board">排行榜</string>
+    <string name="board_title">排行榜</string>
+    <string name="board_soon">排行榜将随在线功能上线</string>
+    <string name="mail_title">邮件</string>
+    <string name="mail_soon">消息将随在线功能上线</string>
     <string name="you">你</string>
     <string name="room_ready">我准备好了</string>
     <string name="room_unready">已准备 &#10004;（点按取消）</string>
@@ -332,8 +332,6 @@
     <string name="hud_opponent">对手</string>
     <string name="btn_selected">已选择</string>
     <string name="btn_unavailable">暂不可用</string>
-    <string name="hero_title">主打游戏</string>
-    <string name="hero_soon">即将推出</string>
     <string name="lobby_countdown">剩余时间：%1$d 秒</string>
     <string name="lobby_found">已找到玩家。即将开始...</string>
     <string name="tier_0">不错</string>

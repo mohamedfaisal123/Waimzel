@@ -730,4 +730,6 @@
     <string name="tier_2">Amazing!</string>
     <string name="tier_3">LEGENDARY!</string>
     <string name="loading">Loading...</string>
+    <string name="profile_show_pw">Show password</string>
+    <string name="profile_hide_pw">Hide password</string>
 </resources>

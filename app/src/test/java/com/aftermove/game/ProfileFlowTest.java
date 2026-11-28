@@ -62,11 +62,13 @@ public class ProfileFlowTest {
         assertNotNull("create form says email is not verified", root.findViewWithTag("profile_unverified"));
         ((android.widget.EditText) root.findViewWithTag("profile_email")).setText("bad");
         root.findViewWithTag("profile_submit").performClick();
-        assertEquals(p.getString(R.string.profile_err_email), ((android.widget.TextView) root.findViewWithTag("profile_error")).getText().toString());
+        assertEquals("⚠ " + p.getString(R.string.profile_err_email), ((android.widget.TextView) root.findViewWithTag("profile_error")).getText().toString());
+        assertNotNull("bad email field is marked", root.findViewWithTag("profile_email").getTag(R.id.profile_bad));
+        ((android.widget.EditText) root.findViewWithTag("profile_email")).setText("bad2"); assertNull("typing clears the mark", root.findViewWithTag("profile_email").getTag(R.id.profile_bad)); ((android.widget.EditText) root.findViewWithTag("profile_email")).setText("bad");
         ((android.widget.EditText) root.findViewWithTag("profile_email")).setText("a@b.co");
         ((android.widget.EditText) root.findViewWithTag("profile_password")).setText("short");
         root.findViewWithTag("profile_submit").performClick();
-        assertEquals(p.getString(R.string.profile_err_pw), ((android.widget.TextView) root.findViewWithTag("profile_error")).getText().toString());
+        assertEquals("⚠ " + p.getString(R.string.profile_err_pw), ((android.widget.TextView) root.findViewWithTag("profile_error")).getText().toString());
         UiTest.save(root, 2340, 1080, "profile_create.png");
         Session.setAccount(p, "acct123abc");
         ProfileActivity redir = Robolectric.buildActivity(ProfileActivity.class).setup().get();

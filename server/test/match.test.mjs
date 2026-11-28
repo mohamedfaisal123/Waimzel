@@ -138,4 +138,23 @@ await t("session recovery: drop at match end still delivers the result once and 
   assert.equal(await coins(a.token), ca); assert.equal(await coins(b.token), cb);
   T += 700e3; const e = await acct(); let [, no] = await call("GET", "/ww/active", null, e.token); assert.equal(no.code, null);
 });
+await t("forfeit edges: early forfeit pays nothing, move after forfeit refused, 3 players never forfeit, a returning player keeps the match", async () => {
+  const a = await acct(), b = await acct(), c3 = await acct();
+  let [, c] = await call("POST", "/ww/create", { players: 2, template: 1 }, a.token); const code = c.code;
+  await call("POST", "/ww/join", { code }, b.token);
+  await call("GET", "/ww/state?code=" + code, null, a.token); await call("GET", "/ww/state?code=" + code, null, b.token);
+  const c0 = await coins(a.token), c1 = await coins(b.token);
+  T += 59e3; let [, v] = await call("GET", "/ww/state?code=" + code, null, a.token); assert.equal(v.status, "playing", "59 s is not a forfeit");
+  await call("GET", "/ww/state?code=" + code, null, b.token);                       // b is back: the clock restarts
+  T += 59e3; [, v] = await call("GET", "/ww/state?code=" + code, null, a.token); assert.equal(v.status, "playing", "a returning player keeps the match");
+  T += 2e3; [, v] = await call("GET", "/ww/state?code=" + code, null, a.token); assert.equal(v.status, "done"); assert.equal(v.state.winner, v.seat);
+  assert.equal(await coins(a.token), c0, "no reward for a match under the minimum turns"); assert.equal(await coins(b.token), c1);
+  const [st] = await call("POST", "/ww/move", { code, action: W.MOVE_BASE, ver: v.ver }, b.token); assert.equal(st, 400);
+  [, v] = await call("GET", "/ww/state?code=" + code, null, a.token); assert.equal(v.status, "done", "state stays done");
+  // 3 players: nobody forfeits
+  [, c] = await call("POST", "/ww/create", { players: 3, template: 1 }, a.token); const code3 = c.code;
+  await call("POST", "/ww/join", { code: code3 }, b.token); await call("POST", "/ww/join", { code: code3 }, c3.token);
+  await call("GET", "/ww/state?code=" + code3, null, b.token); await call("GET", "/ww/state?code=" + code3, null, c3.token);
+  T += 120e3; [, v] = await call("GET", "/ww/state?code=" + code3, null, a.token); assert.equal(v.status, "playing");
+});
 console.log(n, "match tests passed");

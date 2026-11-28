@@ -193,7 +193,6 @@ public final class PlayerStats {
         SharedPreferences.Editor e = sp(c).edit();
         for (Ach a : ACHS) if (unlockedAt(c, a.id) == 0 && progress(c, a.id) >= a.target) { e.putLong("ach:" + a.id, System.currentTimeMillis()); fresh.add(a.id); }
         e.commit();
-        for (int i = 0; i < fresh.size(); i++) GiftBox.queue(c, "A", Level.level(c));
         return fresh;
     }
     public static int unlockedCount(Context c) { checkAchievements(c); int n = 0; for (Ach a : ACHS) if (unlockedAt(c, a.id) > 0) n++; return n; }

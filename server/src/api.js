@@ -67,6 +67,7 @@ export async function handleAccount(req, env, now = Date.now()) {
   if (req.method === "POST" && path === "/acct/buy") { const r = await S.buyOutfit(db, s, body.id, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/box-item") { const r = await S.boxItem(db, s, body.kind, body.id, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/box/open") { const r = await BX.open(db, s, body, now); return r.error ? sErr(r) : json(r); }
+  if (req.method === "GET" && path === "/acct/boxes") return A.isGuest(s.account) ? json({ pending: [], level: 1 }) : json(await BX.pending(db, s.account));
   if (req.method === "POST" && path === "/acct/ad") { const r = await BX.ad(db, s, body, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/report") { const r = await S.report(db, s, body, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "GET" && path === "/acct/invite") { const r = await IV.mine(db, bearer(req), now); return r.error ? fail(r) : json(r); }

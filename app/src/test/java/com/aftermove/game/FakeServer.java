@@ -8,7 +8,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** In-memory stand-in for the account Worker (simulation only, Robolectric). It mimics the server rules the phone depends on: price, balance, once per id, daily ad limit. */
-final class FakeServer implements AccountSync.Api {
+class FakeServer implements AccountSync.Api {
     int coins, diamonds, adsToday; final Set<String> adTx = new HashSet<>(); final Set<Integer> outfits = new HashSet<>(); final Map<Integer, String> boxes = new HashMap<>();
     int boxCalls, buyCalls; boolean offline;
     FakeServer(int coins, int diamonds) { this.coins = coins; this.diamonds = diamonds; }

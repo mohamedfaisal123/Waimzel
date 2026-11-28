@@ -66,7 +66,7 @@ public final class Level {
 
     static int onMatch(Context c, String matchId, boolean win, int aiLevel) { return onMatch(c, matchId, win, aiLevel, SRC_NONE, -1, false, ""); }
 
-    /** Records one finished match once (matchId). Queues boxes for level ups, hidden achievements and win milestones. Returns the new level, or -1 for a repeat. */
+    /** Records one finished match once (matchId). Boxes are no longer queued here: the server counts them from server matches (v0.49). Returns the new level, or -1 for a repeat. */
     public static synchronized int onMatch(Context c, String matchId, boolean win, int aiLevel, int src, int opp, boolean close, String game) {
         if (!Store.canEarn(c)) return 0;
         SharedPreferences s = sp(c);
@@ -85,40 +85,10 @@ public final class Level {
         else after = Math.max(totalFor(mine), before - lossPenalty(mine, opp));
         e.putLong("pts", after).putInt("streak", streak).putInt("wins", wins);
         e.commit();
-        int lb = levelFor(before), la = levelFor(after);
-        for (int l = lb + 1; l <= la; l++) GiftBox.queue(c, "L", l, 0f);
-        if (win && streak >= 5) { sp(c).edit().putInt("streak", 0).commit(); GiftBox.queue(c, "S", la, 0f); }
-        if (win && (wins == 10 || wins == 25 || wins == 50 || wins == 100 || wins == 250 || wins == 500)) GiftBox.queue(c, "W", la, 0f);
-        hidden(c, win, src, mine, opp, close, game, la);
+        int la = levelFor(after);   // v0.49: boxes are earned on the server (counted from server matches), not queued here
         return la;
     }
 
-    // ---- hidden achievements (never listed in the UI). A combo counts only valid wins, a loss resets it, a win that does not qualify freezes it.
-    private static void hidden(Context c, boolean win, int src, int mine, int opp, boolean close, String game, int levelNow) {
-        SharedPreferences s = sp(c); SharedPreferences.Editor e = s.edit();
-        boolean valid = src != SRC_NONE && close;
-        int d = opp - mine; float q = Math.max(0f, Math.min(1f, (d + 2) / 5f)); if (src == SRC_FRIEND) q = Math.min(1f, q * friendFactor(opp));
-        int giant = s.getInt("h_giant", 0), even = s.getInt("h_even", 0), hard = s.getInt("h_hard", 0), total = s.getInt("h_total", 0);
-        if (!win) { giant = 0; even = 0; hard = 0; }
-        else if (valid) {
-            if (d >= 1) giant++;                         // opponents above me
-            if (d >= -2 && d <= 2) even++;               // within 2 levels; others freeze
-            if (src == SRC_HARD) hard++;
-            total++;
-            if (giant >= 3) { giant = 0; GiftBox.queue(c, "M", levelNow, q); }
-            if (even >= 10) { even = 0; GiftBox.queue(c, "B", levelNow, Math.max(q, 0.6f)); }
-            if (hard >= 5) { hard = 0; GiftBox.queue(c, "M", levelNow, q); }
-            if (d >= 3) GiftBox.queue(c, "M", levelNow, q);                       // underdog: close win over someone 3+ levels above
-            if (mine <= 5 && opp >= 14) GiftBox.queue(c, "B", levelNow, 1f);       // legend hunter: low level beats a top 3 title
-            if (total > 0 && total % 25 == 0) GiftBox.queue(c, "M", levelNow, q); // marathon
-        }
-        if (win && game != null && !game.isEmpty() && src != SRC_NONE) {
-            long day = System.currentTimeMillis() / 86400000L; String seen = s.getLong("h_day", -1) == day ? s.getString("h_games", "") : "";
-            if (!("," + seen + ",").contains("," + game + ",")) { seen = seen.isEmpty() ? game : seen + "," + game; if (seen.split(",").length == 5) GiftBox.queue(c, "S", levelNow, 0.3f); }
-            e.putLong("h_day", day).putString("h_games", seen);
-        }
-        e.putInt("h_giant", giant).putInt("h_even", even).putInt("h_hard", hard).putInt("h_total", total).commit();
-    }
     static void reset(Context c) { sp(c).edit().clear().commit(); }
     /** Test helper: set points directly without paying boxes. */
     static void setPoints(Context c, long p) { sp(c).edit().putLong("pts", p).commit(); }

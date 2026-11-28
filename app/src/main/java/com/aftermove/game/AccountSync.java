@@ -32,7 +32,6 @@ public final class AccountSync {
         d.put("points", (int) Math.min(5000000L, Level.points(c)));
         d.put("worn", Outfits.current(c));
         String nick = PlayerStats.nickname(c); if (nick != null && nick.length() <= 24) d.put("nick", nick);
-        String boxes = GiftBox.pendingRaw(c); if (boxes.matches("[A-Z0-9:,]{0,400}")) d.put("boxes", boxes);
         return d;
     }
 
@@ -53,7 +52,6 @@ public final class AccountSync {
                 if (data.has("points")) Level.setPoints(c, data.getLong("points"));
                 if (data.has("worn")) Outfits.wear(c, data.getInt("worn"));
                 if (data.has("nick")) PlayerStats.setNickname(c, data.getString("nick"));
-                if (data.has("boxes")) GiftBox.setPending(c, data.getString("boxes"));
             }
             sp(c).edit().putInt("rev", snap.optInt("rev", 0)).commit();
             return true;
@@ -102,6 +100,24 @@ public final class AccountSync {
             for (int i = 0; o != null && i < o.length(); i++) Outfits.grant(c, o.getInt(i));
             return BUY_OK;
         } catch (Exception e) { return BUY_OFFLINE; }
+    }
+    /** v0.49: boxes are earned on the server (counted from server matches). Replaces the phone's waiting boxes with the server's list. Returns true when the server answered. */
+    static boolean boxes(Context c, Api api) {
+        if (!Session.hasAccount(c) || api == null) return false;
+        try {
+            String r = api.get("/acct/boxes"); if (r == null) return false;
+            JSONObject a = new JSONObject(r); JSONArray p = a.optJSONArray("pending"); if (p == null) return false;
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < p.length(); i++) { JSONObject o = p.getJSONObject(i); String k = o.optString("kind"); if (!k.matches("[A-Z]")) continue; if (sb.length() > 0) sb.append(','); sb.append(k).append(':').append(Math.max(1, Math.min(Level.MAX, o.optInt("level", 1)))).append(":0"); }
+            GiftBox.setPending(c, sb.toString());
+            return true;
+        } catch (Exception e) { return false; }
+    }
+    static void boxesAsync(Context c, final Runnable onDone) {
+        final Context app = c.getApplicationContext();
+        if (!CloudConfig.configured() && override == null || !Session.hasAccount(app)) return;
+        new Thread(() -> { boolean ok = false; try { ok = boxes(app, http(app)); } catch (Exception ignored) { }
+            if (ok && onDone != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(onDone); }).start();
     }
     /** Opens reward box number n on the server. Returns the server answer (gifts, state, inventory) or null when offline or refused. */
     static JSONObject openBox(Context c, Api api, String kind, int level, int q, int n) {

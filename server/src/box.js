@@ -1,5 +1,5 @@
 // Waimzel v0.48: reward boxes and rewarded ads are rolled and paid by the SERVER. The phone only says "open box n of kind k at level l".
-// The roll uses server randomness, each box number is paid once (a repeat returns the same result), and boxes per day are capped.
+// The roll uses server randomness, each box number is paid once (a repeat returns the same result), boxes per day are capped, and a box can only be opened when the server counted it as earned.
 import * as A from "./account.js";
 import * as S from "./snap.js";
 const day = (t) => Math.floor(t / 86400e3);
@@ -50,12 +50,33 @@ const ready = new WeakSet();
 async function ensure(db) {
   if (ready.has(db)) return;
   await db.prepare("CREATE TABLE IF NOT EXISTS boxlog (account TEXT NOT NULL, n INTEGER NOT NULL, day INTEGER NOT NULL, result TEXT NOT NULL, PRIMARY KEY (account, n))").bind().run();
+  try { await db.prepare("ALTER TABLE boxlog ADD COLUMN kind TEXT NOT NULL DEFAULT ''").bind().run(); } catch { /* already there */ }
   ready.add(db);
 }
-async function serverLevel(db, account) {
-  const r = await db.prepare("SELECT data FROM snap WHERE account=?").bind(account).first();
-  let p = 0; try { p = r ? JSON.parse(r.data).points || 0 : 0; } catch { p = 0; }
-  return levelFor(p);
+// v0.49: boxes are EARNED on the server, counted from server-run matches only (ledger rows ww_xp; a win is delta>=30).
+// L: one per level reached on the server curve. S: every 5 wins in a row. W: win milestones. M: every 25 matches.
+// Points per server match: a win 105 (the phone's equal-level win), a loss 40 while below level 4.
+export const MILESTONES = [10, 25, 50, 100, 250, 500];
+export async function earned(db, account) {
+  const rows = (await db.prepare("SELECT delta FROM ledger WHERE account=? AND source='ww_xp' ORDER BY rowid").bind(account).all()).results;
+  let pts = 0, wins = 0, streak = 0, S = 0;
+  for (const r of rows) {
+    const win = r.delta >= 30; const lvl = levelFor(pts);
+    if (win) { wins++; streak++; pts += 105; if (streak >= 5) { streak = 0; S++; } } else { streak = 0; if (lvl < 4) pts += 40; }
+  }
+  return { level: levelFor(pts), L: levelFor(pts) - 1, S, W: MILESTONES.filter((m) => wins >= m).length, M: Math.floor(rows.length / 25), played: rows.length, wins };
+}
+async function openedCounts(db, account) {
+  const rows = (await db.prepare("SELECT kind, COUNT(*) c FROM boxlog WHERE account=? GROUP BY kind").bind(account).all()).results;
+  const o = { L: 0, S: 0, W: 0, M: 0 }; for (const r of rows) if (r.kind in o) o[r.kind] = r.c; return o;
+}
+/** Boxes waiting for this account: [{kind, level}] in a fixed order (levels first). */
+export async function pending(db, account) {
+  await ensure(db);
+  const e = await earned(db, account), o = await openedCounts(db, account), out = [];
+  for (let i = o.L; i < e.L; i++) out.push({ kind: "L", level: i + 2 });
+  for (const k of ["W", "S", "M"]) for (let i = o[k]; i < e[k]; i++) out.push({ kind: k, level: e.level });
+  return { pending: out, level: e.level };
 }
 export async function open(db, s, body, now) {
   await ensure(db); await S.ensure(db);
@@ -67,13 +88,14 @@ export async function open(db, s, body, now) {
   const d = day(now);
   const cnt = (await db.prepare("SELECT COUNT(*) c FROM boxlog WHERE account=? AND day=?").bind(s.account, d).first()).c;
   if (cnt >= B.DAILY) return { error: "cap_reached" };
-  const sl = await serverLevel(db, s.account);
-  const level = Math.max(1, Math.min(sl, Number.isInteger(body.level) ? body.level : 1));   // the phone cannot ask for a better tier than the level the server knows
-  const q = Math.max(0, Math.min(100, Number.isInteger(body.q) ? body.q : 0)) / 100;
+  const pd = await pending(db, s.account);
+  const box = pd.pending.find((x) => x.kind === kind);
+  if (!box) return { error: "none_pending" };                 // the server counts what was earned; the phone cannot ask for a box it did not earn
+  const level = box.level, q = kind === "M" ? 0.3 : 0;
   const inv = await S.inventory(db, s.account);
   const used = (await db.prepare("SELECT COUNT(*) c FROM inv WHERE account=? AND src='box' AND ts>=?").bind(s.account, d * 86400e3).first()).c;
   const gifts = roll(level, q, inv, Math.max(0, S.LIM.BOX_ITEMS_DAILY - used));
-  const claim = await db.prepare("INSERT OR IGNORE INTO boxlog(account,n,day,result) VALUES(?,?,?,?)").bind(s.account, n, d, JSON.stringify(gifts)).run();
+  const claim = await db.prepare("INSERT OR IGNORE INTO boxlog(account,n,day,result,kind) VALUES(?,?,?,?,?)").bind(s.account, n, d, JSON.stringify(gifts), kind).run();
   if (claim.meta.changes !== 1) return { error: "retry" };
   let i = 0;
   for (const g of gifts) {

@@ -346,6 +346,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         super.onResume(); ResumeMatch.check(this);
         offerSignInOnce();
         CloudAuth.drainAsync(this);
+        AccountSync.boxesAsync(this, () -> { if (!isFinishing() && !isDestroyed() && (GiftBox.pending(this) > 0 || GiftBox.showing(this)) && !Overlay.isShowing(this)) startActivity(new Intent(this, BoxActivity.class)); });
         CloudAuth.pullAsync(this, () -> { coinsTv.setText(String.valueOf(Wallet.coins(this))); diamondsTv.setText(String.valueOf(Wallet.diamonds(this))); });
         boy.setOutfit(Outfits.current(this));
         { int oid = Outfits.current(this); Bitmap fb = faceOf(asset0("boy/" + (oid > 0 ? "o" + oid + "/" : "") + "front.webp")); ImageView fv = findViewById(android.R.id.content).findViewWithTag("profile_face"); if (fb != null && fv != null) fv.setImageBitmap(fb); }

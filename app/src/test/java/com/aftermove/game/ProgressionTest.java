@@ -31,23 +31,24 @@ public class ProgressionTest {
         assertEquals(16, Level.TITLES.length);
     }
 
-    @Test public void matchesAddPointsOnceAndQueueABoxPerLevelUp() {
+    @Test public void matchesAddPointsOnceAndTheServerNotThePhoneCountsBoxes() {
         Context c = ctx();
         assertEquals(1, Level.level(c));
         int lv = 1; for (int i = 0; i < 4; i++) lv = Level.onMatch(c, "m" + i, true, 2);
-        assertEquals(2, lv); assertEquals(1, GiftBox.pending(c) - achievementBoxes(c));
+        assertEquals(2, lv); assertEquals("the phone queues no box itself", 0, GiftBox.pending(c));
         assertEquals(-1, Level.onMatch(c, "m3", true, 2));   // same match twice pays nothing
         long p = Level.points(c); Level.onMatch(c, "m3", true, 2); assertEquals(p, Level.points(c));
     }
-    private int achievementBoxes(Context c) { return 0; }
 
-    @Test public void fiveWinsInARowQueuesABoxAndALossBreaksTheRun() {
-        Context c = ctx(); Level.reset(c); GiftBox.reset(c);
-        for (int i = 0; i < 4; i++) Level.onMatch(c, "a" + i, true, 1);
-        Level.onMatch(c, "loss", false, 1); GiftBox.reset(c);
-        for (int i = 0; i < 4; i++) Level.onMatch(c, "b" + i, true, 1);
-        int before = GiftBox.pending(c); Level.onMatch(c, "b4", true, 1);
-        assertTrue(GiftBox.pending(c) > before);
+    @Test public void waitingBoxesComeFromTheServerList() {
+        FakeServer fs = new FakeServer(0, 0) { @Override public String get(String path) { return !offline && path.equals("/acct/boxes") ? "{\"pending\":[{\"kind\":\"L\",\"level\":2},{\"kind\":\"S\",\"level\":3}],\"level\":3}" : super.get(path); } };
+        AccountSync.override = fs;
+        try {
+            Context c = ctx(); GiftBox.queue(c, "W", 9, 0f);   // a stale local box is replaced by the server's list
+            assertTrue(AccountSync.boxes(c, fs));
+            assertEquals(2, GiftBox.pending(c)); assertEquals("L", GiftBox.peek(c)[0]); assertEquals("2", GiftBox.peek(c)[1]);
+            fs.offline = true; assertFalse(AccountSync.boxes(c, fs)); assertEquals(2, GiftBox.pending(c));
+        } finally { AccountSync.override = null; }
     }
 
     @Test public void openingGoesToTheServerPaysOnceAndSurvivesARestart() {
@@ -135,33 +136,6 @@ public class ProgressionTest {
         assertTrue(Level.winPoints(2, Level.SRC_FRIEND, 8, 1, 0) < Level.winPoints(2, Level.SRC_FRIEND, 8, 15, 0));
         assertTrue(Level.friendFactor(1) < 0.3f && Level.friendFactor(16) >= 1.5f);
     }
-
-    @Test public void hiddenAchievementsGiantKillerComboFreezeAndLegendHunter() {
-        Context c = ctx(); Level.setPoints(c, Level.totalFor(6) + 1); GiftBox.reset(c);     // level 6
-        // three close wins over higher players: one box; a win over a much lower player in between freezes, it does not break
-        Level.onMatch(c, "g1", true, 2, Level.SRC_ONLINE, 8, true, "a"); Level.onMatch(c, "g2", true, 2, Level.SRC_ONLINE, 2, true, "a");
-        assertEquals(0, achievementCount(c));
-        Level.onMatch(c, "g3", true, 2, Level.SRC_ONLINE, 8, true, "a"); Level.onMatch(c, "g4", true, 2, Level.SRC_ONLINE, 7, true, "a");
-        assertEquals(1, achievementCount(c));
-        // a loss breaks the combo
-        GiftBox.reset(c); Level.reset(c); Level.setPoints(c, Level.totalFor(6) + 1);
-        Level.onMatch(c, "h1", true, 2, Level.SRC_ONLINE, 8, true, "a"); Level.onMatch(c, "h2", true, 2, Level.SRC_ONLINE, 8, true, "a");
-        Level.onMatch(c, "hl", false, 2, Level.SRC_ONLINE, 8, false, "a"); Level.onMatch(c, "h3", true, 2, Level.SRC_ONLINE, 8, true, "a");
-        assertEquals(Store.prefs(c, "waimzel_box").getString("pending", ""), 0, achievementCount(c));
-        // wins that are not close, or against easy computers, never count
-        GiftBox.reset(c); Level.reset(c); Level.setPoints(c, Level.totalFor(6) + 1);
-        for (int i = 0; i < 6; i++) Level.onMatch(c, "n" + i, true, 1, Level.SRC_NONE, -1, true, "a");
-        for (int i = 0; i < 6; i++) Level.onMatch(c, "m" + i, true, 2, Level.SRC_ONLINE, 9, false, "a");
-        assertEquals(0, achievementCount(c));
-        // legend hunter: a level 4 player beats a top 3 title in a close match
-        GiftBox.reset(c); Level.reset(c); Level.setPoints(c, Level.totalFor(4) + 1);
-        Level.onMatch(c, "lh", true, 2, Level.SRC_ONLINE, 14, true, "a");
-        assertTrue(achievementCount(c) >= 1);
-        GiftBox.reset(c); Level.reset(c); Level.setPoints(c, Level.totalFor(6) + 1);
-        Level.onMatch(c, "lh2", true, 2, Level.SRC_ONLINE, 15, true, "a");      // level 6 is not a low level: no legend hunter
-        assertTrue(GiftBox.peek(c) == null || !"B".equals(GiftBox.peek(c)[0]));
-    }
-    private int achievementCount(Context c) { int n = 0; String p = Store.prefs(c, "waimzel_box").getString("pending", ""); if (p.isEmpty()) return 0; for (String e : p.split(",")) if (e.startsWith("M:") || e.startsWith("B:")) n++; return n; }
 
     @Test public void currencyArtAndCollectButtonRender() throws Exception {
         android.graphics.Bitmap a = CurrencyArt.coin(512), b = CurrencyArt.gem(512);

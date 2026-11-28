@@ -220,7 +220,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         final float S = getResources().getDisplayMetrics().heightPixels / 720f;
         HomeShapes.RefLayout home = new HomeShapes.RefLayout(this);
         // the pedestal is its own layer on the picture (not painted into it); the hero stands on top of it
-        home.addRef(new HomeShapes.Pedestal(this), 133, 500, 305, 100, HomeShapes.RefLayout.SCENE);
+        ImageView pad = new ImageView(this); pad.setImageBitmap(Wz.asset(this, "home/pad.webp", 1024)); pad.setScaleType(ImageView.ScaleType.FIT_XY); pad.setTag("pedestal");
+        pad.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        home.addRef(pad, 123.3f, 507.3f, 324f, 103.3f, HomeShapes.RefLayout.SCENE);
         boy = new BoyView(this); boy.setTag("boy");
         home.addRef(boy, 187, 277, 210, 289, HomeShapes.RefLayout.SCENE);
         boy.setOutfit(Outfits.current(this));

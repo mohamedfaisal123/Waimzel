@@ -732,4 +732,6 @@
     <string name="loading">جاري التحميل...</string>
     <string name="profile_show_pw">إظهار الباسورد</string>
     <string name="profile_hide_pw">إخفاء الباسورد</string>
+    <string name="profile_pw_shown">الباسورد ظاهر دلوقتي</string>
+    <string name="profile_pw_hidden">الباسورد مخفي دلوقتي</string>
 </resources>

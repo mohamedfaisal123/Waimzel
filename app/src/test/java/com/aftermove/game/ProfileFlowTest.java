@@ -64,6 +64,8 @@ public class ProfileFlowTest {
         root.findViewWithTag("profile_submit").performClick();
         assertEquals("⚠ " + p.getString(R.string.profile_err_email), ((android.widget.TextView) root.findViewWithTag("profile_error")).getText().toString());
         assertNotNull("bad email field is marked", root.findViewWithTag("profile_email").getTag(R.id.profile_bad));
+        assertTrue("error is tied to the field for screen readers", root.findViewWithTag("profile_email").getContentDescription().toString().contains(p.getString(R.string.profile_err_email)));
+        assertEquals(android.view.View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE, root.findViewWithTag("profile_error").getAccessibilityLiveRegion());
         ((android.widget.EditText) root.findViewWithTag("profile_email")).setText("bad2"); assertNull("typing clears the mark", root.findViewWithTag("profile_email").getTag(R.id.profile_bad)); ((android.widget.EditText) root.findViewWithTag("profile_email")).setText("bad");
         ((android.widget.EditText) root.findViewWithTag("profile_email")).setText("a@b.co");
         ((android.widget.EditText) root.findViewWithTag("profile_password")).setText("short");

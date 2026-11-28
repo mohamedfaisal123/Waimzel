@@ -732,4 +732,6 @@
     <string name="loading">Loading...</string>
     <string name="profile_show_pw">Show password</string>
     <string name="profile_hide_pw">Hide password</string>
+    <string name="profile_pw_shown">Password is now visible</string>
+    <string name="profile_pw_hidden">Password is now hidden</string>
 </resources>

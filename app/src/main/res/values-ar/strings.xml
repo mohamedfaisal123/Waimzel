@@ -658,4 +658,22 @@
     <string name="board_me_none">لسه معاكش نقط الأسبوع ده.</string>
     <string name="board_note">النقط هي الخبرة من المباريات الأونلاين الأسبوع ده (من الاثنين للأحد). ألعاب الكمبيوتر والبلوتوث والضيف مبتتحسبش.</string>
     <string name="board_empty">لسه محدش معاه نقط الأسبوع ده. العب مباراة أونلاين.</string>
+    <string name="tasks_title">المهام</string>
+    <string name="tasks_daily">يومية</string>
+    <string name="tasks_weekly">أسبوعية</string>
+    <string name="tasks_monthly">شهرية</string>
+    <string name="tasks_ends">تنتهي بعد %1$d يوم</string>
+    <string name="tasks_rerolls">تغيير مجاني النهارده: %1$d</string>
+    <string name="tasks_reroll">غيّر</string>
+    <string name="tasks_coins">عملة</string>
+    <string name="tasks_gems">جوهرة</string>
+    <string name="task_claim_btn">خد %1$d</string>
+    <string name="tasks_got">خدت %1$d عملة و%2$d جوهرة.</string>
+    <string name="tasks_rerolled">المهمة اتغيرت.</string>
+    <string name="tasks_err">ده معملش (لسه مخلصتش، اتاخدت قبل كده، أو التغيير المجاني خلص).</string>
+    <string name="tt_play">العب %1$d مباراة أونلاين</string>
+    <string name="tt_win">اكسب %1$d مباراة أونلاين</string>
+    <string name="tt_opp">العب ضد %1$d لاعبين مختلفين</string>
+    <string name="tt_streak">اكسب %1$d مباريات أونلاين ورا بعض</string>
+    <string name="tt_login">خد مكافأة اليوم في %1$d يوم</string>
 </resources>

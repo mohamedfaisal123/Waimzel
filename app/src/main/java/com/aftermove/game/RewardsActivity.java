@@ -163,6 +163,12 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
             row.addView(c);
         }
         {
+            LinearLayout c = shell("tasks_card_entry"); TextView t = Wz.text(this, getString(R.string.tasks_title), 16, Color.WHITE); t.setGravity(Gravity.CENTER);
+            c.setGravity(Gravity.CENTER); c.addView(t);
+            c.setOnClickListener(v -> { if (!Store.canEarn(this)) say(getString(R.string.session_need_account, getString(R.string.tasks_title))); else startActivity(new android.content.Intent(this, TasksActivity.class)); });
+            row.addView(c);
+        }
+        {
             LinearLayout c = shell("invite_card_entry"); TextView t = Wz.text(this, getString(R.string.invite_title), 16, Color.WHITE); t.setGravity(Gravity.CENTER);
             c.setGravity(Gravity.CENTER); c.addView(t);
             c.setOnClickListener(v -> { if (!Store.canEarn(this)) say(getString(R.string.session_need_account, getString(R.string.invite_title))); else startActivity(new android.content.Intent(this, InviteActivity.class)); });

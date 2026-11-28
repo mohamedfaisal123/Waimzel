@@ -691,4 +691,22 @@
     <string name="board_me_none">You have no points this week yet.</string>
     <string name="board_note">Points are XP from online matches this week (Monday to Sunday). Computer, Bluetooth and guest games do not count.</string>
     <string name="board_empty">Nobody has points this week yet. Play an online match.</string>
+    <string name="tasks_title">Tasks</string>
+    <string name="tasks_daily">Daily</string>
+    <string name="tasks_weekly">Weekly</string>
+    <string name="tasks_monthly">Monthly</string>
+    <string name="tasks_ends">Ends in %1$d day(s)</string>
+    <string name="tasks_rerolls">Free rerolls today: %1$d</string>
+    <string name="tasks_reroll">Reroll</string>
+    <string name="tasks_coins">coins</string>
+    <string name="tasks_gems">gems</string>
+    <string name="task_claim_btn">Claim %1$d</string>
+    <string name="tasks_got">You got %1$d coins and %2$d gems.</string>
+    <string name="tasks_rerolled">Task changed.</string>
+    <string name="tasks_err">That did not work (not finished yet, already claimed, or no reroll left).</string>
+    <string name="tt_play">Play %1$d online matches</string>
+    <string name="tt_win">Win %1$d online matches</string>
+    <string name="tt_opp">Play against %1$d different players</string>
+    <string name="tt_streak">Win %1$d online matches in a row</string>
+    <string name="tt_login">Claim your daily reward on %1$d day(s)</string>
 </resources>

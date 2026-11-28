@@ -6,6 +6,7 @@ import { creditOfflineClaim, storeSigKey } from "./snap.js";
 export const CFG = {
   SESSION_MS: 30 * 86400e3,
   LOGIN_PER_10MIN: 10, EVENTS_PER_MIN: 30, BATCH_MAX: 50,
+  START_COINS: 1000,                   // new accounts only (Telegram 28145897 via main); existing balances are never touched
   DAILY_LOGIN_COINS: 50,               // provisional, mirrors the app default; the app's RewardConfig stays the product source
   OFFLINE_CLAIM_DAILY_CAP: 0,          // 0 = offline claims never become trusted balance (owner decision pending)
   MAX_ABS_DELTA: 100000,
@@ -78,6 +79,7 @@ export async function verifyGoogleIdToken(token, jwks, clientId, now) {
 async function newAccount(db, cols, vals, now) {
   const id = hex(rand(12));
   await db.prepare(`INSERT INTO accounts(id,created,${cols}) VALUES(?,?,${vals.map(() => "?").join(",")})`).bind(id, now, ...vals).run();
+  if (CFG.START_COINS > 0) await creditVerified(db, id, "coins", CFG.START_COINS, "start", "start", now);
   return id;
 }
 export async function signInGoogle(db, idToken, jwks, clientId, ip, now) {
@@ -191,6 +193,7 @@ export async function registerEmail(db, email, password, ip, now) {
   const salt = hex(rand(16)), hash = await pbkdf2(password, salt, PBKDF2_ITER);
   const id = hex(rand(12));
   await db.prepare("INSERT INTO accounts(id,created) VALUES(?,?)").bind(id, now).run();
+  if (CFG.START_COINS > 0) await creditVerified(db, id, "coins", CFG.START_COINS, "start", "start", now);
   await db.prepare("INSERT INTO creds(email,account,salt,hash,iter,created) VALUES(?,?,?,?,?,?)").bind(e, id, salt, hash, PBKDF2_ITER, now).run();
   return { account: id, token: await issueSession(db, id, now) };
 }

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import * as A from "../src/account.js";
 import { handleAccount } from "../src/api.js";
+import { CFG as __CFG } from "../src/account.js"; __CFG.START_COINS = 0;   // older tests count exact balances from zero; the start grant has its own test in snap.test.mjs
 function d1() {
   const s = new DatabaseSync(":memory:"); s.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));
   return { prepare(q) { const st = s.prepare(q); return { run: async () => { const r = st.run(); return { meta: { changes: Number(r.changes) } }; }, bind(...a) { return {

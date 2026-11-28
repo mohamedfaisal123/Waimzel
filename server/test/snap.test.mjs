@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { handleAccount } from "../src/api.js";
 import * as S from "../src/snap.js";
+import { CFG as __CFG } from "../src/account.js"; __CFG.START_COINS = 0;   // older tests count exact balances from zero; the start grant has its own test in snap.test.mjs
 
 function d1() {
   const s = new DatabaseSync(":memory:"); s.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));
@@ -91,17 +92,17 @@ await t("reports: signed, fixed reasons, a daily limit per account", async () =>
 await t("daily ladder: streak, once a day, reset after a gap; tasks need server-run matches; season tier once", async () => {
   const bal = async () => (await raw("GET", "/acct/state", null, tok))[1].state.coins;
   const b0 = await bal();
-  let [st, r] = await signed("POST", "/acct/daily/claim", {}, tok); assert.equal(st, 200); assert.equal(r.streak, 1); assert.equal(r.coins, 50);
-  assert.equal(await bal(), b0 + 50);
+  let [st, r] = await signed("POST", "/acct/daily/claim", {}, tok); assert.equal(st, 200); assert.equal(r.streak, 1); assert.equal(r.coins, 60);
+  assert.equal(await bal(), b0 + 60);
   [st, r] = await signed("POST", "/acct/daily/claim", {}, tok); assert.equal(st, 400); assert.equal(r.error, "already_today");
   [st, r] = await raw("POST", "/acct/daily/claim", {}, tok); assert.equal(st, 401);
-  T += 86400e3; [st, r] = await signed("POST", "/acct/daily/claim", {}, tok); assert.equal(r.streak, 2); assert.equal(r.coins, 60);
+  T += 86400e3; [st, r] = await signed("POST", "/acct/daily/claim", {}, tok); assert.equal(r.streak, 2); assert.equal(r.coins, 80);
   T += 3 * 86400e3; [st, r] = await signed("POST", "/acct/daily/claim", {}, tok); assert.equal(r.streak, 1);
   [st, r] = await signed("POST", "/acct/task/claim", { id: "play1" }, tok); assert.equal(st, 400); assert.equal(r.error, "not_done");
   [st, r] = await signed("POST", "/acct/task/claim", { id: "nope" }, tok); assert.equal(r.error, "bad_task");
   const dayN = Math.floor(T / 86400e3), db = env.DB;
   for (let i = 0; i < 3; i++) await db.prepare("INSERT INTO ledger(account,tx,kind,delta,source,day,ts) VALUES(?,?,?,?,?,?,?)").bind(acc.account, "ww:x" + i, "xp", i === 0 ? 30 : 10, "ww_xp", dayN, T).run();
-  [st, r] = await signed("POST", "/acct/task/claim", { id: "play3" }, tok); assert.equal(st, 200); assert.equal(r.coins, 60);
+  [st, r] = await signed("POST", "/acct/task/claim", { id: "play3" }, tok); assert.equal(st, 200); assert.equal(r.coins, 80);
   [st, r] = await signed("POST", "/acct/task/claim", { id: "play3" }, tok); assert.equal(r.error, "already_today");
   [st, r] = await signed("POST", "/acct/task/claim", { id: "win1" }, tok); assert.equal(st, 200);
   let g = (await raw("GET", "/acct/daily", null, tok))[1]; assert.equal(g.season.points, 50); assert.equal(g.tasks.every((x) => x.id === "play1" ? !x.claimed : true), true);
@@ -110,5 +111,12 @@ await t("daily ladder: streak, once a day, reset after a gap; tasks need server-
   T = Date.UTC(2026, 10, 30, 12);
   [st, r] = await signed("POST", "/acct/season/claim", {}, tok); assert.equal(st, 200); assert.equal(r.coins, 1500);
   [st, r] = await signed("POST", "/acct/season/claim", {}, tok); assert.equal(r.error, "already_claimed");
+});
+await t("start grant: new accounts get START_COINS once through the ledger; nothing else changes", async () => {
+  __CFG.START_COINS = 1000;
+  const [, n] = await raw("POST", "/acct/create"); const st = (await raw("GET", "/acct/state", null, n.token))[1].state;
+  assert.equal(st.coins, 1000);
+  const rows = await env.DB.prepare("SELECT source, delta FROM ledger WHERE account=?").bind(n.account).all(); assert.equal(rows.results.length, 1); assert.equal(rows.results[0].source, "start");
+  __CFG.START_COINS = 0;
 });
 console.log("snapshot tests passed");

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import * as W from "../src/wallwar.js";
+import { CFG as __CFG } from "../src/account.js"; __CFG.START_COINS = 0;   // older tests count exact balances from zero; the start grant has its own test in snap.test.mjs
 const fx = JSON.parse(readFileSync(new URL("./fixtures/wallwar_java.json", import.meta.url), "utf8"));
 let moves = 0, wins = 0;
 for (const g of fx) {

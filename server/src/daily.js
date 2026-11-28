@@ -2,8 +2,8 @@
 // Tasks and season points come only from matches the SERVER ran (ledger source ww_xp); offline, bot and Bluetooth games add nothing.
 import * as A from "./account.js";
 export const D = {
-  LADDER: [50, 60, 80, 100, 120, 150, 250],
-  TASKS: { play1: { need: 1, coins: 30 }, play3: { need: 3, coins: 60 }, win1: { need: 1, coins: 50 } },
+  LADDER: [60, 80, 100, 120, 150, 180, 300],
+  TASKS: { play1: { need: 1, coins: 40 }, play3: { need: 3, coins: 80 }, win1: { need: 1, coins: 60 } },
   SEASON_TIERS: [{ pts: 1500, coins: 4000 }, { pts: 600, coins: 1500 }, { pts: 200, coins: 500 }],
 };
 const day = (t) => Math.floor(t / 86400e3);

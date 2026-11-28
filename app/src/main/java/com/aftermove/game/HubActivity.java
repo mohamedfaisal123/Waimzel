@@ -270,7 +270,16 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
         // ---- page 3: More
         LinearLayout more = new LinearLayout(this); more.setOrientation(LinearLayout.VERTICAL); more.setGravity(Gravity.CENTER); more.setTag("more_page");
-        more.addView(Wz.iconButton(this, R.drawable.ic_gear, R.string.settings_title, 0xFF8A63F0, 0xFF6B3FD4, "more_settings", () -> startActivity(new Intent(this, SettingsActivity.class)), 64), new LinearLayout.LayoutParams(dp(120), -2));
+        {   // the More page: one row of six clear shortcuts (profile, tasks, invite, friends, stats, settings)
+            Object[][] mi = {{R.drawable.ic_smile, R.string.profile_title, 0xFF4DA3FF, 0xFF2A63C8, "more_profile", ProfileActivity.class}, {R.drawable.ic_check, R.string.tasks_title, 0xFF5BD68C, 0xFF1C8A4C, "more_tasks", TasksActivity.class},
+                {R.drawable.ic_gift, R.string.invite_title, 0xFFFFB347, 0xFFE0701A, "more_invite", InviteActivity.class}, {R.drawable.ic_crown, R.string.friends_title, 0xFFE58AC8, 0xFFB03A8A, "more_friends", FriendsActivity.class},
+                {R.drawable.ic_trophy, R.string.stats_title, 0xFFFFD34D, 0xFFE0A21D, "more_stats", StatsActivity.class}, {R.drawable.ic_gear, R.string.settings_title, 0xFF8A63F0, 0xFF6B3FD4, "more_settings", SettingsActivity.class}};
+            LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER); row.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
+            for (Object[] m : mi) { final Class<?> cl = (Class<?>) m[5];
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(108), -2); lp.leftMargin = dp(4); lp.rightMargin = dp(4);
+                row.addView(Wz.iconButton(this, (Integer) m[0], (Integer) m[1], (Integer) m[2], (Integer) m[3], (String) m[4], () -> startActivity(new Intent(this, cl)), 60), lp); }
+            more.addView(row, new LinearLayout.LayoutParams(-2, -2));
+        }
         TextView who = Wz.text(this, getString(R.string.guest_name), 16, 0xFFFFE27A); who.setGravity(Gravity.CENTER); who.setTag("more_who");
         TextView cloud = Wz.text(this, getString(R.string.cloud_status_off), 13, Color.WHITE); cloud.setGravity(Gravity.CENTER); cloud.setTag("more_cloud");
         who.setText(Session.hasAccount(this) ? getString(R.string.acct_signed_in) : getString(R.string.guest_name));

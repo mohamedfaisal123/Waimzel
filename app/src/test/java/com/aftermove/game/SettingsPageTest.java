@@ -47,7 +47,7 @@ public class SettingsPageTest {
         assertTrue(Feedback.music(c)); click(a, "set_music"); assertFalse(Feedback.music(c)); assertFalse(Music.playing()); click(a, "set_music"); assertTrue(Feedback.music(c));
         android.widget.EditText nm = (android.widget.EditText) find(a.findViewById(android.R.id.content), "set_name"); nm.setText("Faisal"); assertEquals("Faisal", Points.playerName(c));
         assertNotNull(find(a.findViewById(android.R.id.content), "set_account_state")); assertNotNull(find(a.findViewById(android.R.id.content), "set_version"));
-        PlayerStats.record(c, "t1", "aftermove", PlayerStats.LOCAL, PlayerStats.VS_AI, 1, PlayerStats.WIN, 1, 60000L);
+        PlayerStats.record(c, "t1", "wallwar", PlayerStats.LOCAL, PlayerStats.VS_AI, 1, PlayerStats.WIN, 1, 60000L);
         assertEquals(1, PlayerStats.overall(c)[0]);
         click(a, "lang_ar"); assertEquals("ar", Lang.get(c));
         click(a, "set_volume_1");

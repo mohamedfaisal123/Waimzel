@@ -68,7 +68,7 @@ final class WzDialog {
         }
         LinearLayout col = new LinearLayout(a); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_HORIZONTAL);
         col.addView(text(title, 22, 0xFFFFE27A, true), new LinearLayout.LayoutParams(-1, -2));
-        TextView m = text(msg, 16, Color.WHITE, false); m.setShadowLayer(px(2), 0, px(1), 0xCC000000); m.setPadding(0, px(8), 0, px(14)); col.addView(m, new LinearLayout.LayoutParams(-1, -2));
+        TextView m = text(msg, 16, Color.WHITE, false); m.setTag("dialog_msg"); m.setShadowLayer(px(2), 0, px(1), 0xCC000000); m.setPadding(0, px(8), 0, px(14)); col.addView(m, new LinearLayout.LayoutParams(-1, -2));
         if (onInput != null) {
             field = new android.widget.EditText(a); field.setTag("dialog_input"); field.setHint(hint); field.setSingleLine(true); field.setTextColor(Color.WHITE); field.setHintTextColor(0x99FFFFFF);
             field.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);

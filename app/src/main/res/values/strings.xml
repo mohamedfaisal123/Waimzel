@@ -723,4 +723,6 @@
     <string name="hero_title">Main game</string>
     <string name="hero_soon">Coming soon</string>
     <string name="play_big">Play</string>
+    <string name="lobby_countdown">Time left: %1$d s</string>
+    <string name="lobby_found">Player found. Starting...</string>
 </resources>

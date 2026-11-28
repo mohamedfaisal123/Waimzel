@@ -185,10 +185,23 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
             .extra(getString(R.string.guest_create), () -> startActivity(new Intent(this, ProfileActivity.class)))
             .no(getString(R.string.not_now), null).show();
     }
+    /** Lobby states while looking for a player: searching with a countdown, then found / no player (computer, no rewards) / cancelled. */
+    private void countdown(final android.app.Dialog d, final long waitMs) {
+        final android.widget.TextView m = (android.widget.TextView) d.getWindow().getDecorView().findViewWithTag("dialog_msg");
+        if (m == null) return;
+        final long end = android.os.SystemClock.elapsedRealtime() + waitMs; final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        h.post(new Runnable() { public void run() {
+            if (!d.isShowing()) return; long left = Math.max(0, (end - android.os.SystemClock.elapsedRealtime() + 999) / 1000);
+            m.setText(getString(R.string.ww_searching) + "\n" + getString(R.string.lobby_countdown, (int) left)); h.postDelayed(this, 500); } });
+    }
+    private void foundThen(final Runnable go) {
+        final android.app.Dialog f = new WzDialog(this).title(getString(R.string.ww_play_now)).message(getString(R.string.lobby_found)).show();
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { f.dismiss(); if (!isFinishing()) go.run(); }, 700);
+    }
     static final long GUEST_WAIT_MS = 8000;
     void guestPlay() {
         quickStop.set(false);
-        final android.app.Dialog d = new WzDialog(this).title(getString(R.string.ww_guest)).message(getString(R.string.ww_searching)).no(getString(R.string.cancel_search), () -> quickStop.set(true)).show();
+        final android.app.Dialog d = new WzDialog(this).title(getString(R.string.ww_guest)).message(getString(R.string.ww_searching)).no(getString(R.string.cancel_search), () -> quickStop.set(true)).show(); countdown(d, GUEST_WAIT_MS);
         final QuickPlay.Net net = testNet != null ? testNet : QuickPlay.net(this);
         new Thread(() -> {
             final String code = GuestSession.ensure(this) ? QuickPlay.find(net, GUEST_WAIT_MS, QuickPlay.POLL_MS, quickStop) : null;
@@ -207,15 +220,16 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
     }
     private void quickPlay() {
         quickStop.set(false);
-        final android.app.Dialog d = new WzDialog(this).title(getString(R.string.ww_play_now)).message(getString(R.string.ww_searching)).no(getString(R.string.not_now), () -> quickStop.set(true)).show();
+        final android.app.Dialog d = new WzDialog(this).title(getString(R.string.ww_play_now)).message(getString(R.string.ww_searching)).no(getString(R.string.not_now), () -> quickStop.set(true)).show(); countdown(d, QuickPlay.WAIT_MS);
         final QuickPlay.Net net = testNet != null ? testNet : QuickPlay.net(this);
         new Thread(() -> {
             final String code = QuickPlay.find(net, QuickPlay.WAIT_MS, QuickPlay.POLL_MS, quickStop);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 d.dismiss();
-                if (code != null) startActivity(new Intent(this, OnlineInkActivity.class).putExtra(OnlineInkActivity.EXTRA_CODE, code));
-                else if (!quickStop.get()) startActivity(new Intent(this, InkActivity.class).putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 2, -1, -1}).putExtra(InkActivity.EXTRA_TEMPLATE, chosenTemplate()));
+                if (code != null) foundThen(() -> startActivity(new Intent(this, OnlineInkActivity.class).putExtra(OnlineInkActivity.EXTRA_CODE, code)));
+                else if (!quickStop.get()) new WzDialog(this).title(getString(R.string.hud_computer)).message(getString(R.string.ww_guest_cpu)).yes(getString(android.R.string.ok), () ->
+                    startActivity(new Intent(this, InkActivity.class).putExtra(InkActivity.EXTRA_SEATS, new int[]{0, 2, -1, -1}).putExtra(InkActivity.EXTRA_TEMPLATE, chosenTemplate()))).show();
             });
         }).start();
     }

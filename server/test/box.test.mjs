@@ -90,4 +90,18 @@ await t("a repeated box number never pays twice", async () => {
   const cnt = (await db.prepare("SELECT COUNT(*) c FROM boxlog WHERE account=?").bind(a3.account).first()).c; assert.equal(cnt, 1);
   assert.ok(before.coins <= mid.coins);
 });
+await t("the daily box cap and the ad cap start again the next day", async () => {
+  const [, a4] = await raw("POST", "/acct/create"); const tk = a4.token;
+  await addWins(a4.account, 120);
+  let st, r, ok = 0;
+  for (let k = 0; k < 40; k++) { for (const kind of ["L", "W", "S", "M"]) { [st, r] = await signed("POST", "/acct/box/open", { kind, n: 100 + k }, tk); if (st === 200 && !r.error) { ok++; break; } } }
+  assert.equal(ok, 12, "12 boxes on the first day");
+  [st, r] = await signed("POST", "/acct/box/open", { kind: "S", n: 999 }, tk); assert.ok(["cap_reached", "none_pending"].includes(r.error));
+  for (let i = 1; i <= 4; i++) await signed("POST", "/acct/ad", { tx: "ad:capdayone-000" + i }, tk);
+  [st, r] = await signed("POST", "/acct/ad", { tx: "ad:capdayone-0005" }, tk); assert.equal(r.error, "cap_reached");
+  T += 86400e3;
+  let ok2 = 0; for (const kind of ["L", "W", "S", "M"]) { [st, r] = await signed("POST", "/acct/box/open", { kind, n: 2000 }, tk); if (st === 200 && !r.error) { ok2++; break; } }
+  assert.equal(ok2, 1, "a box opens again the next day");
+  [st, r] = await signed("POST", "/acct/ad", { tx: "ad:capdaytwo-0001" }, tk); assert.equal(st, 200); assert.ok(!r.error, "ad pays again the next day");
+});
 console.log("box tests passed");

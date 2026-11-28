@@ -53,11 +53,20 @@ public class BoxActivity extends BaseActivity implements WzDialog.OverPage {
                     });
                 }).start(); }
             @Override public void onSound(String n) { play(n); }
-            @Override public void onFinished() { try { collect.setVisibility(View.VISIBLE); collect.setAlpha(0f); collect.animate().alpha(1f).setDuration(260).start(); } catch (RuntimeException e) { CrashLog.note(BoxActivity.this, e); collect.setAlpha(1f); } }
+            @Override public void onFinished() { tierBanner(); try { collect.setVisibility(View.VISIBLE); collect.setAlpha(0f); collect.animate().alpha(1f).setDuration(260).start(); } catch (RuntimeException e) { CrashLog.note(BoxActivity.this, e); collect.setAlpha(1f); } }
         });
         if (GiftBox.showing(this)) { gifts = GiftBox.lastOpened(this); prepare(); hint.setVisibility(View.INVISIBLE); scene.play(); }
         else { gifts = null; scene.setGifts(java.util.Collections.emptyList(), new Bitmap[0], new String[0], new String[0], new boolean[0]); }
         initSound();
+    }
+
+    /** Tiered celebration: the banner grows with what was won (coins plus 100 per gem, outfits and dances count as big). Claimed happens on Collect. */
+    void tierBanner() {
+        if (gifts == null) return; int worth = 0; for (GiftBox.Gift g : gifts) worth += g.type == GiftBox.COIN ? g.amount : g.type == GiftBox.DIAMOND ? g.amount * 100 : 5000;
+        int t = worth >= 20000 ? 3 : worth >= 5000 ? 2 : worth >= 500 ? 1 : 0;
+        int[] res = {R.string.tier_0, R.string.tier_1, R.string.tier_2, R.string.tier_3}; int[] col = {0xFFFFFFFF, 0xFFFFE27A, 0xFFFFC234, 0xFFFF8A3D};
+        title.setText(res[t]); title.setTextColor(col[t]); title.setTextSize(24 + 6 * t); title.setTag("box_tier_" + t);
+        title.setScaleX(.6f); title.setScaleY(.6f); title.animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(new android.view.animation.OvershootInterpolator(2f + t)).start();
     }
 
     private String[] fallbackLabels() { String[] l = new String[gifts.size()]; for (int i = 0; i < l.length; i++) l[i] = gifts.get(i).amount > 0 ? "+" + gifts.get(i).amount : "?"; return l; }

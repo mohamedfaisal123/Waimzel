@@ -725,4 +725,8 @@
     <string name="play_big">Play</string>
     <string name="lobby_countdown">Time left: %1$d s</string>
     <string name="lobby_found">Player found. Starting...</string>
+    <string name="tier_0">Nice</string>
+    <string name="tier_1">Great!</string>
+    <string name="tier_2">Amazing!</string>
+    <string name="tier_3">LEGENDARY!</string>
 </resources>

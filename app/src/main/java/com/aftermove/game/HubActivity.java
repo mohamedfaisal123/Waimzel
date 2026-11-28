@@ -219,12 +219,14 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         // ---- page 0: home. Hero on the left (turns with the finger, standing on a pedestal), wordmark, Rewards under him, game cards on the right
         final float S = getResources().getDisplayMetrics().heightPixels / 720f;
         HomeShapes.RefLayout home = new HomeShapes.RefLayout(this);
+        // the pedestal is its own layer on the picture (not painted into it); the hero stands on top of it
+        home.addRef(new HomeShapes.Pedestal(this), 133, 500, 305, 100, HomeShapes.RefLayout.SCENE);
         boy = new BoyView(this); boy.setTag("boy");
         home.addRef(boy, 187, 277, 210, 289, HomeShapes.RefLayout.SCENE);
         boy.setOutfit(Outfits.current(this));
         // Wall War is the only game for now, a small side card. The big main-game slot (play button) is left empty on purpose: nothing is drawn there until that game exists.
         String[] names = {"", getString(R.string.game_inkwar)};
-        for (int[] q : new int[][]{{1, 1010, 190, 230, 256}}) {
+        for (int[] q : new int[][]{{1, 22, 296, 104, 116}}) {
             final int s = q[0];
             FrameLayout card = new FrameLayout(this);
             ImageView iv = new ImageView(this);
@@ -233,7 +235,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
             card.setTag("tile" + s); card.setContentDescription(names[s]);
             card.setOnClickListener(v -> open(s));
-            home.addRef(card, q[1], q[2], q[3], q[4], HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.CARDS);
+            home.addRef(card, q[1], q[2], q[3], q[4], HomeShapes.RefLayout.LEFT);
         }
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
         ImageView rw = new ImageView(this); rw.setImageBitmap(rewardsBitmap()); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));

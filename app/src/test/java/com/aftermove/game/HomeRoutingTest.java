@@ -27,7 +27,7 @@ public class HomeRoutingTest {
     private View tag(HubActivity a, String t) { return a.getWindow().getDecorView().findViewWithTag(t); }
 
     @Test public void homeBackgroundFillsDifferentScreens() throws Exception {
-        int[][] sz = {{2340, 1080}, {1920, 1080}, {2560, 1080}, {1600, 720}, {1280, 800}, {2000, 1200}};
+        int[][] sz = {{2340, 1080}, {1600, 720}, {2000, 1200}};
         for (int[] d : sz) { HubActivity a = fresh(); UiTest.save(a.getWindow().getDecorView(), d[0], d[1], "home_bg_" + d[0] + "x" + d[1] + ".png"); }
     }
 

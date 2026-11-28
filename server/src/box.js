@@ -4,6 +4,13 @@ import * as A from "./account.js";
 import * as S from "./snap.js";
 import { mrecEnsure } from "./wwmatch.js";
 const day = (t) => Math.floor(t / 86400e3);
+/** Celebration tier decided by the server from what it actually paid: 3 Master box or 20000+ worth, 2 an outfit or dance or 5000+, 1 500+, else 0. (type 0 = coins, 1 = gems, anything else is an item.) */
+export function tierOf(kind, gifts) {
+  let worth = 0, item = false;
+  for (const g of gifts) { if (g.type === 0) worth += g.amount; else if (g.type === 1) worth += g.amount * 100; else item = true; }
+  return kind === "X" || worth >= 20000 ? 3 : item || worth >= 5000 ? 2 : worth >= 500 ? 1 : 0;
+}
+
 export const B = {
   KINDS: /^[LSWAMBXD]$/, MASTER_COINS: 50000, MASTER_STREAK: 11, MASTER_MIN_OPP_LEVEL: 8, MASTER_MIN_DISTINCT: 6, MASTER_GAP_MS: 30 * 86400e3,
   GIANT_GAP: 5, GIANT_PER_BOX: 3, HARD_OPP_MIN: 10, HARD_PER_BOX: 5, EVEN_PER_BOX: 10, VARIETY_OPPONENTS: 5, ACH_DISTINCT: [10, 25, 50, 100],
@@ -128,8 +135,8 @@ export async function open(db, s, body, now) {
   if (A.isGuest(s.account)) return { error: "needs_account" };
   const n = body.n, kind = body.kind;
   if (!Number.isInteger(n) || n < 0 || n > 1e6 || typeof kind !== "string" || !B.KINDS.test(kind)) return { error: "bad_box" };
-  const prev = await db.prepare("SELECT result FROM boxlog WHERE account=? AND n=?").bind(s.account, n).first();
-  if (prev) return { ok: true, repeat: true, gifts: JSON.parse(prev.result), state: await A.state(db, s.account), inventory: await S.inventory(db, s.account) };
+  const prev = await db.prepare("SELECT result, kind FROM boxlog WHERE account=? AND n=?").bind(s.account, n).first();
+  if (prev) return { ok: true, repeat: true, tier: tierOf(prev.kind, JSON.parse(prev.result)), gifts: JSON.parse(prev.result), state: await A.state(db, s.account), inventory: await S.inventory(db, s.account) };
   const d = day(now);
   const cnt = (await db.prepare("SELECT COUNT(*) c FROM boxlog WHERE account=? AND day=?").bind(s.account, d).first()).c;
   if (cnt >= B.DAILY) return { error: "cap_reached" };
@@ -149,7 +156,7 @@ export async function open(db, s, body, now) {
     else await db.prepare("INSERT OR IGNORE INTO inv(account,kind,id,src,ts) VALUES(?,?,?,?,?)").bind(s.account, g.type === 2 ? "dance" : "outfit", g.id, "box", now).run();
     i++;
   }
-  return { ok: true, gifts, state: await A.state(db, s.account), inventory: await S.inventory(db, s.account) };
+  return { ok: true, tier: tierOf(kind, gifts), gifts, state: await A.state(db, s.account), inventory: await S.inventory(db, s.account) };
 }
 
 /** One finished rewarded ad: the server picks the amounts and counts the day. */

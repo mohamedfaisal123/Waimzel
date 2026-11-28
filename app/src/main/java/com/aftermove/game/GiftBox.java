@@ -46,6 +46,7 @@ final class GiftBox {
         int n = sp(c).getInt("n", 0);
         org.json.JSONObject a = AccountSync.openBox(c, AccountSync.http(c), k[0], level, q, n);
         if (a == null) return new ArrayList<>();
+        sp(c).edit().putInt("lasttier", a.optInt("tier", -1)).apply();   // celebration tier chosen by the server
         org.json.JSONArray ja = a.optJSONArray("gifts"); if (ja == null || ja.length() == 0) return new ArrayList<>();
         List<Gift> g = new ArrayList<>(); StringBuilder sb = new StringBuilder();
         for (int i = 0; i < ja.length(); i++) {
@@ -65,6 +66,7 @@ final class GiftBox {
     /** "L:3" style tag of the box being shown (kind and level). */
     static String[] lastKind(Context c) { String s = sp(c).getString("lastkind", "L:1"); return s.split(":"); }
     static boolean showing(Context c) { return sp(c).getBoolean("showing", false); }
+    static int lastTier(Context c) { return sp(c).getInt("lasttier", -1); }
     static void done(Context c) { sp(c).edit().putBoolean("showing", false).commit(); }
     static void reset(Context c) { sp(c).edit().clear().commit(); }
 }

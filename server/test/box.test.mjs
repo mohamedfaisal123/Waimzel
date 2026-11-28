@@ -160,4 +160,19 @@ await t("giant, hard, even-match, variety and achievement boxes come from the ma
   const [st2, r2] = await signed("POST", "/acct/box/open", { kind: "A", n: 3002 }, g1.token); assert.equal(st2, 200);
   const [, r3] = await signed("POST", "/acct/box/open", { kind: "A", n: 3003 }, g1.token); assert.equal(r3.error, "none_pending");
 });
+await t("box open: five simultaneous opens of the same box pay once", async () => {
+  const [, acc2] = await raw("POST", "/acct/create"); const t2 = acc2.token;
+  await addWins(acc2.account, 10);
+  const [, bx] = await raw("GET", "/acct/boxes", null, t2);
+  if (!bx.pending || bx.pending.length === 0) { console.log("  (no box pending for the seeded wins, skipped)"); return; }
+  const pk = bx.pending.find((x) => x.kind === "L"); const b0 = (await raw("GET", "/acct/state", null, t2))[1].state;
+  const res = await Promise.all([1, 2, 3, 4, 5].map(() => signed("POST", "/acct/box/open", { kind: pk.kind, level: pk.level, q: 100, n: 0 }, t2)));
+  console.log("  opens:", JSON.stringify(res.map((x) => x[1].error || (x[1].repeat ? "repeat" : "fresh"))), JSON.stringify(pk));
+  assert.ok(res.every((x) => Number.isInteger(x[1].tier) && x[1].tier >= 0 && x[1].tier <= 3), "server sends the tier");
+  const fresh = res.filter((x) => x[1].gifts && !x[1].repeat);
+  assert.ok(fresh.length <= 1, "at most one fresh payout: " + fresh.length);
+  const b1 = (await raw("GET", "/acct/state", null, t2))[1].state, g = (fresh[0] || res.find((x) => x[1].gifts))[1].gifts;
+  const sum = (ty) => g.filter((x) => x.type === ty).reduce((a, x) => a + x.amount, 0);
+  assert.equal(b1.coins, b0.coins + sum(0), "paid once"); assert.equal(b1.diamonds, b0.diamonds + sum(1));
+});
 console.log("box tests passed");

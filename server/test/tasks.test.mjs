@@ -76,4 +76,15 @@ await t("tasks: a new day renews daily tasks, a new Monday renews weekly", async
   assert.notEqual(s1.periods.daily.key, s2.periods.daily.key);
   assert.equal(s2.rerollsLeft, 1);
 });
+await t("tasks: simultaneous duplicate claims pay exactly once (server idempotency)", async () => {
+  const a = await acct(), b = await acct();
+  for (let i = 0; i < 6; i++) await play(a, b, runner);
+  const ready = (await call("GET", "/acct/tasks", null, a.token))[1].periods.daily.tasks.filter((k) => k.state === "claim"); assert.ok(ready.length >= 1);
+  const k = ready[0], c0 = await coins(a.token), g0 = await gems(a.token);
+  const res = await Promise.all([1, 2, 3, 4, 5].map(() => call("POST", "/acct/tasks/claim", { period: "daily", slot: k.slot }, a.token)));
+  const ok = res.filter((x) => x[0] === 200 && x[1].ok), bad = res.filter((x) => !(x[0] === 200 && x[1].ok));
+  assert.equal(ok.length, 1, "exactly one claim succeeds: " + JSON.stringify(res.map((x) => x[1].error || "ok")));
+  assert.ok(bad.every((x) => x[1].error === "already_claimed" || x[1].error === "busy" || x[1].error === "rate_limited"), JSON.stringify(bad.map((x) => x[1])));
+  assert.equal(await coins(a.token), c0 + k.coins, "paid once"); assert.equal(await gems(a.token), g0 + k.gems);
+});
 console.log("tasks tests", n);

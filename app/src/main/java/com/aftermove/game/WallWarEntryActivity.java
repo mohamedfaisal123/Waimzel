@@ -197,7 +197,8 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
     private void foundThen(final Runnable go) {
         final android.app.Dialog f = new WzDialog(this).title(getString(R.string.ww_play_now)).message(getString(R.string.lobby_found)).show();
         View dv = f.getWindow() == null ? null : f.getWindow().getDecorView();
-        if (dv != null) { dv.setScaleX(.9f); dv.setScaleY(.9f); dv.animate().scaleX(1.04f).scaleY(1.04f).setDuration(260).withEndAction(() -> dv.animate().scaleX(1f).scaleY(1f).setDuration(140).start()).start(); dv.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM); }
+        if (dv != null && !Motion.reduced(this)) { dv.setScaleX(.9f); dv.setScaleY(.9f); dv.animate().scaleX(1.04f).scaleY(1.04f).setDuration(260).withEndAction(() -> dv.animate().scaleX(1f).scaleY(1f).setDuration(140).start()).start(); }
+        if (dv != null) { dv.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM); }
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { f.dismiss(); if (!isFinishing()) go.run(); }, 700);
     }
     static final long GUEST_WAIT_MS = 8000;

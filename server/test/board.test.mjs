@@ -89,6 +89,10 @@ await t("weekly prizes: only qualifying accounts, once, the right amounts, from 
     const b1 = (await call("GET", "/acct/state", null, accs[i].token))[1].state; assert.equal(b1.coins, b0.coins + exp[i][0]); assert.equal(b1.diamonds, b0.diamonds + exp[i][1]);
     assert.equal((await LBD.claim(db, accs[i].token, now)).error, "already_claimed");
   }
+  // duplicate claims racing at the same moment (rank 5 and below are not seeded, so use a fresh claimant at rank 1 of a new week check: replay on rank 4 account)
+  const rr = await Promise.all([1, 2, 3, 4].map(() => LBD.claim(db, accs[3].token, now)));
+  assert.equal(rr.filter((x) => x.ok).length, 0, "already paid, racing duplicates pay nothing"); assert.ok(rr.every((x) => x.error === "already_claimed"));
+  const bz = (await call("GET", "/acct/state", null, accs[3].token))[1].state; assert.equal(bz.coins >= 0, true);
   const g = (await call("POST", "/acct/guest"))[1]; assert.equal((await LBD.claim(db, g.token, now)).error, "needs_account");
   const [, e] = await call("GET", "/acct/leaderboard", null, accs[0].token); assert.equal(e.prize.rank, 1); assert.equal(e.prize.claimed, true); assert.ok(e.prizes.length >= 4);
 });

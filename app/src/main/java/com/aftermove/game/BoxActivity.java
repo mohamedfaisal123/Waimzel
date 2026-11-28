@@ -68,10 +68,11 @@ public class BoxActivity extends BaseActivity implements WzDialog.OverPage {
         String[] k = GiftBox.lastKind(this); boolean master = k != null && "X".equals(k[0]);
         // tier follows rarity first: Master box or 20000+ worth = 3; a new outfit or dance, or 5000+ = 2; 500+ = 1
         int t = master || worth >= 20000 ? 3 : rare || worth >= 5000 ? 2 : worth >= 500 ? 1 : 0;
+        int st = GiftBox.lastTier(this); if (st >= 0 && st <= 3) t = st;   // the server decides the tier; the local rule is only the offline fallback
         tier = t;
         int[] res = {R.string.tier_0, R.string.tier_1, R.string.tier_2, R.string.tier_3}; int[] col = {0xFFFFFFFF, 0xFFFFE27A, 0xFFFFC234, 0xFFFF8A3D};
         title.setText(res[t]); title.setTextColor(col[t]); title.setTextSize(24 + 6 * t); title.setTag("box_tier_" + t);
-        title.setScaleX(.6f); title.setScaleY(.6f); title.animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(new android.view.animation.OvershootInterpolator(2f + t)).start();
+        if (!Motion.reduced(this)) { title.setScaleX(.6f); title.setScaleY(.6f); title.animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(new android.view.animation.OvershootInterpolator(2f + t)).start(); }
     }
     int tier = -1; int tierForTest() { return tier; }
 

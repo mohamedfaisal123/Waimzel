@@ -58,11 +58,47 @@ await t("match record: opponent and xp before the match are kept once per player
   const a = await acct(), b = await acct();
   const { code } = await play(a, b, runner);
   const db = env.DB;
-  const rows = (await db.prepare("SELECT account,opp,opp_xp,own_xp,result FROM mrec WHERE code=?").bind(code).all()).results;
+  const rows = (await db.prepare("SELECT account,opp,opp_lv,own_lv,result FROM mrec WHERE code=?").bind(code).all()).results;
   assert.equal(rows.length, 2, "one row per player");
-  for (const r of rows) { assert.notEqual(r.account, r.opp); assert.equal(r.own_xp, 0); assert.equal(r.opp_xp, 0); assert.ok([1, 0, -1].includes(r.result)); }
+  for (const r of rows) { assert.notEqual(r.account, r.opp); assert.ok(r.own_lv >= 1 && r.opp_lv >= 1); assert.ok([1, 0, -1].includes(r.result)); }
   const a2 = (await db.prepare("SELECT COUNT(*) c FROM mrec WHERE code=?").bind(code).first()).c; assert.equal(a2, 2);
   const g = (await call("POST", "/acct/guest"))[1];
-  if (g && g.token) { const r2 = await play(a, g, runner); const gr = (await db.prepare("SELECT COUNT(*) c FROM mrec WHERE code=? AND account=?").bind(r2.code, g.account).first()).c; assert.equal(gr, 0); const ar = await db.prepare("SELECT opp_xp, own_xp FROM mrec WHERE code=? AND account=?").bind(r2.code, a.account).first(); assert.ok(ar.own_xp > 0, "second match records xp from the first"); }
+  if (g && g.token) { const r2 = await play(a, g, runner); const gr = (await db.prepare("SELECT COUNT(*) c FROM mrec WHERE code=? AND account=?").bind(r2.code, g.account).first()).c; assert.equal(gr, 0); const ar = await db.prepare("SELECT opp_lv, own_lv FROM mrec WHERE code=? AND account=?").bind(r2.code, a.account).first(); assert.ok(ar.own_lv >= 1, "second match records the server level"); }
+});
+import * as LBD from "../src/board.js";
+import { mrecEnsure } from "../src/wwmatch.js";
+await t("weekly prizes: only qualifying accounts, once, the right amounts, from the week that ended", async () => {
+  const db = env.DB; await mrecEnsure(db);
+  const now = T, to = LBD.weekStart(now), from = to - 7, ts = (from + 2) * 86400000;
+  const accs = []; for (let i = 0; i < 4; i++) accs.push(await acct());
+  const cheat = await acct();
+  let k = 0;
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 12; j++) {                 // 12 matches, 6 different opponents
+    await db.prepare("INSERT INTO ledger(account,tx,kind,delta,source,day,ts) VALUES(?,?,?,?,?,?,?)").bind(accs[i].account, "wwxp:s" + (++k), "xp", 30 - i, "ww_xp", from + 2, ts).run();
+    await db.prepare("INSERT INTO mrec(account,code,opp,opp_xp,own_xp,result,ts,opp_lv,own_lv) VALUES(?,?,?,?,?,?,?,?,?)").bind(accs[i].account, "Z" + k, "opp" + (j % 6), 0, 0, 1, ts, 3, 3).run();
+  }
+  for (let j = 0; j < 30; j++) {                                              // more points, but only 2 different opponents
+    await db.prepare("INSERT INTO ledger(account,tx,kind,delta,source,day,ts) VALUES(?,?,?,?,?,?,?)").bind(cheat.account, "wwxp:c" + j, "xp", 30, "ww_xp", from + 2, ts).run();
+    await db.prepare("INSERT INTO mrec(account,code,opp,opp_xp,own_xp,result,ts,opp_lv,own_lv) VALUES(?,?,?,?,?,?,?,?,?)").bind(cheat.account, "C" + j, "x" + (j % 2), 0, 0, 1, ts, 3, 3).run();
+  }
+  assert.deepEqual(await LBD.claim(db, cheat.token, now).then((r) => r.error), "no_prize");
+  const exp = [[3000, 30], [2000, 20], [1200, 12], [500, 5]];
+  for (let i = 0; i < 4; i++) {
+    const b0 = (await call("GET", "/acct/state", null, accs[i].token))[1].state;
+    const r = await LBD.claim(db, accs[i].token, now); assert.equal(r.ok, true); assert.equal(r.rank, i + 1); assert.equal(r.coins, exp[i][0]); assert.equal(r.gems, exp[i][1]);
+    const b1 = (await call("GET", "/acct/state", null, accs[i].token))[1].state; assert.equal(b1.coins, b0.coins + exp[i][0]); assert.equal(b1.diamonds, b0.diamonds + exp[i][1]);
+    assert.equal((await LBD.claim(db, accs[i].token, now)).error, "already_claimed");
+  }
+  const g = (await call("POST", "/acct/guest"))[1]; assert.equal((await LBD.claim(db, g.token, now)).error, "needs_account");
+  const [, e] = await call("GET", "/acct/leaderboard", null, accs[0].token); assert.equal(e.prize.rank, 1); assert.equal(e.prize.claimed, true); assert.ok(e.prizes.length >= 4);
+});
+await t("forfeit: a player away for a minute loses, a short gap does not", async () => {
+  const a = await acct(), b = await acct();
+  let [, c] = await call("POST", "/ww/create", { players: 2, template: 1 }, a.token); const code = c.code;
+  await call("POST", "/ww/join", { code }, b.token);
+  await call("GET", "/ww/state?code=" + code, null, a.token); await call("GET", "/ww/state?code=" + code, null, b.token);
+  T += 30e3; let [, v] = await call("GET", "/ww/state?code=" + code, null, a.token); assert.equal(v.status, "playing", "30 seconds is not enough");
+  T += 31e3; [, v] = await call("GET", "/ww/state?code=" + code, null, a.token); assert.equal(v.status, "done"); assert.equal(v.state.winner, v.seat);
+  [, v] = await call("GET", "/ww/state?code=" + code, null, b.token); assert.equal(v.status, "done"); assert.notEqual(v.state.winner, v.seat);
 });
 console.log("board tests", n);

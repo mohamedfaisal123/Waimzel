@@ -2,9 +2,11 @@
 // Seats belong to ACCOUNTS (session token), not to room codes: a code only says which match to join, it never authorizes a move.
 // Rewards are credited only here, only for a match the server saw finish, with per-account daily cap and a per-pair cap against two accounts farming each other.
 import * as W from "./wallwar.js";
+import * as BX from "./box.js";
 import { auth, creditCapped, creditVerified, isGuest, rand, CFG } from "./account.js";
 
-export const WW = { WELCOME: 100,
+export const WW = { WELCOME: 200,
+  FORFEIT_MS: 60e3,                 // a player away for one full minute loses the match to the player who is still there (2-player matches)
   XP_COMPLETE: 10, XP_WIN: 20, XP_DRAW: 5,   // experience for a witnessed online match (computer, Bluetooth and offline games give none)
   COMPLETE: 20, WIN: 15, DRAW: 8,   // same values as assets/economy.json "wallwar" played against people
   MIN_TURNS: 8,                     // a match shorter than this earns nothing (provisional)
@@ -81,7 +83,16 @@ export async function view(db, token, code, now, ack) {
   let status = m.status; if (status !== "done" && now - m.updated > WW.EXPIRE_MS) status = "expired";
   const st = JSON.parse(m.state);
   await touch(db, code, seat, now);
-  const out = { code, seat, status, players: m.players, seated: n, ver: m.ver, state: st, turn: status === "playing" ? W.placer(st) : -1 };
+  let m2 = m;
+  if (status === "playing" && m.players === 2) {                 // forfeit: the other player has been away for a full minute
+    const o = await db.prepare("SELECT seen FROM mpres WHERE code=? AND seat<>?").bind(code, seat).first();
+    if (o && now - o.seen > WW.FORFEIT_MS) {
+      st.winner = seat;
+      const up = await db.prepare("UPDATE matches SET state=?, ver=ver+1, updated=?, status='done' WHERE code=? AND ver=? AND status='playing'").bind(JSON.stringify(st), now, code, m.ver).run();
+      if (up.meta.changes === 1) { status = "done"; m2 = { ...m, ver: m.ver + 1 }; await settle(db, code, st, now); }
+    }
+  }
+  const out = { code, seat, status, players: m2.players, seated: n, ver: m2.ver, state: st, turn: status === "playing" ? W.placer(st) : -1 };
   if (status === "playing") {
     const others = (await db.prepare("SELECT p.seat seat, p.seen seen FROM mpres p WHERE p.code=? AND p.seat<>?").bind(code, seat).all()).results;
     out.others = others.map((o) => { const ms = now - o.seen; return { seat: o.seat, away: ms > REC.DROP_GAP_MS, reconnecting: ms > REC.DROP_GAP_MS && ms <= REC.RECONNECT_MS, awayMs: ms > REC.DROP_GAP_MS ? ms : 0 }; });
@@ -112,6 +123,15 @@ export async function move(db, token, code, action, ver, now) {
   return { ok: true, ver: m.ver + 1, winner: st.winner };
 }
 
+let mrecReady = new WeakSet();
+export async function mrecEnsure(db) {
+  if (mrecReady.has(db)) return;
+  await db.prepare("CREATE TABLE IF NOT EXISTS mrec (account TEXT NOT NULL, code TEXT NOT NULL, opp TEXT NOT NULL, opp_xp INTEGER NOT NULL, own_xp INTEGER NOT NULL, result INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (account, code))").bind().run();
+  try { await db.prepare("ALTER TABLE mrec ADD COLUMN opp_lv INTEGER NOT NULL DEFAULT 0").bind().run(); } catch { /* already there */ }
+  try { await db.prepare("ALTER TABLE mrec ADD COLUMN own_lv INTEGER NOT NULL DEFAULT 0").bind().run(); } catch { /* already there */ }
+  mrecReady.add(db);
+}
+
 /** Credits each seat once for a finished match. Called only after the server itself applied the final move. */
 async function settle(db, code, st, now) {
   const flag = await db.prepare("UPDATE matches SET settled=1 WHERE code=? AND settled=0").bind(code).run();
@@ -125,12 +145,12 @@ async function settle(db, code, st, now) {
   }
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++)
     await db.prepare("INSERT INTO pairs(day,a,b,n) VALUES(?,?,?,1) ON CONFLICT(day,a,b) DO UPDATE SET n=n+1").bind(d, ids[i], ids[j]).run();
-  await db.prepare("CREATE TABLE IF NOT EXISTS mrec (account TEXT NOT NULL, code TEXT NOT NULL, opp TEXT NOT NULL, opp_xp INTEGER NOT NULL, own_xp INTEGER NOT NULL, result INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (account, code))").bind().run();
-  const xps = {}; for (const x of seats) { const r = await db.prepare("SELECT xp FROM accounts WHERE id=?").bind(x.account).first(); xps[x.account] = r ? r.xp : 0; }
+  await mrecEnsure(db);
+  const lvs = {}; for (const x of seats) lvs[x.account] = (await BX.earned(db, x.account)).level;
   for (const x of seats) {
     if (isGuest(x.account)) continue;                            // guests play for fun and earn nothing
-    // v0.51: data only. Record who the opponent was and how much XP each side had BEFORE this match (no reward uses it yet).
-    for (const o of seats) if (o.account !== x.account) await db.prepare("INSERT OR IGNORE INTO mrec(account,code,opp,opp_xp,own_xp,result,ts) VALUES(?,?,?,?,?,?,?)").bind(x.account, code, o.account, xps[o.account], xps[x.account], st.winner === x.seat ? 1 : st.winner === W.DRAW ? 0 : -1, now).run();
+    // Record who the opponent was and the server levels of both sides BEFORE this match. Underdog, legend hunter and the hidden Master box read it.
+    for (const o of seats) if (o.account !== x.account) await db.prepare("INSERT OR IGNORE INTO mrec(account,code,opp,opp_xp,own_xp,result,ts,opp_lv,own_lv) VALUES(?,?,?,?,?,?,?,?,?)").bind(x.account, code, o.account, 0, 0, st.winner === x.seat ? 1 : st.winner === W.DRAW ? 0 : -1, now, lvs[o.account], lvs[x.account]).run();
     const first = !(await db.prepare("SELECT 1 x FROM ledger WHERE account=? AND source='ww_match'").bind(x.account).first());
     const amount = WW.COMPLETE + (st.winner === x.seat ? WW.WIN : st.winner === W.DRAW ? WW.DRAW : 0);
     const paid = await creditCapped(db, x.account, "coins", { amount, daily: WW.DAILY_REWARDED }, "ww_match", "ww:" + code, now);

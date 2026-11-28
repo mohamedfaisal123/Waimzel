@@ -59,7 +59,7 @@ export async function handleAccount(req, env, now = Date.now()) {
   }
   // Signed requests: every call that changes data carries x-ts, x-nonce and x-sig (HMAC over method, path, body). Events stay open to older app versions until REQUIRE_SIG_EVENTS=1.
   const rawBody = bodyText;
-  const mustSign = path === "/acct/snapshot" && req.method === "POST" || path === "/acct/buy" || path === "/acct/box-item" || path === "/acct/box/open" || path === "/acct/ad" || path === "/acct/report" || path === "/acct/daily/claim" || path === "/acct/task/claim" || path === "/acct/season/claim" || path === "/acct/tasks/claim" || path === "/acct/tasks/reroll" || (path === "/acct/events" && env.REQUIRE_SIG_EVENTS === "1");
+  const mustSign = path === "/acct/snapshot" && req.method === "POST" || path === "/acct/buy" || path === "/acct/box-item" || path === "/acct/box/open" || path === "/acct/ad" || path === "/acct/report" || path === "/acct/daily/claim" || path === "/acct/task/claim" || path === "/acct/season/claim" || path === "/acct/leaderboard/claim" || path === "/acct/tasks/claim" || path === "/acct/tasks/reroll" || (path === "/acct/events" && env.REQUIRE_SIG_EVENTS === "1");
   if (mustSign) { const bad = await S.checkSignature(db, s, req.headers, req.method, path, rawBody, now); if (bad) return json({ error: bad }, 401); }
   const sErr = (r) => json(r, r.error === "rate_limited" ? 429 : r.error === "stale" ? 409 : r.error === "insufficient" ? 402 : 400);
   if (req.method === "GET" && path === "/acct/snapshot") return json(await S.getSnapshot(db, s.account));
@@ -76,6 +76,7 @@ export async function handleAccount(req, env, now = Date.now()) {
   if (req.method === "POST" && path === "/acct/friends/add") { const r = await FRD.add(db, bearer(req), body.code, now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/friends/accept") { const r = await FRD.accept(db, bearer(req), body.code, now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/friends/remove") { const r = await FRD.remove(db, bearer(req), body.code, now); return r.error ? fail(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/leaderboard/claim") { const r = await LBD.claim(db, bearer(req), now); return r.error ? sErr(r) : json(r); }
   if (req.method === "GET" && path === "/acct/leaderboard") { const r = await LBD.weekly(db, bearer(req), now); return r.error ? fail(r) : json(r); }
   if (path.startsWith("/acct/tasks") && A.isGuest(s.account)) return json({ error: "needs_account" }, 400);
   if (req.method === "GET" && path === "/acct/tasks") return json(await TSK.status(db, s.account, now));

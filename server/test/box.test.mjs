@@ -42,7 +42,7 @@ await t("box open: server rolls and pays once, repeat returns the same result, c
   assert.equal(r.state.coins, b0.coins + sum(0)); assert.equal(r.state.diamonds, b0.diamonds + sum(1));
   const [, r2] = await signed("POST", "/acct/box/open", { kind: "L", level: 1, q: 0, n: 0 }, tok); assert.equal(r2.repeat, true); assert.deepEqual(r2.gifts, r.gifts); assert.equal(r2.state.coins, r.state.coins);
   [st, r] = await signed("POST", "/acct/box/open", { kind: "L", n: 5 }, tok); assert.equal(r.error, "none_pending");   // the only level box was used
-  [st, r] = await signed("POST", "/acct/box/open", { kind: "X", n: 1 }, tok); assert.equal(r.error, "bad_box");
+  [st, r] = await signed("POST", "/acct/box/open", { kind: "Q", n: 1 }, tok); assert.equal(r.error, "bad_box");
   [st, r] = await raw("POST", "/acct/box/open", { kind: "S", n: 2 }, tok); assert.equal(st, 401);
   [st, r] = await signed("POST", "/acct/box/open", { kind: "S", n: 2 }, tok); assert.equal(st, 200);
   [st, r] = await signed("POST", "/acct/box/open", { kind: "S", n: 3 }, tok); assert.equal(st, 200);
@@ -103,5 +103,41 @@ await t("the daily box cap and the ad cap start again the next day", async () =>
   let ok2 = 0; for (const kind of ["L", "W", "S", "M"]) { [st, r] = await signed("POST", "/acct/box/open", { kind, n: 2000 }, tk); if (st === 200 && !r.error) { ok2++; break; } }
   assert.equal(ok2, 1, "a box opens again the next day");
   [st, r] = await signed("POST", "/acct/ad", { tx: "ad:capdaytwo-0001" }, tk); assert.equal(st, 200); assert.ok(!r.error, "ad pays again the next day");
+});
+import { mrecEnsure } from "../src/wwmatch.js";
+let mseq = 0;
+const addRec = async (account, opp, result, ownLv, oppLv, ts) => { await mrecEnsure(db); await db.prepare("INSERT INTO mrec(account,code,opp,opp_xp,own_xp,result,ts,opp_lv,own_lv) VALUES(?,?,?,?,?,?,?,?,?)").bind(account, "M" + (++mseq), opp, 0, 0, result, ts, oppLv, ownLv).run(); };
+await t("hidden Master box: 11 wins in a row over level 8+ players, 6+ different accounts, 50000 coins, not listed before", async () => {
+  const [, a5] = await raw("POST", "/acct/create"); const tk = a5.token, ac = a5.account;
+  let p = (await raw("GET", "/acct/boxes", null, tk))[1].pending; assert.equal(p.filter((x) => x.kind === "X").length, 0);
+  for (let i = 0; i < 10; i++) await addRec(ac, "opp" + (i % 6), 1, 5, 9, T + i);
+  p = (await raw("GET", "/acct/boxes", null, tk))[1].pending; assert.equal(p.filter((x) => x.kind === "X").length, 0, "10 wins are not enough");
+  await addRec(ac, "opp1", 1, 5, 9, T + 10);
+  p = (await raw("GET", "/acct/boxes", null, tk))[1].pending; assert.equal(p.filter((x) => x.kind === "X").length, 1);
+  const b0 = (await raw("GET", "/acct/state", null, tk))[1].state.coins;
+  let [st, r] = await signed("POST", "/acct/box/open", { kind: "X", n: 7 }, tk); assert.equal(st, 200); assert.deepEqual(r.gifts, [{ type: 0, amount: 50000, id: 0 }]);
+  assert.equal(r.state.coins, b0 + 50000);
+  [st, r] = await signed("POST", "/acct/box/open", { kind: "X", n: 8 }, tk); assert.equal(r.error, "none_pending");
+  // a loss breaks the combo; low opponents and too few different accounts do not count
+  const [, a6] = await raw("POST", "/acct/create");
+  for (let i = 0; i < 5; i++) await addRec(a6.account, "o" + i, 1, 5, 9, T + i);
+  await addRec(a6.account, "o9", -1, 5, 9, T + 6);
+  for (let i = 0; i < 6; i++) await addRec(a6.account, "o" + i, 1, 5, 9, T + 10 + i);
+  assert.equal((await BX.extra(db, a6.account)).X, 0, "loss in the middle");
+  const [, a7] = await raw("POST", "/acct/create");
+  for (let i = 0; i < 12; i++) await addRec(a7.account, "same" + (i % 2), 1, 5, 9, T + i);
+  assert.equal((await BX.extra(db, a7.account)).X, 0, "only 2 different accounts");
+  const [, a8] = await raw("POST", "/acct/create");
+  for (let i = 0; i < 12; i++) await addRec(a8.account, "low" + i, 1, 5, 6, T + i);
+  assert.equal((await BX.extra(db, a8.account)).X, 0, "opponents under level 8");
+});
+await t("underdog and legend hunter boxes come back from the match record", async () => {
+  const [, a9] = await raw("POST", "/acct/create");
+  for (let i = 0; i < 5; i++) await addRec(a9.account, "u" + i, 1, 4, 7, T + i);
+  assert.equal((await BX.extra(db, a9.account)).B, 1, "5 underdog wins = 1 box");
+  await addRec(a9.account, "u9", 1, 4, 15, T + 9);
+  assert.equal((await BX.extra(db, a9.account)).B, 3, "wins 6 underdog (2 boxes) + legend hunter");
+  await addRec(a9.account, "u10", -1, 4, 15, T + 10);
+  assert.equal((await BX.extra(db, a9.account)).B, 3, "a loss adds nothing");
 });
 console.log("box tests passed");

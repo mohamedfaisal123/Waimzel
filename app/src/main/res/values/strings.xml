@@ -650,4 +650,11 @@
     <string name="task_inprogress">In progress</string>
     <string name="task_claimed">Claimed</string>
     <string name="ink_cancel">Cancel</string>
+    <string name="ww_guest">Guest</string>
+    <string name="ww_guest_msg">Play right away without an account. We look for a real player for 8 seconds, then you play the computer. Guests earn no coins.</string>
+    <string name="ww_guest_cpu">No player was found. You will play the computer. This game gives no rewards.</string>
+    <string name="cancel_search">Cancel</string>
+    <string name="guest_create">Create account</string>
+    <string name="guest_cpu_won">The computer won</string>
+    <string name="guest_result_msg">Guest game, no coins. An account saves your coins and progress.</string>
 </resources>

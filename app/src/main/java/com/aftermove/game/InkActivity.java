@@ -16,6 +16,7 @@ import java.util.Random;
 public class InkActivity extends BaseActivity implements InkUi.Listener {
     @Override protected boolean padForSystemBars() { return false; }
     @Override protected void onBarsChanged() { if (screen != null) screen.applyBars(bars); }
+    static final String EXTRA_GUEST = "guest";
     static final String EXTRA_SEATS = GameActivity.EXTRA_SEATS, EXTRA_TEMPLATE = GameActivity.EXTRA_TEMPLATE;
     private InkUi.Board board;
     private InkUi.Hud hud;
@@ -170,6 +171,11 @@ public class InkActivity extends BaseActivity implements InkUi.Listener {
         }
         StringBuilder sc = new StringBuilder();
         for (int i = 0; i < state.players; i++) sc.append(i == 0 ? "" : "  -  ").append(state.walls[i]);
+        if (getIntent().getBooleanExtra(EXTRA_GUEST, false) && !Session.hasAccount(this)) {
+            if (state.winner != InkGame.DRAW && state.winner >= 0 && types[state.winner] != 0) title = getString(R.string.guest_cpu_won);
+            Overlay.show(this, title, getString(R.string.guest_result_msg) + "\n" + sc, R.string.play_again, () -> Ads.afterMatch(this, this::newGame), R.string.guest_create, () -> startActivity(new android.content.Intent(this, ProfileActivity.class)));
+            return;
+        }
         Overlay.show(this, title, (body.isEmpty() ? "" : body + "\n") + sc, R.string.play_again, () -> Ads.afterMatch(this, this::newGame), R.string.menu, () -> Ads.afterMatch(this, this::finish));
     }
 

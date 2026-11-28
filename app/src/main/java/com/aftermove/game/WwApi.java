@@ -14,13 +14,16 @@ final class WwApi {
 
     /** Always returns an object. On failure it carries "error" (the server's reason, or "network"). */
     static java.util.function.BiFunction<String, String, JSONObject> testCall;   // test seam, null in the app
-    static JSONObject call(Context c, String method, String path, String body) {
+    static JSONObject callNoAuth(Context c, String method, String path, String body) { return call(c, method, path, body, true); }
+    static JSONObject call(Context c, String method, String path, String body) { return call(c, method, path, body, false); }
+    private static JSONObject call(Context c, String method, String path, String body, boolean noAuth) {
         if (testCall != null) return testCall.apply(method, path);
         try {
-            String base = CloudConfig.ENDPOINT, tok = TokenStore.get(c.getApplicationContext());
+            String base = CloudConfig.ENDPOINT, tok = noAuth ? "-" : TokenStore.get(c.getApplicationContext());
+            if (!noAuth && (tok == null || tok.isEmpty()) && !Session.hasAccount(c)) tok = GuestSession.token(c);   // a phone with no account may only use its guest token
             if (base == null || !base.startsWith("https://") || tok == null || tok.isEmpty()) return err("no_account");
             HttpURLConnection h = (HttpURLConnection) new URL(base + path).openConnection();
-            h.setConnectTimeout(8000); h.setReadTimeout(10000); h.setRequestMethod(method); h.setRequestProperty("authorization", "Bearer " + tok);
+            h.setConnectTimeout(8000); h.setReadTimeout(10000); h.setRequestMethod(method); if (!noAuth) h.setRequestProperty("authorization", "Bearer " + tok);
             if (body != null) { h.setDoOutput(true); h.setRequestProperty("content-type", "application/json"); h.getOutputStream().write(body.getBytes("UTF-8")); }
             int code = h.getResponseCode();
             InputStream in = code == 200 ? h.getInputStream() : h.getErrorStream();

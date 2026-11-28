@@ -617,4 +617,11 @@
     <string name="task_inprogress">شغّال</string>
     <string name="task_claimed">تم الاستلام</string>
     <string name="ink_cancel">إلغاء</string>
+    <string name="ww_guest">ضيف</string>
+    <string name="ww_guest_msg">العب علطول من غير حساب. بندور على لاعب حقيقي 8 ثواني، وبعدها تلعب ضد الكمبيوتر. الضيف مبياخدش عملات.</string>
+    <string name="ww_guest_cpu">ملقيناش لاعب. هتلعب ضد الكمبيوتر. اللعبة دي من غير مكافآت.</string>
+    <string name="cancel_search">إلغاء</string>
+    <string name="guest_create">إنشاء حساب</string>
+    <string name="guest_cpu_won">الكمبيوتر فاز</string>
+    <string name="guest_result_msg">لعبة ضيف، من غير عملات. الحساب بيحفظ عملاتك وتقدمك.</string>
 </resources>

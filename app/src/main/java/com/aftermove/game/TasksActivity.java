@@ -47,7 +47,9 @@ public class TasksActivity extends BaseActivity {
             runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) { data = d; render(); } });
         }).start();
     }
+    private final java.util.Set<String> inFlight = new java.util.HashSet<>();
     private void act(final String path, final String period, final int slot) {
+        final String key = path + period + slot; if (!inFlight.add(key)) return;   // repeated taps while a claim is in flight do nothing
         final android.content.Context app = getApplicationContext();
         new Thread(() -> {
             String m = null;
@@ -57,7 +59,7 @@ public class TasksActivity extends BaseActivity {
                 else if (!j.optBoolean("ok")) m = getString(R.string.tasks_err);
                 else { if (path.endsWith("claim")) { m = getString(R.string.tasks_got, j.optInt("coins"), j.optInt("gems")); AccountSync.pull(app, a); String st = a.get("/acct/state"); if (st != null) { JSONObject s = new JSONObject(st).optJSONObject("state"); if (s != null) Wallet.setFromServer(app, s.optInt("coins"), s.optInt("diamonds")); } } else m = getString(R.string.tasks_rerolled); }
             } catch (Exception e) { m = getString(R.string.invite_offline); }
-            final String mm = m; runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return; refresh(); if (status != null) status.setText(mm); });
+            final String mm = m; runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return; inFlight.remove(key); refresh(); if (status != null) status.setText(mm); });
         }).start();
     }
     private int typeRes(String t) { return "play".equals(t) ? R.string.tt_play : "win".equals(t) ? R.string.tt_win : "opponents".equals(t) ? R.string.tt_opp : "streak".equals(t) ? R.string.tt_streak : R.string.tt_login; }
@@ -87,7 +89,7 @@ public class TasksActivity extends BaseActivity {
                 TextView pr = Wz.text(this, t.getInt("have") + "/" + t.getInt("need") + "   +" + t.getInt("coins") + " " + getString(R.string.tasks_coins) + (t.getInt("gems") > 0 ? "  +" + t.getInt("gems") + " " + getString(R.string.tasks_gems) : ""), 13, 0xFFFFE27A); pr.setTag("task_reward_" + tab + "_" + slot);
                 txt.addView(a); txt.addView(pr); r.addView(txt, new LinearLayout.LayoutParams(0, -2, 1f));
                 if (!"claimed".equals(state)) { TextView rr = btn(getString(R.string.tasks_reroll), "reroll_" + tab + "_" + slot, 1); rr.setOnClickListener(v -> act("/acct/tasks/reroll", tab, slot)); LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, -2); l.rightMargin = dp(8); r.addView(rr, l); }
-                TextView c = btn("claim".equals(state) ? getString(R.string.task_claim_btn, t.getInt("coins")) : "claimed".equals(state) ? getString(R.string.task_claimed) : getString(R.string.task_inprogress), "task_btn_" + tab + "_" + slot, "claim".equals(state) ? 0 : 2);
+                TextView c = btn("claim".equals(state) ? getString(R.string.task_claim_btn, t.getInt("coins")) : "claimed".equals(state) ? "\u2713 " + getString(R.string.task_claimed) : getString(R.string.task_inprogress), "task_btn_" + tab + "_" + slot, "claim".equals(state) ? 0 : 2);
                 c.setContentDescription("claim".equals(state) ? "claim" : "claimed".equals(state) ? "claimed" : "progress");
                 if ("claim".equals(state)) c.setOnClickListener(v -> act("/acct/tasks/claim", tab, slot));
                 r.addView(c);

@@ -33,6 +33,14 @@ final class SplashView extends View {
     }
 
     /** Castle backdrop, the Waimzel logo scaling in, . Pure intro animation: no loading indicator, because nothing is loaded here. */
+    /** Loading bar and word under the logo, driven by the intro time. The bar is honest about being the intro, not real loading work. */
+    private void drawLoading(Canvas cv, float w, float h) {
+        float bw = w * .3f, bh = Math.max(6f, h * .014f), x = w / 2f - bw / 2f, y = h * .8f, f = Math.min(1f, ms / (float) DURATION_MS);
+        p.setStyle(Paint.Style.FILL); p.setColor(0x55FFFFFF); cv.drawRoundRect(new android.graphics.RectF(x, y, x + bw, y + bh), bh, bh, p);
+        p.setColor(0xFFFFD34D); cv.drawRoundRect(new android.graphics.RectF(x, y, x + bw * f, y + bh), bh, bh, p);
+        p.setColor(Color.WHITE); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(h * .05f); p.setTypeface(Typeface.DEFAULT_BOLD); cv.drawText(getContext().getString(R.string.loading), w / 2f, y + bh + h * .07f, p);
+    }
+
     @Override protected void onDraw(Canvas cv) {
         Context c = getContext();
         if (bg == null) bg = Wz.asset(getContext(), "home/bg2.webp", 1280);
@@ -53,6 +61,7 @@ final class SplashView extends View {
             p.setColor(Color.WHITE); p.setAlpha((int) (255 * a)); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(w * .1f); p.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
             cv.drawText(name, w / 2f, h * .45f, p);
         }
+        drawLoading(cv, w, h);
     }
 
     private void drawStroke(Canvas cv, float ox, float oy, float u, float[] q, int col, float lift) {

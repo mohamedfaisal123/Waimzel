@@ -729,4 +729,5 @@
     <string name="tier_1">رائع!</string>
     <string name="tier_2">مذهل!</string>
     <string name="tier_3">أسطوري!</string>
+    <string name="loading">جاري التحميل...</string>
 </resources>

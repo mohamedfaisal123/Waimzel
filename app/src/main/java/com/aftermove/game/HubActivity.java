@@ -277,7 +277,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER); row.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
             for (Object[] m : mi) { final Class<?> cl = (Class<?>) m[5];
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(108), -2); lp.leftMargin = dp(4); lp.rightMargin = dp(4);
-                row.addView(Wz.iconButton(this, (Integer) m[0], (Integer) m[1], (Integer) m[2], (Integer) m[3], (String) m[4], () -> startActivity(new Intent(this, cl)), 60), lp); }
+                LinearLayout ib = Wz.iconButton(this, (Integer) m[0], (Integer) m[1], (Integer) m[2], (Integer) m[3], (String) m[4], () -> startActivity(new Intent(this, cl)), 60); ib.setTooltipText(getString((Integer) m[1])); row.addView(ib, lp); }
             more.addView(row, new LinearLayout.LayoutParams(-2, -2));
         }
         TextView who = Wz.text(this, getString(R.string.guest_name), 16, 0xFFFFE27A); who.setGravity(Gravity.CENTER); who.setTag("more_who");

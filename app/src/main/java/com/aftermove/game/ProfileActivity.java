@@ -263,9 +263,9 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
         String e = emailEt.getText().toString().trim(), p = passEt.getText().toString();
         if (!e.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")) { errTv.setText(R.string.profile_err_email); return; }
         if (p.length() < 8 || p.length() > 128) { errTv.setText(R.string.profile_err_pw); return; }
-        busy = true; errTv.setText(R.string.profile_wait);
+        busy = true; errTv.setTextColor(0xFFFFE27A); errTv.setText(R.string.profile_wait); if (submitTv != null) { submitTv.setAlpha(.5f); submitTv.setEnabled(false); }   // loading state: dimmed, not tappable, message in gold
         CloudAuth.email(this, create, e, p, (ok, err) -> {
-            busy = false;
+            busy = false; errTv.setTextColor(0xFFFF9A9A); if (submitTv != null) { submitTv.setAlpha(1f); submitTv.setEnabled(true); }
             if (ok) { Session.setWelcomed(this); CloudAuth.drainAsync(this); mode = MENU; render(); return; }
             int m = "bad_login".equals(err) ? R.string.profile_err_login : "email_taken".equals(err) ? R.string.profile_err_taken : "bad_email".equals(err) ? R.string.profile_err_email
                 : "bad_password".equals(err) ? R.string.profile_err_pw : "rate_limited".equals(err) ? R.string.profile_err_rate : R.string.profile_err_net;

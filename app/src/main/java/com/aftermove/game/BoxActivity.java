@@ -61,13 +61,19 @@ public class BoxActivity extends BaseActivity implements WzDialog.OverPage {
     }
 
     /** Tiered celebration: the banner grows with what was won (coins plus 100 per gem, outfits and dances count as big). Claimed happens on Collect. */
+    private boolean celebrated;
     void tierBanner() {
-        if (gifts == null) return; int worth = 0; for (GiftBox.Gift g : gifts) worth += g.type == GiftBox.COIN ? g.amount : g.type == GiftBox.DIAMOND ? g.amount * 100 : 5000;
-        int t = worth >= 20000 ? 3 : worth >= 5000 ? 2 : worth >= 500 ? 1 : 0;
+        if (gifts == null || celebrated) return; celebrated = true;
+        int worth = 0; boolean rare = false; for (GiftBox.Gift g : gifts) { if (g.type == GiftBox.COIN) worth += g.amount; else if (g.type == GiftBox.DIAMOND) worth += g.amount * 100; else rare = true; }
+        String[] k = GiftBox.lastKind(this); boolean master = k != null && "X".equals(k[0]);
+        // tier follows rarity first: Master box or 20000+ worth = 3; a new outfit or dance, or 5000+ = 2; 500+ = 1
+        int t = master || worth >= 20000 ? 3 : rare || worth >= 5000 ? 2 : worth >= 500 ? 1 : 0;
+        tier = t;
         int[] res = {R.string.tier_0, R.string.tier_1, R.string.tier_2, R.string.tier_3}; int[] col = {0xFFFFFFFF, 0xFFFFE27A, 0xFFFFC234, 0xFFFF8A3D};
         title.setText(res[t]); title.setTextColor(col[t]); title.setTextSize(24 + 6 * t); title.setTag("box_tier_" + t);
         title.setScaleX(.6f); title.setScaleY(.6f); title.animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(new android.view.animation.OvershootInterpolator(2f + t)).start();
     }
+    int tier = -1; int tierForTest() { return tier; }
 
     private String[] fallbackLabels() { String[] l = new String[gifts.size()]; for (int i = 0; i < l.length; i++) l[i] = gifts.get(i).amount > 0 ? "+" + gifts.get(i).amount : "?"; return l; }
     private String[] fallbackCaps() { String[] l = new String[gifts.size()]; for (int i = 0; i < l.length; i++) l[i] = ""; return l; }

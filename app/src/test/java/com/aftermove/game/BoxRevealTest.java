@@ -54,6 +54,8 @@ public class BoxRevealTest {
         root.measure(View.MeasureSpec.makeMeasureSpec(1170, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY)); root.layout(0, 0, 1170, 540);
         for (int i = 0; i < 70; i++) { Thread.sleep(120); b.scene().draw(new android.graphics.Canvas(bm)); ShadowLooper.idleMainLooper(); }
         assertTrue(b.scene().isFinished());
+        int tr = b.tierForTest(); assertTrue("celebration tier set once", tr >= 0); b.tierBanner(); b.tierBanner();
+        assertEquals("repeat calls keep the same single celebration", tr, b.tierForTest()); assertNotNull(b.findViewById(android.R.id.content).findViewWithTag("box_tier_" + tr));
         assertEquals(View.VISIBLE, b.collectButton().getVisibility());
         b.collectButton().measure(View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(170, View.MeasureSpec.EXACTLY)); b.collectButton().layout(0, 0, 600, 170);
         b.collectButton().draw(new android.graphics.Canvas(android.graphics.Bitmap.createBitmap(600, 170, android.graphics.Bitmap.Config.ARGB_8888)));

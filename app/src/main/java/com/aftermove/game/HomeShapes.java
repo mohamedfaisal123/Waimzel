@@ -110,15 +110,59 @@ final class HomeShapes {
         return new float[]{kc, ox, (H - 720f * kc) / 2f};
     }
 
-    /** Full-screen scene: the picture scaled to cover the whole screen with the shared transform. */
+    /** Full-screen scene: the picture scaled to cover the whole screen with the shared transform. Light depth on top of the unchanged picture: a very slow drift, soft clouds, a few leaves and a calm moving light. Off when the phone has animations removed. */
     static final class WideBg extends View {
+        /** Test hook: when >= 0 the scene is drawn at this time in milliseconds and the loop is not started. */
+        static long testTime = -1;
         private final android.graphics.Bitmap bm; private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
-        WideBg(Context c, android.graphics.Bitmap b) { super(c); bm = b; }
+        private final android.graphics.Paint fx = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final boolean still, robo; private boolean running; private final long t0 = android.os.SystemClock.uptimeMillis();
+        private final float[][] cloud = {{40, 70, 150, 8}, {420, 40, 190, 6}, {760, 110, 130, 10}, {1090, 60, 170, 7}};   // x, y, size (reference units), speed (units per second)
+        private final float[][] leaf = new float[9][];
+        private final android.graphics.RadialGradient puff = new android.graphics.RadialGradient(0, 0, 1f, new int[]{0x55FFFFFF, 0x22FFFFFF, 0x00FFFFFF}, new float[]{0f, .55f, 1f}, android.graphics.Shader.TileMode.CLAMP);
+        private final Runnable tick = new Runnable() { @Override public void run() { if (!running) return; invalidate(); postDelayed(this, 33); } };
+        WideBg(Context c, android.graphics.Bitmap b) {
+            super(c); bm = b; still = Motion.reduced(c); robo = "robolectric".equals(android.os.Build.FINGERPRINT);
+            java.util.Random r = new java.util.Random(7);
+            for (int i = 0; i < leaf.length; i++) leaf[i] = new float[]{r.nextFloat() * 1280f, r.nextFloat() * 520f, 16f + r.nextFloat() * 14f, 0.8f + r.nextFloat() * 2.2f, r.nextFloat() * 6.28f, r.nextFloat() < .5f ? 1f : 0f};
+        }
+        private boolean live() { return !still && testTime < 0 && !robo; }
+        @Override protected void onWindowVisibilityChanged(int v) { super.onWindowVisibilityChanged(v); start(v == View.VISIBLE); }
+        @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); start(getWindowVisibility() == View.VISIBLE); }
+        @Override protected void onDetachedFromWindow() { super.onDetachedFromWindow(); start(false); }
+        private void start(boolean on) { if (on && live()) { if (!running) { running = true; post(tick); } } else running = false; }
         @Override protected void onDraw(android.graphics.Canvas c) {
             if (bm == null) return;
-            float[] t = sceneXform(getWidth(), getHeight()); float s = t[0] * 1280f / bm.getWidth();
+            float[] t = sceneXform(getWidth(), getHeight()); float kc = t[0]; float s = kc * 1280f / bm.getWidth();
+            boolean anim = !still && (testTime >= 0 || !robo);
+            float sec = anim ? (testTime >= 0 ? testTime : android.os.SystemClock.uptimeMillis() - t0) / 1000f : 0f;
             android.graphics.Matrix m = new android.graphics.Matrix(); m.setScale(s, s); m.postTranslate(t[1], t[2]);
+            if (anim) {   // slow drift: 3 percent zoom about the centre plus a few pixels of sway
+                m.postScale(1.03f, 1.03f, getWidth() / 2f, getHeight() / 2f);
+                m.postTranslate((float) Math.sin(sec * 6.2832 / 40) * 9 * kc, (float) Math.sin(sec * 6.2832 / 55) * 3 * kc);
+            }
             c.drawBitmap(bm, m, p);
+            if (!anim) return;
+            float left = -t[1] / kc, right = (getWidth() - t[1]) / kc, span = right - left + 400f;
+            // clouds: soft white puffs drifting across the sky only
+            for (float[] cl : cloud) {
+                float x = left - 200f + ((cl[0] + sec * cl[3]) % span), y = cl[1] + (float) Math.sin(sec * .2 + cl[0]) * 4;
+                for (int k = 0; k < 3; k++) {
+                    float r = cl[2] * (k == 1 ? .8f : .55f), cx = x + (k - 1) * cl[2] * .55f, cy = y + (k == 1 ? -cl[2] * .1f : 0f);
+                    c.save(); c.translate(t[1] + cx * kc, t[2] + cy * kc); c.scale(r * kc, r * kc * .55f); fx.setShader(puff); c.drawCircle(0, 0, 1f, fx); c.restore();
+                }
+            }
+            fx.setShader(null);
+            // leaves: a few small leaves slowly falling and turning
+            for (float[] lf : leaf) {
+                float fall = (lf[1] + sec * lf[2]) % 600f, x = left + ((lf[0] + sec * -lf[3] * 4 + (float) Math.sin(sec * .7 + lf[4]) * 16) % (right - left + 40f) + (right - left + 40f)) % (right - left + 40f);
+                c.save(); c.translate(t[1] + x * kc, t[2] + (fall - 20f) * kc); c.rotate((float) Math.toDegrees(sec * .9 + lf[4]));
+                fx.setColor(lf[5] > .5f ? 0xCC7DBE3C : 0xCCE8C24A); c.drawOval(new android.graphics.RectF(-5 * kc, -2.4f * kc, 5 * kc, 2.4f * kc), fx); c.restore();
+            }
+            // calm light: a warm soft band moving slowly across the scene
+            float ph = (sec % 24f) / 24f, bx = -getWidth() * .3f + ph * getWidth() * 1.6f; float a = (float) (.5 - .5 * Math.cos(ph * 6.2832));
+            fx.setShader(new android.graphics.LinearGradient(bx, 0, bx + getWidth() * .35f, getHeight() * .5f, new int[]{0x00FFE9B0, (int) (a * 34) << 24 | 0xFFE9B0, 0x00FFE9B0}, new float[]{0f, .5f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, getWidth(), getHeight(), fx); fx.setShader(null);
         }
     }
 

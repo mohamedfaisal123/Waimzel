@@ -13,6 +13,8 @@
         android:theme="@style/AppTheme">
         <!-- Real AdMob app id. Ad requests still use Google test ad units until the real ad unit ids are added. -->
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-8121197483692953~5774722690"/>
+        <!-- Hides the test-ad "Native Validator" popup (Google shows it on test ads only, never on live ads). -->
+        <meta-data android:name="com.google.android.gms.ads.flag.NATIVE_AD_DEBUGGER_ENABLED" android:value="false"/>
         <activity android:name=".SettingsActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".SplashActivity" android:exported="true"
             android:screenOrientation="sensorLandscape">

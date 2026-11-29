@@ -25,6 +25,14 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
     private LinearLayout box;
     private int mode = MENU;
     private boolean busy;
+    private int busyLabel = R.string.busy_server;
+    /** Loading state: the screen darkens, every button stops, a spinner with a short message shows. Hidden again when the answer is in. */
+    private void busy(boolean on) { busy = on; if (on) Busy.show(this, busyLabel); else Busy.hide(this); }
+    /** After a sign-in: wait for the account's balance and progress, then show the profile with the right numbers from the first frame. */
+    private void signedIn() {
+        Session.setWelcomed(this); busyLabel = R.string.busy_load; busy(true);
+        CloudAuth.drainThen(this, () -> { busy(false); mode = MENU; render(); });
+    }
     private EditText emailEt, passEt;
     private TextView errTv, submitTv;
     private int dp(float v) { return Ui.dp(this, v); }
@@ -81,7 +89,7 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
     }
 
     private void render() {
-        box.removeAllViews(); busy = false;
+        box.removeAllViews(); busy(false);
         if (Session.hasAccount(this) && !accountView) { startActivity(new android.content.Intent(this, StatsActivity.class)); finish(); return; }
         if (Session.hasAccount(this)) {
             TextView h = Wz.text(this, getString(R.string.profile_signed_in), 22, 0xFFFFE27A); h.setTag("profile_state"); h.setGravity(Gravity.CENTER); box.addView(h);
@@ -164,14 +172,14 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
                 String e = emailEt.getText().toString().trim(), c = codeEt.getText().toString().trim(), p = passEt.getText().toString();
                 if (!c.matches("\\d{6}")) { fail(getString(R.string.profile_err_code), codeEt); return; }
                 if (p.length() < 8 || p.length() > 128) { fail(getString(R.string.profile_err_pw), passEt); return; }
-                busy = true; errTv.setTextColor(0xFFFFE27A); errTv.setText(R.string.profile_wait);
+                busy(true); errTv.setTextColor(0xFFFFE27A); errTv.setText("");
                 try {
                     org.json.JSONObject o = new org.json.JSONObject(); o.put("email", e); o.put("code", c); o.put("password", p);
                     CloudAuth.call(this, "POST", "/acct/email/reset", o, false, true, (done, err, r) -> {
-                        busy = false;
-                        if (done) { Session.setWelcomed(this); CloudAuth.drainAsync(this); mode = MENU; render(); } else fail(getString(mailErrRes(err)), "bad_code".equals(err) ? codeEt : "bad_password".equals(err) ? passEt : null);
+                        busy(false);
+                        if (done) { signedIn(); } else fail(getString(mailErrRes(err)), "bad_code".equals(err) ? codeEt : "bad_password".equals(err) ? passEt : null);
                     });
-                } catch (org.json.JSONException ex) { busy = false; }
+                } catch (org.json.JSONException ex) { busy(false); }
             });
             box.addView(ok, row());
         } else {
@@ -182,14 +190,14 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
                 if (!Boolean.TRUE.equals(mailOk)) { fail(getString(R.string.profile_mail_na), null); return; }
                 String e = emailEt.getText().toString().trim();
                 if (!e.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")) { fail(getString(R.string.profile_err_email), emailEt); return; }
-                busy = true; errTv.setTextColor(0xFFFFE27A); errTv.setText(R.string.profile_wait);
+                busy(true); errTv.setTextColor(0xFFFFE27A); errTv.setText("");
                 try {
                     org.json.JSONObject o = new org.json.JSONObject(); o.put("email", e);
                     CloudAuth.call(this, "POST", "/acct/email/reset/send", o, false, false, (done, err, r) -> {
-                        busy = false;
+                        busy(false);
                         if (done) { codeSent = true; String keep = e; render(); emailEt.setText(keep); errTv.setTextColor(0xFFFFE27A); errTv.setText(R.string.profile_code_sent); } else fail(getString(mailErrRes(err)), "bad_email".equals(err) ? emailEt : null);
                     });
-                } catch (org.json.JSONException ex) { busy = false; }
+                } catch (org.json.JSONException ex) { busy(false); }
             });
             box.addView(send, row());
             fetchMailStatus();
@@ -204,15 +212,15 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
         box.addView(d, gap(26, 44));
     }
     private void deleteAccountNow() {
-        if (busy) return; busy = true;
+        if (busy) return; busy(true);
         try {
             org.json.JSONObject o = new org.json.JSONObject(); o.put("confirm", "DELETE");
             CloudAuth.call(this, "POST", "/acct/delete", o, true, false, (ok, err, r) -> {
-                busy = false;
+                busy(false);
                 if (ok) { Session.logout(this); Toast.makeText(this, R.string.profile_delete_done, Toast.LENGTH_LONG).show(); finish(); }
                 else Toast.makeText(this, R.string.profile_delete_failed, Toast.LENGTH_LONG).show();
             });
-        } catch (org.json.JSONException ex) { busy = false; }
+        } catch (org.json.JSONException ex) { busy(false); }
     }
 
     /** Signed-in: email state, and a Verify email step for accounts that registered with an email. */
@@ -237,21 +245,21 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
                 if (busy) return;
                 String c = codeEt.getText().toString().trim();
                 if (!c.matches("\\d{6}")) { errTv.setText(R.string.profile_err_code); return; }
-                busy = true; errTv.setText(R.string.profile_wait);
+                busy(true); errTv.setText("");
                 try {
                     org.json.JSONObject o = new org.json.JSONObject(); o.put("code", c);
                     CloudAuth.call(this, "POST", "/acct/email/verify", o, true, false, (done, err, r) -> {
-                        busy = false;
+                        busy(false);
                         if (done) { verified = Boolean.TRUE; codeSent = false; render(); } else errTv.setText(getString(mailErrRes(err)));
                     });
-                } catch (org.json.JSONException ex) { busy = false; }
+                } catch (org.json.JSONException ex) { busy(false); }
             });
             box.addView(ok, row());
         } else {
             addMailButton(getString(R.string.profile_verify_send), "profile_verify_send", () -> {
-                if (busy) return; busy = true;
+                if (busy) return; busy(true);
                 CloudAuth.call(this, "POST", "/acct/email/verify/send", null, true, false, (done, err, r) -> {
-                    busy = false;
+                    busy(false);
                     if (done) { codeSent = true; render(); if (errTv != null) errTv.setText(R.string.profile_code_sent); } else Toast.makeText(this, getString(mailErrRes(err)), Toast.LENGTH_LONG).show();
                 });
             });
@@ -265,23 +273,23 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
             com.google.android.gms.auth.api.signin.GoogleSignInOptions gso = new com.google.android.gms.auth.api.signin.GoogleSignInOptions.Builder(com.google.android.gms.auth.api.signin.GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestIdToken(CloudConfig.GOOGLE_WEB_CLIENT_ID).requestEmail().build();
             com.google.android.gms.auth.api.signin.GoogleSignInClient c = com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(this, gso);
-            busy = true;
+            busyLabel = R.string.busy_signin; busy(true);
             c.signOut().addOnCompleteListener(t -> startActivityForResult(c.getSignInIntent(), RC_GOOGLE));   // always shows the account picker
-        } catch (RuntimeException e) { busy = false; Toast.makeText(this, getString(R.string.profile_google_fail, "x"), Toast.LENGTH_LONG).show(); }
+        } catch (RuntimeException e) { busy(false); Toast.makeText(this, getString(R.string.profile_google_fail, "x"), Toast.LENGTH_LONG).show(); }
     }
 
     @Override protected void onActivityResult(int req, int res, android.content.Intent data) {
         super.onActivityResult(req, res, data);
         if (req != RC_GOOGLE) return;
-        busy = false;
+        busy(false);
         try {
             com.google.android.gms.auth.api.signin.GoogleSignInAccount acc = com.google.android.gms.auth.api.signin.GoogleSignIn.getSignedInAccountFromIntent(data).getResult(com.google.android.gms.common.api.ApiException.class);
             String tok = acc.getIdToken();
             if (tok == null) { Toast.makeText(this, getString(R.string.profile_google_fail, "no token"), Toast.LENGTH_LONG).show(); return; }
-            busy = true;
+            busyLabel = R.string.busy_signin; busy(true);
             CloudAuth.google(this, tok, (ok, err) -> {
-                busy = false;
-                if (ok) { Session.setWelcomed(this); CloudAuth.drainAsync(this); mode = MENU; render(); }
+                busy(false);
+                if (ok) { signedIn(); }
                 else Toast.makeText(this, getString(R.string.profile_google_fail, String.valueOf(err)), Toast.LENGTH_LONG).show();
             });
         } catch (com.google.android.gms.common.api.ApiException e) {
@@ -302,10 +310,10 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
         String e = emailEt.getText().toString().trim(), p = passEt.getText().toString();
         if (!e.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")) { fail(getString(R.string.profile_err_email), emailEt); return; }
         if (p.length() < 8 || p.length() > 128) { fail(getString(R.string.profile_err_pw), passEt); return; }
-        busy = true; errTv.setTextColor(0xFFFFE27A); errTv.setText(R.string.profile_wait); if (submitTv != null) { submitTv.setAlpha(.5f); submitTv.setEnabled(false); }   // loading state: dimmed, not tappable, message in gold
+        busyLabel = create ? R.string.busy_create : R.string.busy_signin; busy(true); errTv.setTextColor(0xFFFFE27A); errTv.setText(""); if (submitTv != null) { submitTv.setAlpha(.5f); submitTv.setEnabled(false); }   // loading state: dimmed, not tappable, message in gold
         CloudAuth.email(this, create, e, p, (ok, err) -> {
-            busy = false; errTv.setTextColor(0xFFFF9A9A); if (submitTv != null) { submitTv.setAlpha(1f); submitTv.setEnabled(true); }
-            if (ok) { Session.setWelcomed(this); CloudAuth.drainAsync(this); mode = MENU; render(); return; }
+            busy(false); errTv.setTextColor(0xFFFF9A9A); if (submitTv != null) { submitTv.setAlpha(1f); submitTv.setEnabled(true); }
+            if (ok) { signedIn(); return; }
             int m = "bad_login".equals(err) ? R.string.profile_err_login : "email_taken".equals(err) ? R.string.profile_err_taken : "bad_email".equals(err) ? R.string.profile_err_email
                 : "bad_password".equals(err) ? R.string.profile_err_pw : "rate_limited".equals(err) ? R.string.profile_err_rate : R.string.profile_err_net;
             fail(getString(m), m == R.string.profile_err_login ? passEt : (m == R.string.profile_err_taken || m == R.string.profile_err_email) ? emailEt : null);

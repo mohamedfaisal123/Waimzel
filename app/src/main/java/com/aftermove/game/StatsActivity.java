@@ -78,6 +78,16 @@ public class StatsActivity extends BaseActivity implements WzDialog.OverPage {
         render();
     }
 
+    /** Back from another screen, or first open after a sign-in: take the server's credits and show the newest balance and numbers at once. */
+    private boolean shownOnce;
+    @Override protected void onResume() {
+        super.onResume();
+        if (coinsTv == null || !Session.hasAccount(this)) return;
+        if (shownOnce) render();   // coming back from another screen: the balance may have changed there
+        shownOnce = true;
+        CloudAuth.pullAsync(this, () -> { if (!isFinishing()) render(); });
+    }
+
     // ---- small view helpers
     private LinearLayout.LayoutParams lp(int w, int h, float wt, int l, int t, int r, int b) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h, wt); p.setMargins(dp(l), dp(t), dp(r), dp(b)); return p; }
     private LinearLayout box(boolean vertical) { LinearLayout l = new LinearLayout(this); l.setOrientation(vertical ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL); return l; }

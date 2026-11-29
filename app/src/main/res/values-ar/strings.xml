@@ -563,4 +563,8 @@
     <string name="profile_delete_done">تم حذف الحساب</string>
     <string name="profile_delete_failed">تعذر حذف الحساب. تحقق من الاتصال وحاول مرة أخرى.</string>
     <string name="retry">حاول تاني</string>
+    <string name="busy_signin">بسجّل دخولك…</string>
+    <string name="busy_create">بعمل حسابك…</string>
+    <string name="busy_load">بحمّل حسابك…</string>
+    <string name="busy_server">بكلّم السيرفر…</string>
 </resources>

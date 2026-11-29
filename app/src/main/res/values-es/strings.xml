@@ -538,4 +538,8 @@
     <string name="profile_delete_done">Cuenta eliminada</string>
     <string name="profile_delete_failed">No se pudo eliminar la cuenta. Revisa la conexión e inténtalo de nuevo.</string>
     <string name="retry">Reintentar</string>
+    <string name="busy_signin">Iniciando sesión…</string>
+    <string name="busy_create">Creando tu cuenta…</string>
+    <string name="busy_load">Cargando tu cuenta…</string>
+    <string name="busy_server">Conectando con el servidor…</string>
 </resources>

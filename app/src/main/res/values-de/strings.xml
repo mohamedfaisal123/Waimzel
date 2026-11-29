@@ -538,4 +538,8 @@
     <string name="profile_delete_done">Konto gelöscht</string>
     <string name="profile_delete_failed">Das Konto konnte nicht gelöscht werden. Prüfe die Verbindung und versuche es erneut.</string>
     <string name="retry">Erneut versuchen</string>
+    <string name="busy_signin">Anmeldung läuft…</string>
+    <string name="busy_create">Konto wird erstellt…</string>
+    <string name="busy_load">Konto wird geladen…</string>
+    <string name="busy_server">Server wird kontaktiert…</string>
 </resources>

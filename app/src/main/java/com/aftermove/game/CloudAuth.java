@@ -128,6 +128,19 @@ final class CloudAuth {
         }).start();
     }
 
+    /** Same as drainAsync, but the answer is waited for: when it is done (also on failure) `done` runs on the screen thread, after the balance and the server credits are in. */
+    static void drainThen(Activity a, Runnable done) {
+        final Context app = a.getApplicationContext();
+        new Thread(() -> {
+            if (CloudConfig.configured() && Session.hasAccount(app)) {
+                try { CloudSync.drain(app, new HttpTransport(CloudConfig.ENDPOINT), TokenStore.get(app)); } catch (Exception ignored) {}
+                try { AccountSync.Api api = AccountSync.http(app); if (api != null) { AccountSync.pull(app, api); if (!Wallet.tampered(app)) AccountSync.push(app, api); } } catch (Exception ignored) {}
+                pullNow(app);
+            }
+            a.runOnUiThread(done);
+        }).start();
+    }
+
     /** Uploads waiting events for a signed-in player. Safe to call often; does nothing as a guest. */
     static void drainAsync(Context c) {
         final Context app = c.getApplicationContext();
@@ -146,12 +159,17 @@ final class CloudAuth {
     static void pullAsync(Context c, Runnable onChanged) {
         final Context app = c.getApplicationContext();
         if (!CloudConfig.configured() || !Session.hasAccount(app)) return;
-        new Thread(() -> {
+        new Thread(() -> { if (pullNow(app) && onChanged != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(onChanged); }).start();
+    }
+
+    /** The blocking part of pullAsync. True when a server credit changed the balance. */
+    static boolean pullNow(Context app) {
+        {
             try {
                 android.content.SharedPreferences sp = Store.prefs(app, "waimzel_ledger");
                 long since = sp.getLong("since", 0);
                 org.json.JSONObject r = WwApi.call(app, "GET", "/acct/ledger?since=" + since, null);
-                org.json.JSONArray a = r.optJSONArray("entries"); if (a == null) return;
+                org.json.JSONArray a = r == null ? null : r.optJSONArray("entries"); if (a == null) return false;
                 boolean changed = false; long max = since;
                 for (int i = 0; i < a.length(); i++) {
                     org.json.JSONObject e = a.getJSONObject(i);
@@ -159,8 +177,8 @@ final class CloudAuth {
                     max = Math.max(max, e.optLong("id"));
                 }
                 sp.edit().putLong("since", max).commit();
-                if (changed && onChanged != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(onChanged);
-            } catch (Exception ignored) { }
-        }).start();
+                return changed;
+            } catch (Exception ignored) { return false; }
+        }
     }
 }

@@ -563,4 +563,8 @@
     <string name="profile_delete_done">Account deleted</string>
     <string name="profile_delete_failed">Could not delete the account. Check your connection and try again.</string>
     <string name="retry">Retry</string>
+    <string name="busy_signin">Signing in…</string>
+    <string name="busy_create">Creating your account…</string>
+    <string name="busy_load">Loading your account…</string>
+    <string name="busy_server">Contacting the server…</string>
 </resources>

@@ -5,6 +5,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.google.android.gms.ads.AdListener;
@@ -69,27 +70,66 @@ final class Ads {
     /** Home only: the one banner the user approved, in its own strip under the screen, hidden until an ad loads, with a small "Ad" label. */
     static final boolean HOME_BANNER_ENABLED = false;
 
-    /** Home: the approved banner unit shown inside a game-blue card with a gold "Ad" badge. The card stays hidden until an ad has loaded. */
-    static View homeCard(Activity a) {
-        final float d = a.getResources().getDisplayMetrics().density;
-        final FrameLayout card = new FrameLayout(a);
-        card.setBackground(Wz.panel(a, 0xE60F2260, 0xFF3B85DC, 14)); card.setClipChildren(false);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
-        TextView tag = new TextView(a); tag.setText("Ad"); tag.setTextColor(0xFF3A2200); tag.setTextSize(10); tag.setTypeface(tag.getTypeface(), android.graphics.Typeface.BOLD); tag.setGravity(Gravity.CENTER);
-        tag.setBackground(Wz.button(a, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 6)); tag.setPadding((int) (6 * d), (int) (1 * d), (int) (6 * d), (int) (2 * d));
-        FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START); tp.setMargins((int) (6 * d), (int) (3 * d), 0, 0);
-        if (testPlaceholder) {
-            TextView ph = new TextView(a); ph.setText("Test ad (placeholder, 320x50)"); ph.setTextColor(0xFFFFFFFF); ph.setGravity(Gravity.CENTER); ph.setBackgroundColor(0xFF2A4C9A);
-            card.addView(ph, new FrameLayout.LayoutParams((int) (320 * d), (int) (50 * d), Gravity.CENTER));
-            card.addView(tag, tp); return card;
+    /** Native ad unit for the Home card. Empty until the owner creates a Native Advanced unit in AdMob; the banner unit cannot serve native ads. */
+    static final String REAL_NATIVE = "";
+    private static final String TEST_NATIVE = "ca-app-pub-3940256099942544/2247696110";
+    static String nativeId() { return TEST_MODE ? TEST_NATIVE : REAL_NATIVE; }
+
+    /** Card in the app's button look: icon, headline, one line of text and a gold button, with a gold "Ad" badge. Sizes follow the card height so it scales with the Home layout. */
+    static final class AdCard extends FrameLayout {
+        final TextView head, body, cta, tag; final ImageView icon;
+        AdCard(Activity a) {
+            super(a); setClipChildren(false);
+            setBackground(Wz.panel(a, 0xF00F2260, 0xFF3B85DC, 12));
+            icon = new ImageView(a); icon.setScaleType(ImageView.ScaleType.CENTER_CROP); icon.setBackgroundColor(0xFF2A4C9A);
+            head = new TextView(a); head.setTextColor(0xFFFFFFFF); head.setSingleLine(true); head.setEllipsize(android.text.TextUtils.TruncateAt.END); head.setTypeface(head.getTypeface(), android.graphics.Typeface.BOLD);
+            body = new TextView(a); body.setTextColor(0xFFBFD7FF); body.setSingleLine(true); body.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            cta = new TextView(a); cta.setTextColor(0xFF3A2200); cta.setGravity(Gravity.CENTER); cta.setSingleLine(true); cta.setTypeface(cta.getTypeface(), android.graphics.Typeface.BOLD);
+            cta.setBackground(Wz.button(a, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 10));
+            tag = new TextView(a); tag.setText("Ad"); tag.setTextColor(0xFF3A2200); tag.setGravity(Gravity.CENTER); tag.setTypeface(tag.getTypeface(), android.graphics.Typeface.BOLD);
+            tag.setBackground(Wz.button(a, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 5));
+            addView(icon); addView(head); addView(body); addView(cta); addView(tag);
         }
+        @Override protected void onLayout(boolean c, int l, int t, int r, int b) {
+            int w = r - l, h = b - t, m = h / 8, is = h - 2 * m;
+            icon.layout(m, m, m + is, m + is);
+            int cw = (int) (w * 0.24f), ch = (int) (h * 0.46f);
+            cta.layout(w - m - cw, (h - ch) / 2, w - m, (h - ch) / 2 + ch);
+            int tx = m + is + m, tr = w - m - cw - m;
+            head.layout(tx, (int) (h * 0.14f), tr, (int) (h * 0.52f)); body.layout(tx, (int) (h * 0.52f), tr, (int) (h * 0.86f));
+            int tw = (int) (h * 0.42f), th = (int) (h * 0.26f);
+            tag.layout(m, -th / 3, m + tw, -th / 3 + th);
+        }
+        @Override protected void onMeasure(int ws, int hs) {
+            int w = MeasureSpec.getSize(ws), h = MeasureSpec.getSize(hs); setMeasuredDimension(w, h);
+            head.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.27f); body.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.21f);
+            cta.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.2f); tag.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.17f);
+            int tw = (int) (h * 0.42f), th = (int) (h * 0.26f), cw = (int) (w * 0.24f), ch = (int) (h * 0.46f), m = h / 8, is = h - 2 * m, tr = w - 3 * m - cw - is - m;
+            icon.measure(MeasureSpec.makeMeasureSpec(is, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(is, MeasureSpec.EXACTLY));
+            cta.measure(MeasureSpec.makeMeasureSpec(cw, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(ch, MeasureSpec.EXACTLY));
+            head.measure(MeasureSpec.makeMeasureSpec(Math.max(1, tr), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec((int) (h * .38f), MeasureSpec.EXACTLY));
+            body.measure(MeasureSpec.makeMeasureSpec(Math.max(1, tr), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec((int) (h * .34f), MeasureSpec.EXACTLY));
+            tag.measure(MeasureSpec.makeMeasureSpec(tw, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(th, MeasureSpec.EXACTLY));
+        }
+    }
+
+    /** Home: a native ad card inside the screen. It stays hidden until an ad has loaded, so there is never an empty box. */
+    static View homeCard(final Activity a) {
+        final AdCard card = new AdCard(a);
+        final com.google.android.gms.ads.nativead.NativeAdView nv = new com.google.android.gms.ads.nativead.NativeAdView(a);
+        nv.addView(card, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)); nv.setClipChildren(false);
+        if (testPlaceholder) { card.head.setText("Sample ad"); card.body.setText("Test native ad"); card.cta.setText("Open"); return nv; }
+        nv.setVisibility(View.GONE);
+        if (nativeId().isEmpty()) return nv;
         init(a);
-        final AdView ad = new AdView(a); ad.setAdSize(AdSize.BANNER); ad.setAdUnitId(bannerId());
-        card.setVisibility(View.GONE);
-        ad.setAdListener(new AdListener() { @Override public void onAdLoaded() { card.setVisibility(View.VISIBLE); } });
-        card.addView(ad, lp); card.addView(tag, tp);
-        ad.loadAd(new AdRequest.Builder().build());
-        return card;
+        new com.google.android.gms.ads.AdLoader.Builder(a, nativeId()).forNativeAd(na -> {
+            card.head.setText(na.getHeadline()); card.body.setText(na.getBody() != null ? na.getBody() : ""); card.cta.setText(na.getCallToAction() != null ? na.getCallToAction() : "");
+            if (na.getIcon() != null) card.icon.setImageDrawable(na.getIcon().getDrawable());
+            nv.setHeadlineView(card.head); nv.setBodyView(card.body); nv.setCallToActionView(card.cta); nv.setIconView(card.icon);
+            nv.setNativeAd(na);
+            nv.setVisibility(View.VISIBLE);
+        }).build().loadAd(new AdRequest.Builder().build());
+        return nv;
     }
 
     static void attachBanner(Activity a) { if (BANNERS_ENABLED) attachStrip(a); }

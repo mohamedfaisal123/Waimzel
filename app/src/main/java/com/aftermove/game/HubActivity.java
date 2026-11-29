@@ -356,11 +356,11 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         ar(chrome, tasksBadge, 1066, 4, 30, 30, HomeShapes.RefLayout.RIGHT, 1.3f);
         // In-screen ad card (Native style, game blue, "Ad" badge), away from the buttons; empty until an ad has loaded
         View adCard = Ads.homeCard(this); adCard.setTag("ad_card");
-        chrome.addRef(adCard, 705, 215, 555, 100, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.NONE);
+        chrome.addRef(adCard, 930, 200, 330, 72, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.NONE);
         ImageView playImg = refImg("rc_play.webp"); playImg.setTag("play_img"); playImg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         ar(chrome, playImg, 918, 392, 342, 143, HomeShapes.RefLayout.RIGHT, 1.0f);
         TextView playTv = Wz.text(this, getString(R.string.hub_play), 30, Color.WHITE); playTv.setTag("play_btn"); playTv.setGravity(Gravity.CENTER); playTv.setSingleLine(true);
-        playTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 36f * S); playTv.setTypeface(playTv.getTypeface(), android.graphics.Typeface.BOLD); playTv.setShadowLayer(3 * S, 0, 2 * S, 0xFF9A5A08);
+        playTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 36f * S); playTv.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)); playTv.setShadowLayer(4 * S, 0, 3 * S, 0xCC7A3A00);
         playTv.setContentDescription(getString(R.string.hub_play)); playTv.setOnClickListener(v -> open(1));
         ar(chrome, playTv, 1043, 412, 150, 103, HomeShapes.RefLayout.RIGHT, 1.0f);
         navBg = refImg("rc_nav.webp"); navBg.setTag("nav"); ar(chrome, navBg, 372, 612, 546, 102, 0, 1.25f);

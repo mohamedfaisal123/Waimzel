@@ -157,7 +157,7 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
 
     private void build() {
         row.removeAllViews();
-        coinsTv.setText(String.valueOf(Wallet.coins(this))); gemsTv.setText(String.valueOf(Wallet.diamonds(this)));
+        coinsTv.setText(Wz.count(Wallet.coins(this))); gemsTv.setText(Wz.count(Wallet.diamonds(this)));
         for (int i = 0; i < COIN_PACKS.length; i++) row.addView(pack(false, i));
         for (int i = 0; i < GEM_PACKS.length; i++) row.addView(pack(true, i));
         {

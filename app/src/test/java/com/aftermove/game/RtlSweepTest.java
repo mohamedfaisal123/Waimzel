@@ -21,7 +21,7 @@ public class RtlSweepTest {
         String cls = System.getenv("CLS") == null ? "HubActivity" : System.getenv("CLS");
         String lang = System.getenv("LOC") == null ? "ar" : System.getenv("LOC");
         for (String n : cls.split(",")) {
-            Wallet.reset(a); Lang.set(a, lang); Session.reset(a);
+            Wallet.reset(a); Lang.set(a, lang); Session.reset(a); if (System.getenv("COINS") != null) Wallet.setFromServer(a, Integer.parseInt(System.getenv("COINS")), Integer.parseInt(System.getenv("COINS")) / 3);
             try {
                 boolean acc = n.endsWith(":account"); n = n.replace(":account", "");
                 Class<?> k = Class.forName("com.aftermove.game." + n);

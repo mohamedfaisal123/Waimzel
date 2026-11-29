@@ -463,11 +463,11 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         offerSignInOnce();
         CloudAuth.drainAsync(this);
         AccountSync.boxesAsync(this, () -> { if (!isFinishing() && !isDestroyed() && (GiftBox.pending(this) > 0 || GiftBox.showing(this)) && !Overlay.isShowing(this)) startActivity(new Intent(this, BoxActivity.class)); });
-        CloudAuth.pullAsync(this, () -> { coinsTv.setText(String.valueOf(Wallet.coins(this))); diamondsTv.setText(String.valueOf(Wallet.diamonds(this))); });
+        CloudAuth.pullAsync(this, () -> { coinsTv.setText(Wz.count(Wallet.coins(this))); diamondsTv.setText(Wz.count(Wallet.diamonds(this))); });
         boy.setOutfit(Outfits.current(this));
         { int oid = Outfits.current(this); Bitmap fb = faceOf(asset0("boy/" + (oid > 0 ? "o" + oid + "/" : "") + "front.webp")); ImageView fv = findViewById(android.R.id.content).findViewWithTag("profile_face"); if (fb != null && fv != null) fv.setImageBitmap(fb); }
-        coinsTv.setText(String.valueOf(Wallet.coins(this)));
-        diamondsTv.setText(String.valueOf(Wallet.diamonds(this)));
+        coinsTv.setText(Wz.count(Wallet.coins(this)));
+        diamondsTv.setText(Wz.count(Wallet.diamonds(this)));
         int lv = Level.level(this); float fr = Level.fraction(this);
         levelTv.setText(getString(R.string.hub_level, lv)); xpTv.setText("");
         xpTrack.post(() -> { android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) xpFill.getLayoutParams(); lp.width = Math.round(xpTrack.getWidth() * fr); xpFill.setLayoutParams(lp); });

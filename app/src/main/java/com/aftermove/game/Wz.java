@@ -93,6 +93,15 @@ final class Wz {
         t.setTag(tag); t.setClickable(true); t.setOnClickListener(v -> r.run()); return t;
     }
 
+    /** Counter text for the coin and gem pills: plain up to 99999, then 123K, 1.2M, 2.1B so it stays big and readable instead of shrinking. */
+    static String count(long v) {
+        if (v < 100000L) return String.valueOf(v);
+        double d; String u;
+        if (v < 1000000L) { d = v / 1000.0; u = "K"; } else if (v < 1000000000L) { d = v / 1000000.0; u = "M"; } else { d = v / 1000000000.0; u = "B"; }
+        String t = d >= 100 ? String.valueOf((long) d) : String.format(java.util.Locale.US, "%.1f", Math.floor(d * 10) / 10.0).replaceAll("\\.0$", "");
+        return t + u;
+    }
+
     /** Round glossy purple back button with a light rim and a gold arrow; the arrow flips in right-to-left languages. */
     static View back(Activity a) { return back(a, a::finish); }
     static View back(Activity a, Runnable onBack) {

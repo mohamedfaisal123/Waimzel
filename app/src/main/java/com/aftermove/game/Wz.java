@@ -102,6 +102,16 @@ final class Wz {
         return t + u;
     }
 
+    /** Purple glossy button face used by the castle-style screens. */
+    static LayerDrawable pbtn(Context c) { return button(c, 0xFF8A5CF0, PURPLE, PURPLE_D, 14); }
+    /** Wraps a screen in the blurred castle background the other menu screens use. */
+    static android.widget.FrameLayout castle(Activity a, View content) {
+        android.widget.FrameLayout f = new android.widget.FrameLayout(a); f.setBackgroundColor(0xFF14122A);
+        Bitmap bg = asset(a, "home/bg_blur.webp", 1400);
+        if (bg != null) { ImageView iv = new ImageView(a); iv.setImageBitmap(bg); iv.setScaleType(ImageView.ScaleType.CENTER_CROP); f.addView(iv, new android.widget.FrameLayout.LayoutParams(-1, -1)); }
+        f.addView(content, new android.widget.FrameLayout.LayoutParams(-1, -1)); return f;
+    }
+
     /** Retry button for error states: reopens the same screen. */
     static TextView retry(final Activity a) {
         TextView v = text(a, a.getString(R.string.retry), 16, 0xFF3A2200); v.setTag("retry_btn"); v.setGravity(android.view.Gravity.CENTER);

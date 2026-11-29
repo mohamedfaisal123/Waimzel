@@ -36,37 +36,39 @@ public class BluetoothActivity extends BaseActivity implements Ui.Themed {
         super.onCreate(b);
         Look.apply(Points.skin(this));
         LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Ui.bg(this));
+        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(0);
         root.setPadding(dp(16), dp(16), dp(16), dp(16));
         TextView title = new TextView(this);
-        title.setText(R.string.bt_title); title.setTextColor(Ui.gold(this)); title.setTextSize(24); title.setGravity(Gravity.CENTER);
+        title.setText(R.string.bt_title); title.setTextColor(0xFFFFE27A); title.setTextSize(24); title.setGravity(Gravity.CENTER);
         root.addView(title);
         TextView hint = new TextView(this);
-        hint.setText(R.string.bt_hint); hint.setTextColor(Ui.muted(this)); hint.setTextSize(14); hint.setPadding(0, dp(10), 0, dp(10));
+        hint.setText(R.string.bt_hint); hint.setTextColor(0xFFD6D0F5); hint.setTextSize(14); hint.setPadding(0, dp(10), 0, dp(10));
         root.addView(hint);
-        nameBox = new android.widget.EditText(this); nameBox.setText(Points.playerName(this)); nameBox.setTextColor(Ui.text(this)); nameBox.setSingleLine(true);
+        nameBox = new android.widget.EditText(this); nameBox.setText("Player".equals(Points.playerName(this)) ? getString(R.string.player_default) : Points.playerName(this)); nameBox.setGravity(Gravity.START | Gravity.CENTER_VERTICAL); nameBox.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); nameBox.setTextColor(0xFFFFFFFF); nameBox.setSingleLine(true);
         nameBox.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(16)});
-        root.addView(nameBox, new LinearLayout.LayoutParams(-1, dp(52)));
+        nameBox.setBackground(Wz.panel(this, 0xCC0C1446, 0xFF6A5BD8, 14)); nameBox.setPadding(dp(12), 0, dp(12), 0); root.addView(nameBox, new LinearLayout.LayoutParams(-1, dp(52)));
         LinearLayout row = new LinearLayout(this);
-        row.addView(button(R.string.bt_host, v -> start(true)), new LinearLayout.LayoutParams(0, dp(64), 1f));
-        row.addView(button(R.string.bt_join, v -> start(false)), new LinearLayout.LayoutParams(0, dp(64), 1f));
+        row.addView(button(R.string.bt_host, v -> start(true)), mg(new LinearLayout.LayoutParams(0, dp(64), 1f)));
+        row.addView(button(R.string.bt_join, v -> start(false)), mg(new LinearLayout.LayoutParams(0, dp(64), 1f)));
         root.addView(row);
-        final ImageButton roomBtn = new ImageButton(this); roomBtn.setImageResource(R.drawable.ic_mic); roomBtn.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.text(this))); roomBtn.setContentDescription(getString(R.string.room_title));
-        roomBtn.setBackground(Ui.button(this, Ui.cyan(this))); roomBtn.setAlpha(.45f);
+        final ImageButton roomBtn = new ImageButton(this); roomBtn.setImageResource(R.drawable.ic_mic); roomBtn.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF)); roomBtn.setContentDescription(getString(R.string.room_title));
+        roomBtn.setBackground(Wz.pbtn(this)); roomBtn.setAlpha(.45f);
         roomBtn.setOnClickListener(v -> { roomMode = !roomMode; roomBtn.setAlpha(roomMode ? 1f : .45f); });
-        root.addView(roomBtn, new LinearLayout.LayoutParams(-1, dp(48)));
-        root.addView(button(R.string.bt_settings, v -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))), new LinearLayout.LayoutParams(-1, dp(48)));
+        root.addView(roomBtn, mg(new LinearLayout.LayoutParams(-1, dp(48))));
+        root.addView(button(R.string.bt_settings, v -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))), mg(new LinearLayout.LayoutParams(-1, dp(48))));
         status = new TextView(this);
-        status.setTextColor(Ui.gold(this)); status.setTextSize(16); status.setPadding(0, dp(12), 0, dp(8));
+        status.setTextColor(0xFFFFE27A); status.setTextSize(16); status.setPadding(0, dp(12), 0, dp(8));
         root.addView(status);
         list = new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
         root.addView(list);
-        setContentView(root);
+        setContentView(Wz.castle(this, root));
     }
+
+    private LinearLayout.LayoutParams mg(LinearLayout.LayoutParams p) { p.setMargins(dp(3), dp(4), dp(3), dp(4)); return p; }
 
     private Button button(int label, View.OnClickListener l) {
         Button x = new Button(this);
-        x.setText(label); x.setAllCaps(false); x.setTextColor(Ui.text(this)); x.setBackground(Ui.button(this, Ui.cyan(this)));
+        x.setText(label); x.setAllCaps(false); x.setTextColor(0xFFFFFFFF); x.setBackground(Wz.pbtn(this));
         x.setOnClickListener(l);
         return x;
     }
@@ -77,7 +79,7 @@ public class BluetoothActivity extends BaseActivity implements Ui.Themed {
 
     private void start(boolean host) {
         if (busy) return;
-        Points.setPlayerName(this, nameBox.getText().toString().trim().isEmpty() ? "Player" : nameBox.getText().toString().trim());
+        { String nm = nameBox.getText().toString().trim(); Points.setPlayerName(this, nm.isEmpty() || nm.equals(getString(R.string.player_default)) ? "Player" : nm); }
         wantHost = host;
         BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
         if (a == null || !a.isEnabled()) { status.setText(R.string.bt_none); return; }

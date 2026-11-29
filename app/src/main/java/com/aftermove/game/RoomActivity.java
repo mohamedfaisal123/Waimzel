@@ -70,7 +70,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
         super.onCreate(b);
         Look.apply(Points.skin(this));
         LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.HORIZONTAL); root.setBackgroundColor(Ui.bg(this));
+        root.setOrientation(LinearLayout.HORIZONTAL); root.setBackgroundColor(0);
         final LinearLayout left = new LinearLayout(this); left.setOrientation(LinearLayout.VERTICAL);
         final LinearLayout right = new LinearLayout(this); right.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams lpL = new LinearLayout.LayoutParams(0, -1, 1f); lpL.rightMargin = dp(8);
@@ -78,19 +78,19 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
         root.setPadding(dp(12), dp(12), dp(12), dp(12));
         seatsBox = new LinearLayout(this); seatsBox.setOrientation(LinearLayout.VERTICAL);
         left.addView(seatsBox, new LinearLayout.LayoutParams(-1, 0, 1f));
-        TextView hint = new TextView(this); hint.setText(R.string.room_hint); hint.setTextColor(Ui.muted(this)); hint.setTextSize(12);
+        TextView hint = new TextView(this); hint.setText(R.string.room_hint); hint.setTextColor(0xFFD6D0F5); hint.setTextSize(12);
         hint.setPadding(dp(4), dp(6), dp(4), dp(6)); hint.setSingleLine(false); right.addView(hint, new LinearLayout.LayoutParams(-1, -2));
         chatScroll = new ScrollView(this);
         chatBox = new LinearLayout(this); chatBox.setOrientation(LinearLayout.VERTICAL); chatBox.setPadding(dp(8), dp(8), dp(8), dp(8));
-        chatBox.setBackground(Ui.card(this, Ui.stroke(this)));
+        chatBox.setBackground(Wz.panel(this, 0xCC0C1446, 0xFF6A5BD8, 14));
         chatScroll.addView(chatBox);
         right.addView(chatScroll, new LinearLayout.LayoutParams(-1, 0, 1f));
         LinearLayout inRow = new LinearLayout(this); inRow.setGravity(Gravity.CENTER_VERTICAL);
-        input = new EditText(this); input.setTextColor(Ui.text(this)); input.setHintTextColor(Ui.muted(this));
-        input.setSingleLine(true); input.setTextSize(16); input.setHintTextColor(Ui.muted(this)); input.setPadding(dp(8), 0, dp(8), 0); input.setGravity(Gravity.CENTER_VERTICAL);
+        input = new EditText(this); input.setTextColor(0xFFFFFFFF); input.setHintTextColor(0xFFD6D0F5);
+        input.setBackground(Wz.panel(this, 0xCC0C1446, 0xFF6A5BD8, 14)); input.setSingleLine(true); input.setTextSize(16); input.setHintTextColor(0xFFD6D0F5); input.setPadding(dp(8), 0, dp(8), 0); input.setGravity(Gravity.CENTER_VERTICAL);
         android.widget.FrameLayout inBox = new android.widget.FrameLayout(this);
         inBox.addView(input, new android.widget.FrameLayout.LayoutParams(-1, -1));
-        final TextView ph = new TextView(this); ph.setText(R.string.chat_hint); ph.setTextColor(Ui.muted(this)); ph.setTextSize(16);
+        final TextView ph = new TextView(this); ph.setText(R.string.chat_hint); ph.setTextColor(0xFFD6D0F5); ph.setTextSize(16);
         ph.setGravity(Gravity.CENTER_VERTICAL); ph.setPadding(dp(8), 0, dp(8), 0); ph.setClickable(false);
         inBox.addView(ph, new android.widget.FrameLayout.LayoutParams(-1, -1));
         input.addTextChangedListener(new android.text.TextWatcher() {
@@ -105,18 +105,18 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
         LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER);
         ImageButton home = icon(R.drawable.ic_home, R.string.menu, row); home.setOnClickListener(v -> finish());
         micBtn = icon(R.drawable.ic_mic, R.string.mic_btn, row); micBtn.setOnClickListener(v -> cycleMic());
-        micTarget = new TextView(this); micTarget.setTextSize(18); micTarget.setTextColor(Ui.gold(this)); micTarget.setGravity(Gravity.CENTER);
+        micTarget = new TextView(this); micTarget.setTextSize(18); micTarget.setTextColor(0xFFFFE27A); micTarget.setGravity(Gravity.CENTER);
         row.addView(micTarget, new LinearLayout.LayoutParams(dp(28), -2));
         soundBtn = icon(R.drawable.ic_speaker, R.string.sound_btn, row); soundBtn.setOnClickListener(v -> toggleSound());
         LinearLayout row2 = new LinearLayout(this); row2.setGravity(Gravity.CENTER);
-        readyBtn = new Button(this); readyBtn.setAllCaps(false); readyBtn.setTag("ready_btn"); readyBtn.setTextColor(Ui.text(this)); readyBtn.setBackground(Ui.button(this, Ui.cyan(this))); readyBtn.setOnClickListener(v -> toggleReady());
+        readyBtn = new Button(this); readyBtn.setAllCaps(false); readyBtn.setTag("ready_btn"); readyBtn.setText(R.string.room_ready); readyBtn.setTextColor(0xFFFFFFFF); readyBtn.setBackground(Wz.pbtn(this)); readyBtn.setOnClickListener(v -> toggleReady());
         row.addView(readyBtn, new LinearLayout.LayoutParams(0, dp(52), 1f));
         if (pendingHost) {
             cpuBtn = icon(R.drawable.ic_ink, R.string.room_cpu, row2);
-            cpuLabel = new TextView(this); cpuLabel.setTextColor(Ui.gold(this)); cpuLabel.setTextSize(15); cpuLabel.setGravity(Gravity.CENTER);
+            cpuLabel = new TextView(this); cpuLabel.setTextColor(0xFFFFE27A); cpuLabel.setTextSize(15); cpuLabel.setGravity(Gravity.CENTER);
             row2.addView(cpuLabel, new LinearLayout.LayoutParams(dp(56), -2));
             cpuBtn.setOnClickListener(v -> { cpuSetting = (cpuSetting + 1) % CPU.length; refresh(); });
-            Button gm = new Button(this); gm.setText(R.string.game_inkwar); gm.setTextColor(Ui.gold(this)); gm.setAllCaps(false); gm.setBackground(Ui.button(this, Ui.cyan(this)));
+            Button gm = new Button(this); gm.setText(R.string.game_inkwar); gm.setTextColor(0xFFFFE27A); gm.setAllCaps(false); gm.setBackground(Wz.pbtn(this));
             gm.setOnClickListener(v -> { inkGame = !inkGame; gm.setText(inkGame ? "INK" : "AFTER"); });
             row2.addView(gm, new LinearLayout.LayoutParams(0, dp(56), 1f));
             ImageButton go = icon(R.drawable.ic_check, R.string.room_start, row2); goBtn = go;
@@ -125,7 +125,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2); rp.topMargin = dp(8);
         left.addView(row, rp);
         if (pendingHost) { LinearLayout.LayoutParams rp2 = new LinearLayout.LayoutParams(-1, -2); rp2.topMargin = dp(8); left.addView(row2, rp2); }
-        setContentView(root);
+        setContentView(Wz.castle(this, root));
 
         live = this;
         host = pendingHost;
@@ -144,7 +144,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
 
     private ImageButton icon(int res, int desc, LinearLayout row) {
         ImageButton b = new ImageButton(this);
-        b.setImageResource(res); b.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.text(this))); b.setContentDescription(getString(desc)); b.setBackground(Ui.button(this, Ui.cyan(this)));
+        b.setImageResource(res); b.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF)); b.setContentDescription(getString(desc)); b.setBackground(Wz.pbtn(this));
         b.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); b.setPadding(dp(12), dp(12), dp(12), dp(12));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(64), dp(52)); lp.setMargins(dp(3), 0, dp(3), 0);
         row.addView(b, lp); return b;
@@ -220,7 +220,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
             else { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setShape(android.graphics.drawable.GradientDrawable.OVAL); g.setColor(Ui.stroke(this)); ball.setBackground(g); }
             r.addView(ball, new LinearLayout.LayoutParams(dp(44), dp(44)));
             TextView n = new TextView(this); n.setText(names[i] == null ? "-" : names[i] + (i == mySeat ? "  \u2605" : "") + (readyState[i] ? "  \u2714 " + getString(R.string.ww_is_ready) : "  \u2026"));
-            n.setTextColor(names[i] == null ? Ui.muted(this) : Ui.text(this)); n.setTextSize(16); n.setPadding(dp(10), 0, 0, 0);
+            n.setTextColor(names[i] == null ? 0xFFD6D0F5 : 0xFFFFFFFF); n.setTextSize(16); n.setPadding(dp(10), 0, 0, 0);
             r.addView(n);
             seatsBox.addView(r, new LinearLayout.LayoutParams(-1, 0, 1f));
         }
@@ -229,14 +229,14 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
         if (cpuLabel != null) cpuLabel.setText(CPU[cpuSetting][0] == 0 ? "" : CPU[cpuSetting][0] + "\u00D7AI" + CPU[cpuSetting][1]);
         micBtn.setAlpha(micMode == RoomHub.TO_NOBODY ? .45f : 1f);
         micTarget.setText(micMode == RoomHub.TO_NOBODY ? "" : micMode == RoomHub.TO_ALL ? "\u25CF\u25CF" : "\u25CF");
-        micTarget.setTextColor(micMode >= 0 ? Look.COLORS[micMode] : Ui.gold(this));
+        micTarget.setTextColor(micMode >= 0 ? Look.COLORS[micMode] : 0xFFFFE27A);
         soundBtn.setAlpha(sound ? 1f : .35f);
     }
 
     private void addChat(int seat, String text) {
         TextView t = new TextView(this);
         String nm = seat >= 0 && seat < names.length && names[seat] != null ? names[seat] : "?";
-        t.setText(nm + ": " + text); t.setTextColor(seat >= 0 && seat < 4 ? Look.COLORS[seat] : Ui.text(this)); t.setTextSize(15);
+        t.setText(nm + ": " + text); t.setTextColor(seat >= 0 && seat < 4 ? Look.COLORS[seat] : 0xFFFFFFFF); t.setTextSize(15);
         chatBox.addView(t);
         chatScroll.post(() -> chatScroll.fullScroll(View.FOCUS_DOWN));
     }

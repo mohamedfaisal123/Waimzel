@@ -496,4 +496,12 @@
     <string name="wk_board_title">每周排行榜</string>
     <string name="match_time">对局时间</string>
     <string name="player_default">玩家</string>
+    <string name="a11y_coins">金币</string>
+    <string name="a11y_diamonds">钻石</string>
+    <string name="a11y_hero">英雄角色。左右拖动可转身。</string>
+    <string name="a11y_turn_left">向左转</string>
+    <string name="a11y_turn_right">向右转</string>
+    <string name="a11y_claim">领取</string>
+    <string name="a11y_claimed">已领取</string>
+    <string name="a11y_progress">进行中</string>
 </resources>

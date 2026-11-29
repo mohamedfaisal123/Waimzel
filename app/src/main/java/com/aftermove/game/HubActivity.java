@@ -130,7 +130,11 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             boolean on = i == cur;
             TextView h = navTab[i];
             h.setBackground(new android.graphics.drawable.ColorDrawable(0));
-            if (!live) { h.setText(""); h.setCompoundDrawables(null, null, null, null); continue; }
+            if (!live) {   // Home: the picture has the icons, the words are live text in the app language
+                h.setText(lbl[i]); h.setTextColor(0xFFFFFFFF); h.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 15.5f * S); h.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+                h.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)); h.setShadowLayer(0, 0, 0, 0);
+                h.setCompoundDrawables(null, null, null, null); h.setCompoundDrawablePadding(0); h.setPadding(0, 0, 0, Math.round(8 * S)); continue;
+            }
             h.setText(lbl[i]); h.setTextColor(on ? 0xFFFFC24A : 0xFFE8EEFF); h.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 15.5f * S); h.setGravity(Gravity.CENTER);
             h.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)); h.setShadowLayer(0, 0, 0, 0);
             android.graphics.drawable.Drawable ic = getDrawable(icn[i]).mutate(); ic.setTint(on ? 0xFFFFC24A : 0xFFE8EEFF); int isz = Math.round(44 * S); ic.setBounds(0, 0, isz, isz);
@@ -287,9 +291,13 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         ImageView crown = refImg("rc_crown.webp"); crown.setTag("crown"); ar(chrome, crown, 117, 7, 48, 34, HomeShapes.RefLayout.LEFT, 1.15f);
         TextView nameTv = Wz.text(this, "Player".equals(Points.playerName(this)) ? getString(R.string.player_default) : Points.playerName(this), 13, Color.WHITE); nameTv.setTag("profile_name"); nameTv.setSingleLine(true);
         nameTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 28 * 0.92f * S); nameTv.setGravity(Gravity.CENTER_VERTICAL); nameTv.setShadowLayer(0, 0, 0, 0);
+        fitText(nameTv, HomeShapes.TB * 28 * 0.92f * S);
+        nameTv.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); nameTv.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); nameTv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         ar(chrome, nameTv, 126, 33, 165, 32, HomeShapes.RefLayout.LEFT, 1.15f);
         levelTv = Wz.text(this, "", 11, Color.WHITE); levelTv.setTag("level"); levelTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 20 * 0.92f * S); levelTv.setGravity(Gravity.CENTER_VERTICAL); levelTv.setShadowLayer(0, 0, 0, 0);
-        ar(chrome, levelTv, 126, 61, 48, 24, HomeShapes.RefLayout.LEFT, 1.15f);
+        levelTv.setSingleLine(true); fitText(levelTv, HomeShapes.TB * 20 * 0.92f * S);
+        levelTv.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); levelTv.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); levelTv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        ar(chrome, levelTv, 126, 61, 54, 24, HomeShapes.RefLayout.LEFT, 1.15f);
         View profileTap = new View(this); profileTap.setTag("profile_tap"); profileTap.setContentDescription(getString(R.string.profile_title)); profileTap.setClickable(true);
         profileTap.setOnClickListener(v -> Sfx.open(this, new Intent(this, ProfileActivity.class), true));
         ar(chrome, profileTap, 9, 5, 292, 102, HomeShapes.RefLayout.LEFT, 1.15f);
@@ -301,7 +309,8 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         ar(chrome, track, 174, 65, 102, 13, HomeShapes.RefLayout.LEFT, 1.15f);
         coinsTv = new TextView(this); diamondsTv = new TextView(this);
         for (TextView t : new TextView[]{coinsTv, diamondsTv}) { t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.92f * S); t.setGravity(Gravity.CENTER); t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)); }
-        coinsTv.setTag("coins"); diamondsTv.setTag("diamonds"); coinsTv.setContentDescription("Coins"); diamondsTv.setContentDescription("Diamonds");
+        for (TextView t : new TextView[]{coinsTv, diamondsTv}) { t.setSingleLine(true); fitText(t, HomeShapes.TB * 24 * 0.92f * S); }
+        coinsTv.setTag("coins"); diamondsTv.setTag("diamonds"); coinsTv.setContentDescription(getString(R.string.a11y_coins)); diamondsTv.setContentDescription(getString(R.string.a11y_diamonds));
         ar(chrome, refImg("rc_coinpill.webp"), 358, 27, 152, 44, HomeShapes.RefLayout.LEFT, 1.104f);
         ar(chrome, refImg("refcoin.webp"), 343, 25, 46, 46, HomeShapes.RefLayout.LEFT, 1.104f);
         ar(chrome, coinsTv, 392, 31, 76, 36, HomeShapes.RefLayout.LEFT, 1.104f);
@@ -337,6 +346,23 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     }
 
     /** Adds a reference-space item scaled by k about its edge anchor (left edge, right edge, or bottom centre). */
+    /** Shrinks the text to fit its box (it never grows past maxPx), so names and numbers are never cut on narrow or short screens. */
+    private void fitText(final TextView t, final float maxPx) {
+        t.setEllipsize(null);
+        t.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            private boolean busy;
+            public void onLayoutChange(View v, int l, int tp, int r, int b, int ol, int ot, int or, int ob) {
+                if (busy) return; int w = r - l - t.getPaddingLeft() - t.getPaddingRight(); CharSequence c = t.getText();
+                if (w <= 0 || c == null || c.length() == 0) return;
+                busy = true; float px = maxPx; android.graphics.Paint p = new android.graphics.Paint(t.getPaint());
+                p.setTextSize(px); float need = p.measureText(c.toString());
+                if (need > w) px = Math.max(maxPx * .4f, px * w / need * .98f);
+                if (Math.abs(t.getTextSize() - px) > 0.5f) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px);
+                busy = false;
+            }
+        });
+    }
+
     private void ar(HomeShapes.RefLayout c, View v, float x, float y, float w, float h, int mode, float k) {
         c.addRef(v, x, y, w, h, mode, k, HomeShapes.RefLayout.CHROME);
     }

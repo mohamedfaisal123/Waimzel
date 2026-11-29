@@ -30,9 +30,9 @@ public class TasksTest {
             for (int k = 0; k < 40 && root.findViewWithTag("task_daily_4") == null; k++) { Thread.sleep(50); ShadowLooper.idleMainLooper(); }
             assertNotNull(root.findViewWithTag("task_daily_4")); assertNull(root.findViewWithTag("task_daily_5"));   // 5 daily tasks
             assertTrue(((TextView) root.findViewWithTag("task_reward_daily_0")).getText().toString().contains("120 coins") && ((TextView) root.findViewWithTag("task_reward_daily_0")).getText().toString().contains("1 gems"));
-            assertEquals("claim", root.findViewWithTag("task_btn_daily_0").getContentDescription());
-            assertEquals("claimed", root.findViewWithTag("task_btn_daily_1").getContentDescription());
-            assertEquals("progress", root.findViewWithTag("task_btn_daily_2").getContentDescription());
+            assertEquals("Claim", root.findViewWithTag("task_btn_daily_0").getContentDescription());
+            assertEquals("Claimed", root.findViewWithTag("task_btn_daily_1").getContentDescription());
+            assertEquals("In progress", root.findViewWithTag("task_btn_daily_2").getContentDescription());
             root.findViewWithTag("tab_weekly").performClick(); ShadowLooper.idleMainLooper();
             assertNotNull(root.findViewWithTag("task_weekly_4")); assertTrue(((TextView) root.findViewWithTag("task_reward_weekly_0")).getText().toString().contains("900 coins"));
             root.findViewWithTag("tab_monthly").performClick(); ShadowLooper.idleMainLooper();

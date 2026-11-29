@@ -544,4 +544,12 @@
     <string name="profile_hide_pw">Hide password</string>
     <string name="profile_pw_shown">Password is now visible</string>
     <string name="profile_pw_hidden">Password is now hidden</string>
+    <string name="a11y_coins">Coins</string>
+    <string name="a11y_diamonds">Diamonds</string>
+    <string name="a11y_hero">Hero character. Drag sideways to turn him.</string>
+    <string name="a11y_turn_left">Turn left</string>
+    <string name="a11y_turn_right">Turn right</string>
+    <string name="a11y_claim">Claim</string>
+    <string name="a11y_claimed">Claimed</string>
+    <string name="a11y_progress">In progress</string>
 </resources>

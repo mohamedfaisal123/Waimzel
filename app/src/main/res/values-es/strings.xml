@@ -496,4 +496,12 @@
     <string name="wk_board_title">Clasificación semanal</string>
     <string name="match_time">Tiempo de partida</string>
     <string name="player_default">Jugador</string>
+    <string name="a11y_coins">Monedas</string>
+    <string name="a11y_diamonds">Diamantes</string>
+    <string name="a11y_hero">Personaje héroe. Arrastra de lado para girarlo.</string>
+    <string name="a11y_turn_left">Girar a la izquierda</string>
+    <string name="a11y_turn_right">Girar a la derecha</string>
+    <string name="a11y_claim">Reclamar</string>
+    <string name="a11y_claimed">Reclamado</string>
+    <string name="a11y_progress">En curso</string>
 </resources>

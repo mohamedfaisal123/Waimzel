@@ -209,10 +209,23 @@ final class HomeShapes {
             else { x = cx + (640f + (q[0] - 640f) * u) * s; y = insT + (720f - (720f - q[1]) * u) * s; }
             return new float[]{x, y, w, h, u};
         }
+        private void fitKid(int i, float[] q, int W, int H) {
+            View v = kids.get(i);
+            if (baseText.get(i) > 0 && modes.get(i)[1] != NONE && v instanceof android.widget.TextView && !(v.getTag() instanceof String && ((String) v.getTag()).startsWith("nav_"))) {
+                float want = baseText.get(i) * fit(modes.get(i)[1], W, H);
+                android.widget.TextView tv = (android.widget.TextView) v; CharSequence cs = tv.getText();
+                android.graphics.Paint pp = new android.graphics.Paint(tv.getPaint()); pp.setTextSize(want);
+                float avail = q[2] - tv.getPaddingLeft() - tv.getPaddingRight();
+                if (cs != null && cs.length() > 0 && avail > 0) { float need = pp.measureText(cs.toString()); if (need > avail) want = Math.max(want * .4f, want * avail / need * .97f); }
+                pp.setTextSize(want); android.graphics.Paint.FontMetrics fm = pp.getFontMetrics(); float hh = fm.bottom - fm.top;
+                if (hh > q[3] && q[3] > 0) want = Math.max(want * .4f, want * q[3] / hh * .97f);
+                if (Math.abs(tv.getTextSize() - want) > 0.5f) tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, want);
+            }
+        }
         @Override protected void onMeasure(int ws, int hs) {
             int W = MeasureSpec.getSize(ws), H = MeasureSpec.getSize(hs); setMeasuredDimension(W, H);
             for (int i = 0; i < kids.size(); i++) {
-                float[] r = place(i, W, H);
+                float[] r = place(i, W, H); fitKid(i, r, W, H);
                 kids.get(i).measure(MeasureSpec.makeMeasureSpec(Math.round(r[2]), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(Math.round(r[3]), MeasureSpec.EXACTLY));
             }
         }
@@ -220,10 +233,7 @@ final class HomeShapes {
             int W = r - l, H = b - t;
             for (int i = 0; i < kids.size(); i++) {
                 float[] q = place(i, W, H); View v = kids.get(i);
-                if (baseText.get(i) > 0 && modes.get(i)[1] != NONE && v instanceof android.widget.TextView && !(v.getTag() instanceof String && ((String) v.getTag()).startsWith("nav_"))) {
-                    float want = baseText.get(i) * fit(modes.get(i)[1], W, H);
-                    if (Math.abs(((android.widget.TextView) v).getTextSize() - want) > 0.5f) ((android.widget.TextView) v).setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, want);
-                }
+                fitKid(i, q, W, H);
                 v.layout(Math.round(q[0]), Math.round(q[1]), Math.round(q[0]) + Math.round(q[2]), Math.round(q[1]) + Math.round(q[3]));
             }
         }

@@ -19,9 +19,10 @@ import org.robolectric.annotation.GraphicsMode;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w891dp-h411dp-notnight-xxhdpi")
 public class HomeRoutingTest {
+    private String forceLang = "en";
     private HubActivity fresh() {
         android.content.Context app = RuntimeEnvironment.getApplication();
-        Points.reset(app); Wallet.reset(app); Lang.set(app, "en");
+        Points.reset(app); Wallet.reset(app); Lang.set(app, forceLang);
         return Robolectric.buildActivity(HubActivity.class).setup().get();
     }
     private View tag(HubActivity a, String t) { return a.getWindow().getDecorView().findViewWithTag(t); }
@@ -30,6 +31,18 @@ public class HomeRoutingTest {
         int[][] sz = {{2340, 1080}, {1600, 720}, {2000, 1200}};
         for (int[] d : sz) { HubActivity a = fresh(); UiTest.save(a.getWindow().getDecorView(), d[0], d[1], "home_bg_" + d[0] + "x" + d[1] + ".png"); }
     }
+
+    private void shotLang(String lang, int w, int h) throws Exception {
+        forceLang = lang; int d = h > 800 ? 2 : 1;
+        RuntimeEnvironment.setQualifiers("w" + (w / d) + "dp-h" + (h / d) + "dp-notnight-" + (d == 2 ? "xhdpi" : "mdpi"));
+        HubActivity a = fresh(); UiTest.save(a.getWindow().getDecorView(), w, h, "homeL_" + lang + "_" + w + ".png");
+    }
+    @Test public void shotEn2340() throws Exception { shotLang("en", 2340, 1080); }
+    @Test public void shotAr2340() throws Exception { shotLang("ar", 2340, 1080); }
+    @Test public void shotEn1600() throws Exception { shotLang("en", 1600, 720); }
+    @Test public void shotEn2000() throws Exception { shotLang("en", 2000, 720); }
+    @Test public void shotEn1280() throws Exception { shotLang("en", 1280, 720); }
+    @Test public void shotAr1600() throws Exception { shotLang("ar", 1600, 720); }
 
     @Test public void freshInstallShowsZeroBalances() throws Exception {
         HubActivity a = fresh();

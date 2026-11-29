@@ -57,7 +57,7 @@ public class BoyView extends View {
     public BoyView(Context c) {
         super(c);
         preload();
-        setContentDescription("Hero character. Drag sideways to turn him.");
+        setContentDescription(getContext().getString(R.string.a11y_hero));
     }
 
     private Bitmap bmp(String n) {

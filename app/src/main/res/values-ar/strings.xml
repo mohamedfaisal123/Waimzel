@@ -544,4 +544,12 @@
     <string name="profile_hide_pw">إخفاء الباسورد</string>
     <string name="profile_pw_shown">الباسورد ظاهر دلوقتي</string>
     <string name="profile_pw_hidden">الباسورد مخفي دلوقتي</string>
+    <string name="a11y_coins">العملات</string>
+    <string name="a11y_diamonds">الألماس</string>
+    <string name="a11y_hero">شخصية البطل. اسحب لليمين أو لليسار لتدويره.</string>
+    <string name="a11y_turn_left">استدر لليسار</string>
+    <string name="a11y_turn_right">استدر لليمين</string>
+    <string name="a11y_claim">استلم</string>
+    <string name="a11y_claimed">تم الاستلام</string>
+    <string name="a11y_progress">قيد التقدم</string>
 </resources>

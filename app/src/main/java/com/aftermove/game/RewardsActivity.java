@@ -56,7 +56,7 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
         chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome");
         coinsTv = new TextView(this); gemsTv = new TextView(this);
         for (TextView t : new TextView[]{coinsTv, gemsTv}) { t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.92f * S); t.setGravity(Gravity.CENTER); t.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); }
-        coinsTv.setTag("coins"); gemsTv.setTag("diamonds"); coinsTv.setContentDescription("Coins"); gemsTv.setContentDescription("Diamonds");
+        coinsTv.setTag("coins"); gemsTv.setTag("diamonds"); coinsTv.setContentDescription(getString(R.string.a11y_coins)); gemsTv.setContentDescription(getString(R.string.a11y_diamonds));
         ar(refImg("rc_coinpill.webp"), 358, 27, 152, 44); ar(refImg("refcoin.webp"), 343, 25, 46, 46); ar(coinsTv, 392, 31, 76, 36);
         ar(refImg("rc_gempill.webp"), 558, 27, 152, 44); ar(refImg("refgem.webp"), 541, 23, 52, 50); ar(gemsTv, 592, 31, 76, 36);
         for (int k = 0; k < 2; k++) {

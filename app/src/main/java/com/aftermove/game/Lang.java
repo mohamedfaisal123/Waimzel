@@ -16,7 +16,7 @@ public final class Lang {
     public static String get(Context c) {
         String s = sp(c).getString("lang", null);
         if (s != null) return s;
-        return System.getProperty("waimzel.defaultLang", "ar");   // Arabic is the default on first run; the player can switch in Settings
+        return System.getProperty("waimzel.defaultLang", "en");   // English is the default on first run (owner decision); the player can switch in Settings
     }
     public static void set(Context c, String code) { sp(c).edit().putString("lang", code).apply(); }
 

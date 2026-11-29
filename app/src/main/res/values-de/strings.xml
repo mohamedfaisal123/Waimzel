@@ -496,4 +496,12 @@
     <string name="wk_board_title">Wochenrangliste</string>
     <string name="match_time">Matchzeit</string>
     <string name="player_default">Spieler</string>
+    <string name="a11y_coins">Münzen</string>
+    <string name="a11y_diamonds">Diamanten</string>
+    <string name="a11y_hero">Heldenfigur. Seitlich ziehen, um ihn zu drehen.</string>
+    <string name="a11y_turn_left">Nach links drehen</string>
+    <string name="a11y_turn_right">Nach rechts drehen</string>
+    <string name="a11y_claim">Abholen</string>
+    <string name="a11y_claimed">Abgeholt</string>
+    <string name="a11y_progress">In Arbeit</string>
 </resources>

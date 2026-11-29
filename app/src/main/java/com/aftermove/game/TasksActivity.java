@@ -90,7 +90,7 @@ public class TasksActivity extends BaseActivity {
                 txt.addView(a); txt.addView(pr); r.addView(txt, new LinearLayout.LayoutParams(0, -2, 1f));
                 if (!"claimed".equals(state)) { TextView rr = btn(getString(R.string.tasks_reroll), "reroll_" + tab + "_" + slot, 1); rr.setOnClickListener(v -> act("/acct/tasks/reroll", tab, slot)); LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, -2); l.rightMargin = dp(8); r.addView(rr, l); }
                 TextView c = btn("claim".equals(state) ? getString(R.string.task_claim_btn, t.getInt("coins")) : "claimed".equals(state) ? "\u2713 " + getString(R.string.task_claimed) : getString(R.string.task_inprogress), "task_btn_" + tab + "_" + slot, "claim".equals(state) ? 0 : 2);
-                c.setContentDescription("claim".equals(state) ? "claim" : "claimed".equals(state) ? "claimed" : "progress");
+                c.setContentDescription(getString("claim".equals(state) ? R.string.a11y_claim : "claimed".equals(state) ? R.string.a11y_claimed : R.string.a11y_progress));
                 if ("claim".equals(state)) c.setOnClickListener(v -> act("/acct/tasks/claim", tab, slot));
                 r.addView(c);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(420), -2); lp.topMargin = dp(6); box.addView(r, lp);

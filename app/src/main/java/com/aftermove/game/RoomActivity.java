@@ -116,7 +116,7 @@ public class RoomActivity extends BaseActivity implements Ui.Themed, RoomClient.
             cpuLabel = new TextView(this); cpuLabel.setTextColor(Ui.gold(this)); cpuLabel.setTextSize(15); cpuLabel.setGravity(Gravity.CENTER);
             row2.addView(cpuLabel, new LinearLayout.LayoutParams(dp(56), -2));
             cpuBtn.setOnClickListener(v -> { cpuSetting = (cpuSetting + 1) % CPU.length; refresh(); });
-            Button gm = new Button(this); gm.setText("INK"); gm.setTextColor(Ui.gold(this)); gm.setAllCaps(false); gm.setBackground(Ui.button(this, Ui.cyan(this)));
+            Button gm = new Button(this); gm.setText(R.string.game_inkwar); gm.setTextColor(Ui.gold(this)); gm.setAllCaps(false); gm.setBackground(Ui.button(this, Ui.cyan(this)));
             gm.setOnClickListener(v -> { inkGame = !inkGame; gm.setText(inkGame ? "INK" : "AFTER"); });
             row2.addView(gm, new LinearLayout.LayoutParams(0, dp(56), 1f));
             ImageButton go = icon(R.drawable.ic_check, R.string.room_start, row2); goBtn = go;

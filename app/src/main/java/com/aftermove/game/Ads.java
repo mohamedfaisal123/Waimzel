@@ -70,8 +70,8 @@ final class Ads {
     /** Home only: the one banner the user approved, in its own strip under the screen, hidden until an ad loads, with a small "Ad" label. */
     static final boolean HOME_BANNER_ENABLED = false;
 
-    /** Native ad unit for the Home card. Empty until the owner creates a Native Advanced unit in AdMob; the banner unit cannot serve native ads. */
-    static final String REAL_NATIVE = "";
+    /** Native ad unit for the Home card. The owner's Native Advanced unit, used only when TEST_MODE is false; the banner unit cannot serve native ads. */
+    static final String REAL_NATIVE = "ca-app-pub-8121197483692953/8912231359";
     private static final String TEST_NATIVE = "ca-app-pub-3940256099942544/2247696110";
     static String nativeId() { return TEST_MODE ? TEST_NATIVE : REAL_NATIVE; }
 

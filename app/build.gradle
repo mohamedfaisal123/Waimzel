@@ -6,8 +6,8 @@ android {
         applicationId 'com.aftermove.game'
         minSdk 24
         targetSdk 34
-        versionCode 60
-        versionName '0.60'
+        versionCode 61
+        versionName '0.61'
     }
     testOptions { unitTests { includeAndroidResources = true; all { systemProperty 'waimzel.defaultLang', 'en' } } }
     defaultConfig.resConfigs 'en','ar','de','es','it','zh'

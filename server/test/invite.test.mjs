@@ -72,15 +72,17 @@ await t("invite: late account refused", async () => {
   const a = await acct(), b = await acct(); const code = (await call("GET", "/acct/invite", null, a.token))[1].code;
   T += 8 * 86400e3; assert.equal((await call("POST", "/acct/invite/redeem", { code }, b.token))[1].error, "too_late");
 });
-await t("invite: 48 hour window from account creation and from the app's first launch", async () => {
+await t("invite: 48 hours from account creation on the server, status flag follows", async () => {
   const a = await acct(); const code = (await call("GET", "/acct/invite", null, a.token))[1].code;
-  const b = await acct(), c = await acct(), d = await acct();
-  T += 49 * 3600e3;   // b, c are now 49h old
-  assert.equal((await call("POST", "/acct/invite/redeem", { code }, b.token))[1].error, "too_late");
-  const e2 = await acct();   // fresh account, but the app says it was first launched 50h ago
-  assert.equal((await call("POST", "/acct/invite/redeem", { code, firstRun: T - 50 * 3600e3 }, e2.token))[1].error, "too_late");
-  assert.equal((await call("POST", "/acct/invite/redeem", { code, firstRun: T - 47 * 3600e3 }, e2.token))[1].ok, true);
-  const f = await acct(); T += 47 * 3600e3;
-  assert.equal((await call("POST", "/acct/invite/redeem", { code }, f.token))[1].ok, true);
+  const b = await acct(), c = await acct();
+  assert.equal((await call("GET", "/acct/invite", null, b.token))[1].canRedeem, true);
+  T += 47 * 3600e3;
+  assert.equal((await call("GET", "/acct/invite", null, b.token))[1].canRedeem, true);
+  assert.equal((await call("POST", "/acct/invite/redeem", { code, firstRun: 1 }, b.token))[1].ok, true, "47h: accepted, client time ignored");
+  assert.equal((await call("GET", "/acct/invite", null, b.token))[1].canRedeem, false, "used: no more option");
+  T += 2 * 3600e3;   // c is now 49h old
+  assert.equal((await call("GET", "/acct/invite", null, c.token))[1].canRedeem, false);
+  assert.equal((await call("POST", "/acct/invite/redeem", { code }, c.token))[1].error, "too_late");
+  const d = await acct(); assert.equal((await call("GET", "/acct/invite", null, d.token))[1].canRedeem, true);
 });
 console.log("invite tests", n);

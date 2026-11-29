@@ -4,7 +4,7 @@ export const INV = {
   INVITER_COINS: 1000, INVITER_GEMS: 10, INVITEE_COINS: 500, INVITEE_GEMS: 5,   // owner decision: inviter 1000 coins + 10 gems, invitee 500 coins + 5 gems (0 = no payout)
   MAX_REWARDED: 10,                      // rewarded friends per inviter (more can still join, they just pay nothing)
   IP_DAYS: 7,                            // a network (hashed IP) can earn one invite reward per 7 days
-  WINDOW_MS: 48 * 3600e3,                // a code can be entered only within 48 hours of the first launch (the app sends it) and of account creation
+  WINDOW_MS: 48 * 3600e3,                // a code can be entered only within 48 hours of ACCOUNT creation (server clock); the phone has no say
   MAX_PER_INVITER: 20,
 };
 const B32 = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
@@ -35,9 +35,12 @@ export async function mine(db, token, now) {
   await settle(db, s.account, now);
   const n = (await db.prepare("SELECT COUNT(*) n FROM invite_uses WHERE inviter=?").bind(s.account).first()).n;
   const paid = (await db.prepare("SELECT COUNT(*) n FROM invite_uses WHERE inviter=? AND paid=1").bind(s.account).first()).n;
-  return { code, joined: n, rewarded: paid, maxRewarded: INV.MAX_REWARDED, reward: { inviter: INV.INVITER_COINS, inviterGems: INV.INVITER_GEMS, invitee: INV.INVITEE_COINS, inviteeGems: INV.INVITEE_GEMS } };
+  const me = await db.prepare("SELECT created FROM accounts WHERE id=?").bind(s.account).first();
+  const used = await db.prepare("SELECT 1 x FROM invite_uses WHERE invitee=?").bind(s.account).first();
+  const canRedeem = !!me && now - me.created <= INV.WINDOW_MS && !used;   // the app shows "I have a code" only while this is true
+  return { code, canRedeem, redeemUntil: me ? me.created + INV.WINDOW_MS : 0, joined: n, rewarded: paid, maxRewarded: INV.MAX_REWARDED, reward: { inviter: INV.INVITER_COINS, inviterGems: INV.INVITER_GEMS, invitee: INV.INVITEE_COINS, inviteeGems: INV.INVITEE_GEMS } };
 }
-export async function redeem(db, token, code, now, ip, firstRun) {
+export async function redeem(db, token, code, now, ip) {
   const s = await auth(db, token, now); if (!s) return { error: "unauthorized" };
   if (isGuest(s.account)) return { error: "needs_account" };
   await ensure(db);
@@ -48,7 +51,6 @@ export async function redeem(db, token, code, now, ip, firstRun) {
   if (inv.account === s.account) return { error: "own_code" };
   const me = await db.prepare("SELECT created FROM accounts WHERE id=?").bind(s.account).first();
   if (!me || now - me.created > INV.WINDOW_MS) return { error: "too_late" };
-  if (Number.isFinite(firstRun) && firstRun > 0 && firstRun <= now && now - firstRun > INV.WINDOW_MS) return { error: "too_late" };   // the app's own first-launch time can only make the window shorter
   const cnt = (await db.prepare("SELECT COUNT(*) n FROM invite_uses WHERE inviter=?").bind(inv.account).first()).n;
   if (cnt >= INV.MAX_PER_INVITER) return { error: "inviter_full" };
   const ins = await db.prepare("INSERT OR IGNORE INTO invite_uses(invitee,inviter,ts,ip,paid) VALUES(?,?,?,?,0)").bind(s.account, inv.account, now, await sha256("ip|" + (ip || "")) ).run();

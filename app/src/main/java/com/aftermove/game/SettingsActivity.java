@@ -156,8 +156,6 @@ public class SettingsActivity extends BaseActivity implements WzDialog.OverPage 
         boolean in = Session.hasAccount(this);
         LinearLayout r4 = box(false); r4.setGravity(Gravity.CENTER_VERTICAL);
         TextView st = tv(getString(in ? R.string.profile_signed_in : R.string.set_guest), 15, in ? 0xFF7CE6A0 : SOFT); st.setTag("set_account_state"); st.setShadowLayer(0, 0, 0, 0); r4.addView(st, lp(0, -2, 1, 0, 0, 8, 0));
-        if (in) { TextView so = btn(getString(R.string.profile_sign_out), "set_sign_out", false, () -> new WzDialog(this).title(getString(R.string.profile_sign_out)).message(getString(R.string.set_sign_out_ask))
-            .no(getString(R.string.stats_reset_no)).yes(getString(R.string.profile_sign_out), () -> { Session.logout(this); render(); }).show()); so.setMaxLines(2); so.setMinHeight(dp(44)); fitLabel(so); r4.addView(so, lp(0, -2, 1, 0, 0, 6, 0)); }
         TextView sts = btn(getString(R.string.stats_open), "set_open_stats", false, () -> startActivity(new android.content.Intent(this, StatsActivity.class))); sts.setMaxLines(2); sts.setMinHeight(dp(44)); fitLabel(sts); r4.addView(sts, lp(0, -2, 1, 0, 0, 6, 0));
         TextView rst = btn(getString(R.string.stats_reset), "set_reset_stats", false, () -> new WzDialog(this).title(getString(R.string.stats_reset)).message(getString(R.string.stats_reset_ask))
             .no(getString(R.string.stats_reset_no)).yes(getString(R.string.stats_reset_yes), () -> { PlayerStats.resetStats(this); android.widget.Toast.makeText(this, R.string.set_stats_cleared, android.widget.Toast.LENGTH_SHORT).show(); }).show());

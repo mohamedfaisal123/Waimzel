@@ -543,4 +543,25 @@
     <string name="busy_load">正在加载账号…</string>
     <string name="busy_server">正在连接服务器…</string>
     <string name="profile_err_noacct">该邮箱尚未在游戏中注册。</string>
+    <string name="prof_tab_friends">好友</string>
+    <string name="prof_tab_settings">设置</string>
+    <string name="prof_username">用户名</string>
+    <string name="prof_change_name">更改名称</string>
+    <string name="prof_avatar">头像</string>
+    <string name="prof_friend_add">添加好友</string>
+    <string name="prof_friend_hint">好友用户名</string>
+    <string name="prof_loading">加载中...</string>
+    <string name="prof_requests">好友请求</string>
+    <string name="prof_friends_n">好友（%1$d）</string>
+    <string name="prof_friends_none">还没有好友。通过用户名添加。</string>
+    <string name="prof_accept">接受</string>
+    <string name="prof_view">查看</string>
+    <string name="prof_player_none">未找到玩家。</string>
+    <string name="prof_own">不能添加自己。</string>
+    <string name="prof_asked">好友请求已发送。</string>
+    <string name="prof_now_friends">你们已是好友。</string>
+    <string name="prof_level">等级 %1$d，%2$s</string>
+    <string name="prof_since">加入于 %1$s</string>
+    <string name="prof_err_bad_name">3 到 16 个字母、数字或下划线。</string>
+    <string name="prof_err_taken">该用户名已被使用。</string>
 </resources>

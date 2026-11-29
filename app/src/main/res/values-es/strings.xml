@@ -543,4 +543,25 @@
     <string name="busy_load">Cargando tu cuenta…</string>
     <string name="busy_server">Conectando con el servidor…</string>
     <string name="profile_err_noacct">Este correo no está registrado en el juego.</string>
+    <string name="prof_tab_friends">Amigos</string>
+    <string name="prof_tab_settings">Ajustes</string>
+    <string name="prof_username">Nombre de usuario</string>
+    <string name="prof_change_name">Cambiar nombre</string>
+    <string name="prof_avatar">Imagen</string>
+    <string name="prof_friend_add">Añadir amigo</string>
+    <string name="prof_friend_hint">Usuario del amigo</string>
+    <string name="prof_loading">Cargando...</string>
+    <string name="prof_requests">Solicitudes de amistad</string>
+    <string name="prof_friends_n">Amigos (%1$d)</string>
+    <string name="prof_friends_none">Aún no tienes amigos. Añade uno por nombre de usuario.</string>
+    <string name="prof_accept">Aceptar</string>
+    <string name="prof_view">Ver</string>
+    <string name="prof_player_none">Jugador no encontrado.</string>
+    <string name="prof_own">No puedes añadirte a ti mismo.</string>
+    <string name="prof_asked">Solicitud enviada.</string>
+    <string name="prof_now_friends">Ya sois amigos.</string>
+    <string name="prof_level">Nivel %1$d, %2$s</string>
+    <string name="prof_since">Miembro desde %1$s</string>
+    <string name="prof_err_bad_name">De 3 a 16 letras, números o guion bajo.</string>
+    <string name="prof_err_taken">Ese nombre de usuario ya existe.</string>
 </resources>

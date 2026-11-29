@@ -38,6 +38,7 @@ public class StatsActivity extends BaseActivity implements WzDialog.OverPage {
 
 
     private int tab = 0, gameSel = 0; private boolean editing;
+    private org.json.JSONObject prof, friendsData;   // the server's profile of this player and the friend lists; null until loaded
     private HomeShapes.RefLayout chrome;
     private LinearLayout body;
     private View backV, titleV;
@@ -76,7 +77,17 @@ public class StatsActivity extends BaseActivity implements WzDialog.OverPage {
         setContentView(root);
         onBarsChanged();
         render();
+        loadProfile();
     }
+
+    void setDataForTest(org.json.JSONObject p, org.json.JSONObject f, int tabNo) { prof = p; friendsData = f; tab = tabNo; render(); }
+    /** Reads the player's server profile (username, avatar) and the friend lists, then redraws. */
+    private void loadProfile() {
+        CloudAuth.call(this, "GET", "/acct/profile", null, true, false, (ok, err, r) -> { if (ok && !isFinishing()) { prof = r; render(); } });
+        CloudAuth.call(this, "GET", "/acct/friends", null, true, false, (ok, err, r) -> { if (ok && !isFinishing()) { friendsData = r; if (tab == 5) render(); } });
+    }
+    private String shownName() { String u = prof == null ? "" : prof.optString("username"); return u.isEmpty() ? PlayerStats.nickname(this) : u; }
+    private int myAvatar() { return prof == null ? Outfits.current(this) : (prof.optString("username").isEmpty() && prof.optInt("avatar") == 0 ? Outfits.current(this) : prof.optInt("avatar")); }
 
     /** Back from another screen, or first open after a sign-in: take the server's credits and show the newest balance and numbers at once. */
     private boolean shownOnce;
@@ -138,18 +149,20 @@ public class StatsActivity extends BaseActivity implements WzDialog.OverPage {
         LinearLayout right = box(true); right.setTag("stats_right");
         body.addView(right, lp(0, -1, 72, 6, 0, 0, 0));
         LinearLayout tabs = box(false); tabs.setTag("stats_tabs");
-        int[] names = {R.string.stats_tab_overview, R.string.stats_tab_games, R.string.stats_tab_achievements, R.string.stats_tab_history, R.string.stats_tab_levels};
-        String[] tags = {"tab_overview", "tab_games", "tab_achievements", "tab_history", "tab_levels"};
-        for (int i = 0; i < 5; i++) {
+        int[] names = {R.string.stats_tab_overview, R.string.stats_tab_games, R.string.stats_tab_achievements, R.string.stats_tab_history, R.string.stats_tab_levels, R.string.prof_tab_friends, R.string.prof_tab_settings};
+        String[] tags = {"tab_overview", "tab_games", "tab_achievements", "tab_history", "tab_levels", "tab_friends", "tab_settings"};
+        for (int i = 0; i < 7; i++) {
             final int k = i; LinearLayout cell = box(true); cell.setGravity(Gravity.CENTER_HORIZONTAL);
-            TextView t = Wz.text(this, getString(names[i]), 11, tab == i ? GOLD : SOFT); t.setTag(tags[i]); t.setGravity(Gravity.CENTER); t.setSingleLine(true); t.setClickable(true); t.setOnClickListener(x -> { tab = k; render(); });
+            TextView t = Wz.text(this, getString(names[i]), 12, tab == i ? GOLD : SOFT); t.setTag(tags[i]); t.setGravity(Gravity.CENTER); t.setSingleLine(true); t.setClickable(true); t.setOnClickListener(x -> { tab = k; render(); });
+            t.setPadding(dp(8), 0, dp(8), 0);
             cell.addView(t, lp(-2, 0, 1, 0, 0, 0, 0));
             View ul = new View(this); ul.setBackgroundColor(tab == i ? GOLD : 0x33FFFFFF); cell.addView(ul, lp(-1, Math.max(2, dp(2)), 0, 0, 2, 0, 0));
-            tabs.addView(cell, lp(0, -1, 1, 3, 0, 3, 0));
+            tabs.addView(cell, lp(-2, -1, 0, 3, 0, 3, 0));
         }
-        right.addView(tabs, lp(-1, dp(36) , 0, 0, 0, 0, 7));
-        ((LinearLayout.LayoutParams) tabs.getLayoutParams()).height = dp(34);
-        View content = tab == 0 ? buildOverview() : tab == 1 ? buildGames() : tab == 2 ? buildAchievements() : tab == 3 ? buildHistory() : buildLevels();
+        android.widget.HorizontalScrollView tsv = new android.widget.HorizontalScrollView(this); tsv.setHorizontalScrollBarEnabled(false); tsv.setTag("stats_tabs_scroll"); tsv.setFillViewport(true);
+        tsv.addView(tabs, new FrameLayout.LayoutParams(-2, -1));
+        right.addView(tsv, lp(-1, dp(34), 0, 0, 0, 0, 7));
+        View content = tab == 0 ? buildOverview() : tab == 1 ? buildGames() : tab == 2 ? buildAchievements() : tab == 3 ? buildHistory() : tab == 4 ? buildLevels() : tab == 5 ? buildFriends() : buildSettingsTab();
         right.addView(content, lp(-1, 0, 1, 0, 0, 0, 0));
     }
 
@@ -158,15 +171,18 @@ public class StatsActivity extends BaseActivity implements WzDialog.OverPage {
         final Context c = this;
         LinearLayout col = box(true); col.setTag("card_id"); cardBg(col, 12); col.setGravity(Gravity.CENTER_HORIZONTAL);
         BoyView boy = new BoyView(this); boy.setTag("stats_boy"); boy.setOutfit(Outfits.current(this));
-        col.addView(boy, lp(-1, dp(185), 0, 0, 0, 0, 2));
+        LinearLayout hd = box(false); hd.setGravity(Gravity.CENTER); hd.setTag("profile_header");
+        hd.addView(Avatar.view(this, myAvatar(), 56), lp(dp(56), dp(56), 0, 0, 0, 0, 0));
+        col.addView(hd, lp(-1, -2, 0, 0, 0, 0, 4));
+        col.addView(boy, lp(-1, dp(150), 0, 0, 0, 0, 2));
         LinearLayout nr = box(false); nr.setGravity(Gravity.CENTER);
         if (editing) {
-            EditText et = new EditText(this); et.setTag("stats_nick"); et.setSingleLine(true); et.setText(PlayerStats.nickname(c)); et.setTextColor(Color.WHITE); et.setTextSize(15);
+            EditText et = new EditText(this); et.setTag("stats_nick"); et.setSingleLine(true); et.setText(shownName()); et.setTextColor(Color.WHITE); et.setTextSize(15);
             et.setInputType(InputType.TYPE_CLASS_TEXT); et.setBackground(Wz.panel(this, 0xCC0C1446, 0xFF6A5BD8, 12)); et.setPadding(dp(10), dp(4), dp(10), dp(4));
             nr.addView(et, lp(0, -2, 1, 0, 0, 4, 0));
-            nr.addView(btn(getString(R.string.stats_save), "stats_nick_save", true, () -> { PlayerStats.setNickname(c, et.getText().toString()); editing = false; render(); }), lp(-2, -2, 0, 0, 0, 0, 0));
+            nr.addView(btn(getString(R.string.stats_save), "stats_nick_save", true, () -> saveName(et.getText().toString())), lp(-2, -2, 0, 0, 0, 0, 0));
         } else {
-            TextView nm = Wz.text(this, PlayerStats.nickname(c), 18, Color.WHITE); nm.setTag("stats_name"); nm.setSingleLine(true); nm.setEllipsize(android.text.TextUtils.TruncateAt.END); nm.setGravity(Gravity.CENTER);
+            TextView nm = Wz.text(this, shownName(), 18, Color.WHITE); nm.setTag("stats_name"); nm.setSingleLine(true); nm.setEllipsize(android.text.TextUtils.TruncateAt.END); nm.setGravity(Gravity.CENTER);
             nr.addView(nm, lp(-2, -2, 0, 0, 0, 0, 0));
             ImageView ed = new ImageView(this); ed.setImageResource(android.R.drawable.ic_menu_edit); ed.setColorFilter(GOLD); ed.setTag("stats_edit"); ed.setContentDescription(getString(R.string.stats_nickname));
             ed.setOnClickListener(x -> { editing = true; render(); });
@@ -221,6 +237,102 @@ public class StatsActivity extends BaseActivity implements WzDialog.OverPage {
         TextView jd = tv(getString(R.string.stats_joined, bidi(date(PlayerStats.createdAt(c)))), 13, Color.WHITE); jd.setTag("stats_joined"); col.addView(jd, lp(-1, -2, 0, 0, 0, 0, 1));
         TextView lpd = tv(getString(R.string.stats_last_played, bidi(date(PlayerStats.lastPlayed(c)))), 13, Color.WHITE); lpd.setTag("stats_lastplayed"); col.addView(lpd, lp(-1, -2, 0, 0, 0, 0, 0));
         ScrollView ls = vscroll("card_idscroll", col); return ls;
+    }
+
+
+    /** Saves the name: on the server when signed in (unique), always on this phone. */
+    private void saveName(final String raw) {
+        final String n = raw == null ? "" : raw.trim();
+        if (!n.matches("[A-Za-z0-9_]{3,16}")) { Toast.makeText(this, R.string.prof_err_bad_name, Toast.LENGTH_LONG).show(); return; }
+        Busy.show(this, R.string.busy_server);
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(); o.put("username", n);
+            CloudAuth.call(this, "POST", "/acct/profile", o, true, false, (ok, err, r) -> {
+                Busy.hide(this);
+                if (ok) { PlayerStats.setNickname(this, n); editing = false; if (prof != null) try { prof.put("username", n); } catch (org.json.JSONException ignored) { } loadProfile(); render(); }
+                else Toast.makeText(this, "name_taken".equals(err) ? R.string.prof_err_taken : "bad_name".equals(err) ? R.string.prof_err_bad_name : "rate_limited".equals(err) ? R.string.profile_err_rate : R.string.profile_err_net, Toast.LENGTH_LONG).show();
+            });
+        } catch (org.json.JSONException e) { Busy.hide(this); }
+    }
+    private void saveAvatar(final int id) {
+        Busy.show(this, R.string.busy_server);
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(); o.put("avatar", id); if (prof == null || prof.optString("username").isEmpty()) o.put("username", PlayerStats.nickname(this).matches("[A-Za-z0-9_]{3,16}") ? PlayerStats.nickname(this) : "Player" + (1000 + (int) (Math.random() * 8999)));
+            CloudAuth.call(this, "POST", "/acct/profile", o, true, false, (ok, err, r) -> { Busy.hide(this); if (ok) loadProfile(); else Toast.makeText(this, "name_taken".equals(err) ? R.string.prof_err_taken : R.string.profile_err_net, Toast.LENGTH_LONG).show(); });
+        } catch (org.json.JSONException e) { Busy.hide(this); }
+    }
+
+    // ---- Friends: by username, with the requests waiting for me
+    private View buildFriends() {
+        LinearLayout page = box(true); page.setTag("page_friends");
+        LinearLayout add = box(false); add.setGravity(Gravity.CENTER_VERTICAL);
+        final EditText et = new EditText(this); et.setTag("friend_name"); et.setSingleLine(true); et.setHint(R.string.prof_friend_hint); et.setHintTextColor(0xFFB9B2E0); et.setTextColor(Color.WHITE); et.setTextSize(14);
+        et.setBackground(Wz.panel(this, 0xCC0C1446, 0xFF6A5BD8, 12)); et.setPadding(dp(10), dp(4), dp(10), dp(4)); et.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        add.addView(et, lp(0, -2, 1, 0, 0, 6, 0));
+        add.addView(btn(getString(R.string.prof_friend_add), "friend_add", true, () -> sendFriend(et.getText().toString().trim())), lp(-2, -2, 0, 0, 0, 0, 0));
+        page.addView(add, lp(-1, -2, 0, 0, 0, 0, 8));
+        LinearLayout list = box(true);
+        if (friendsData == null) list.addView(tv(getString(R.string.prof_loading), 14, SOFT));
+        else {
+            org.json.JSONArray in = friendsData.optJSONArray("incoming"), fr = friendsData.optJSONArray("friends");
+            if (in != null && in.length() > 0) { list.addView(tv(getString(R.string.prof_requests), 16, GOLD), lp(-1, -2, 0, 0, 0, 0, 4)); for (int i = 0; i < in.length(); i++) list.addView(friendRow(in.optJSONObject(i), true), lp(-1, -2, 0, 0, 0, 0, 4)); }
+            list.addView(tv(getString(R.string.prof_friends_n, fr == null ? 0 : fr.length()), 16, GOLD), lp(-1, -2, 0, 0, 6, 0, 4));
+            if (fr == null || fr.length() == 0) { TextView e = tv(getString(R.string.prof_friends_none), 14, SOFT); e.setTag("friends_empty"); list.addView(e); }
+            else for (int i = 0; i < fr.length(); i++) list.addView(friendRow(fr.optJSONObject(i), false), lp(-1, -2, 0, 0, 0, 0, 4));
+        }
+        ScrollView sv = vscroll("card_friends", list); cardBg(sv, 14); page.addView(sv, lp(-1, 0, 1, 0, 0, 0, 0));
+        return page;
+    }
+    private View friendRow(final org.json.JSONObject f, boolean request) {
+        final String name = f.optString("username"), code = f.optString("code");
+        LinearLayout row = box(false); row.setGravity(Gravity.CENTER_VERTICAL); row.setTag((request ? "request_" : "friend_") + (name.isEmpty() ? code : name));
+        row.addView(Avatar.view(this, f.optInt("avatar"), 34), lp(dp(34), dp(34), 0, 0, 0, 8, 0));
+        TextView n = Wz.text(this, name.isEmpty() ? code : name, 15, Color.WHITE); n.setSingleLine(true); n.setGravity(Gravity.START); row.addView(n, lp(0, -2, 1, 0, 0, 4, 0));
+        if (request) row.addView(btn(getString(R.string.prof_accept), "accept_" + code, true, () -> friendCall("/acct/friends/accept", code)), lp(-2, -2, 0, 0, 0, 0, 0));
+        else if (!name.isEmpty()) { row.setClickable(true); row.setOnClickListener(x -> openPlayer(name)); row.addView(btn(getString(R.string.prof_view), "view_" + name, false, () -> openPlayer(name)), lp(-2, -2, 0, 0, 0, 0, 0)); }
+        return row;
+    }
+    private void openPlayer(String name) { startActivity(new android.content.Intent(this, PlayerActivity.class).putExtra("name", name)); }
+    private void friendCall(String path, String code) {
+        Busy.show(this, R.string.busy_server);
+        try { org.json.JSONObject o = new org.json.JSONObject(); o.put("code", code);
+            CloudAuth.call(this, "POST", path, o, true, false, (ok, err, r) -> { Busy.hide(this); if (ok) loadProfile(); else Toast.makeText(this, R.string.profile_err_net, Toast.LENGTH_SHORT).show(); });
+        } catch (org.json.JSONException e) { Busy.hide(this); }
+    }
+    private void sendFriend(String name) {
+        if (name.isEmpty()) return;
+        Busy.show(this, R.string.busy_server);
+        try { org.json.JSONObject o = new org.json.JSONObject(); o.put("name", name);
+            CloudAuth.call(this, "POST", "/acct/friends/add", o, true, false, (ok, err, r) -> {
+                Busy.hide(this);
+                if (ok) { Toast.makeText(this, "friends".equals(r.optString("status")) ? R.string.prof_now_friends : R.string.prof_asked, Toast.LENGTH_SHORT).show(); loadProfile(); }
+                else Toast.makeText(this, "bad_code".equals(err) ? R.string.prof_player_none : "own_code".equals(err) ? R.string.prof_own : "already_friends".equals(err) ? R.string.prof_now_friends : "already_asked".equals(err) ? R.string.prof_asked : R.string.profile_err_net, Toast.LENGTH_LONG).show();
+            });
+        } catch (org.json.JSONException e) { Busy.hide(this); }
+    }
+
+    // ---- Profile settings: the name, the picture, and sign out live here
+    private View buildSettingsTab() {
+        LinearLayout in = box(true); in.setTag("page_profile_settings");
+        in.addView(tv(getString(R.string.prof_username), 16, GOLD), lp(-1, -2, 0, 0, 0, 0, 3));
+        LinearLayout nr = box(false); nr.setGravity(Gravity.CENTER_VERTICAL);
+        TextView nm = Wz.text(this, shownName(), 17, Color.WHITE); nm.setTag("prof_set_name"); nm.setGravity(Gravity.START); nm.setSingleLine(true); nr.addView(nm, lp(0, -2, 1, 0, 0, 6, 0));
+        nr.addView(btn(getString(R.string.prof_change_name), "prof_change_name", false, () -> { editing = true; tab = 0; render(); }), lp(-2, -2, 0, 0, 0, 0, 0));
+        in.addView(nr, lp(-1, -2, 0, 0, 0, 0, 8));
+        in.addView(tv(getString(R.string.prof_avatar), 16, GOLD), lp(-1, -2, 0, 0, 0, 0, 3));
+        LinearLayout grid = box(false); int shown = 0, cur = myAvatar();
+        for (int id = 0; id <= Outfits.COUNT; id++) {
+            if (!Outfits.owned(this, id)) continue;
+            final int a = id; View av = Avatar.view(this, id, 44); av.setTag("avatar_" + id); av.setClickable(true); av.setOnClickListener(x -> saveAvatar(a));
+            if (id == cur) av.setBackground(Wz.panel(this, 0x00000000, GOLD, 22));
+            grid.addView(av, lp(dp(44), dp(44), 0, 0, 0, 6, 0)); shown++;
+        }
+        android.widget.HorizontalScrollView gs = new android.widget.HorizontalScrollView(this); gs.setHorizontalScrollBarEnabled(false); gs.addView(grid);
+        in.addView(gs, lp(-1, dp(50), 0, 0, 0, 0, 10));
+        in.addView(btn(getString(R.string.profile_sign_out), "prof_sign_out", false, () -> new WzDialog(this).title(getString(R.string.profile_sign_out)).message(getString(R.string.set_sign_out_ask))
+            .no(getString(R.string.stats_reset_no)).yes(getString(R.string.profile_sign_out), () -> { Session.logout(this); finish(); }).show()), lp(-2, dp(40), 0, 0, 4, 0, 0));
+        ScrollView sv = vscroll("card_prof_settings", in); cardBg(sv, 14);
+        return sv;
     }
 
     // ---- Overview

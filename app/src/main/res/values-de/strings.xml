@@ -543,4 +543,25 @@
     <string name="busy_load">Konto wird geladen…</string>
     <string name="busy_server">Server wird kontaktiert…</string>
     <string name="profile_err_noacct">Diese E-Mail ist im Spiel nicht registriert.</string>
+    <string name="prof_tab_friends">Freunde</string>
+    <string name="prof_tab_settings">Einstellungen</string>
+    <string name="prof_username">Benutzername</string>
+    <string name="prof_change_name">Namen ändern</string>
+    <string name="prof_avatar">Bild</string>
+    <string name="prof_friend_add">Freund hinzufügen</string>
+    <string name="prof_friend_hint">Benutzername des Freundes</string>
+    <string name="prof_loading">Lädt...</string>
+    <string name="prof_requests">Freundschaftsanfragen</string>
+    <string name="prof_friends_n">Freunde (%1$d)</string>
+    <string name="prof_friends_none">Noch keine Freunde. Füge einen per Benutzernamen hinzu.</string>
+    <string name="prof_accept">Annehmen</string>
+    <string name="prof_view">Ansehen</string>
+    <string name="prof_player_none">Spieler nicht gefunden.</string>
+    <string name="prof_own">Du kannst dich nicht selbst hinzufügen.</string>
+    <string name="prof_asked">Anfrage gesendet.</string>
+    <string name="prof_now_friends">Ihr seid befreundet.</string>
+    <string name="prof_level">Level %1$d, %2$s</string>
+    <string name="prof_since">Mitglied seit %1$s</string>
+    <string name="prof_err_bad_name">3 bis 16 Buchstaben, Ziffern oder Unterstrich.</string>
+    <string name="prof_err_taken">Dieser Benutzername ist vergeben.</string>
 </resources>

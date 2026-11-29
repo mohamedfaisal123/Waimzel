@@ -568,4 +568,25 @@
     <string name="busy_load">بحمّل حسابك…</string>
     <string name="busy_server">بكلّم السيرفر…</string>
     <string name="profile_err_noacct">الإيميل ده مش متسجل في اللعبة.</string>
+    <string name="prof_tab_friends">الأصدقاء</string>
+    <string name="prof_tab_settings">الإعدادات</string>
+    <string name="prof_username">اسم المستخدم</string>
+    <string name="prof_change_name">تغيير الاسم</string>
+    <string name="prof_avatar">الصورة</string>
+    <string name="prof_friend_add">إضافة صديق</string>
+    <string name="prof_friend_hint">اسم المستخدم للصديق</string>
+    <string name="prof_loading">جارٍ التحميل...</string>
+    <string name="prof_requests">طلبات الصداقة</string>
+    <string name="prof_friends_n">الأصدقاء (%1$d)</string>
+    <string name="prof_friends_none">لا يوجد أصدقاء بعد. أضف صديقًا باسم المستخدم.</string>
+    <string name="prof_accept">قبول</string>
+    <string name="prof_view">عرض</string>
+    <string name="prof_player_none">اللاعب غير موجود.</string>
+    <string name="prof_own">لا يمكنك إضافة نفسك.</string>
+    <string name="prof_asked">تم إرسال طلب الصداقة.</string>
+    <string name="prof_now_friends">أنتما صديقان.</string>
+    <string name="prof_level">المستوى %1$d، %2$s</string>
+    <string name="prof_since">عضو منذ %1$s</string>
+    <string name="prof_err_bad_name">من 3 إلى 16 حرفًا أو رقمًا أو شرطة سفلية.</string>
+    <string name="prof_err_taken">اسم المستخدم مستخدم بالفعل.</string>
 </resources>

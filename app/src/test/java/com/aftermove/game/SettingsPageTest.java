@@ -81,11 +81,11 @@ public class SettingsPageTest {
         Session.setAccount(c, "acct-test");
         ProfileActivity in = Robolectric.buildActivity(ProfileActivity.class).setup().get(); assertTrue("signed in opens the profile page", in.isFinishing());
         SettingsActivity si = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-        assertNull(find(si.findViewById(android.R.id.content), "set_open_account")); assertNotNull(find(si.findViewById(android.R.id.content), "set_sign_out"));
+        assertNull(find(si.findViewById(android.R.id.content), "set_open_account")); assertNull("sign out moved to the Profile", find(si.findViewById(android.R.id.content), "set_sign_out"));
         shot(si, "build/renders/set_in_en.png");
-        click(si, "set_sign_out"); android.app.Dialog dg = Dlg.latest(); assertNotNull(dg); Dlg.click(dg, "dialog_no"); assertTrue(Session.hasAccount(c));
-        click(si, "set_sign_out"); Dlg.click(Dlg.latest(), "dialog_yes"); assertFalse(Session.hasAccount(c));
-        assertNull("sign out hidden after signing out", find(si.findViewById(android.R.id.content), "set_sign_out"));
+        StatsActivity ps = Robolectric.buildActivity(StatsActivity.class).setup().get(); ps.setDataForTest(null, null, 6);
+        click(ps, "prof_sign_out"); android.app.Dialog dg = Dlg.latest(); assertNotNull(dg); Dlg.click(dg, "dialog_no"); assertTrue(Session.hasAccount(c));
+        click(ps, "prof_sign_out"); Dlg.click(Dlg.latest(), "dialog_yes"); assertFalse(Session.hasAccount(c));
         Lang.set(c, "ar"); Session.setAccount(c, "acct-test"); SettingsActivity sa = Robolectric.buildActivity(SettingsActivity.class).setup().get(); shot(sa, "build/renders/set_in_ar.png"); Lang.set(c, "en"); Session.logout(c);
     }
 
@@ -108,8 +108,8 @@ public class SettingsPageTest {
             HubActivity h = Robolectric.buildActivity(HubActivity.class).setup().get();
             new WzDialog(h).title(h.getString(R.string.profile_sign_out)).message(h.getString(R.string.set_sign_out_ask)).no(h.getString(R.string.stats_reset_no)).yes(h.getString(R.string.profile_sign_out), null).show();
             dlgShot(h, Dlg.latest(), "build/renders/dlg_glass_" + lang + ".png");
-            SettingsActivity s = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-            click(s, "set_sign_out"); dlgShot(s, Dlg.latest(), "build/renders/dlg_solid_" + lang + ".png");
+            StatsActivity s = Robolectric.buildActivity(StatsActivity.class).setup().get(); s.setDataForTest(null, null, 6);
+            click(s, "prof_sign_out"); dlgShot(s, Dlg.latest(), "build/renders/dlg_solid_" + lang + ".png");
         }
         Lang.set(c, "en"); Session.logout(c);
     }

@@ -62,4 +62,17 @@ await t("daily mail cap: 100 a day, then mail_limit, next day works", async () =
   assert.equal(sent2.length, 100);
   assert.ok((await A.sendVerify(db2, env2, toks[100], "9.9.0.1", B + 25 * 3600e3)).ok);
 });
+await t("start coins: none at sign-up, paid once when the email is verified", async () => {
+  __CFG.START_COINS = 1000;
+  const r = await A.registerEmail(db, "grant@example.com", "first pass 1", "7.7.7.7", T0);
+  assert.equal((await A.state(db, r.account)).coins, 0);
+  assert.ok((await A.sendVerify(db, env, r.token, IP, T0 + 10)).ok);
+  assert.equal((await A.confirmVerify(db, r.token, "000000" === last() ? "111111" : "000000", T0 + 20)).error, "bad_code");
+  assert.equal((await A.state(db, r.account)).coins, 0);
+  assert.ok((await A.confirmVerify(db, r.token, last(), T0 + 30)).verified);
+  assert.equal((await A.state(db, r.account)).coins, 1000);
+  assert.ok((await A.sendVerify(db, env, r.token, IP, T0 + 40)).already);
+  assert.equal((await A.state(db, r.account)).coins, 1000);
+  __CFG.START_COINS = 0;
+});
 console.log(n, "passed");

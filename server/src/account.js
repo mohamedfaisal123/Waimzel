@@ -75,10 +75,10 @@ export async function verifyGoogleIdToken(token, jwks, clientId, now) {
   if (body.aud !== clientId || !body.sub || typeof body.exp !== "number" || body.exp * 1000 <= now) return null;
   return { sub: String(body.sub) };
 }
-async function newAccount(db, cols, vals, now) {
+async function newAccount(db, cols, vals, now, grant) {
   const id = hex(rand(12));
   await db.prepare(`INSERT INTO accounts(id,created,${cols}) VALUES(?,?,${vals.map(() => "?").join(",")})`).bind(id, now, ...vals).run();
-  if (CFG.START_COINS > 0) await creditVerified(db, id, "coins", CFG.START_COINS, "start", "start", now);
+  if (grant && CFG.START_COINS > 0) await creditVerified(db, id, "coins", CFG.START_COINS, "start", "start", now);   // Google accounts only (Google verified the email); email accounts get it on verify, recovery-code accounts get none
   return id;
 }
 export async function signInGoogle(db, idToken, jwks, clientId, ip, now) {
@@ -86,7 +86,7 @@ export async function signInGoogle(db, idToken, jwks, clientId, ip, now) {
   const g = await verifyGoogleIdToken(idToken, jwks, clientId, now);
   if (!g) return { error: "bad_token" };
   let a = await db.prepare("SELECT id FROM accounts WHERE google_sub=?").bind(g.sub).first();
-  const id = a ? a.id : await newAccount(db, "google_sub", [g.sub], now);
+  const id = a ? a.id : await newAccount(db, "google_sub", [g.sub], now, true);
   return { account: id, token: await issueSession(db, id, now) };
 }
 /** Guest cloud account with a backup code (no Google). The code is returned once; only its hash is stored. */
@@ -197,7 +197,7 @@ export async function registerEmail(db, email, password, ip, now) {
   const salt = hex(rand(16)), hash = await pbkdf2(password, salt, PBKDF2_ITER);
   const id = hex(rand(12));
   await db.prepare("INSERT INTO accounts(id,created) VALUES(?,?)").bind(id, now).run();
-  if (CFG.START_COINS > 0) await creditVerified(db, id, "coins", CFG.START_COINS, "start", "start", now);
+  // the start coins are paid when the email is verified (confirmVerify), not at sign-up
   await db.prepare("INSERT INTO creds(email,account,salt,hash,iter,created) VALUES(?,?,?,?,?,?)").bind(e, id, salt, hash, PBKDF2_ITER, now).run();
   return { account: id, token: await issueSession(db, id, now) };
 }
@@ -273,6 +273,7 @@ export async function confirmVerify(db, token, code, now) {
   if (!c) return { error: "no_email" };
   if (!(await checkCode(db, c.email, "verify", code, now))) return { error: "bad_code" };
   await db.prepare("UPDATE creds SET verified=1 WHERE account=?").bind(acc).run();
+  if (CFG.START_COINS > 0) await creditVerified(db, acc, "coins", CFG.START_COINS, "start", "start", now);   // once per account (unique tx)
   return { ok: true, verified: true };
 }
 export async function emailStatus(db, token, now) {

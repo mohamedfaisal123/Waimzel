@@ -71,7 +71,7 @@ export async function handleAccount(req, env, now = Date.now()) {
   if (req.method === "POST" && path === "/acct/ad") { const r = await BX.ad(db, s, body, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/report") { const r = await S.report(db, s, body, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "GET" && path === "/acct/invite") { const r = await IV.mine(db, bearer(req), now); return r.error ? fail(r) : json(r); }
-  if (req.method === "POST" && path === "/acct/invite/redeem") { const r = await IV.redeem(db, bearer(req), body.code, now, ip); return r.error ? fail(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/invite/redeem") { const r = await IV.redeem(db, bearer(req), body.code, now, ip, Number(body.firstRun)); return r.error ? fail(r) : json(r); }
   if (req.method === "GET" && path === "/acct/friends") { const r = await FRD.list(db, bearer(req), now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/friends/add") { const r = await FRD.add(db, bearer(req), body.code, now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/friends/accept") { const r = await FRD.accept(db, bearer(req), body.code, now); return r.error ? fail(r) : json(r); }

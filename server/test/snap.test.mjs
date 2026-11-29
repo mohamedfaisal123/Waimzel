@@ -109,11 +109,11 @@ await t("daily ladder: streak, once a day, reset after a gap; tasks need server-
   [st, r] = await signed("POST", "/acct/season/claim", {}, tok); assert.equal(st, 200); assert.equal(r.coins, 1500);
   [st, r] = await signed("POST", "/acct/season/claim", {}, tok); assert.equal(r.error, "already_claimed");
 });
-await t("start grant: new accounts get START_COINS once through the ledger; nothing else changes", async () => {
+await t("start grant: recovery-code accounts get none (no verified email)", async () => {
   __CFG.START_COINS = 1000;
   const [, n] = await raw("POST", "/acct/create"); const st = (await raw("GET", "/acct/state", null, n.token))[1].state;
-  assert.equal(st.coins, 1000);
-  const rows = await env.DB.prepare("SELECT source, delta FROM ledger WHERE account=?").bind(n.account).all(); assert.equal(rows.results.length, 1); assert.equal(rows.results[0].source, "start");
+  assert.equal(st.coins, 0);
+  const rows = await env.DB.prepare("SELECT source FROM ledger WHERE account=?").bind(n.account).all(); assert.equal(rows.results.length, 0);
   __CFG.START_COINS = 0;
 });
 console.log("snapshot tests passed");

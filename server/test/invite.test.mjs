@@ -72,4 +72,15 @@ await t("invite: late account refused", async () => {
   const a = await acct(), b = await acct(); const code = (await call("GET", "/acct/invite", null, a.token))[1].code;
   T += 8 * 86400e3; assert.equal((await call("POST", "/acct/invite/redeem", { code }, b.token))[1].error, "too_late");
 });
+await t("invite: 48 hour window from account creation and from the app's first launch", async () => {
+  const a = await acct(); const code = (await call("GET", "/acct/invite", null, a.token))[1].code;
+  const b = await acct(), c = await acct(), d = await acct();
+  T += 49 * 3600e3;   // b, c are now 49h old
+  assert.equal((await call("POST", "/acct/invite/redeem", { code }, b.token))[1].error, "too_late");
+  const e2 = await acct();   // fresh account, but the app says it was first launched 50h ago
+  assert.equal((await call("POST", "/acct/invite/redeem", { code, firstRun: T - 50 * 3600e3 }, e2.token))[1].error, "too_late");
+  assert.equal((await call("POST", "/acct/invite/redeem", { code, firstRun: T - 47 * 3600e3 }, e2.token))[1].ok, true);
+  const f = await acct(); T += 47 * 3600e3;
+  assert.equal((await call("POST", "/acct/invite/redeem", { code }, f.token))[1].ok, true);
+});
 console.log("invite tests", n);

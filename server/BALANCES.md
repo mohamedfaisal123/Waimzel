@@ -1,6 +1,8 @@
-# Server-authoritative balances (design, not deployed)
+# Server-authoritative balances
 
-Status: design only. This build has no backend (`CloudConfig.ENDPOINT` is empty), so nothing is saved to a cloud. The phone keeps an outbox of events (`CloudSync`) that a future backend would consume.
+Status: implemented in `src/` (Cloudflare Pages Functions with D1 and Durable Objects, free plan) and covered by `test/*.test.mjs` (run each with `node --test`). All money lives on the server: the phone sends events and never a balance. Guests earn nothing. Reward paths: daily ladder (`daily.js`), ads with a server amount and a daily cap (`account.js` CFG.ADS), server-run Wall War matches, tasks, invites with same-network and per-inviter limits, leaderboard and box rewards. Every credit has a unique tx id per account (replays change nothing). Mail codes are capped at 100 a day (`MAIL_DAY_MAX`). `/health` shows version and commit. `POST /acct/delete` removes an account on a DELETE confirm.
+
+The sections below are the original design notes and may differ in detail from the code.
 
 ## Rules
 1. The phone never sends a balance. It sends events: `{seq, txId, kind, delta, evidence}`. The server computes `coins`, `diamonds`, `xp` itself.

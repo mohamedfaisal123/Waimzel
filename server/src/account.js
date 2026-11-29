@@ -236,7 +236,9 @@ export async function mailSend(env, to, subject, text) {
     body: JSON.stringify({ sender: { name: "Waimzel", email: env.MAIL_SENDER }, to: [{ email: to }], subject, textContent: text }) });
   return r.ok;
 }
+export const MAIL_DAY_MAX = 100;   // free mail provider allows 100 a day; stop before it does so codes never fail silently
 async function issueCode(db, env, e, purpose, subject, now) {
+  if (await limited(db, "mailday", 86400e3, MAIL_DAY_MAX, now)) return "limit";
   const code = String(1e5 + (new DataView(rand(4).buffer).getUint32(0) % 9e5));
   const salt = hex(rand(8));
   await db.prepare("INSERT OR REPLACE INTO mailcodes(email,purpose,hash,expires,tries) VALUES(?,?,?,?,0)").bind(e, purpose, salt + ":" + await sha256(salt + code), now + CODE_TTL).run();
@@ -261,7 +263,8 @@ export async function sendVerify(db, env, token, ip, now) {
   if (!c) return { error: "no_email" };
   if (c.verified) return { ok: true, already: true };
   if (await limited(db, "vsend:" + (await sha256(c.email)), 3600e3, 5, now)) return { error: "rate_limited" };
-  return (await issueCode(db, env, c.email, "verify", "Verify your Waimzel email", now)) ? { ok: true } : { error: "mail_failed" };
+  const r = await issueCode(db, env, c.email, "verify", "Verify your Waimzel email", now);
+  return r === "limit" ? { error: "mail_limit" } : r ? { ok: true } : { error: "mail_failed" };
 }
 export async function confirmVerify(db, token, code, now) {
   const ses = await auth(db, token, now); if (!ses) return { error: "unauthorized" }; const acc = ses.account;

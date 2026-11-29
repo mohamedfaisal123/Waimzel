@@ -30,7 +30,7 @@ export async function handleAccount(req, env, now = Date.now()) {
   let body = {}, bodyText = "";
   if (req.method === "POST") { const t = await req.text(); bodyText = t; if (t.length > 20000) return json({ error: "too_large" }, 413); try { body = t ? JSON.parse(t) : {}; } catch { return json({ error: "bad_json" }, 400); } }
   const ip = ipOf(req), path = url.pathname;
-  const fail = (r) => json({ error: r.error }, r.error === "rate_limited" ? 429 : r.error === "unauthorized" ? 401 : 400);
+  const fail = (r) => json({ error: r.error }, (r.error === "rate_limited" || r.error === "mail_limit") ? 429 : r.error === "unauthorized" ? 401 : 400);
   if (req.method === "POST" && path === "/acct/google") {
     if (!env.GOOGLE_CLIENT_ID) return json({ error: "not_configured" }, 503);
     const r = await A.signInGoogle(db, body.idToken, await jwks(env), env.GOOGLE_CLIENT_ID, ip, now);

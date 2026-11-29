@@ -53,4 +53,13 @@ await t("HTTP routes answer 503 without a key and 200 status", async () => {
   assert.equal((await (await q("/acct/mail/status", "GET")).json()).available, false);
   assert.equal((await q("/acct/email/reset/send", "POST", { email: "p@example.com" })).status, 503);
 });
+await t("daily mail cap: 100 a day, then mail_limit, next day works", async () => {
+  const db2 = db, sent2 = [], B = T0 + 200 * 86400e3; const env2 = { DB: db2, mailFetch: async () => { sent2.push(1); return true; } };
+  const toks = [];
+  for (let i = 0; i < 101; i++) toks.push((await A.registerEmail(db2, "u" + i + "@example.com", "first pass 1", "9.9." + i + ".1", B)).token);
+  for (let i = 0; i < 100; i++) assert.ok((await A.sendVerify(db2, env2, toks[i], "9.9.0.1", B + i)).ok, "mail " + i);
+  assert.equal((await A.sendVerify(db2, env2, toks[100], "9.9.0.1", B + 500)).error, "mail_limit");
+  assert.equal(sent2.length, 100);
+  assert.ok((await A.sendVerify(db2, env2, toks[100], "9.9.0.1", B + 25 * 3600e3)).ok);
+});
 console.log(n, "passed");

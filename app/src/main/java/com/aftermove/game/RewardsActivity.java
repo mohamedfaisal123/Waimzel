@@ -26,6 +26,7 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
 
     private LinearLayout row;
     private HomeShapes.RefLayout chrome;
+    private static View flipP(View v, boolean f) { if (f) v.setScaleX(-1f); return v; }
     private void ar(View v, float x, float y, float w, float h) { chrome.addRef(v, x, y, w, h, HomeShapes.RefLayout.LEFT, 1.104f, HomeShapes.RefLayout.CHROME); }
     private android.graphics.Bitmap homeAsset(String n) { try (java.io.InputStream in = getAssets().open("home/" + n)) { return android.graphics.BitmapFactory.decodeStream(in); } catch (Exception e) { return null; } }
     private android.widget.ImageView refImg(String n) { android.widget.ImageView v = new android.widget.ImageView(this); v.setImageBitmap(homeAsset(n)); v.setScaleType(android.widget.ImageView.ScaleType.FIT_XY); return v; }
@@ -35,7 +36,8 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
         if (chrome == null) return;
         Wz.toolbarInsets(this, titleV, backV, bars);
         offers.setPadding(bars[0], 0, bars[2], 0);
-        chrome.setInsets(bars[0] + Math.round(12.5f * getResources().getDisplayMetrics().density), bars[1], bars[2] + Math.round(10f * getResources().getDisplayMetrics().density), bars[3]);
+        { int a = Math.round(12.5f * getResources().getDisplayMetrics().density), b = Math.round(10f * getResources().getDisplayMetrics().density); boolean m = chrome.mirrored();   // mirrored in Arabic, like Home
+          chrome.setInsets(bars[0] + (m ? b : a), bars[1], bars[2] + (m ? a : b), bars[3]); }
     }
 
     private TextView status, coinsTv, gemsTv;
@@ -53,12 +55,12 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
         Wz.toolbar(this, root, title, back);
         // Coin and Diamond pills: the same pictures, sizes and reference positions as Home, in the same layout with the same side insets.
         final float S = getResources().getDisplayMetrics().heightPixels / 720f;
-        chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome");
+        chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome"); chrome.mirrorInRtl(); final boolean rtlP = chrome.mirrored();
         coinsTv = new TextView(this); gemsTv = new TextView(this);
         for (TextView t : new TextView[]{coinsTv, gemsTv}) { t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.92f * S); t.setGravity(Gravity.CENTER); t.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); }
         coinsTv.setTag("coins"); gemsTv.setTag("diamonds"); coinsTv.setContentDescription(getString(R.string.a11y_coins)); gemsTv.setContentDescription(getString(R.string.a11y_diamonds));
-        ar(refImg("rc_coinpill.webp"), 347.8f, 18.1f, 152, 44); ar(refImg("refcoin.webp"), 332.8f, 16.1f, 46, 46); ar(coinsTv, 381.8f, 22.1f, 76, 36);
-        ar(refImg("rc_gempill.webp"), 547.8f, 18.1f, 152, 44); ar(refImg("refgem.webp"), 530.8f, 14.1f, 52, 50); ar(gemsTv, 581.8f, 22.1f, 76, 36);
+        ar(flipP(refImg("rc_coinpill.webp"), rtlP), 347.8f, 18.1f, 152, 44); ar(refImg("refcoin.webp"), 332.8f, 16.1f, 46, 46); ar(coinsTv, 381.8f, 22.1f, 76, 36);
+        ar(flipP(refImg("rc_gempill.webp"), rtlP), 547.8f, 18.1f, 152, 44); ar(refImg("refgem.webp"), 530.8f, 14.1f, 52, 50); ar(gemsTv, 581.8f, 22.1f, 76, 36);
         for (int k = 0; k < 2; k++) {
             View plus = new View(this); plus.setTag(k == 0 ? "coins_plus" : "diamonds_plus"); final boolean gem = k == 1;
             plus.setOnClickListener(v -> { View c = row.findViewWithTag(gem ? "gem_pack_0" : "coin_pack_0"); if (c != null) ((HorizontalScrollView) row.getParent()).smoothScrollTo(Math.max(0, c.getLeft() - dp(16)), 0); });

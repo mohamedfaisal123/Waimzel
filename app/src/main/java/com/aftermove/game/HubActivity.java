@@ -108,7 +108,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     }
 
     /** The tab bar picture shows Home selected. For any other page a gold frame is drawn over the chosen tab and Home's gold is covered. */
-    private ImageView navBg; private View navPlain; private ImageView navIcons; private final android.graphics.Bitmap[] navIconBmp = new android.graphics.Bitmap[4]; private final View[] navGlow = new View[3];
+    private boolean navRtl; private ImageView navR; private final android.graphics.Bitmap[] navRBmp = new android.graphics.Bitmap[4]; private ImageView navBg; private View navPlain; private ImageView navIcons; private final android.graphics.Bitmap[] navIconBmp = new android.graphics.Bitmap[4]; private final View[] navGlow = new View[3];
     @Override protected boolean padForSystemBars() { return false; }
     @Override protected void onBarsChanged() { View d = getWindow().getDecorView(); if (d != null) applyInsets(d); }
     private void applyInsets(View v) {
@@ -124,7 +124,8 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         int[] lbl = {R.string.nav_home, R.string.nav_board, R.string.nav_shop, R.string.nav_more};
         int[] icn = {R.drawable.ic_home, R.drawable.ic_trophy, R.drawable.ic_cart, R.drawable.ic_grid};
         boolean live = cur != PAGE_HOME;
-        navBg.setVisibility(live ? View.INVISIBLE : View.VISIBLE); navPlain.setVisibility(live ? View.VISIBLE : View.INVISIBLE);
+        if (navRtl && navR != null) { navBg.setVisibility(View.INVISIBLE); navPlain.setVisibility(View.INVISIBLE); for (int k = 0; k < 3; k++) navGlow[k].setVisibility(View.INVISIBLE); navIcons.setVisibility(View.INVISIBLE); navR.setVisibility(View.VISIBLE); if (navRBmp[cur] != null) navR.setImageBitmap(navRBmp[cur]); live = false; }
+        else navBg.setVisibility(live ? View.INVISIBLE : View.VISIBLE); navPlain.setVisibility(live ? View.VISIBLE : View.INVISIBLE);
         for (int k = 0; k < 3; k++) navGlow[k].setVisibility(live && cur == k + 1 ? View.VISIBLE : View.INVISIBLE);
         if (navIcons != null) { navIcons.setVisibility(live ? View.VISIBLE : View.INVISIBLE); if (live && navIconBmp[cur] != null) navIcons.setImageBitmap(navIconBmp[cur]); }
         for (int i = 0; i < 4; i++) {
@@ -165,6 +166,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     /** Test hook for the Mail count picture; real value comes from mailUnread. */
     static int testMailCount = -1;
     static int mailUnread(android.content.Context c) { return testMailCount >= 0 ? testMailCount : 0; }
+    private View flipIf(View v, boolean f) { if (f) v.setScaleX(-1f); return v; }
     private ImageView refImg(String n) {
         ImageView v = new ImageView(this); v.setImageBitmap(asset(n)); v.setScaleType(ImageView.ScaleType.FIT_XY);
         return v;
@@ -289,8 +291,8 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         for (int i = 0; i < 4; i++) { pages.addView(page[i], new FrameLayout.LayoutParams(-1, -1)); page[i].setVisibility(i == 0 ? View.VISIBLE : View.INVISIBLE); }
 
         // ---- chrome in the 1280x720 reference space: pieces cut from the reference image (text and icons removed where they are live) plus live content
-        HomeShapes.RefLayout chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome");
-        View cardBg = refImg("rc_profile.webp"); cardBg.setTag("levelbar"); ar(chrome, cardBg, 107.4f, 16.3f, 199.3f, 76, HomeShapes.RefLayout.LEFT, 1.15f);
+        HomeShapes.RefLayout chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome"); chrome.mirrorInRtl(); final boolean rtlH = chrome.mirrored();
+        View cardBg = flipIf(refImg("rc_profile.webp"), rtlH); cardBg.setTag("levelbar"); ar(chrome, cardBg, 107.4f, 16.3f, 199.3f, 76, HomeShapes.RefLayout.LEFT, 1.15f);
         ImageView face = new ImageView(this); face.setTag("profile_face"); face.setScaleType(ImageView.ScaleType.CENTER_CROP);
         int oid = Outfits.current(this); Bitmap fb = faceOf(asset0("boy/" + (oid > 0 ? "o" + oid + "/" : "") + "front.webp")); if (fb != null) face.setImageBitmap(fb);
         { android.graphics.drawable.GradientDrawable fo = new android.graphics.drawable.GradientDrawable(); fo.setShape(android.graphics.drawable.GradientDrawable.OVAL); fo.setColor(0xFF2A78E0); face.setBackground(fo); } face.setClipToOutline(true);
@@ -300,11 +302,11 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         TextView nameTv = Wz.text(this, "Player".equals(Points.playerName(this)) ? getString(R.string.player_default) : Points.playerName(this), 13, Color.WHITE); nameTv.setTag("profile_name"); nameTv.setSingleLine(true);
         nameTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 28 * 0.92f * S); nameTv.setGravity(Gravity.CENTER_VERTICAL); nameTv.setShadowLayer(0, 0, 0, 0);
         fitText(nameTv, HomeShapes.TB * 28 * 0.92f * S);
-        nameTv.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); nameTv.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); nameTv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        nameTv.setLayoutDirection(rtlH ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR); nameTv.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); nameTv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         ar(chrome, nameTv, 142.4f, 30.3f, 155, 32, HomeShapes.RefLayout.LEFT, 1.15f);
         levelTv = Wz.text(this, "", 11, Color.WHITE); levelTv.setTag("level"); levelTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 20 * 0.92f * S); levelTv.setGravity(Gravity.CENTER_VERTICAL); levelTv.setShadowLayer(0, 0, 0, 0);
         levelTv.setSingleLine(true); fitText(levelTv, HomeShapes.TB * 20 * 0.92f * S);
-        levelTv.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); levelTv.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); levelTv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        levelTv.setLayoutDirection(rtlH ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR); levelTv.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); levelTv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         ar(chrome, levelTv, 142.4f, 58.3f, 54, 24, HomeShapes.RefLayout.LEFT, 1.15f);
         View profileTap = new View(this); profileTap.setTag("profile_tap"); profileTap.setContentDescription(getString(R.string.profile_title)); profileTap.setClickable(true);
         profileTap.setOnClickListener(v -> Sfx.open(this, new Intent(this, ProfileActivity.class), true));
@@ -313,16 +315,16 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         chrome.addRef(xpTv, 0, 0, 1, 1);
         FrameLayout track = new FrameLayout(this); track.setBackground(rg(0xFF0C1446, 0xFF0C1446, 0xFF0C1446, 7 * S, 1)); xpTrack = track;
         xpFill = new View(this); xpFill.setBackground(rg(0xFFFFC93C, 0xFFE8861A, 0xFFFFC93C, 7 * S, 1));
-        track.addView(xpFill, new FrameLayout.LayoutParams(0, -1));
+        track.addView(xpFill, new FrameLayout.LayoutParams(0, -1, rtlH ? Gravity.RIGHT : Gravity.LEFT));
         ar(chrome, track, 190.4f, 62.3f, 102, 13, HomeShapes.RefLayout.LEFT, 1.15f);
         coinsTv = new TextView(this); diamondsTv = new TextView(this);
         for (TextView t : new TextView[]{coinsTv, diamondsTv}) { t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.92f * S); t.setGravity(Gravity.CENTER); t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)); }
         for (TextView t : new TextView[]{coinsTv, diamondsTv}) { t.setSingleLine(true); fitText(t, HomeShapes.TB * 24 * 0.92f * S); }
         coinsTv.setTag("coins"); diamondsTv.setTag("diamonds"); coinsTv.setContentDescription(getString(R.string.a11y_coins)); diamondsTv.setContentDescription(getString(R.string.a11y_diamonds));
-        ar(chrome, refImg("rc_coinpill.webp"), 370.6f, 18.1f, 152, 44, HomeShapes.RefLayout.LEFT, 1.104f);
+        ar(chrome, flipIf(refImg("rc_coinpill.webp"), rtlH), 370.6f, 18.1f, 152, 44, HomeShapes.RefLayout.LEFT, 1.104f);
         ar(chrome, refImg("refcoin.webp"), 355.6f, 16.1f, 46, 46, HomeShapes.RefLayout.LEFT, 1.104f);
         ar(chrome, coinsTv, 404.6f, 22.1f, 76, 36, HomeShapes.RefLayout.LEFT, 1.104f);
-        ar(chrome, refImg("rc_gempill.webp"), 570.6f, 18.1f, 152, 44, HomeShapes.RefLayout.LEFT, 1.104f);
+        ar(chrome, flipIf(refImg("rc_gempill.webp"), rtlH), 570.6f, 18.1f, 152, 44, HomeShapes.RefLayout.LEFT, 1.104f);
         ar(chrome, refImg("refgem.webp"), 553.6f, 14.1f, 52, 50, HomeShapes.RefLayout.LEFT, 1.104f);
         ar(chrome, diamondsTv, 604.6f, 22.1f, 76, 36, HomeShapes.RefLayout.LEFT, 1.104f);
         for (int k = 0; k < 2; k++) {
@@ -355,7 +357,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         // In-screen ad card (Native style, game blue, "Ad" badge), away from the buttons; empty until an ad has loaded
         View adCard = Ads.homeCard(this); adCard.setTag("ad_card");
         chrome.addRef(adCard, (271f - 172.5f) * CK, (797f - 36f - 34) * CK, 345f * CK, 72f * CK, HomeShapes.RefLayout.LEFT, 1f, HomeShapes.RefLayout.NONE);
-        ImageView playImg = refImg("rc_play.webp"); playImg.setTag("play_img"); playImg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        ImageView playImg = (ImageView) flipIf(refImg("rc_play.webp"), rtlH); playImg.setTag("play_img"); playImg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         final float PS = 0.92f, PW = 342f * PS, PH = 143f * PS, PX0 = cr(1669f) - PW / 2f, PY0 = (797f - 41) * CK - PH / 2f;
         ar(chrome, playImg, PX0, PY0, PW, PH, HomeShapes.RefLayout.RIGHT, 1.0f);
         TextView playTv = Wz.text(this, getString(R.string.hub_play), 30, Color.WHITE); playTv.setTag("play_btn"); playTv.setGravity(Gravity.CENTER); playTv.setSingleLine(true);
@@ -371,6 +373,8 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         navIcons = new ImageView(this); navIcons.setScaleType(ImageView.ScaleType.FIT_XY); navIcons.setTag("nav_icons");   // same icon pictures as the Home bar, gold on the chosen tab
         for (int k = 1; k < 4; k++) navIconBmp[k] = asset("nav_icons_s" + k + ".webp");
         ar(chrome, navIcons, 372, 612 - 26 * CK, 546, 102, 0, 1.25f);
+        navRtl = rtlH;
+        if (navRtl) { navR = new ImageView(this); navR.setScaleType(ImageView.ScaleType.FIT_XY); navR.setTag("nav_r"); for (int k = 0; k < 4; k++) navRBmp[k] = asset("nav_r_s" + k + ".webp"); ar(chrome, navR, 372, 612 - 26 * CK, 546, 102, 0, 1.25f); }   // right-to-left: one picture per chosen tab, order reversed, Home at the right
         float[][] tabs = {{380, 138}, {520, 148}, {668, 122}, {790, 118}};
         int[] ids = {R.string.nav_home, R.string.nav_board, R.string.nav_shop, R.string.nav_more};
         int[] idx = {PAGE_HOME, PAGE_BOARD, PAGE_SHOP, PAGE_MORE}; String[] tg = {"nav_home", "nav_board", "nav_shop", "nav_more"};

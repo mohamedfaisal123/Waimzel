@@ -21,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode;
 public class RtlTest {
     private <T extends Activity> T open(Class<T> k) { Application a = RuntimeEnvironment.getApplication(); return Robolectric.buildActivity(k, new Intent(a, k)).setup().get(); }
 
-    @Test public void menuScreensMirrorAndHomeDoesNot() throws Exception {
+    @Test public void menuScreensMirror() throws Exception {
         Application a = RuntimeEnvironment.getApplication(); Wallet.reset(a); Lang.set(a, "ar");
         Class<?>[] mirrored = {SettingsActivity.class, ProfileActivity.class, RewardsActivity.class, StatsActivity.class, LobbyActivity.class, WallWarEntryActivity.class, StageLobbyActivity.class, StageCreateActivity.class};
         for (Class<?> k : mirrored) {

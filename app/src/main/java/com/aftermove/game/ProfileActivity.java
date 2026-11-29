@@ -88,6 +88,7 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
             TextView id = Wz.text(this, getString(R.string.profile_id, Session.accountId(this)), 14, Color.WHITE); id.setTag("profile_id"); id.setGravity(Gravity.CENTER); id.setSingleLine(false);
             box.addView(id, row());
             addVerifyBlock();
+            addDeleteButton();
             return;
         }
         if (mode == MENU) {
@@ -195,6 +196,25 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
         }
         box.addView(purple(getString(R.string.profile_cancel), "profile_back_menu", () -> { mode = SIGN_IN; codeSent = false; render(); }), row());
     }
+    /** Account deletion (store policy). A confirm dialog first; the server removes the account and its data, then this phone forgets the sign-in. */
+    private void addDeleteButton() {
+        TextView d = Wz.text(this, getString(R.string.profile_delete), 15, Color.WHITE); d.setTag("profile_delete"); d.setGravity(Gravity.CENTER); d.setShadowLayer(0, 0, 0, 0); d.setSingleLine(true);
+        d.setBackground(Wz.button(this, 0xFFE05A5A, 0xFFB3262F, 0xFF4A0A12, 22)); d.setPadding(dp(12), 0, dp(12), dp(3)); d.setClickable(true);
+        d.setOnClickListener(x -> Overlay.show(this, getString(R.string.profile_delete_title), getString(R.string.profile_delete_body), R.string.profile_delete_do, this::deleteAccountNow, R.string.not_now, null));
+        box.addView(d, gap(26, 44));
+    }
+    private void deleteAccountNow() {
+        if (busy) return; busy = true;
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(); o.put("confirm", "DELETE");
+            CloudAuth.call(this, "POST", "/acct/delete", o, true, false, (ok, err, r) -> {
+                busy = false;
+                if (ok) { Session.logout(this); Toast.makeText(this, R.string.profile_delete_done, Toast.LENGTH_LONG).show(); finish(); }
+                else Toast.makeText(this, R.string.profile_delete_failed, Toast.LENGTH_LONG).show();
+            });
+        } catch (org.json.JSONException ex) { busy = false; }
+    }
+
     /** Signed-in: email state, and a Verify email step for accounts that registered with an email. */
     private void addVerifyBlock() {
         if (verified == null) {

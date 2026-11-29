@@ -531,4 +531,10 @@
     <string name="outfit_n">Atuendo %1$d</string>
     <plurals name="stats_matches_n"><item quantity="one">%d partida</item><item quantity="other">%d partidas</item></plurals>
     <plurals name="stats_wins_n"><item quantity="one">%d victoria</item><item quantity="other">%d victorias</item></plurals>
+    <string name="profile_delete">Eliminar cuenta</string>
+    <string name="profile_delete_title">¿Eliminar la cuenta?</string>
+    <string name="profile_delete_body">Se eliminarán de forma permanente tu cuenta, monedas, gemas, nivel, amigos y progreso del servidor y de este teléfono. No se puede deshacer.</string>
+    <string name="profile_delete_do">Eliminar</string>
+    <string name="profile_delete_done">Cuenta eliminada</string>
+    <string name="profile_delete_failed">No se pudo eliminar la cuenta. Revisa la conexión e inténtalo de nuevo.</string>
 </resources>

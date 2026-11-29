@@ -531,4 +531,10 @@
     <string name="outfit_n">Outfit %1$d</string>
     <plurals name="stats_matches_n"><item quantity="one">%d partita</item><item quantity="other">%d partite</item></plurals>
     <plurals name="stats_wins_n"><item quantity="one">%d vittoria</item><item quantity="other">%d vittorie</item></plurals>
+    <string name="profile_delete">Elimina account</string>
+    <string name="profile_delete_title">Eliminare l\'account?</string>
+    <string name="profile_delete_body">Il tuo account, le monete, le gemme, il livello, gli amici e i progressi verranno eliminati in modo permanente dal server e da questo telefono. Non si può annullare.</string>
+    <string name="profile_delete_do">Elimina</string>
+    <string name="profile_delete_done">Account eliminato</string>
+    <string name="profile_delete_failed">Impossibile eliminare l\'account. Controlla la connessione e riprova.</string>
 </resources>

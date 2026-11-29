@@ -556,4 +556,10 @@
     <string name="hub_special">حدث خاص</string>
     <string name="lobby_start">ابدأ</string>
     <string name="reward_one">مكافأة</string>
+    <string name="profile_delete">حذف الحساب</string>
+    <string name="profile_delete_title">حذف الحساب؟</string>
+    <string name="profile_delete_body">سيتم حذف حسابك وعملاتك وجواهرك ومستواك وأصدقائك وتقدمك نهائيًا من الخادم ومن هذا الهاتف. لا يمكن التراجع.</string>
+    <string name="profile_delete_do">حذف</string>
+    <string name="profile_delete_done">تم حذف الحساب</string>
+    <string name="profile_delete_failed">تعذر حذف الحساب. تحقق من الاتصال وحاول مرة أخرى.</string>
 </resources>

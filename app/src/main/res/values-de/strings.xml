@@ -531,4 +531,10 @@
     <string name="outfit_n">Outfit %1$d</string>
     <plurals name="stats_matches_n"><item quantity="one">%d Spiel</item><item quantity="other">%d Spiele</item></plurals>
     <plurals name="stats_wins_n"><item quantity="one">%d Sieg</item><item quantity="other">%d Siege</item></plurals>
+    <string name="profile_delete">Konto löschen</string>
+    <string name="profile_delete_title">Konto löschen?</string>
+    <string name="profile_delete_body">Dein Konto, deine Münzen, Edelsteine, dein Level, deine Freunde und dein Fortschritt werden dauerhaft vom Server und von diesem Handy gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="profile_delete_do">Löschen</string>
+    <string name="profile_delete_done">Konto gelöscht</string>
+    <string name="profile_delete_failed">Das Konto konnte nicht gelöscht werden. Prüfe die Verbindung und versuche es erneut.</string>
 </resources>

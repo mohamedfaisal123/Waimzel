@@ -68,7 +68,9 @@ public class LayoutFitTest {
 
     @Test public void noOverlapsAtAnySize() throws Exception {
         StringBuilder done = new StringBuilder();
+        int chunkN = Integer.parseInt(System.getenv().getOrDefault("LAYOUT_CHUNKS", "1")), chunkK = Integer.parseInt(System.getenv().getOrDefault("LAYOUT_CHUNK", "0")), si = -1;   // the sizes can be split over several runs to stay inside the test memory limit
         for (Object[] s : SIZES) {
+            si++; if (si % chunkN != chunkK) continue;
             int wdp = (Integer) s[0], hdp = (Integer) s[1]; String dens = (String) s[2]; float d = (Float) s[3];
             RuntimeEnvironment.setQualifiers("w" + wdp + "dp-h" + hdp + "dp-notnight-" + dens);
             int W = Math.round(wdp * d), H = Math.round(hdp * d);

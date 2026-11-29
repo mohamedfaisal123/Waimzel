@@ -531,4 +531,10 @@
     <string name="outfit_n">服装 %1$d</string>
     <plurals name="stats_matches_n"><item quantity="other">%d 场比赛</item></plurals>
     <plurals name="stats_wins_n"><item quantity="other">%d 场胜利</item></plurals>
+    <string name="profile_delete">删除账号</string>
+    <string name="profile_delete_title">删除账号？</string>
+    <string name="profile_delete_body">你的账号、金币、宝石、等级、好友和进度将从服务器和此手机永久删除，无法恢复。</string>
+    <string name="profile_delete_do">删除</string>
+    <string name="profile_delete_done">账号已删除</string>
+    <string name="profile_delete_failed">无法删除账号。请检查网络后重试。</string>
 </resources>

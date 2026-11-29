@@ -108,7 +108,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     }
 
     /** The tab bar picture shows Home selected. For any other page a gold frame is drawn over the chosen tab and Home's gold is covered. */
-    private ImageView navBg; private View navPlain; private final View[] navGlow = new View[3];
+    private ImageView navBg; private View navPlain; private ImageView navIcons; private final android.graphics.Bitmap[] navIconBmp = new android.graphics.Bitmap[4]; private final View[] navGlow = new View[3];
     @Override protected boolean padForSystemBars() { return false; }
     @Override protected void onBarsChanged() { View d = getWindow().getDecorView(); if (d != null) applyInsets(d); }
     private void applyInsets(View v) {
@@ -126,6 +126,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         boolean live = cur != PAGE_HOME;
         navBg.setVisibility(live ? View.INVISIBLE : View.VISIBLE); navPlain.setVisibility(live ? View.VISIBLE : View.INVISIBLE);
         for (int k = 0; k < 3; k++) navGlow[k].setVisibility(live && cur == k + 1 ? View.VISIBLE : View.INVISIBLE);
+        if (navIcons != null) { navIcons.setVisibility(live ? View.VISIBLE : View.INVISIBLE); if (live && navIconBmp[cur] != null) navIcons.setImageBitmap(navIconBmp[cur]); }
         for (int i = 0; i < 4; i++) {
             boolean on = i == cur;
             TextView h = navTab[i];
@@ -135,10 +136,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
                 h.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)); h.setShadowLayer(0, 0, 0, 0);
                 h.setCompoundDrawables(null, null, null, null); h.setCompoundDrawablePadding(0); h.setPadding(0, 0, 0, Math.round(8 * S)); continue;
             }
-            h.setText(lbl[i]); h.setTextColor(on ? 0xFFFFC24A : 0xFFE8EEFF); h.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 15.5f * S); h.setGravity(Gravity.CENTER);
+            h.setText(lbl[i]); h.setTextColor(0xFFFFFFFF); h.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 15.5f * S); h.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);   // same words style as Home
             h.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)); h.setShadowLayer(0, 0, 0, 0);
-            android.graphics.drawable.Drawable ic = getDrawable(icn[i]).mutate(); ic.setTint(on ? 0xFFFFC24A : 0xFFE8EEFF); int isz = Math.round(44 * S); ic.setBounds(0, 0, isz, isz);
-            h.setCompoundDrawables(null, ic, null, null); h.setCompoundDrawablePadding(Math.round(2 * S)); h.setPadding(0, Math.round(1 * S), 0, 0);
+            h.setCompoundDrawables(null, null, null, null); h.setCompoundDrawablePadding(0); h.setPadding(0, 0, 0, Math.round(8 * S));
         }
     }
 
@@ -368,6 +368,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         navPlain.addOnLayoutChangeListener((nv, n1, n2, n3, n4, n5, n6, n7, n8) -> { if (n3 - n1 != n7 - n5) { float f = Math.min(1f, (n3 - n1) / (546f * (getResources().getDisplayMetrics().heightPixels / 720f) * 1.25f)); if (Math.abs(f - lastNf) > 0.01f) styleNav(); } });
         String[] gl = {"nav_glow_board.webp", "nav_glow_shop.webp", "nav_glow_more.webp"}; int[][] gp = {{147, 150}, {297, 122}, {419, 127}};
         for (int k = 0; k < 3; k++) { ImageView gv = refImg(gl[k]); gv.setTag("nav_glow" + (k + 1)); navGlow[k] = gv; ar(chrome, gv, 372 + gp[k][0], 612 - 26 * CK, gp[k][1], 102, 0, 1.25f); }
+        navIcons = new ImageView(this); navIcons.setScaleType(ImageView.ScaleType.FIT_XY); navIcons.setTag("nav_icons");   // same icon pictures as the Home bar, gold on the chosen tab
+        for (int k = 1; k < 4; k++) navIconBmp[k] = asset("nav_icons_s" + k + ".webp");
+        ar(chrome, navIcons, 372, 612 - 26 * CK, 546, 102, 0, 1.25f);
         float[][] tabs = {{380, 138}, {520, 148}, {668, 122}, {790, 118}};
         int[] ids = {R.string.nav_home, R.string.nav_board, R.string.nav_shop, R.string.nav_more};
         int[] idx = {PAGE_HOME, PAGE_BOARD, PAGE_SHOP, PAGE_MORE}; String[] tg = {"nav_home", "nav_board", "nav_shop", "nav_more"};

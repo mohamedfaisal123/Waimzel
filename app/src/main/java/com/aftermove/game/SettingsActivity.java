@@ -75,6 +75,8 @@ public class SettingsActivity extends BaseActivity implements WzDialog.OverPage 
             if (Math.abs(v.getTextSize() - sp * d) > 0.5f) v.setTextSize(sp);
         });
     }
+    /** Long words (Arabic, German) shrink to fit two lines instead of being cut. */
+    private void fitLabel(TextView v) { v.setEllipsize(null); v.setSingleLine(false); v.setMaxLines(2); if (android.os.Build.VERSION.SDK_INT >= 26) v.setAutoSizeTextTypeUniformWithConfiguration(10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP); }
     private TextView btn(String label, String tag, boolean gold, Runnable r) {
         TextView v = Wz.text(this, label, 14, gold ? 0xFF3A2200 : Color.WHITE); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setMaxLines(1); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); v.setShadowLayer(0, 0, 0, 0);
         v.setBackground(gold ? Wz.button(this, 0xFFFFD34D, 0xFFE59A12, 0xFF7A4A00, 14) : Wz.button(this, Wz.PURPLE, Wz.PURPLE_D, 0xFF241060, 14)); v.setPadding(dp(8), dp(5), dp(8), dp(8));
@@ -155,11 +157,11 @@ public class SettingsActivity extends BaseActivity implements WzDialog.OverPage 
         LinearLayout r4 = box(false); r4.setGravity(Gravity.CENTER_VERTICAL);
         TextView st = tv(getString(in ? R.string.profile_signed_in : R.string.set_guest), 15, in ? 0xFF7CE6A0 : SOFT); st.setTag("set_account_state"); st.setShadowLayer(0, 0, 0, 0); r4.addView(st, lp(0, -2, 1, 0, 0, 8, 0));
         if (in) { TextView so = btn(getString(R.string.profile_sign_out), "set_sign_out", false, () -> new WzDialog(this).title(getString(R.string.profile_sign_out)).message(getString(R.string.set_sign_out_ask))
-            .no(getString(R.string.stats_reset_no)).yes(getString(R.string.profile_sign_out), () -> { Session.logout(this); render(); }).show()); so.setTextSize(14); so.setMaxLines(2); so.setMinHeight(dp(40)); r4.addView(so, lp(0, -2, 1, 0, 0, 6, 0)); }
-        TextView sts = btn(getString(R.string.stats_open), "set_open_stats", false, () -> startActivity(new android.content.Intent(this, StatsActivity.class))); sts.setTextSize(14); sts.setMaxLines(2); sts.setMinHeight(dp(40)); r4.addView(sts, lp(0, -2, 1, 0, 0, 6, 0));
+            .no(getString(R.string.stats_reset_no)).yes(getString(R.string.profile_sign_out), () -> { Session.logout(this); render(); }).show()); so.setMaxLines(2); so.setMinHeight(dp(44)); fitLabel(so); r4.addView(so, lp(0, -2, 1, 0, 0, 6, 0)); }
+        TextView sts = btn(getString(R.string.stats_open), "set_open_stats", false, () -> startActivity(new android.content.Intent(this, StatsActivity.class))); sts.setMaxLines(2); sts.setMinHeight(dp(44)); fitLabel(sts); r4.addView(sts, lp(0, -2, 1, 0, 0, 6, 0));
         TextView rst = btn(getString(R.string.stats_reset), "set_reset_stats", false, () -> new WzDialog(this).title(getString(R.string.stats_reset)).message(getString(R.string.stats_reset_ask))
             .no(getString(R.string.stats_reset_no)).yes(getString(R.string.stats_reset_yes), () -> { PlayerStats.resetStats(this); android.widget.Toast.makeText(this, R.string.set_stats_cleared, android.widget.Toast.LENGTH_SHORT).show(); }).show());
-        rst.setTextSize(14); rst.setMaxLines(2); rst.setMinHeight(dp(40)); r4.addView(rst, lp(0, -2, 1, 0, 0, 0, 0));
+        rst.setMaxLines(2); rst.setMinHeight(dp(44)); fitLabel(rst); r4.addView(rst, lp(0, -2, 1, 0, 0, 0, 0));
         b4.addView(r4, lp(-1, -2, 0, 0, 0, 0, 4));
         if (CrashLog.last(this) != null) {   // shown only after the app crashed: copy the report so the cause can be read
             TextView cr = btn("Copy last crash report", "set_copy_crash", false, () -> { ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("crash", CrashLog.last(this))); android.widget.Toast.makeText(this, "Copied", android.widget.Toast.LENGTH_SHORT).show(); });

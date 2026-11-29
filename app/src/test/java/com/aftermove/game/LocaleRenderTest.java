@@ -19,7 +19,7 @@ public class LocaleRenderTest {
     private <T extends Activity> T open(Class<T> k) { Application a = RuntimeEnvironment.getApplication(); return Robolectric.buildActivity(k, new Intent(a, k)).setup().get(); }
     @Test public void renderDeAndZh() throws Exception {
         Application a = RuntimeEnvironment.getApplication();
-        for (String l : new String[]{"de", "zh"}) {
+        for (String l : (System.getenv("LOC") == null ? "de,zh" : System.getenv("LOC")).split(",")) {
             Wallet.reset(a); Lang.set(a, l);
             Class<?>[] ks = {HubActivity.class, RewardsActivity.class, SettingsActivity.class, ProfileActivity.class, LobbyActivity.class, StatsActivity.class};
             for (Class<?> k : ks) { Activity act = open((Class<? extends Activity>) k); UiTest.save(act.getWindow().getDecorView(), 2340, 1080, "loc_" + l + "_" + k.getSimpleName() + ".png"); }

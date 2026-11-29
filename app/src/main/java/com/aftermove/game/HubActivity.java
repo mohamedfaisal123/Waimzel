@@ -223,7 +223,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         boy.setOutfit(Outfits.current(this));
         // Wall War is the only game for now, a small side card. The big main-game slot (play button) is left empty on purpose: nothing is drawn there until that game exists.
         String[] names = {"", getString(R.string.game_inkwar)};
-        for (int[] q : new int[][]{{1, 22, 296, 104, 111}}) {
+        for (int[] q : new int[][]{{1, 22, 226, 104, 111}}) {
             final int s = q[0];
             FrameLayout card = new FrameLayout(this);
             ImageView iv = new ImageView(this);
@@ -237,7 +237,17 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
         ImageView rw = new ImageView(this); rw.setImageBitmap(rewardsBitmap()); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
         rw.setClickable(true); rw.setOnClickListener(v -> Sfx.open(this, new Intent(this, RewardsActivity.class), false));
-        home.addRef(rw, 12, 424, 132, 132, HomeShapes.RefLayout.LEFT);
+        home.addRef(rw, 12, 352, 132, 132, HomeShapes.RefLayout.LEFT);
+        // Special Event (as in the approved v3 mockup): no event exists yet, so it only says so; the badge shows only in render tests
+        FrameLayout sp = new FrameLayout(this); sp.setTag("special"); sp.setContentDescription(getString(R.string.hub_special));
+        ImageView spi = refImg("rc_special.webp"); sp.addView(spi, new FrameLayout.LayoutParams(-1, -1)); spi.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        TextView spt = Wz.text(this, getString(R.string.hub_special), 11, Color.WHITE); spt.setGravity(Gravity.CENTER); spt.setSingleLine(true); spt.setTag("special_label");
+        spt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 13.5f * S); spt.setTypeface(spt.getTypeface(), android.graphics.Typeface.BOLD);
+        LinearLayout spc = new LinearLayout(this); spc.setOrientation(LinearLayout.VERTICAL); spc.setWeightSum(100f);
+        spc.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 74f)); spc.addView(spt, new LinearLayout.LayoutParams(-1, 0, 17f));
+        sp.addView(spc, new FrameLayout.LayoutParams(-1, -1));
+        sp.setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.show(this, getString(R.string.hub_special), getString(R.string.soon_body), R.string.close, null, 0, null); });
+        home.addRef(sp, 12, 492, 132, 132, HomeShapes.RefLayout.LEFT);
         page[PAGE_HOME] = home;
 
         // ---- page 1: Store (outfit preview, dances; nothing can be bought until the owner sets prices)
@@ -344,12 +354,15 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         ImageView tasksBadge = refImg("rc_badge.webp"); tasksBadge.setTag("tasks_badge"); tasksBadge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         tasksBadge.setVisibility(testBadges ? View.VISIBLE : View.GONE);
         ar(chrome, tasksBadge, 1066, 4, 30, 30, HomeShapes.RefLayout.RIGHT, 1.3f);
+        // In-screen ad card (Native style, game blue, "Ad" badge), away from the buttons; empty until an ad has loaded
+        View adCard = Ads.homeCard(this); adCard.setTag("ad_card");
+        chrome.addRef(adCard, 705, 215, 555, 100, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.NONE);
         ImageView playImg = refImg("rc_play.webp"); playImg.setTag("play_img"); playImg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        ar(chrome, playImg, 907, 382, 365, 165, HomeShapes.RefLayout.RIGHT, 1.0f);
+        ar(chrome, playImg, 918, 392, 342, 143, HomeShapes.RefLayout.RIGHT, 1.0f);
         TextView playTv = Wz.text(this, getString(R.string.hub_play), 30, Color.WHITE); playTv.setTag("play_btn"); playTv.setGravity(Gravity.CENTER); playTv.setSingleLine(true);
-        playTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 46 * 0.92f * S); playTv.setTypeface(playTv.getTypeface(), android.graphics.Typeface.BOLD); playTv.setShadowLayer(3 * S, 0, 2 * S, 0xFF9A5A08);
+        playTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 36f * S); playTv.setTypeface(playTv.getTypeface(), android.graphics.Typeface.BOLD); playTv.setShadowLayer(3 * S, 0, 2 * S, 0xFF9A5A08);
         playTv.setContentDescription(getString(R.string.hub_play)); playTv.setOnClickListener(v -> open(1));
-        ar(chrome, playTv, 1010, 412, 220, 105, HomeShapes.RefLayout.RIGHT, 1.0f);
+        ar(chrome, playTv, 1043, 412, 150, 103, HomeShapes.RefLayout.RIGHT, 1.0f);
         navBg = refImg("rc_nav.webp"); navBg.setTag("nav"); ar(chrome, navBg, 372, 612, 546, 102, 0, 1.25f);
         navPlain = refImg("nav_plain.webp"); navPlain.setTag("nav_plain");
         ar(chrome, navPlain, 372, 612, 546, 102, 0, 1.25f);
@@ -362,7 +375,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         for (int i = 0; i < 4; i++) { TextView t = navTab(ids[i], 0, idx[i], tg[i], S); ar(chrome, t, tabs[i][0], 627, tabs[i][1], 73, 0, 1.25f); }
         root.addView(chrome, new FrameLayout.LayoutParams(-1, -1));
         styleNav(); updateArrows();
-        setContentView(root); Ads.attachHomeBanner(this);
+        setContentView(root);
     }
 
     /** Adds a reference-space item scaled by k about its edge anchor (left edge, right edge, or bottom centre). */

@@ -67,7 +67,30 @@ final class Ads {
     static final boolean BANNERS_ENABLED = false;
 
     /** Home only: the one banner the user approved, in its own strip under the screen, hidden until an ad loads, with a small "Ad" label. */
-    static final boolean HOME_BANNER_ENABLED = true;
+    static final boolean HOME_BANNER_ENABLED = false;
+
+    /** Home: the approved banner unit shown inside a game-blue card with a gold "Ad" badge. The card stays hidden until an ad has loaded. */
+    static View homeCard(Activity a) {
+        final float d = a.getResources().getDisplayMetrics().density;
+        final FrameLayout card = new FrameLayout(a);
+        card.setBackground(Wz.panel(a, 0xE60F2260, 0xFF3B85DC, 14)); card.setClipChildren(false);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        TextView tag = new TextView(a); tag.setText("Ad"); tag.setTextColor(0xFF3A2200); tag.setTextSize(10); tag.setTypeface(tag.getTypeface(), android.graphics.Typeface.BOLD); tag.setGravity(Gravity.CENTER);
+        tag.setBackground(Wz.button(a, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 6)); tag.setPadding((int) (6 * d), (int) (1 * d), (int) (6 * d), (int) (2 * d));
+        FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START); tp.setMargins((int) (6 * d), (int) (3 * d), 0, 0);
+        if (testPlaceholder) {
+            TextView ph = new TextView(a); ph.setText("Test ad (placeholder, 320x50)"); ph.setTextColor(0xFFFFFFFF); ph.setGravity(Gravity.CENTER); ph.setBackgroundColor(0xFF2A4C9A);
+            card.addView(ph, new FrameLayout.LayoutParams((int) (320 * d), (int) (50 * d), Gravity.CENTER));
+            card.addView(tag, tp); return card;
+        }
+        init(a);
+        final AdView ad = new AdView(a); ad.setAdSize(AdSize.BANNER); ad.setAdUnitId(bannerId());
+        card.setVisibility(View.GONE);
+        ad.setAdListener(new AdListener() { @Override public void onAdLoaded() { card.setVisibility(View.VISIBLE); } });
+        card.addView(ad, lp); card.addView(tag, tp);
+        ad.loadAd(new AdRequest.Builder().build());
+        return card;
+    }
 
     static void attachBanner(Activity a) { if (BANNERS_ENABLED) attachStrip(a); }
     static void attachHomeBanner(Activity a) { if (HOME_BANNER_ENABLED) attachStrip(a); }

@@ -553,4 +553,5 @@
     <string name="a11y_claimed">تم الاستلام</string>
     <string name="a11y_progress">قيد التقدم</string>
     <string name="hub_play">العب</string>
+    <string name="hub_special">حدث خاص</string>
 </resources>

@@ -174,11 +174,15 @@ final class HomeShapes {
         private final java.util.ArrayList<View> kids = new java.util.ArrayList<>(); private final java.util.ArrayList<float[]> rects = new java.util.ArrayList<>();
         private final java.util.ArrayList<int[]> modes = new java.util.ArrayList<>(); private final java.util.ArrayList<Float> baseText = new java.util.ArrayList<>();
         private int insL, insT, insR, insB;
-        RefLayout(Context c) { super(c); setClipChildren(false); }
+        /** Off: the painted nav highlight and scene are not mirrored yet, so mirroring only the tab order breaks the Home highlight. */
+        static final boolean MIRROR_HOME = false;
+        private final boolean mirror;
+        RefLayout(Context c) { super(c); setClipChildren(false); mirror = c.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL; }
         void addRef(View v, float x, float y, float w, float h) { addRef(v, x, y, w, h, CENTER, 1f, NONE); }
         void addRef(View v, float x, float y, float w, float h, int mode) { addRef(v, x, y, w, h, mode, 1f, NONE); }
         /** k = design scale of this item about its anchor (left edge, right edge, bottom centre); fit = how it reacts to narrow screens. */
         void addRef(View v, float x, float y, float w, float h, int mode, float k, int fit) {
+            if (MIRROR_HOME && mirror && mode != SCENE && (y > 600 && mode == CENTER)) { x = 1280f - x - w; if (mode == LEFT) mode = RIGHT; else if (mode == RIGHT) mode = LEFT; }   // right-to-left languages: only the bottom tab order mirrors; the top bar, painted scene, hero, side cards and PLAY keep their places
             kids.add(v); rects.add(new float[]{x, y, w, h, k}); modes.add(new int[]{mode, fit});
             baseText.add(v instanceof android.widget.TextView ? ((android.widget.TextView) v).getTextSize() : 0f); addView(v);
         }

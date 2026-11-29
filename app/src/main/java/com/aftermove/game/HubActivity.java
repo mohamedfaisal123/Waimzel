@@ -227,6 +227,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         home.addRef(boy, 535f, 222f, 210f, 289f, HomeShapes.RefLayout.CENTER);
         boy.setOutfit(Outfits.current(this));
         // Left column (spec on the 1920x881 canvas): Wall War, Reward and Special Event share one centre line, no tiles behind the art, labels sit on the art
+        home.mirrorInRtl();   // Arabic: the Wall War, Reward and Special Event column moves to the right edge (art itself is not flipped)
         String[] names = {"", getString(R.string.game_inkwar)};
         FrameLayout card = new FrameLayout(this);
         ImageView iv = new ImageView(this); iv.setImageBitmap(asset("rc_wallwar.webp")); iv.setScaleType(ImageView.ScaleType.FIT_XY); iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);

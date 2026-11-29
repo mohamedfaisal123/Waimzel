@@ -323,7 +323,7 @@ export async function deleteAccount(db, token, now) {
     ["DELETE FROM quickq WHERE account=?", [id]], ["DELETE FROM mseats WHERE account=?", [id]],
     ["DELETE FROM friends WHERE a=? OR b=?", [id, id]], ["DELETE FROM pairs WHERE a=? OR b=?", [id, id]],
     ["DELETE FROM invite_uses WHERE invitee=? OR inviter=?", [id, id]], ["DELETE FROM reports WHERE reporter=?", [id]],
-    ["DELETE FROM sessions WHERE account=?", [id]], ["DELETE FROM accounts WHERE id=?", [id]],
+    ["DELETE FROM profiles WHERE account=?", [id]], ["DELETE FROM sessions WHERE account=?", [id]], ["DELETE FROM accounts WHERE id=?", [id]],
   ];
   for (const [q, args] of jobs) { if (!args) continue; try { await db.prepare(q).bind(...args).run(); } catch (e) { /* the table is created on first use; none yet means nothing to delete */ } }
   return { deleted: true };

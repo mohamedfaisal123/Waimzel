@@ -2,6 +2,7 @@
 // Request -> accept. Max friends and pending are capped. Guests cannot use it.
 import { auth, isGuest, limited } from "./account.js";
 import { mine } from "./invite.js";
+import { namesOf } from "./profile.js";
 export const FR = { MAX_FRIENDS: 50, MAX_PENDING_OUT: 20 };
 let ready = new WeakSet();
 async function ensure(db) {
@@ -23,10 +24,12 @@ export async function list(db, token, now) {
   await mine(db, token, now);                                   // makes sure my own code exists
   const rows = (await db.prepare("SELECT a,b,status,ts FROM friends WHERE a=? OR b=? ORDER BY ts DESC LIMIT 200").bind(w.account, w.account).all()).results;
   const out = { friends: [], incoming: [], outgoing: [], mine: await codeOf(db, w.account) };
+  const names = await namesOf(db, rows.map((r) => (r.a === w.account ? r.b : r.a)));
   for (const r of rows) {
     const other = r.a === w.account ? r.b : r.a, code = await codeOf(db, other); if (!code) continue;
-    if (r.status === "ok") out.friends.push({ code, since: r.ts });
-    else if (r.a === w.account) out.outgoing.push({ code }); else out.incoming.push({ code });
+    const nm = names[other] ? { username: names[other].username, avatar: names[other].avatar } : {};
+    if (r.status === "ok") out.friends.push({ code, since: r.ts, ...nm });
+    else if (r.a === w.account) out.outgoing.push({ code, ...nm }); else out.incoming.push({ code, ...nm });
   }
   return out;
 }

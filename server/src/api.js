@@ -6,6 +6,7 @@ import * as BX from "./box.js";
 import * as DY from "./daily.js";
 import * as IV from "./invite.js";
 import * as FRD from "./friends.js";
+import * as PRF from "./profile.js";
 import * as LBD from "./board.js";
 import * as TSK from "./tasks.js";
 
@@ -73,7 +74,11 @@ export async function handleAccount(req, env, now = Date.now()) {
   if (req.method === "GET" && path === "/acct/invite") { const r = await IV.mine(db, bearer(req), now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/invite/redeem") { const r = await IV.redeem(db, bearer(req), body.code, now, ip); return r.error ? fail(r) : json(r); }
   if (req.method === "GET" && path === "/acct/friends") { const r = await FRD.list(db, bearer(req), now); return r.error ? fail(r) : json(r); }
-  if (req.method === "POST" && path === "/acct/friends/add") { const r = await FRD.add(db, bearer(req), body.code, now); return r.error ? fail(r) : json(r); }
+  if (req.method === "GET" && path === "/acct/profile") { const r = await PRF.mineProfile(db, bearer(req), now); return r.error ? fail(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/profile") { const r = await PRF.setProfile(db, bearer(req), body, now); return r.error ? fail(r) : json(r); }
+  if (req.method === "GET" && path === "/acct/player") { const r = await PRF.player(db, bearer(req), url.searchParams.get("name"), now); return r.error ? fail(r) : json(r); }
+  if (req.method === "GET" && path === "/acct/search") { const r = await PRF.search(db, bearer(req), url.searchParams.get("q"), now); return r.error ? fail(r) : json(r); }
+  if (req.method === "POST" && path === "/acct/friends/add") { const r = await FRD.add(db, bearer(req), body.name ? await PRF.codeOfName(db, body.name) : body.code, now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/friends/accept") { const r = await FRD.accept(db, bearer(req), body.code, now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/friends/remove") { const r = await FRD.remove(db, bearer(req), body.code, now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/leaderboard/claim") { const r = await LBD.claim(db, bearer(req), now); return r.error ? sErr(r) : json(r); }

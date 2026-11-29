@@ -542,4 +542,5 @@
     <string name="busy_create">Creazione dell\'account…</string>
     <string name="busy_load">Caricamento dell\'account…</string>
     <string name="busy_server">Connessione al server…</string>
+    <string name="profile_err_noacct">Questa email non è registrata nel gioco.</string>
 </resources>

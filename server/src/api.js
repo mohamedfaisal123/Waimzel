@@ -37,7 +37,7 @@ export async function handleAccount(req, env, now = Date.now()) {
     return r.error ? json({ error: r.error }, r.error === "rate_limited" ? 429 : 401) : json(r);
   }
   if (req.method === "POST" && path === "/acct/email/register") { const r = await A.registerEmail(db, body.email, body.password, ip, now); return r.error ? json({ error: r.error }, r.error === "rate_limited" ? 429 : r.error === "email_taken" ? 409 : 400) : json(r); }
-  const mailErr = (r) => json({ error: r.error }, r.error === "rate_limited" ? 429 : r.error === "unauthorized" ? 401 : r.error === "mail_unavailable" ? 503 : r.error === "mail_failed" ? 502 : 400);
+  const mailErr = (r) => json({ error: r.error }, r.error === "rate_limited" ? 429 : r.error === "unauthorized" ? 401 : r.error === "mail_unavailable" ? 503 : r.error === "mail_failed" ? 502 : r.error === "no_account" ? 404 : 400);
   if (req.method === "GET" && path === "/acct/mail/status") return json({ available: A.mailAvailable(env) });
   if (req.method === "GET" && path === "/acct/email/status") { const r = await A.emailStatus(db, bearer(req), now); return r.error ? mailErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/email/verify/send") { const r = await A.sendVerify(db, env, bearer(req), ip, now); return r.error ? mailErr(r) : json(r); }

@@ -155,7 +155,7 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
         });
     }
     private int mailErrRes(String err) {
-        return ("bad_code".equals(err) ? R.string.profile_err_code : "rate_limited".equals(err) ? R.string.profile_err_rate : "bad_password".equals(err) ? R.string.profile_err_pw
+        return ("no_account".equals(err) ? R.string.profile_err_noacct : "bad_code".equals(err) ? R.string.profile_err_code : "rate_limited".equals(err) ? R.string.profile_err_rate : "bad_password".equals(err) ? R.string.profile_err_pw
             : "bad_email".equals(err) ? R.string.profile_err_email : "mail_unavailable".equals(err) ? R.string.profile_mail_na : "mail_failed".equals(err) ? R.string.profile_err_mailfail : R.string.profile_err_net);
     }
     private void renderReset() {
@@ -195,7 +195,7 @@ public class ProfileActivity extends BaseActivity implements WzDialog.OverPage {
                     org.json.JSONObject o = new org.json.JSONObject(); o.put("email", e);
                     CloudAuth.call(this, "POST", "/acct/email/reset/send", o, false, false, (done, err, r) -> {
                         busy(false);
-                        if (done) { codeSent = true; String keep = e; render(); emailEt.setText(keep); errTv.setTextColor(0xFFFFE27A); errTv.setText(R.string.profile_code_sent); } else fail(getString(mailErrRes(err)), "bad_email".equals(err) ? emailEt : null);
+                        if (done) { codeSent = true; String keep = e; render(); emailEt.setText(keep); errTv.setTextColor(0xFFFFE27A); errTv.setText(R.string.profile_code_sent); } else fail(getString(mailErrRes(err)), ("bad_email".equals(err) || "no_account".equals(err)) ? emailEt : null);
                     });
                 } catch (org.json.JSONException ex) { busy(false); }
             });

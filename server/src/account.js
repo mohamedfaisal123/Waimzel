@@ -289,7 +289,9 @@ export async function sendReset(db, env, email, ip, now) {
   if (!mailAvailable(env)) return { error: "mail_unavailable" };
   if (await limited(db, "rsendIp:" + ip, 3600e3, 10, now) || await limited(db, "rsend:" + (await sha256(e)), 3600e3, 5, now)) return { error: "rate_limited" };
   await ensureCodes(db);
-  if (await db.prepare("SELECT 1 x FROM creds WHERE email=?").bind(e).first()) await issueCode(db, env, e, "reset", "Reset your Waimzel password", now);
+  // the player asked to be told when the email has no account here (owner decision), so this says so; the hourly limits above still apply
+  if (!(await db.prepare("SELECT 1 x FROM creds WHERE email=?").bind(e).first())) return { error: "no_account" };
+  await issueCode(db, env, e, "reset", "Reset your Waimzel password", now);
   return { ok: true };
 }
 export async function confirmReset(db, email, code, password, ip, now) {

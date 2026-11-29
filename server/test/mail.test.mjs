@@ -37,9 +37,9 @@ await t("code expires after 15 minutes and locks after 5 wrong tries", async () 
   for (let i = 0; i < 5; i++) await A.confirmReset(db, "p@example.com", bad, "new pass 123", IP, T0 + 20 * 60e3 + i);
   assert.equal((await A.confirmReset(db, "p@example.com", good, "new pass 123", IP, T0 + 20 * 60e3 + 9)).error, "bad_code");
 });
-await t("reset: old password stops, new works, old sessions die, unknown email sends nothing", async () => {
+await t("reset: old password stops, new works, old sessions die, unknown email is told so and sends nothing", async () => {
   const before = sent.length;
-  assert.ok((await A.sendReset(db, env, "nobody@example.com", "6.6.6.6", T0 + 30 * 60e3)).ok);
+  assert.equal((await A.sendReset(db, env, "nobody@example.com", "6.6.6.6", T0 + 30 * 60e3)).error, "no_account");
   assert.equal(sent.length, before);
   await A.sendReset(db, env, "p@example.com", "7.7.7.7", T0 + 40 * 60e3);
   const r = await A.confirmReset(db, "p@example.com", last(), "new pass 123", IP, T0 + 41 * 60e3);

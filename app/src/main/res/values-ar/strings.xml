@@ -567,4 +567,5 @@
     <string name="busy_create">بعمل حسابك…</string>
     <string name="busy_load">بحمّل حسابك…</string>
     <string name="busy_server">بكلّم السيرفر…</string>
+    <string name="profile_err_noacct">الإيميل ده مش متسجل في اللعبة.</string>
 </resources>

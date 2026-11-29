@@ -78,18 +78,17 @@ await t("ads: server amount and daily cap per account, client amount ignored, ne
   assert.equal(r.results[0].status, "applied");
 });
 
-await t("events: daily login is the server's amount, once per server day; replay, gap and order checks", async () => {
+await t("events: a client 'login' event pays nothing (the daily ladder is the only daily reward); replay, gap and order checks", async () => {
   const db = d1(), c = await A.createWithRecoveryCode(db, IP, T0), d = Math.floor(T0 / 86400e3);
+  assert.equal(A.CFG.DAILY_LOGIN_COINS, undefined);
   let r = await A.applyEvents(db, c.token, [{ seq: 1, tx: "login:" + d, kind: "coins", delta: 5, source: "login" }], T0);
-  assert.equal(r.results[0].status, "applied"); assert.equal(r.state.coins, A.CFG.DAILY_LOGIN_COINS);
+  assert.equal(r.results[0].status, "unverified_claim"); assert.equal(r.state.coins, A.CFG.START_COINS);
   r = await A.applyEvents(db, c.token, [{ seq: 1, tx: "login:" + d, kind: "coins", delta: 5, source: "login" }], T0);
   assert.equal(r.results[0].status, "stale_seq");
   r = await A.applyEvents(db, c.token, [{ seq: 2, tx: "login:" + d, kind: "coins", delta: 5, source: "login" }], T0);
-  assert.equal(r.results[0].status, "duplicate"); assert.equal(r.state.coins, A.CFG.DAILY_LOGIN_COINS);
+  assert.equal(r.results[0].status, "duplicate"); assert.equal(r.state.coins, A.CFG.START_COINS);
   r = await A.applyEvents(db, c.token, [{ seq: 9, tx: "z", kind: "coins", delta: 1, source: "match" }], T0);
   assert.equal(r.results[0].status, "gap");
-  r = await A.applyEvents(db, c.token, [{ seq: 3, tx: "login:" + (d + 1), kind: "coins", delta: 5, source: "login" }], T0);   // wrong day id
-  assert.equal(r.results[0].status, "unverified_claim");
 });
 await t("events: spend needs balance, applies once, balance never negative", async () => {
   const db = d1(), c = await A.createWithRecoveryCode(db, IP, T0);

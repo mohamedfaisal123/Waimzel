@@ -7,7 +7,6 @@ export const CFG = {
   SESSION_MS: 30 * 86400e3,
   LOGIN_PER_10MIN: 10, EVENTS_PER_MIN: 30, BATCH_MAX: 50,
   START_COINS: 1000,                   // new accounts only; existing balances are never touched
-  DAILY_LOGIN_COINS: 50,               // provisional, mirrors the app default; the app's RewardConfig stays the product source
   OFFLINE_CLAIM_DAILY_CAP: 0,          // 0 = offline claims never become trusted balance (owner decision pending)
   MAX_ABS_DELTA: 100000,
   // Rewarded ads (owner decision 16:17): the SERVER decides amount and daily count per account; the phone only says "an ad finished".
@@ -136,12 +135,6 @@ export async function applyEvents(db, token, events, now) {
       if (!r.meta || r.meta.changes !== 1) { res.push({ tx: e.tx, status: "insufficient" }); continue; }
       await db.prepare("INSERT INTO ledger(account,tx,kind,delta,source,day,ts) VALUES(?,?,?,?,?,?,?)").bind(s.account, e.tx, e.kind, e.delta, "spend", day(now), now).run();
       res.push({ tx: e.tx, status: "applied" }); continue;
-    }
-    if (e.source === "login" && e.kind === "coins" && e.tx === "login:" + day(now)) {      // the server's own day decides, the amount is the server's
-      const had = await db.prepare("SELECT 1 x FROM ledger WHERE account=? AND source='login' AND day=?").bind(s.account, day(now)).first();
-      if (had) { res.push({ tx: e.tx, status: "already_today" }); continue; }
-      await creditVerified(db, s.account, "coins", CFG.DAILY_LOGIN_COINS, "login", e.tx, now);
-      res.push({ tx: e.tx, status: "applied", delta: CFG.DAILY_LOGIN_COINS }); continue;
     }
     if (e.source === "ad" && KINDS.has(e.kind) && e.delta > 0 && e.tx.startsWith("ad:")) {      // server amount, server day, server cap
       const r = await creditCapped(db, s.account, e.kind, CFG.ADS[e.kind], "ad_" + e.kind, e.tx, now);

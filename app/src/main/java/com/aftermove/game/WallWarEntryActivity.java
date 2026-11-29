@@ -69,16 +69,31 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
         LinearLayout left = new LinearLayout(this); left.setOrientation(LinearLayout.VERTICAL); left.setGravity(Gravity.CENTER_HORIZONTAL);
         boy = new BoyView(this); boy.setTag("boy"); boy.setOutfit(Outfits.current(this));
         left.addView(boy, new LinearLayout.LayoutParams(-1, 0, 1f));
-        TextView play = Wz.cta(this, R.string.ww_next, "play", this::play);
-        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, -2); pp.setMargins(dp(18), dp(4), dp(18), dp(4));
+        FrameLayout play = new FrameLayout(this) {
+            @Override protected void onMeasure(int w, int h) { int ww = MeasureSpec.getSize(w); super.onMeasure(MeasureSpec.makeMeasureSpec(ww, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(Math.round(ww * 286f / 684f), MeasureSpec.EXACTLY)); }
+        };
+        play.setTag("play"); play.setClickable(true); play.setContentDescription(getString(R.string.lobby_start)); play.setOnClickListener(v -> play());
+        ImageView pi = new ImageView(this); pi.setImageBitmap(Wz.asset(this, "home/rc_play.webp", 684)); pi.setScaleType(ImageView.ScaleType.FIT_XY);
+        pi.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); play.addView(pi, new FrameLayout.LayoutParams(-1, -1));
+        TextView pt = Wz.text(this, getString(R.string.lobby_start), 20, Color.WHITE); pt.setGravity(Gravity.CENTER); pt.setSingleLine(true); pt.setIncludeFontPadding(false);
+        pt.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)); pt.setTag("play_label");
+        FrameLayout.LayoutParams ptl = new FrameLayout.LayoutParams(-1, -1); ptl.bottomMargin = dp(6); play.addView(pt, ptl);
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, -2); pp.setMargins(dp(10), dp(4), dp(10), dp(4));
         left.addView(play, pp);
         body.addView(left, new LinearLayout.LayoutParams(0, -1, 36f));
 
         // right: goal, how to play, seats, board
         LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout goal = card(getString(R.string.game_inkwar));
+        LinearLayout goal = new LinearLayout(this); goal.setOrientation(LinearLayout.HORIZONTAL); goal.setGravity(Gravity.CENTER_VERTICAL);
+        goal.setBackground(Wz.panel(this, 0xDD1C1747, 0x66FFC93C, 16)); goal.setPadding(dp(8), dp(6), dp(10), dp(6));
+        ImageView castle = new ImageView(this); castle.setImageBitmap(Wz.asset(this, "home/wallwar_card.webp", 440)); castle.setScaleType(ImageView.ScaleType.FIT_CENTER); castle.setTag("castle");
+        castle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        goal.addView(castle, new LinearLayout.LayoutParams(dp(78), dp(83)));
+        LinearLayout gtc = new LinearLayout(this); gtc.setOrientation(LinearLayout.VERTICAL);
+        TextView gh = Wz.text(this, getString(R.string.game_inkwar), 14, 0xFFFFD84A); gtc.addView(gh, new LinearLayout.LayoutParams(-2, -2));
         TextView gt = Wz.text(this, getString(R.string.ww_goal), 12, Color.WHITE); gt.setShadowLayer(0, 0, 0, 0); gt.setTag("goal");
-        goal.addView(gt, new LinearLayout.LayoutParams(-1, -2));
+        gtc.addView(gt, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(0, -2, 1f); gl.leftMargin = dp(10); goal.addView(gtc, gl);
         col.addView(goal, cardLp());
         LinearLayout modeCard = card("");
         LinearLayout modes = new LinearLayout(this); modes.setOrientation(LinearLayout.HORIZONTAL);

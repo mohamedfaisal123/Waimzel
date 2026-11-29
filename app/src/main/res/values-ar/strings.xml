@@ -554,4 +554,5 @@
     <string name="a11y_progress">قيد التقدم</string>
     <string name="hub_play">العب</string>
     <string name="hub_special">حدث خاص</string>
+    <string name="lobby_start">ابدأ</string>
 </resources>

@@ -554,4 +554,5 @@
     <string name="a11y_progress">In progress</string>
     <string name="hub_play">PLAY</string>
     <string name="hub_special">Special Event</string>
+    <string name="lobby_start">START</string>
 </resources>

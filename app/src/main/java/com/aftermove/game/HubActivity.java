@@ -344,14 +344,14 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         // Daily rewards and Tasks shortcuts next to mail and settings (badge only when there is something to claim), then PLAY
         ImageView dailyB = refImg("rc_chart.webp"); dailyB.setTag("daily_btn"); dailyB.setContentDescription(getString(R.string.daily_title));
         dailyB.setOnClickListener(v -> startActivity(new Intent(this, DailyActivity.class)));
-        ar(chrome, dailyB, 910, 16.5f, 76, 63, HomeShapes.RefLayout.RIGHT, 1.3f);
+        ar(chrome, dailyB, 910, 19, 74, 64, HomeShapes.RefLayout.RIGHT, 1.3f);
         ImageView tasksB = refImg("rc_chart.webp"); tasksB.setTag("tasks_btn"); tasksB.setContentDescription(getString(R.string.tasks_title));
         tasksB.setOnClickListener(v -> startActivity(new Intent(this, TasksActivity.class)));
-        ar(chrome, tasksB, 1004, 16.5f, 76, 63, HomeShapes.RefLayout.RIGHT, 1.3f);
+        ar(chrome, tasksB, 1004, 19, 74, 64, HomeShapes.RefLayout.RIGHT, 1.3f);
         for (int q = 0; q < 2; q++) {
             ImageView ic = refImg(q == 0 ? "rc_daily_ic.webp" : "rc_tasks_ic.webp"); ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
             ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); ic.setTag(q == 0 ? "daily_ic" : "tasks_ic");
-            ar(chrome, ic, (q == 0 ? 948 : 1042) - 18, 48 - 18, 36, 36, HomeShapes.RefLayout.RIGHT, 1.3f);
+            ar(chrome, ic, (q == 0 ? 947 : 1041) - 18, 51 - 18, 36, 36, HomeShapes.RefLayout.RIGHT, 1.3f);
         }
         ImageView dailyBadge = refImg("rc_badge.webp"); dailyBadge.setTag("daily_badge"); dailyBadge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         dailyBadge.setVisibility(testBadges || Wallet.dailyLoginReady(this) ? View.VISIBLE : View.GONE);

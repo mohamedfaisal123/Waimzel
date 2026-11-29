@@ -506,4 +506,5 @@
     <string name="a11y_progress">进行中</string>
     <string name="hub_play">开始</string>
     <string name="hub_special">特别活动</string>
+    <string name="lobby_start">开始游戏</string>
 </resources>

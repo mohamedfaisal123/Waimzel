@@ -506,4 +506,5 @@
     <string name="a11y_progress">In corso</string>
     <string name="hub_play">GIOCA</string>
     <string name="hub_special">Evento speciale</string>
+    <string name="lobby_start">INIZIA</string>
 </resources>

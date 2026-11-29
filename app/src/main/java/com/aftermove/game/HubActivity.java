@@ -117,35 +117,25 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     }
 
     private float lastNf = 1f;
+    /** Restored from the approved 11-26 version (commit 6d82681, picture cut from the owner's reference): on Home the bar is the picture, on every other page the bar is the plain picture, a gold glow piece over the chosen tab and live labels and icons. */
     private void styleNav() {
         float nf = navPlain != null && navPlain.getWidth() > 0 ? Math.min(1f, navPlain.getWidth() / (546f * (getResources().getDisplayMetrics().heightPixels / 720f) * 1.25f)) : 1f; lastNf = nf;
-        float S = getResources().getDisplayMetrics().heightPixels / 720f;
+        float S = getResources().getDisplayMetrics().heightPixels / 720f * nf;
         int[] lbl = {R.string.nav_home, R.string.nav_board, R.string.nav_shop, R.string.nav_more};
         int[] icn = {R.drawable.ic_home, R.drawable.ic_trophy, R.drawable.ic_cart, R.drawable.ic_grid};
-        navBg.setImageBitmap(navBitmap(lbl, icn, Math.max(0, Math.min(3, cur))));
-        navBg.setVisibility(View.VISIBLE); navPlain.setVisibility(View.INVISIBLE);
-        for (int k = 0; k < 3; k++) navGlow[k].setVisibility(View.INVISIBLE);
-        for (int i = 0; i < 4; i++) { TextView h = navTab[i]; h.setBackground(new android.graphics.drawable.ColorDrawable(0)); h.setText(""); h.setCompoundDrawables(null, null, null, null); }
-    }
-
-    /** The bottom bar drawn in code so every label is in the app language (the old pictures had English words baked in). Current page: gold plate and dark label. */
-    private Bitmap navBitmap(int[] lbl, int[] icn, int sel) {
-        final int K = 2, W = 546 * K, H = 102 * K; final int[] x = {8, 148, 296, 418}, w = {138, 148, 122, 118};
-        Bitmap bm = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); android.graphics.Canvas cv = new android.graphics.Canvas(bm);
-        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        p.setColor(0xEE1C1747); cv.drawRoundRect(new android.graphics.RectF(0, 12 * K, W, H - 4 * K), 30 * K, 30 * K, p);
-        p.setStyle(android.graphics.Paint.Style.STROKE); p.setStrokeWidth(3 * K); p.setColor(0xFFFFD34D); cv.drawRoundRect(new android.graphics.RectF(2 * K, 14 * K, W - 2 * K, H - 6 * K), 28 * K, 28 * K, p);
-        p.setStyle(android.graphics.Paint.Style.FILL);
+        boolean live = cur != PAGE_HOME;
+        navBg.setVisibility(live ? View.INVISIBLE : View.VISIBLE); navPlain.setVisibility(live ? View.VISIBLE : View.INVISIBLE);
+        for (int k = 0; k < 3; k++) navGlow[k].setVisibility(live && cur == k + 1 ? View.VISIBLE : View.INVISIBLE);
         for (int i = 0; i < 4; i++) {
-            boolean on = i == sel; float l = x[i] * K, r = (x[i] + w[i]) * K;
-            if (on) { p.setShader(new android.graphics.LinearGradient(0, 18 * K, 0, H - 10 * K, 0xFFFFD34D, 0xFFF2A81D, android.graphics.Shader.TileMode.CLAMP)); cv.drawRoundRect(new android.graphics.RectF(l, 20 * K, r, H - 12 * K), 22 * K, 22 * K, p); p.setShader(null); }
-            android.graphics.drawable.Drawable d = getResources().getDrawable(icn[i], null).mutate(); d.setTint(on ? 0xFF3A2200 : 0xFFFFFFFF);
-            int cx = (int) ((l + r) / 2), is = 34 * K; d.setBounds(cx - is / 2, 26 * K, cx + is / 2, 26 * K + is); d.draw(cv);
-            p.setColor(on ? 0xFF3A2200 : 0xFFFFFFFF); p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); p.setTextAlign(android.graphics.Paint.Align.CENTER);
-            String t = getString(lbl[i]); float ts = 15 * K; p.setTextSize(ts); while (p.measureText(t) > (r - l) - 10 * K && ts > 8 * K) { ts -= K; p.setTextSize(ts); }
-            cv.drawText(t, cx, H - 20 * K, p);
+            boolean on = i == cur;
+            TextView h = navTab[i];
+            h.setBackground(new android.graphics.drawable.ColorDrawable(0));
+            if (!live) { h.setText(""); h.setCompoundDrawables(null, null, null, null); continue; }
+            h.setText(lbl[i]); h.setTextColor(on ? 0xFFFFC24A : 0xFFE8EEFF); h.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 15.5f * S); h.setGravity(Gravity.CENTER);
+            h.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)); h.setShadowLayer(0, 0, 0, 0);
+            android.graphics.drawable.Drawable ic = getDrawable(icn[i]).mutate(); ic.setTint(on ? 0xFFFFC24A : 0xFFE8EEFF); int isz = Math.round(44 * S); ic.setBounds(0, 0, isz, isz);
+            h.setCompoundDrawables(null, ic, null, null); h.setCompoundDrawablePadding(Math.round(2 * S)); h.setPadding(0, Math.round(1 * S), 0, 0);
         }
-        return bm;
     }
 
     /** The Rewards shortcut: the picture has the English word baked in, so its label strip is repainted with the app-language word. */

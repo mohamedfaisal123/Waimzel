@@ -235,9 +235,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             home.addRef(card, q[1], q[2], q[3], q[4], HomeShapes.RefLayout.LEFT);
         }
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
-        ImageView rw = new ImageView(this); rw.setImageBitmap(rewardsBitmap()); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
+        ImageView rw = new ImageView(this); rw.setImageBitmap(asset("rc_rewards.webp")); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
         rw.setClickable(true); rw.setOnClickListener(v -> Sfx.open(this, new Intent(this, RewardsActivity.class), false));
-        home.addRef(rw, 12, 352, 132, 132, HomeShapes.RefLayout.LEFT);
+        home.addRef(rw, 10.6f, 367.5f, 118, 87.5f, HomeShapes.RefLayout.LEFT);
         // Special Event (as in the approved v3 mockup): no event exists yet, so it only says so; the badge shows only in render tests
         FrameLayout sp = new FrameLayout(this); sp.setTag("special"); sp.setContentDescription(getString(R.string.hub_special));
         ImageView spi = refImg("rc_special.webp"); sp.addView(spi, new FrameLayout.LayoutParams(-1, -1)); spi.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -247,7 +247,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         spc.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 78f)); spc.addView(spt, new LinearLayout.LayoutParams(-1, 0, 16f));
         sp.addView(spc, new FrameLayout.LayoutParams(-1, -1));
         sp.setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.show(this, getString(R.string.hub_special), getString(R.string.soon_body), R.string.close, null, 0, null); });
-        home.addRef(sp, 0, 434, 172, 172, HomeShapes.RefLayout.LEFT);
+        home.addRef(sp, -10.5f, 425.7f, 155, 155, HomeShapes.RefLayout.LEFT);
         page[PAGE_HOME] = home;
 
         // ---- page 1: Store (outfit preview, dances; nothing can be bought until the owner sets prices)
@@ -342,12 +342,17 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         ImageView gearIc = new ImageView(this); gearIc.setImageResource(R.drawable.ic_gear); gearIc.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFF2F6FF)); gearIc.setScaleType(ImageView.ScaleType.FIT_CENTER);
         gearIc.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); ar(chrome, gearIc, 1207, 32, 38, 38, HomeShapes.RefLayout.RIGHT, 1.3f);
         // Daily rewards and Tasks shortcuts next to mail and settings (badge only when there is something to claim), then PLAY
-        ImageView dailyB = refImg("rc_daily.webp"); dailyB.setTag("daily_btn"); dailyB.setContentDescription(getString(R.string.daily_title));
+        ImageView dailyB = refImg("rc_chart.webp"); dailyB.setTag("daily_btn"); dailyB.setContentDescription(getString(R.string.daily_title));
         dailyB.setOnClickListener(v -> startActivity(new Intent(this, DailyActivity.class)));
         ar(chrome, dailyB, 907, 13, 82, 70, HomeShapes.RefLayout.RIGHT, 1.3f);
-        ImageView tasksB = refImg("rc_tasks.webp"); tasksB.setTag("tasks_btn"); tasksB.setContentDescription(getString(R.string.tasks_title));
+        ImageView tasksB = refImg("rc_chart.webp"); tasksB.setTag("tasks_btn"); tasksB.setContentDescription(getString(R.string.tasks_title));
         tasksB.setOnClickListener(v -> startActivity(new Intent(this, TasksActivity.class)));
         ar(chrome, tasksB, 1001, 13, 82, 70, HomeShapes.RefLayout.RIGHT, 1.3f);
+        for (int q = 0; q < 2; q++) {
+            ImageView ic = refImg(q == 0 ? "rc_daily_ic.webp" : "rc_tasks_ic.webp"); ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); ic.setTag(q == 0 ? "daily_ic" : "tasks_ic");
+            ar(chrome, ic, (q == 0 ? 907 : 1001) + 20, 13 + 14, 42, 42, HomeShapes.RefLayout.RIGHT, 1.3f);
+        }
         ImageView dailyBadge = refImg("rc_badge.webp"); dailyBadge.setTag("daily_badge"); dailyBadge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         dailyBadge.setVisibility(testBadges || Wallet.dailyLoginReady(this) ? View.VISIBLE : View.GONE);
         ar(chrome, dailyBadge, 972, 4, 30, 30, HomeShapes.RefLayout.RIGHT, 1.3f);

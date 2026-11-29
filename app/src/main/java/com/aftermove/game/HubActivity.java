@@ -232,13 +232,15 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         card.setTag("tile1"); card.setContentDescription(names[1]); card.setOnClickListener(v -> open(1));
         home.addRef(card, 40f * CK, 279f * CK, 122f * CK, 114f * CK, HomeShapes.RefLayout.LEFT);
         FrameLayout rw = new FrameLayout(this); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
-        rwGift = new ImageView(this); rwGift.setImageBitmap(asset("rc_chest.webp")); rwGift.setScaleType(ImageView.ScaleType.FIT_CENTER); rwGift.setTag("rewards_gift"); rwGift.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        rwGift = new ImageView(this); rwGift.setImageBitmap(asset("rc_chest.webp")); rwGift.setScaleType(ImageView.ScaleType.FIT_START); rwGift.setTag("rewards_gift"); rwGift.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         rw.addView(rwGift, new FrameLayout.LayoutParams(-1, -1));
+        ImageView rwRib = new ImageView(this); rwRib.setImageBitmap(asset("rc_rwrib.webp")); rwRib.setScaleType(ImageView.ScaleType.FIT_START); rwRib.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        rw.addView(rwRib, new FrameLayout.LayoutParams(-1, -1));
         OutlineText rwt = new OutlineText(this); rwt.setText(getString(R.string.reward_one)); rwt.setTag("rewards_label"); rwt.setTextColor(Color.WHITE); rwt.setSingleLine(true); rwt.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL));
         rwt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 14f * S); fitText(rwt, HomeShapes.TB * 14f * S);
-        rw.addView(labelRow(rwt, 77f, 17f), new FrameLayout.LayoutParams(-1, -1));
+        rw.addView(labelRow(rwt, 68f, 19f), new FrameLayout.LayoutParams(-1, -1));
         rw.setClickable(true); rw.setOnClickListener(v -> Sfx.open(this, new Intent(this, RewardsActivity.class), false));
-        home.addRef(rw, 40f * CK, 430f * CK, 122f * CK, 112f * CK, HomeShapes.RefLayout.LEFT);
+        home.addRef(rw, 34f * CK, 418f * CK, 134f * CK, 126f * CK, HomeShapes.RefLayout.LEFT);
         // Special Event: orb only, no badge; no event exists yet so it only says so
         FrameLayout sp = new FrameLayout(this); sp.setTag("special"); sp.setContentDescription(getString(R.string.hub_special));
         ImageView spi = new ImageView(this); spi.setImageBitmap(asset("rc_special2.webp")); spi.setScaleType(ImageView.ScaleType.FIT_START); spi.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);

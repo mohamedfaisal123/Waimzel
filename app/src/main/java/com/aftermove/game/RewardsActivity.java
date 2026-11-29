@@ -158,32 +158,14 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
     private void build() {
         row.removeAllViews();
         coinsTv.setText(String.valueOf(Wallet.coins(this))); gemsTv.setText(String.valueOf(Wallet.diamonds(this)));
-        {
-            LinearLayout c = shell("daily_card"); TextView t = Wz.text(this, getString(R.string.daily_card), 16, Color.WHITE); t.setGravity(Gravity.CENTER);
-            c.setGravity(Gravity.CENTER); c.addView(t);
-            c.setOnClickListener(v -> { if (!Store.canEarn(this)) say(getString(R.string.session_need_account, getString(R.string.daily_title))); else startActivity(new android.content.Intent(this, DailyActivity.class)); });
-            row.addView(c);
-        }
-        {
-            LinearLayout c = shell("tasks_card_entry"); TextView t = Wz.text(this, getString(R.string.tasks_title), 16, Color.WHITE); t.setGravity(Gravity.CENTER);
-            c.setGravity(Gravity.CENTER); c.addView(t);
-            c.setOnClickListener(v -> { if (!Store.canEarn(this)) say(getString(R.string.session_need_account, getString(R.string.tasks_title))); else startActivity(new android.content.Intent(this, TasksActivity.class)); });
-            row.addView(c);
-        }
+        for (int i = 0; i < COIN_PACKS.length; i++) row.addView(pack(false, i));
+        for (int i = 0; i < GEM_PACKS.length; i++) row.addView(pack(true, i));
         {
             LinearLayout c = shell("invite_card_entry"); TextView t = Wz.text(this, getString(R.string.invite_title), 16, Color.WHITE); t.setGravity(Gravity.CENTER);
             c.setGravity(Gravity.CENTER); c.addView(t);
             c.setOnClickListener(v -> { if (!Store.canEarn(this)) say(getString(R.string.session_need_account, getString(R.string.invite_title))); else startActivity(new android.content.Intent(this, InviteActivity.class)); });
             row.addView(c);
-        }
-        {
-            LinearLayout c = shell("board_card_entry"); TextView t = Wz.text(this, getString(R.string.wk_board_title), 16, Color.WHITE); t.setGravity(Gravity.CENTER);
-            c.setGravity(Gravity.CENTER); c.addView(t);
-            c.setOnClickListener(v -> { if (!Store.canEarn(this)) say(getString(R.string.session_need_account, getString(R.string.wk_board_title))); else startActivity(new android.content.Intent(this, BoardActivity.class)); });
-            row.addView(c);
-        }
-        for (int i = 0; i < COIN_PACKS.length; i++) row.addView(pack(false, i));
-        for (int i = 0; i < GEM_PACKS.length; i++) row.addView(pack(true, i));
+        }   // Invite is the last card, right before the ad card; Daily, Tasks and Weekly board open from Home
         row.addView(adCard());
     }
     private void say(String s) { if (status != null) status.setText(s); }

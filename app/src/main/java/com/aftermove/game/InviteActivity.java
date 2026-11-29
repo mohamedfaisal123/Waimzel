@@ -41,7 +41,7 @@ public class InviteActivity extends BaseActivity {
             android.content.Intent s = new android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, getString(R.string.invite_share_text, code));
             startActivity(android.content.Intent.createChooser(s, getString(R.string.invite_share))); });
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(dp(360), -2); sp.topMargin = dp(10); box.addView(share, sp);
-        have = Wz.text(this, getString(R.string.invite_have), 14, Color.WHITE); have.setTag("invite_have"); have.setVisibility(View.INVISIBLE); have.setGravity(Gravity.CENTER);
+        have = Wz.text(this, getString(R.string.invite_have), 14, Color.WHITE); have.setTag("invite_have"); have.setVisibility(View.GONE); have.setGravity(Gravity.CENTER);
         have.setBackground(Wz.button(this, 0xFF6B4FD8, 0xFF4B33A8, 0xFFFFD34D, 16)); have.setPadding(dp(14), dp(8), dp(14), dp(8));
         have.setOnClickListener(v -> new WzDialog(this).title(getString(R.string.invite_have)).message(getString(R.string.invite_have_msg)).input("ABC1234", c -> redeem(c)).yes(getString(android.R.string.ok), null).show());
         LinearLayout row2 = new LinearLayout(this); row2.setOrientation(LinearLayout.HORIZONTAL); row2.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);

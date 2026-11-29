@@ -98,7 +98,8 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
         sp.setSpan(new android.text.style.ForegroundColorSpan(0xFFFFD34D), 0, amount.length(), 0);
         sp.setSpan(new android.text.style.ForegroundColorSpan(Color.WHITE), amount.length(), sp.length(), 0);
         sp.setSpan(new android.text.style.RelativeSizeSpan(0.62f), amount.length(), sp.length(), 0);
-        TextView t = Wz.text(this, "", 21, Color.WHITE); t.setText(sp); t.setGravity(Gravity.CENTER); t.setSingleLine(true); return t;
+        TextView t = Wz.text(this, "", 21, Color.WHITE); t.setText(sp); t.setGravity(Gravity.CENTER); t.setSingleLine(true); t.setEllipsize(null);
+        t.setAutoSizeTextTypeUniformWithConfiguration(8, 21, 1, android.util.TypedValue.COMPLEX_UNIT_SP); return t;
     }
 
     /** Glossy gold button. Unavailable ones are the same shape in a faded, desaturated gold. */

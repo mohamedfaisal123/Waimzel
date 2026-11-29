@@ -362,7 +362,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         ar(chrome, playImg, PX0, PY0, PW, PH, HomeShapes.RefLayout.RIGHT, 1.0f);
         TextView playTv = Wz.text(this, getString(R.string.hub_play), 30, Color.WHITE); playTv.setTag("play_btn"); playTv.setGravity(Gravity.CENTER); playTv.setSingleLine(true);
         playTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 36f * 0.92f * S); playTv.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)); playTv.setShadowLayer(4 * S, 0, 3 * S, 0xCC7A3A00);
-        playTv.setContentDescription(getString(R.string.hub_play)); playTv.setOnClickListener(v -> open(1));
+        fitText(playTv, HomeShapes.TB * 36f * 0.92f * S); playTv.setContentDescription(getString(R.string.hub_play)); playTv.setOnClickListener(v -> open(1));
         ar(chrome, playTv, PX0 + 125f * PS, PY0 + 20f * PS, 150f * PS, 103f * PS, HomeShapes.RefLayout.RIGHT, 1.0f);
         navBg = refImg("rc_nav.webp"); navBg.setTag("nav"); ar(chrome, navBg, 372, 612 - 26 * CK, 546, 102, 0, 1.25f);
         navPlain = refImg("nav_plain.webp"); navPlain.setTag("nav_plain");

@@ -562,4 +562,5 @@
     <string name="profile_delete_do">حذف</string>
     <string name="profile_delete_done">تم حذف الحساب</string>
     <string name="profile_delete_failed">تعذر حذف الحساب. تحقق من الاتصال وحاول مرة أخرى.</string>
+    <string name="retry">حاول تاني</string>
 </resources>

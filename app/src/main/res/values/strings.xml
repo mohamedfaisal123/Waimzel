@@ -562,4 +562,5 @@
     <string name="profile_delete_do">Delete</string>
     <string name="profile_delete_done">Account deleted</string>
     <string name="profile_delete_failed">Could not delete the account. Check your connection and try again.</string>
+    <string name="retry">Retry</string>
 </resources>

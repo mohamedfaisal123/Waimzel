@@ -102,6 +102,13 @@ final class Wz {
         return t + u;
     }
 
+    /** Retry button for error states: reopens the same screen. */
+    static TextView retry(final Activity a) {
+        TextView v = text(a, a.getString(R.string.retry), 16, 0xFF3A2200); v.setTag("retry_btn"); v.setGravity(android.view.Gravity.CENTER);
+        int p = (int) (14 * a.getResources().getDisplayMetrics().density); v.setPadding(p * 2, p / 2, p * 2, p / 2);
+        v.setBackground(button(a, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 16)); v.setOnClickListener(x -> a.recreate()); return v;
+    }
+
     /** Round glossy purple back button with a light rim and a gold arrow; the arrow flips in right-to-left languages. */
     static View back(Activity a) { return back(a, a::finish); }
     static View back(Activity a, Runnable onBack) {

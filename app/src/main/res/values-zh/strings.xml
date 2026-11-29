@@ -537,4 +537,5 @@
     <string name="profile_delete_do">删除</string>
     <string name="profile_delete_done">账号已删除</string>
     <string name="profile_delete_failed">无法删除账号。请检查网络后重试。</string>
+    <string name="retry">重试</string>
 </resources>

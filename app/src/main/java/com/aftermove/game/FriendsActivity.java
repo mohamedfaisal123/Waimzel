@@ -73,7 +73,7 @@ public class FriendsActivity extends BaseActivity {
 
     private void render(JSONObject d) {
         box.removeAllViews();
-        if (d == null) { TextView t = Wz.text(this, getString(R.string.invite_offline), 16, Color.WHITE); t.setTag("friends_offline"); box.addView(t); return; }
+        if (d == null) { TextView t = Wz.text(this, getString(R.string.invite_offline), 16, Color.WHITE); t.setTag("friends_offline"); box.addView(t); box.addView(Wz.retry(this), new LinearLayout.LayoutParams(-2, -2)); return; }
         try {
             TextView add = btn(getString(R.string.friends_add), "friends_add", true);
             add.setOnClickListener(v -> new WzDialog(this).title(getString(R.string.friends_add)).message(getString(R.string.friends_add_msg)).input("ABC1234", c -> { if (c != null && !c.trim().isEmpty()) act("/acct/friends/add", c, R.string.friends_asked); }).yes(getString(android.R.string.ok), null).show());

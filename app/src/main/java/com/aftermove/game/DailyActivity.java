@@ -62,7 +62,7 @@ public class DailyActivity extends BaseActivity {
 
     private void render(JSONObject d) {
         box.removeAllViews();
-        if (d == null) { TextView t = Wz.text(this, getString(R.string.daily_offline), 16, Color.WHITE); t.setTag("daily_offline"); box.addView(t); return; }
+        if (d == null) { TextView t = Wz.text(this, getString(R.string.daily_offline), 16, Color.WHITE); t.setTag("daily_offline"); box.addView(t); box.addView(Wz.retry(this), new LinearLayout.LayoutParams(-2, -2)); return; }
         try {
             JSONArray ladder = d.getJSONArray("ladder"); int streak = d.optInt("streak"); boolean claimed = d.optBoolean("claimed");
             TextView st = Wz.text(this, getString(R.string.daily_streak, streak), 18, 0xFFFFE27A); st.setTag("daily_streak"); box.addView(st);

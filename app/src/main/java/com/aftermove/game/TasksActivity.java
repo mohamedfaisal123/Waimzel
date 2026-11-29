@@ -70,7 +70,7 @@ public class TasksActivity extends BaseActivity {
     }
     private void render() {
         box.removeAllViews();
-        if (data == null) { TextView t = Wz.text(this, getString(R.string.invite_offline), 16, Color.WHITE); t.setTag("tasks_offline"); box.addView(t); return; }
+        if (data == null) { TextView t = Wz.text(this, getString(R.string.invite_offline), 16, Color.WHITE); t.setTag("tasks_offline"); box.addView(t); box.addView(Wz.retry(this), new LinearLayout.LayoutParams(-2, -2)); return; }
         try {
             LinearLayout bar = new LinearLayout(this); bar.setOrientation(LinearLayout.HORIZONTAL); bar.setTag("tasks_tabs"); tabs = bar;
             String[] ids = {"daily", "weekly", "monthly"}; int[] names = {R.string.tasks_daily, R.string.tasks_weekly, R.string.tasks_monthly};

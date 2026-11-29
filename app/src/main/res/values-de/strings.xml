@@ -537,4 +537,5 @@
     <string name="profile_delete_do">Löschen</string>
     <string name="profile_delete_done">Konto gelöscht</string>
     <string name="profile_delete_failed">Das Konto konnte nicht gelöscht werden. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="retry">Erneut versuchen</string>
 </resources>

@@ -537,4 +537,5 @@
     <string name="profile_delete_do">Elimina</string>
     <string name="profile_delete_done">Account eliminato</string>
     <string name="profile_delete_failed">Impossibile eliminare l\'account. Controlla la connessione e riprova.</string>
+    <string name="retry">Riprova</string>
 </resources>

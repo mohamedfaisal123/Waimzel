@@ -80,31 +80,31 @@ final class Ads {
         final TextView head, body, cta, tag; final ImageView icon;
         AdCard(Activity a) {
             super(a); setClipChildren(false);
-            setBackground(Wz.panel(a, 0xF00F2260, 0xFF3B85DC, 12));
-            icon = new ImageView(a); icon.setScaleType(ImageView.ScaleType.CENTER_CROP); icon.setBackgroundColor(0xFF2A4C9A);
+            setBackground(Wz.panel(a, 0xD90A1438, 0xFF5A73BE, 10));
+            icon = new ImageView(a); icon.setScaleType(ImageView.ScaleType.CENTER_CROP); icon.setBackgroundColor(0xFF28468C);
             head = new TextView(a); head.setTextColor(0xFFFFFFFF); head.setSingleLine(true); head.setEllipsize(android.text.TextUtils.TruncateAt.END); head.setTypeface(head.getTypeface(), android.graphics.Typeface.BOLD);
             body = new TextView(a); body.setTextColor(0xFFBFD7FF); body.setSingleLine(true); body.setEllipsize(android.text.TextUtils.TruncateAt.END);
             cta = new TextView(a); cta.setTextColor(0xFF3A2200); cta.setGravity(Gravity.CENTER); cta.setSingleLine(true); cta.setTypeface(cta.getTypeface(), android.graphics.Typeface.BOLD);
-            cta.setBackground(Wz.button(a, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 10));
-            tag = new TextView(a); tag.setText("Ad"); tag.setTextColor(0xFF3A2200); tag.setGravity(Gravity.CENTER); tag.setTypeface(tag.getTypeface(), android.graphics.Typeface.BOLD);
-            tag.setBackground(Wz.button(a, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 5));
+            cta.setBackground(Wz.button(a, 0xFFFFB32A, 0xFFFFA81C, 0xFFB86A00, 9));
+            tag = new TextView(a); tag.setText("AD"); tag.setTextColor(0xFFDCE4FF); tag.setGravity(Gravity.CENTER); tag.setTypeface(tag.getTypeface(), android.graphics.Typeface.BOLD);
+            tag.setBackground(Wz.panel(a, 0xFF141E46, 0xFF5A73BE, 5));
             addView(icon); addView(head); addView(body); addView(cta); addView(tag);
         }
         @Override protected void onLayout(boolean c, int l, int t, int r, int b) {
-            int w = r - l, h = b - t, m = h / 8, is = h - 2 * m;
-            icon.layout(m, m, m + is, m + is);
-            int cw = (int) (w * 0.24f), ch = (int) (h * 0.46f);
+            int w = r - l, h = b - t, m = h / 6, is = (int) (h * 0.667f);
+            icon.layout(m, (h - is) / 2, m + is, (h - is) / 2 + is);
+            int cw = (int) (w * 0.203f), ch = (int) (h * 0.444f);
             cta.layout(w - m - cw, (h - ch) / 2, w - m, (h - ch) / 2 + ch);
             int tx = m + is + m, tr = w - m - cw - m;
             head.layout(tx, (int) (h * 0.14f), tr, (int) (h * 0.52f)); body.layout(tx, (int) (h * 0.52f), tr, (int) (h * 0.86f));
-            int tw = (int) (h * 0.42f), th = (int) (h * 0.26f);
-            tag.layout(m, -th / 3, m + tw, -th / 3 + th);
+            int tw = (int) (h * 0.40f), th = (int) (h * 0.20f);
+            tag.layout(0, 0, tw, th);
         }
         @Override protected void onMeasure(int ws, int hs) {
             int w = MeasureSpec.getSize(ws), h = MeasureSpec.getSize(hs); setMeasuredDimension(w, h);
-            head.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.27f); body.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.21f);
-            cta.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.2f); tag.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.17f);
-            int tw = (int) (h * 0.42f), th = (int) (h * 0.26f), cw = (int) (w * 0.24f), ch = (int) (h * 0.46f), m = h / 8, is = h - 2 * m, tr = w - 3 * m - cw - is - m;
+            head.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.236f); body.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.17f);
+            cta.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.21f); tag.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.12f);
+            int tw = (int) (h * 0.40f), th = (int) (h * 0.20f), cw = (int) (w * 0.203f), ch = (int) (h * 0.444f), m = h / 6, is = (int) (h * 0.667f), tr = w - 3 * m - cw - is - m;
             icon.measure(MeasureSpec.makeMeasureSpec(is, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(is, MeasureSpec.EXACTLY));
             cta.measure(MeasureSpec.makeMeasureSpec(cw, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(ch, MeasureSpec.EXACTLY));
             head.measure(MeasureSpec.makeMeasureSpec(Math.max(1, tr), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec((int) (h * .38f), MeasureSpec.EXACTLY));
@@ -118,7 +118,7 @@ final class Ads {
         final AdCard card = new AdCard(a);
         final com.google.android.gms.ads.nativead.NativeAdView nv = new com.google.android.gms.ads.nativead.NativeAdView(a);
         nv.addView(card, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)); nv.setClipChildren(false);
-        if (testPlaceholder) { card.head.setText("Sample ad"); card.body.setText("Test native ad"); card.cta.setText("Open"); return nv; }
+        if (testPlaceholder) { card.head.setText("Featured offer"); card.body.setText("Discover something new"); card.cta.setText("View"); return nv; }
         nv.setVisibility(View.GONE);
         if (nativeId().isEmpty()) return nv;
         init(a);

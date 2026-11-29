@@ -112,7 +112,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     @Override protected boolean padForSystemBars() { return false; }
     @Override protected void onBarsChanged() { View d = getWindow().getDecorView(); if (d != null) applyInsets(d); }
     private void applyInsets(View v) {
-        if (v instanceof HomeShapes.RefLayout) ((HomeShapes.RefLayout) v).setInsets(bars[0] + Math.round(12.5f * getResources().getDisplayMetrics().density), bars[1], bars[2] + Math.round(10f * getResources().getDisplayMetrics().density), bars[3]);
+        if (v instanceof HomeShapes.RefLayout) ((HomeShapes.RefLayout) v).setInsets(bars[0], bars[1], bars[2], bars[3]);
         if (v instanceof ViewGroup) { ViewGroup g = (ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) applyInsets(g.getChildAt(i)); }
     }
 
@@ -224,38 +224,34 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         boy = new BoyView(this); boy.setTag("boy");
         home.addRef(boy, 187, 277, 210, 289, HomeShapes.RefLayout.SCENE);
         boy.setOutfit(Outfits.current(this));
-        // Wall War is the only game for now, a small side card. The big main-game slot (play button) is left empty on purpose: nothing is drawn there until that game exists.
+        // Left column (spec on the 1920x881 canvas): Wall War, Reward and Special Event share one centre line, no tiles behind the art, labels sit on the art
         String[] names = {"", getString(R.string.game_inkwar)};
-        for (int[] q : new int[][]{{1, 22, 244, 104, 111}}) {
-            final int s = q[0];
-            FrameLayout card = new FrameLayout(this);
-            ImageView iv = new ImageView(this);
-            Bitmap wb = asset0("home/wallwar_card.webp"); iv.setImageBitmap(wb != null ? wb : cardBitmap(s, names[s])); iv.setScaleType(ImageView.ScaleType.FIT_XY);
-            iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
-            card.setTag("tile" + s); card.setContentDescription(names[s]);
-            card.setOnClickListener(v -> open(s));
-            home.addRef(card, q[1], q[2], q[3], q[4], HomeShapes.RefLayout.LEFT);
-        }
-        // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
+        FrameLayout card = new FrameLayout(this);
+        ImageView iv = new ImageView(this); iv.setImageBitmap(asset("rc_wallwar.webp")); iv.setScaleType(ImageView.ScaleType.FIT_XY); iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+        OutlineText wwt = new OutlineText(this); wwt.setText(names[1]); wwt.setTag("tile1_label"); wwt.setTextColor(0xFFFFE27A); wwt.setSingleLine(true); wwt.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL));
+        wwt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 15f * S); fitText(wwt, HomeShapes.TB * 15f * S);
+        card.addView(labelRow(wwt, 83f, 16f), new FrameLayout.LayoutParams(-1, -1));
+        card.setTag("tile1"); card.setContentDescription(names[1]); card.setOnClickListener(v -> open(1));
+        home.addRef(card, 40f * CK, 270f * CK, 122f * CK, 132f * CK, HomeShapes.RefLayout.LEFT);
         FrameLayout rw = new FrameLayout(this); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
-        ImageView rwBg = new ImageView(this); rwBg.setImageBitmap(asset("rc_rw_bg.webp")); rwBg.setScaleType(ImageView.ScaleType.FIT_XY); rw.addView(rwBg, new FrameLayout.LayoutParams(-1, -1));
-        rwGift = new ImageView(this); rwGift.setImageBitmap(asset("rc_rw_gift.webp")); rwGift.setScaleType(ImageView.ScaleType.FIT_XY); rwGift.setTag("rewards_gift"); rw.addView(rwGift, new FrameLayout.LayoutParams(-1, -1));
-        rwBg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); rwGift.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        rwGift = new ImageView(this); rwGift.setImageBitmap(asset("rc_chest.webp")); rwGift.setScaleType(ImageView.ScaleType.FIT_CENTER); rwGift.setTag("rewards_gift"); rwGift.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        rw.addView(rwGift, new FrameLayout.LayoutParams(-1, -1));
+        OutlineText rwt = new OutlineText(this); rwt.setText(getString(R.string.reward_one)); rwt.setTag("rewards_label"); rwt.setTextColor(0xFFFFE27A); rwt.setSingleLine(true); rwt.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL));
+        rwt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 16f * S); fitText(rwt, HomeShapes.TB * 16f * S);
+        rw.addView(labelRow(rwt, 76f, 22f), new FrameLayout.LayoutParams(-1, -1));
         rw.setClickable(true); rw.setOnClickListener(v -> Sfx.open(this, new Intent(this, RewardsActivity.class), false));
-        // left column: card, gift and orb share one centre axis (x = 74) with equal 16-unit gaps between their visible edges
-        home.addRef(rw, 19.73f, 368.73f, 107.7f, 96.4f, HomeShapes.RefLayout.LEFT);
-        // Special Event (as in the approved v3 mockup): no event exists yet, so it only says so; the badge shows only in render tests
+        home.addRef(rw, 40f * CK, 430f * CK, 122f * CK, 112f * CK, HomeShapes.RefLayout.LEFT);
+        // Special Event: orb only, no badge; no event exists yet so it only says so
         FrameLayout sp = new FrameLayout(this); sp.setTag("special"); sp.setContentDescription(getString(R.string.hub_special));
-        ImageView spi = refImg("rc_special.webp"); sp.addView(spi, new FrameLayout.LayoutParams(-1, -1)); spi.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        ImageView spi = new ImageView(this); spi.setImageBitmap(asset("rc_special2.webp")); spi.setScaleType(ImageView.ScaleType.FIT_START); spi.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        sp.addView(spi, new FrameLayout.LayoutParams(-1, -1));
         sp.addView(new OrbFx(this), new FrameLayout.LayoutParams(-1, -1));
-        TextView spt = Wz.text(this, getString(R.string.hub_special), 11, Color.WHITE); spt.setGravity(Gravity.CENTER); spt.setSingleLine(true); spt.setTag("special_label");
-        spt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 16.5f * S); spt.setTypeface(spt.getTypeface(), android.graphics.Typeface.BOLD);
-        LinearLayout spc = new LinearLayout(this); spc.setOrientation(LinearLayout.VERTICAL); spc.setWeightSum(100f);
-        spc.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 78f)); spc.addView(spt, new LinearLayout.LayoutParams(-1, 0, 16f));
-        sp.addView(spc, new FrameLayout.LayoutParams(-1, -1));
+        TextView spt = new OutlineText(this); spt.setText(getString(R.string.hub_special)); spt.setTextColor(Color.WHITE); spt.setSingleLine(true); spt.setTag("special_label");
+        spt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 14f * S); spt.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)); fitText(spt, HomeShapes.TB * 14f * S);
+        sp.addView(labelRow(spt, 68f, 19f), new FrameLayout.LayoutParams(-1, -1));
         sp.setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.show(this, getString(R.string.hub_special), getString(R.string.soon_body), R.string.close, null, 0, null); });
-        home.addRef(sp, -2.5f, 445.6f, 153f, 153f, HomeShapes.RefLayout.LEFT);
+        home.addRef(sp, 34f * CK, 570f * CK, 134f * CK, 126f * CK, HomeShapes.RefLayout.LEFT);
         page[PAGE_HOME] = home;
 
         // ---- page 1: Store (outfit preview, dances; nothing can be bought until the owner sets prices)
@@ -300,66 +296,59 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
         // ---- chrome in the 1280x720 reference space: pieces cut from the reference image (text and icons removed where they are live) plus live content
         HomeShapes.RefLayout chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome");
-        View cardBg = refImg("rc_profile.webp"); cardBg.setTag("levelbar"); ar(chrome, cardBg, 91, 19, 210, 76, HomeShapes.RefLayout.LEFT, 1.15f);
+        View cardBg = refImg("rc_profile.webp"); cardBg.setTag("levelbar"); ar(chrome, cardBg, 107.4f, 16.3f, 199.3f, 76, HomeShapes.RefLayout.LEFT, 1.15f);
         ImageView face = new ImageView(this); face.setTag("profile_face"); face.setScaleType(ImageView.ScaleType.CENTER_CROP);
         int oid = Outfits.current(this); Bitmap fb = faceOf(asset0("boy/" + (oid > 0 ? "o" + oid + "/" : "") + "front.webp")); if (fb != null) face.setImageBitmap(fb);
-        face.setBackgroundColor(0xFF2A78E0); face.setClipToOutline(true);
+        { android.graphics.drawable.GradientDrawable fo = new android.graphics.drawable.GradientDrawable(); fo.setShape(android.graphics.drawable.GradientDrawable.OVAL); fo.setColor(0xFF2A78E0); face.setBackground(fo); } face.setClipToOutline(true);
         face.setOutlineProvider(new ViewOutlineProvider() { @Override public void getOutline(View v, Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); } });
-        ar(chrome, face, 22, 16, 78, 78, HomeShapes.RefLayout.LEFT, 1.15f);
-        ar(chrome, refImg("rc_ring.webp"), 9, 5, 104, 102, HomeShapes.RefLayout.LEFT, 1.15f);
-        ImageView crown = refImg("rc_crown.webp"); crown.setTag("crown"); ar(chrome, crown, 117, 7, 48, 34, HomeShapes.RefLayout.LEFT, 1.15f);
+        ar(chrome, face, 38.4f, 13.3f, 78, 78, HomeShapes.RefLayout.LEFT, 1.15f);
+        ar(chrome, refImg("rc_ring.webp"), 25.4f, 2.3f, 104, 102, HomeShapes.RefLayout.LEFT, 1.15f);
         TextView nameTv = Wz.text(this, "Player".equals(Points.playerName(this)) ? getString(R.string.player_default) : Points.playerName(this), 13, Color.WHITE); nameTv.setTag("profile_name"); nameTv.setSingleLine(true);
         nameTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 28 * 0.92f * S); nameTv.setGravity(Gravity.CENTER_VERTICAL); nameTv.setShadowLayer(0, 0, 0, 0);
         fitText(nameTv, HomeShapes.TB * 28 * 0.92f * S);
         nameTv.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); nameTv.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); nameTv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        ar(chrome, nameTv, 126, 33, 165, 32, HomeShapes.RefLayout.LEFT, 1.15f);
+        ar(chrome, nameTv, 142.4f, 30.3f, 155, 32, HomeShapes.RefLayout.LEFT, 1.15f);
         levelTv = Wz.text(this, "", 11, Color.WHITE); levelTv.setTag("level"); levelTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 20 * 0.92f * S); levelTv.setGravity(Gravity.CENTER_VERTICAL); levelTv.setShadowLayer(0, 0, 0, 0);
         levelTv.setSingleLine(true); fitText(levelTv, HomeShapes.TB * 20 * 0.92f * S);
         levelTv.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); levelTv.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); levelTv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        ar(chrome, levelTv, 126, 61, 54, 24, HomeShapes.RefLayout.LEFT, 1.15f);
+        ar(chrome, levelTv, 142.4f, 58.3f, 54, 24, HomeShapes.RefLayout.LEFT, 1.15f);
         View profileTap = new View(this); profileTap.setTag("profile_tap"); profileTap.setContentDescription(getString(R.string.profile_title)); profileTap.setClickable(true);
         profileTap.setOnClickListener(v -> Sfx.open(this, new Intent(this, ProfileActivity.class), true));
-        ar(chrome, profileTap, 9, 5, 292, 102, HomeShapes.RefLayout.LEFT, 1.15f);
+        ar(chrome, profileTap, 25.4f, 2.3f, 280, 102, HomeShapes.RefLayout.LEFT, 1.15f);
         xpTv = Wz.text(this, "", 10, 0xFFD6CCFF); xpTv.setTag("xp"); xpTv.setVisibility(View.GONE);
         chrome.addRef(xpTv, 0, 0, 1, 1);
         FrameLayout track = new FrameLayout(this); track.setBackground(rg(0xFF0C1446, 0xFF0C1446, 0xFF0C1446, 7 * S, 1)); xpTrack = track;
         xpFill = new View(this); xpFill.setBackground(rg(0xFFFFC93C, 0xFFE8861A, 0xFFFFC93C, 7 * S, 1));
         track.addView(xpFill, new FrameLayout.LayoutParams(0, -1));
-        ar(chrome, track, 174, 65, 102, 13, HomeShapes.RefLayout.LEFT, 1.15f);
+        ar(chrome, track, 190.4f, 62.3f, 102, 13, HomeShapes.RefLayout.LEFT, 1.15f);
         coinsTv = new TextView(this); diamondsTv = new TextView(this);
         for (TextView t : new TextView[]{coinsTv, diamondsTv}) { t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.92f * S); t.setGravity(Gravity.CENTER); t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)); }
         for (TextView t : new TextView[]{coinsTv, diamondsTv}) { t.setSingleLine(true); fitText(t, HomeShapes.TB * 24 * 0.92f * S); }
         coinsTv.setTag("coins"); diamondsTv.setTag("diamonds"); coinsTv.setContentDescription(getString(R.string.a11y_coins)); diamondsTv.setContentDescription(getString(R.string.a11y_diamonds));
-        ar(chrome, refImg("rc_coinpill.webp"), 358, 27, 152, 44, HomeShapes.RefLayout.LEFT, 1.104f);
-        ar(chrome, refImg("refcoin.webp"), 343, 25, 46, 46, HomeShapes.RefLayout.LEFT, 1.104f);
-        ar(chrome, coinsTv, 392, 31, 76, 36, HomeShapes.RefLayout.LEFT, 1.104f);
-        ar(chrome, refImg("rc_gempill.webp"), 558, 27, 152, 44, HomeShapes.RefLayout.LEFT, 1.104f);
-        ar(chrome, refImg("refgem.webp"), 541, 23, 52, 50, HomeShapes.RefLayout.LEFT, 1.104f);
-        ar(chrome, diamondsTv, 592, 31, 76, 36, HomeShapes.RefLayout.LEFT, 1.104f);
+        ar(chrome, refImg("rc_coinpill.webp"), 370.6f, 18.1f, 152, 44, HomeShapes.RefLayout.LEFT, 1.104f);
+        ar(chrome, refImg("refcoin.webp"), 355.6f, 16.1f, 46, 46, HomeShapes.RefLayout.LEFT, 1.104f);
+        ar(chrome, coinsTv, 404.6f, 22.1f, 76, 36, HomeShapes.RefLayout.LEFT, 1.104f);
+        ar(chrome, refImg("rc_gempill.webp"), 570.6f, 18.1f, 152, 44, HomeShapes.RefLayout.LEFT, 1.104f);
+        ar(chrome, refImg("refgem.webp"), 553.6f, 14.1f, 52, 50, HomeShapes.RefLayout.LEFT, 1.104f);
+        ar(chrome, diamondsTv, 604.6f, 22.1f, 76, 36, HomeShapes.RefLayout.LEFT, 1.104f);
         for (int k = 0; k < 2; k++) {
             View plus = new View(this); plus.setContentDescription(getString(R.string.rewards)); plus.setTag(k == 0 ? "coins_plus" : "diamonds_plus");
             plus.setOnClickListener(v -> startActivity(new Intent(this, RewardsActivity.class)));
-            ar(chrome, plus, k == 0 ? 470 : 670, 29, 36, 38, HomeShapes.RefLayout.LEFT, 1.104f);
+            ar(chrome, plus, k == 0 ? 482.6f : 682.6f, 20.1f, 36, 38, HomeShapes.RefLayout.LEFT, 1.104f);
         }
-        ImageView mail = refImg("rc_mail.webp"); mail.setTag("mail"); mail.setContentDescription(getString(R.string.mail_title));
-        mail.setOnClickListener(v -> new WzDialog(this).title(getString(R.string.mail_title)).message(getString(R.string.mail_soon)).yes(getString(android.R.string.ok), null).show());
-        ar(chrome, mail, 1095, 13, 82, 70, HomeShapes.RefLayout.RIGHT, 1.3f);
-        ImageView gear = refImg("rc_chart.webp"); gear.setTag("settings"); gear.setContentDescription(getString(R.string.settings_title));
-        gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        ar(chrome, gear, 1189, 19, 74, 64, HomeShapes.RefLayout.RIGHT, 1.3f);
-        ImageView gearIc = new ImageView(this); gearIc.setImageResource(R.drawable.ic_gear); gearIc.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFF2F6FF)); gearIc.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        gearIc.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); ar(chrome, gearIc, 1207, 32, 38, 38, HomeShapes.RefLayout.RIGHT, 1.3f);
-        // Daily rewards and Tasks shortcuts next to mail and settings (badge only when there is something to claim), then PLAY
-        ImageView dailyB = refImg("rc_chart.webp"); dailyB.setTag("daily_btn"); dailyB.setContentDescription(getString(R.string.daily_title));
-        dailyB.setOnClickListener(v -> startActivity(new Intent(this, DailyActivity.class)));
-        ar(chrome, dailyB, 910, 19, 74, 64, HomeShapes.RefLayout.RIGHT, 1.3f);
-        ImageView tasksB = refImg("rc_chart.webp"); tasksB.setTag("tasks_btn"); tasksB.setContentDescription(getString(R.string.tasks_title));
-        tasksB.setOnClickListener(v -> startActivity(new Intent(this, TasksActivity.class)));
-        ar(chrome, tasksB, 1004, 19, 74, 64, HomeShapes.RefLayout.RIGHT, 1.3f);
-        for (int q = 0; q < 2; q++) {
-            ImageView ic = refImg(q == 0 ? "rc_daily_ic.webp" : "rc_tasks_ic.webp"); ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); ic.setTag(q == 0 ? "daily_ic" : "tasks_ic");
-            ar(chrome, ic, (q == 0 ? 947 : 1041) - 18, 51 - 18, 36, 36, HomeShapes.RefLayout.RIGHT, 1.3f);
+        // Four top buttons, one family: same frame, 96x88 on the 1920x881 canvas, gap 18, same top edge as the profile band and the coin bars
+        final String[] btag = {"daily_btn", "tasks_btn", "mail", "settings"}; final int[] bx = {1448, 1562, 1676, 1790};
+        final int[] bdesc = {R.string.daily_title, R.string.tasks_title, R.string.mail_title, R.string.settings_title};
+        final Runnable[] bgo = {() -> startActivity(new Intent(this, DailyActivity.class)), () -> startActivity(new Intent(this, TasksActivity.class)),
+            () -> new WzDialog(this).title(getString(R.string.mail_title)).message(getString(R.string.mail_soon)).yes(getString(android.R.string.ok), null).show(), () -> startActivity(new Intent(this, SettingsActivity.class))};
+        for (int q = 0; q < 4; q++) {
+            ImageView fr = refImg("rc_chart.webp"); fr.setTag(btag[q]); fr.setContentDescription(getString(bdesc[q])); final Runnable go = bgo[q]; fr.setOnClickListener(v -> go.run());
+            ar(chrome, fr, cr(bx[q] - 9f), 23.8f * CK, 111f * CK, 98.8f * CK, HomeShapes.RefLayout.RIGHT, 1f);   // frame art has a transparent margin: this box makes the VISIBLE frame exactly 96x88 at Y30
+            ImageView ic;
+            if (q < 2) { ic = refImg(q == 0 ? "rc_daily_ic.webp" : "rc_tasks_ic.webp"); ic.setTag(q == 0 ? "daily_ic" : "tasks_ic"); }
+            else { ic = new ImageView(this); ic.setImageResource(q == 2 ? R.drawable.ic_mail : R.drawable.ic_gear); ic.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFF2F6FF)); ic.setTag(q == 2 ? "mail_ic" : "settings_ic"); }
+            ic.setScaleType(ImageView.ScaleType.FIT_CENTER); ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            ar(chrome, ic, cr(bx[q] + 25f), (30f + 21f) * CK, 46f * CK, 46f * CK, HomeShapes.RefLayout.RIGHT, 1f);
         }
         // Mail count: unread mails from real data. There is no mail store yet, so the count is 0 and the badge stays hidden.
         int unread = mailUnread(this);
@@ -368,16 +357,17 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         mailBadge.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 15f * S);
         mailBadge.setBackground(Wz.panel(this, 0xFFE0192D, 0xFFFFFFFF, 30)); mailBadge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         mailBadge.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
-        ar(chrome, mailBadge, 1141, 9, 34, 30, HomeShapes.RefLayout.RIGHT, 1.3f);
+        ar(chrome, mailBadge, cr(1676f + 96f - 10f - 14f), (30f + 4f - 14f) * CK, 28f * CK, 28f * CK, HomeShapes.RefLayout.RIGHT, 1f);
         // In-screen ad card (Native style, game blue, "Ad" badge), away from the buttons; empty until an ad has loaded
         View adCard = Ads.homeCard(this); adCard.setTag("ad_card");
-        chrome.addRef(adCard, 930, 200, 330, 72, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.NONE);
+        chrome.addRef(adCard, (271f - 172.5f) * CK, (797f - 36f) * CK, 345f * CK, 72f * CK, HomeShapes.RefLayout.LEFT, 1f, HomeShapes.RefLayout.NONE);
         ImageView playImg = refImg("rc_play.webp"); playImg.setTag("play_img"); playImg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        ar(chrome, playImg, 918, 392, 342, 143, HomeShapes.RefLayout.RIGHT, 1.0f);
+        final float PS = 0.92f, PW = 342f * PS, PH = 143f * PS, PX0 = cr(1669f) - PW / 2f, PY0 = 797f * CK - PH / 2f;
+        ar(chrome, playImg, PX0, PY0, PW, PH, HomeShapes.RefLayout.RIGHT, 1.0f);
         TextView playTv = Wz.text(this, getString(R.string.hub_play), 30, Color.WHITE); playTv.setTag("play_btn"); playTv.setGravity(Gravity.CENTER); playTv.setSingleLine(true);
-        playTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 36f * S); playTv.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)); playTv.setShadowLayer(4 * S, 0, 3 * S, 0xCC7A3A00);
+        playTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 36f * 0.92f * S); playTv.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)); playTv.setShadowLayer(4 * S, 0, 3 * S, 0xCC7A3A00);
         playTv.setContentDescription(getString(R.string.hub_play)); playTv.setOnClickListener(v -> open(1));
-        ar(chrome, playTv, 1043, 412, 150, 103, HomeShapes.RefLayout.RIGHT, 1.0f);
+        ar(chrome, playTv, PX0 + 125f * PS, PY0 + 20f * PS, 150f * PS, 103f * PS, HomeShapes.RefLayout.RIGHT, 1.0f);
         navBg = refImg("rc_nav.webp"); navBg.setTag("nav"); ar(chrome, navBg, 372, 612, 546, 102, 0, 1.25f);
         navPlain = refImg("nav_plain.webp"); navPlain.setTag("nav_plain");
         ar(chrome, navPlain, 372, 612, 546, 102, 0, 1.25f);
@@ -443,6 +433,15 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             .no(getString(R.string.offer_guest), null).show();
     }
 
+    /** Home layout is specified on a 1920x881 canvas; one canvas pixel = CK reference units (height based). cr() converts an x for right-pinned items. */
+    private static final float CK = 720f / 881f;
+    private static float cr(float xc) { return 1280f - (1920f - xc) * CK; }
+    /** Full-size column that puts a label at top% of the height with the given height%. */
+    private LinearLayout labelRow(View label, float topPct, float hPct) {
+        LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); c.setWeightSum(100f);
+        c.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, topPct)); c.addView(label, new LinearLayout.LayoutParams(-1, 0, hPct));
+        return c;
+    }
     private ImageView rwGift;
     private final Runnable giftLoop = new Runnable() { @Override public void run() {
         if (rwGift == null || !rwGift.isAttachedToWindow()) return;
@@ -492,7 +491,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         }
         @Override protected void onDraw(android.graphics.Canvas c) {
             float w = getWidth(); if (w <= 0) return;
-            double t = live ? System.nanoTime() / 1e9 : 0.7; float cx = w * .5f, cy = getHeight() * .549f, R = w * .34f;
+            double t = live ? System.nanoTime() / 1e9 : 0.7; float cx = w * .5f, cy = getHeight() * .35f, R = w * .34f;
             float pulse = (float) (0.5 + 0.5 * Math.sin(t * 2 * Math.PI / 2.4));
             p.setShader(new android.graphics.RadialGradient(cx, cy, R * 1.5f, new int[]{Color.argb((int) (60 + 80 * pulse), 200, 120, 255), Color.argb((int) (25 * pulse), 150, 80, 255), 0}, new float[]{0.5f, 0.8f, 1f}, android.graphics.Shader.TileMode.CLAMP));
             c.drawCircle(cx, cy, R * 1.5f, p); p.setShader(null);
@@ -504,5 +503,11 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             }
             if (live) postInvalidateOnAnimation();
         }
+    }
+
+    /** Label drawn straight onto artwork: bold text with a dark outline (no separate bar). */
+    static class OutlineText extends TextView {
+        OutlineText(android.content.Context c) { super(c); setShadowLayer(3f, 0, 0, 0xFF101C55); setGravity(Gravity.CENTER); setIncludeFontPadding(false); }
+        @Override protected void onDraw(android.graphics.Canvas cv) { super.onDraw(cv); super.onDraw(cv); super.onDraw(cv); }
     }
 }

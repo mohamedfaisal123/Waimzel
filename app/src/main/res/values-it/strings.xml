@@ -507,4 +507,5 @@
     <string name="hub_play">GIOCA</string>
     <string name="hub_special">Evento speciale</string>
     <string name="lobby_start">INIZIA</string>
+    <string name="reward_one">Premio</string>
 </resources>

@@ -35,7 +35,6 @@ public final class RewardConfig {
     public int coinAdDaily() { return root.optJSONObject("ads").optJSONObject("coin").optInt("daily"); }
     public int diamondAdReward() { return root.optJSONObject("ads").optJSONObject("diamond").optInt("reward"); }
     public int diamondAdDaily() { return root.optJSONObject("ads").optJSONObject("diamond").optInt("daily"); }
-    public int dailyLogin() { return root.optInt("dailyLogin"); }
 
     /**
      * level 0 = played against people, 1 Easy, 2 Medium, 3 Hard.

@@ -236,7 +236,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         rw.addView(rwGift, new FrameLayout.LayoutParams(-1, -1));
         OutlineText rwt = new OutlineText(this); rwt.setText(getString(R.string.reward_one)); rwt.setTag("rewards_label"); rwt.setTextColor(Color.WHITE); rwt.setSingleLine(true); rwt.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL));
         rwt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 14f * S); fitText(rwt, HomeShapes.TB * 14f * S);
-        rw.addView(labelRow(rwt, 76f, 22f), new FrameLayout.LayoutParams(-1, -1));
+        rw.addView(labelRow(rwt, 77f, 17f), new FrameLayout.LayoutParams(-1, -1));
         rw.setClickable(true); rw.setOnClickListener(v -> Sfx.open(this, new Intent(this, RewardsActivity.class), false));
         home.addRef(rw, 40f * CK, 430f * CK, 122f * CK, 112f * CK, HomeShapes.RefLayout.LEFT);
         // Special Event: orb only, no badge; no event exists yet so it only says so

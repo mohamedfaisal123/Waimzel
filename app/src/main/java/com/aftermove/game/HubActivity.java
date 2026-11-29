@@ -242,12 +242,12 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         FrameLayout sp = new FrameLayout(this); sp.setTag("special"); sp.setContentDescription(getString(R.string.hub_special));
         ImageView spi = refImg("rc_special.webp"); sp.addView(spi, new FrameLayout.LayoutParams(-1, -1)); spi.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         TextView spt = Wz.text(this, getString(R.string.hub_special), 11, Color.WHITE); spt.setGravity(Gravity.CENTER); spt.setSingleLine(true); spt.setTag("special_label");
-        spt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 13.5f * S); spt.setTypeface(spt.getTypeface(), android.graphics.Typeface.BOLD);
+        spt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 16.5f * S); spt.setTypeface(spt.getTypeface(), android.graphics.Typeface.BOLD);
         LinearLayout spc = new LinearLayout(this); spc.setOrientation(LinearLayout.VERTICAL); spc.setWeightSum(100f);
-        spc.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 74f)); spc.addView(spt, new LinearLayout.LayoutParams(-1, 0, 17f));
+        spc.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 78f)); spc.addView(spt, new LinearLayout.LayoutParams(-1, 0, 16f));
         sp.addView(spc, new FrameLayout.LayoutParams(-1, -1));
         sp.setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.show(this, getString(R.string.hub_special), getString(R.string.soon_body), R.string.close, null, 0, null); });
-        home.addRef(sp, 12, 492, 132, 132, HomeShapes.RefLayout.LEFT);
+        home.addRef(sp, 0, 434, 172, 172, HomeShapes.RefLayout.LEFT);
         page[PAGE_HOME] = home;
 
         // ---- page 1: Store (outfit preview, dances; nothing can be bought until the owner sets prices)

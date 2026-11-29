@@ -162,6 +162,9 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
     }
 
     static boolean testBadges = false;
+    /** Test hook for the Mail count picture; real value comes from mailUnread. */
+    static int testMailCount = -1;
+    static int mailUnread(android.content.Context c) { return testMailCount >= 0 ? testMailCount : 0; }
     private ImageView refImg(String n) {
         ImageView v = new ImageView(this); v.setImageBitmap(asset(n)); v.setScaleType(ImageView.ScaleType.FIT_XY);
         return v;
@@ -353,12 +356,14 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); ic.setTag(q == 0 ? "daily_ic" : "tasks_ic");
             ar(chrome, ic, (q == 0 ? 947 : 1041) - 18, 51 - 18, 36, 36, HomeShapes.RefLayout.RIGHT, 1.3f);
         }
-        ImageView dailyBadge = refImg("rc_badge.webp"); dailyBadge.setTag("daily_badge"); dailyBadge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        dailyBadge.setVisibility(testBadges || Wallet.dailyLoginReady(this) ? View.VISIBLE : View.GONE);
-        ar(chrome, dailyBadge, 972, 4, 30, 30, HomeShapes.RefLayout.RIGHT, 1.3f);
-        ImageView tasksBadge = refImg("rc_badge.webp"); tasksBadge.setTag("tasks_badge"); tasksBadge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        tasksBadge.setVisibility(testBadges ? View.VISIBLE : View.GONE);
-        ar(chrome, tasksBadge, 1066, 4, 30, 30, HomeShapes.RefLayout.RIGHT, 1.3f);
+        // Mail count: unread mails from real data. There is no mail store yet, so the count is 0 and the badge stays hidden.
+        int unread = mailUnread(this);
+        TextView mailBadge = Wz.text(this, unread > 99 ? "99+" : String.valueOf(unread), 11, Color.WHITE); mailBadge.setTag("mail_badge"); mailBadge.setGravity(Gravity.CENTER);
+        mailBadge.setSingleLine(true); mailBadge.setIncludeFontPadding(false); mailBadge.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL));
+        mailBadge.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 15f * S);
+        mailBadge.setBackground(Wz.panel(this, 0xFFE0192D, 0xFFFFFFFF, 30)); mailBadge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        mailBadge.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
+        ar(chrome, mailBadge, 1141, 9, 34, 30, HomeShapes.RefLayout.RIGHT, 1.3f);
         // In-screen ad card (Native style, game blue, "Ad" badge), away from the buttons; empty until an ad has loaded
         View adCard = Ads.homeCard(this); adCard.setTag("ad_card");
         chrome.addRef(adCard, 930, 200, 330, 72, HomeShapes.RefLayout.RIGHT, 1f, HomeShapes.RefLayout.NONE);

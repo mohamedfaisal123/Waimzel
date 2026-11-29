@@ -33,7 +33,7 @@ public class HomeRoutingTest {
     }
 
     private void shotLang(String lang, int w, int h) throws Exception {
-        HubActivity.testBadges = true; Ads.testPlaceholder = true; forceLang = lang; int d = h > 800 ? 2 : 1;
+        HubActivity.testBadges = true; HubActivity.testMailCount = 3; Ads.testPlaceholder = true; forceLang = lang; int d = h > 800 ? 2 : 1;
         RuntimeEnvironment.setQualifiers("w" + (w / d) + "dp-h" + (h / d) + "dp-notnight-" + (d == 2 ? "xhdpi" : "mdpi"));
         HubActivity a = fresh(); UiTest.save(a.getWindow().getDecorView(), w, h, "homeL_" + lang + "_" + w + ".png");
     }

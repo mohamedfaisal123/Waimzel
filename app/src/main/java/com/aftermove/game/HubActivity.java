@@ -220,25 +220,22 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         // the pedestal is its own layer on the picture (not painted into it); the hero stands on top of it
         ImageView pad = new ImageView(this); pad.setImageBitmap(Wz.asset(this, "home/pad.webp", 1024)); pad.setScaleType(ImageView.ScaleType.FIT_XY); pad.setTag("pedestal");
         pad.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        home.addRef(pad, 123.3f, 507.3f, 324f, 103.3f, HomeShapes.RefLayout.SCENE);
+        home.addRef(pad, 478f, 452f, 324f, 103.3f, HomeShapes.RefLayout.CENTER);
         boy = new BoyView(this); boy.setTag("boy");
-        home.addRef(boy, 187, 277, 210, 289, HomeShapes.RefLayout.SCENE);
+        home.addRef(boy, 535f, 222f, 210f, 289f, HomeShapes.RefLayout.CENTER);
         boy.setOutfit(Outfits.current(this));
         // Left column (spec on the 1920x881 canvas): Wall War, Reward and Special Event share one centre line, no tiles behind the art, labels sit on the art
         String[] names = {"", getString(R.string.game_inkwar)};
         FrameLayout card = new FrameLayout(this);
         ImageView iv = new ImageView(this); iv.setImageBitmap(asset("rc_wallwar.webp")); iv.setScaleType(ImageView.ScaleType.FIT_XY); iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
-        OutlineText wwt = new OutlineText(this); wwt.setText(names[1]); wwt.setTag("tile1_label"); wwt.setTextColor(0xFFFFE27A); wwt.setSingleLine(true); wwt.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL));
-        wwt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 15f * S); fitText(wwt, HomeShapes.TB * 15f * S);
-        card.addView(labelRow(wwt, 83f, 16f), new FrameLayout.LayoutParams(-1, -1));
         card.setTag("tile1"); card.setContentDescription(names[1]); card.setOnClickListener(v -> open(1));
-        home.addRef(card, 40f * CK, 270f * CK, 122f * CK, 132f * CK, HomeShapes.RefLayout.LEFT);
+        home.addRef(card, 40f * CK, 279f * CK, 122f * CK, 114f * CK, HomeShapes.RefLayout.LEFT);
         FrameLayout rw = new FrameLayout(this); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
         rwGift = new ImageView(this); rwGift.setImageBitmap(asset("rc_chest.webp")); rwGift.setScaleType(ImageView.ScaleType.FIT_CENTER); rwGift.setTag("rewards_gift"); rwGift.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         rw.addView(rwGift, new FrameLayout.LayoutParams(-1, -1));
-        OutlineText rwt = new OutlineText(this); rwt.setText(getString(R.string.reward_one)); rwt.setTag("rewards_label"); rwt.setTextColor(0xFFFFE27A); rwt.setSingleLine(true); rwt.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL));
-        rwt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 16f * S); fitText(rwt, HomeShapes.TB * 16f * S);
+        OutlineText rwt = new OutlineText(this); rwt.setText(getString(R.string.reward_one)); rwt.setTag("rewards_label"); rwt.setTextColor(Color.WHITE); rwt.setSingleLine(true); rwt.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL));
+        rwt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 14f * S); fitText(rwt, HomeShapes.TB * 14f * S);
         rw.addView(labelRow(rwt, 76f, 22f), new FrameLayout.LayoutParams(-1, -1));
         rw.setClickable(true); rw.setOnClickListener(v -> Sfx.open(this, new Intent(this, RewardsActivity.class), false));
         home.addRef(rw, 40f * CK, 430f * CK, 122f * CK, 112f * CK, HomeShapes.RefLayout.LEFT);
@@ -360,24 +357,24 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         ar(chrome, mailBadge, cr(1676f + 96f - 10f - 14f), (30f + 4f - 14f) * CK, 28f * CK, 28f * CK, HomeShapes.RefLayout.RIGHT, 1f);
         // In-screen ad card (Native style, game blue, "Ad" badge), away from the buttons; empty until an ad has loaded
         View adCard = Ads.homeCard(this); adCard.setTag("ad_card");
-        chrome.addRef(adCard, (271f - 172.5f) * CK, (797f - 36f) * CK, 345f * CK, 72f * CK, HomeShapes.RefLayout.LEFT, 1f, HomeShapes.RefLayout.NONE);
+        chrome.addRef(adCard, (271f - 172.5f) * CK, (797f - 36f - 34) * CK, 345f * CK, 72f * CK, HomeShapes.RefLayout.LEFT, 1f, HomeShapes.RefLayout.NONE);
         ImageView playImg = refImg("rc_play.webp"); playImg.setTag("play_img"); playImg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        final float PS = 0.92f, PW = 342f * PS, PH = 143f * PS, PX0 = cr(1669f) - PW / 2f, PY0 = 797f * CK - PH / 2f;
+        final float PS = 0.92f, PW = 342f * PS, PH = 143f * PS, PX0 = cr(1669f) - PW / 2f, PY0 = (797f - 41) * CK - PH / 2f;
         ar(chrome, playImg, PX0, PY0, PW, PH, HomeShapes.RefLayout.RIGHT, 1.0f);
         TextView playTv = Wz.text(this, getString(R.string.hub_play), 30, Color.WHITE); playTv.setTag("play_btn"); playTv.setGravity(Gravity.CENTER); playTv.setSingleLine(true);
         playTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 36f * 0.92f * S); playTv.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)); playTv.setShadowLayer(4 * S, 0, 3 * S, 0xCC7A3A00);
         playTv.setContentDescription(getString(R.string.hub_play)); playTv.setOnClickListener(v -> open(1));
         ar(chrome, playTv, PX0 + 125f * PS, PY0 + 20f * PS, 150f * PS, 103f * PS, HomeShapes.RefLayout.RIGHT, 1.0f);
-        navBg = refImg("rc_nav.webp"); navBg.setTag("nav"); ar(chrome, navBg, 372, 612, 546, 102, 0, 1.25f);
+        navBg = refImg("rc_nav.webp"); navBg.setTag("nav"); ar(chrome, navBg, 372, 612 - 26 * CK, 546, 102, 0, 1.25f);
         navPlain = refImg("nav_plain.webp"); navPlain.setTag("nav_plain");
-        ar(chrome, navPlain, 372, 612, 546, 102, 0, 1.25f);
+        ar(chrome, navPlain, 372, 612 - 26 * CK, 546, 102, 0, 1.25f);
         navPlain.addOnLayoutChangeListener((nv, n1, n2, n3, n4, n5, n6, n7, n8) -> { if (n3 - n1 != n7 - n5) { float f = Math.min(1f, (n3 - n1) / (546f * (getResources().getDisplayMetrics().heightPixels / 720f) * 1.25f)); if (Math.abs(f - lastNf) > 0.01f) styleNav(); } });
         String[] gl = {"nav_glow_board.webp", "nav_glow_shop.webp", "nav_glow_more.webp"}; int[][] gp = {{147, 150}, {297, 122}, {419, 127}};
-        for (int k = 0; k < 3; k++) { ImageView gv = refImg(gl[k]); gv.setTag("nav_glow" + (k + 1)); navGlow[k] = gv; ar(chrome, gv, 372 + gp[k][0], 612, gp[k][1], 102, 0, 1.25f); }
+        for (int k = 0; k < 3; k++) { ImageView gv = refImg(gl[k]); gv.setTag("nav_glow" + (k + 1)); navGlow[k] = gv; ar(chrome, gv, 372 + gp[k][0], 612 - 26 * CK, gp[k][1], 102, 0, 1.25f); }
         float[][] tabs = {{380, 138}, {520, 148}, {668, 122}, {790, 118}};
         int[] ids = {R.string.nav_home, R.string.nav_board, R.string.nav_shop, R.string.nav_more};
         int[] idx = {PAGE_HOME, PAGE_BOARD, PAGE_SHOP, PAGE_MORE}; String[] tg = {"nav_home", "nav_board", "nav_shop", "nav_more"};
-        for (int i = 0; i < 4; i++) { TextView t = navTab(ids[i], 0, idx[i], tg[i], S); ar(chrome, t, tabs[i][0], 627, tabs[i][1], 73, 0, 1.25f); }
+        for (int i = 0; i < 4; i++) { TextView t = navTab(ids[i], 0, idx[i], tg[i], S); ar(chrome, t, tabs[i][0], 627 - 26 * CK, tabs[i][1], 73, 0, 1.25f); }
         root.addView(chrome, new FrameLayout.LayoutParams(-1, -1));
         styleNav(); updateArrows();
         setContentView(root);

@@ -508,4 +508,27 @@
     <string name="hub_special">Evento especial</string>
     <string name="lobby_start">EMPEZAR</string>
     <string name="reward_one">Recompensa</string>
+    <string name="outfit_blue">Camiseta azul</string>
+    <string name="outfit_cap">Sudadera morada</string>
+    <string name="outfit_hoodie">Sudadera roja</string>
+    <string name="outfit_jersey">Camiseta naranja</string>
+    <string name="outfit_track">Chándal verde</string>
+    <string name="outfit_white">Camiseta blanca</string>
+    <string name="outfit_yellow">Camiseta amarilla</string>
+    <string name="outfit_astro">Atuendo 8</string>
+    <string name="outfit_beach">Atuendo 17</string>
+    <string name="outfit_camo">Atuendo 12</string>
+    <string name="outfit_chef">Atuendo 15</string>
+    <string name="outfit_hero">Atuendo 19</string>
+    <string name="outfit_neon">Atuendo 13</string>
+    <string name="outfit_ninja">Atuendo 9</string>
+    <string name="outfit_pirate">Atuendo 10</string>
+    <string name="outfit_racer">Atuendo 16</string>
+    <string name="outfit_royal">Atuendo 14</string>
+    <string name="outfit_skater">Atuendo 20</string>
+    <string name="outfit_soccer">Atuendo 11</string>
+    <string name="outfit_winter">Atuendo 18</string>
+    <string name="outfit_n">Atuendo %1$d</string>
+    <plurals name="stats_matches_n"><item quantity="one">%d partida</item><item quantity="other">%d partidas</item></plurals>
+    <plurals name="stats_wins_n"><item quantity="one">%d victoria</item><item quantity="other">%d victorias</item></plurals>
 </resources>

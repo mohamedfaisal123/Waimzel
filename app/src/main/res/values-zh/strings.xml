@@ -508,4 +508,27 @@
     <string name="hub_special">特别活动</string>
     <string name="lobby_start">开始游戏</string>
     <string name="reward_one">奖励</string>
+    <string name="outfit_blue">蓝色T恤</string>
+    <string name="outfit_cap">紫色连帽衫</string>
+    <string name="outfit_hoodie">红色连帽衫</string>
+    <string name="outfit_jersey">橙色球衣</string>
+    <string name="outfit_track">绿色运动服</string>
+    <string name="outfit_white">白色T恤</string>
+    <string name="outfit_yellow">黄色T恤</string>
+    <string name="outfit_astro">服装 8</string>
+    <string name="outfit_beach">服装 17</string>
+    <string name="outfit_camo">服装 12</string>
+    <string name="outfit_chef">服装 15</string>
+    <string name="outfit_hero">服装 19</string>
+    <string name="outfit_neon">服装 13</string>
+    <string name="outfit_ninja">服装 9</string>
+    <string name="outfit_pirate">服装 10</string>
+    <string name="outfit_racer">服装 16</string>
+    <string name="outfit_royal">服装 14</string>
+    <string name="outfit_skater">服装 20</string>
+    <string name="outfit_soccer">服装 11</string>
+    <string name="outfit_winter">服装 18</string>
+    <string name="outfit_n">服装 %1$d</string>
+    <plurals name="stats_matches_n"><item quantity="other">%d 场比赛</item></plurals>
+    <plurals name="stats_wins_n"><item quantity="other">%d 场胜利</item></plurals>
 </resources>

@@ -88,6 +88,7 @@ export async function handleAccount(req, env, now = Date.now()) {
   if (req.method === "POST" && path === "/acct/season/claim") { const r = await DY.claimSeason(db, s, now); return r.error ? sErr(r) : json(r); }
   if (req.method === "POST" && path === "/acct/events") { const r = await A.applyEvents(db, bearer(req), body.events, now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/rotate") return json({ token: await A.rotate(db, bearer(req), now) });
+  if (req.method === "POST" && path === "/acct/delete") { if (body.confirm !== "DELETE") return json({ error: "confirm_required" }, 400); const r = await A.deleteAccount(db, bearer(req), now); return r.error ? fail(r) : json(r); }
   if (req.method === "POST" && path === "/acct/revoke") return json({ revoked: await A.revoke(db, bearer(req), now, body.all === true) });
   return json({ error: "not_found" }, 404);
 }

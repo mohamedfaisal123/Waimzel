@@ -508,4 +508,27 @@
     <string name="hub_special">Sonderevent</string>
     <string name="lobby_start">START</string>
     <string name="reward_one">Belohnung</string>
+    <string name="outfit_blue">Blaues T-Shirt</string>
+    <string name="outfit_cap">Lila Hoodie</string>
+    <string name="outfit_hoodie">Roter Hoodie</string>
+    <string name="outfit_jersey">Orangenes Trikot</string>
+    <string name="outfit_track">Grüner Trainingsanzug</string>
+    <string name="outfit_white">Weißes T-Shirt</string>
+    <string name="outfit_yellow">Gelbes T-Shirt</string>
+    <string name="outfit_astro">Outfit 8</string>
+    <string name="outfit_beach">Outfit 17</string>
+    <string name="outfit_camo">Outfit 12</string>
+    <string name="outfit_chef">Outfit 15</string>
+    <string name="outfit_hero">Outfit 19</string>
+    <string name="outfit_neon">Outfit 13</string>
+    <string name="outfit_ninja">Outfit 9</string>
+    <string name="outfit_pirate">Outfit 10</string>
+    <string name="outfit_racer">Outfit 16</string>
+    <string name="outfit_royal">Outfit 14</string>
+    <string name="outfit_skater">Outfit 20</string>
+    <string name="outfit_soccer">Outfit 11</string>
+    <string name="outfit_winter">Outfit 18</string>
+    <string name="outfit_n">Outfit %1$d</string>
+    <plurals name="stats_matches_n"><item quantity="one">%d Spiel</item><item quantity="other">%d Spiele</item></plurals>
+    <plurals name="stats_wins_n"><item quantity="one">%d Sieg</item><item quantity="other">%d Siege</item></plurals>
 </resources>

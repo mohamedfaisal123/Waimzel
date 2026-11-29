@@ -302,3 +302,23 @@ export async function confirmReset(db, email, code, password, ip, now) {
   await db.prepare("UPDATE sessions SET revoked=1 WHERE account=?").bind(c.account).run();   // old logins die
   return { account: c.account, token: await issueSession(db, c.account, now) };
 }
+
+// ---- account deletion (store policy: the player can delete the account and its data from inside the app)
+export async function deleteAccount(db, token, now) {
+  const s = await auth(db, token, now); if (!s) return { error: "unauthorized" };
+  const id = s.account;
+  let cred = null; try { cred = await db.prepare("SELECT email FROM creds WHERE account=?").bind(id).first(); } catch (e) { /* no creds table yet */ }
+  const jobs = [
+    ["DELETE FROM mailcodes WHERE email=?", cred ? [cred.email] : null],
+    ["DELETE FROM creds WHERE account=?", [id]], ["DELETE FROM ledger WHERE account=?", [id]], ["DELETE FROM claims WHERE account=?", [id]],
+    ["DELETE FROM daily WHERE account=?", [id]], ["DELETE FROM task_slots WHERE account=?", [id]], ["DELETE FROM task_rerolls WHERE account=?", [id]],
+    ["DELETE FROM snap WHERE account=?", [id]], ["DELETE FROM inv WHERE account=?", [id]], ["DELETE FROM nonces WHERE account=?", [id]],
+    ["DELETE FROM boxlog WHERE account=?", [id]], ["DELETE FROM invites WHERE account=?", [id]], ["DELETE FROM mrec WHERE account=?", [id]],
+    ["DELETE FROM quickq WHERE account=?", [id]], ["DELETE FROM mseats WHERE account=?", [id]],
+    ["DELETE FROM friends WHERE a=? OR b=?", [id, id]], ["DELETE FROM pairs WHERE a=? OR b=?", [id, id]],
+    ["DELETE FROM invite_uses WHERE invitee=? OR inviter=?", [id, id]], ["DELETE FROM reports WHERE reporter=?", [id]],
+    ["DELETE FROM sessions WHERE account=?", [id]], ["DELETE FROM accounts WHERE id=?", [id]],
+  ];
+  for (const [q, args] of jobs) { if (!args) continue; try { await db.prepare(q).bind(...args).run(); } catch (e) { /* the table is created on first use; none yet means nothing to delete */ } }
+  return { deleted: true };
+}

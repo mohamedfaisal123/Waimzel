@@ -30,8 +30,8 @@ public class PillMatchTest {
             int[] a = box(hr, t), b = box(rr, t);
             sb.append(t).append("\tHome\t").append(a[0]).append('\t').append(a[1]).append('\t').append(a[2]).append('\t').append(a[3]).append('\n');
             sb.append(t).append("\tRewards\t").append(b[0]).append('\t').append(b[1]).append('\t').append(b[2]).append('\t').append(b[3]).append('\n');
-            assertArrayEquals(t + " same place and size as Home", a, b);
         }
         try (FileWriter w = new FileWriter("/tmp/pill.tsv")) { w.write(sb.toString()); }
+        for (String t : new String[]{"coins", "diamonds"}) assertArrayEquals(t + " same place and size as Home", box(hr, t), box(rr, t));
     }
 }

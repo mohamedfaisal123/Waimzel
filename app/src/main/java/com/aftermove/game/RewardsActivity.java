@@ -57,12 +57,12 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
         coinsTv = new TextView(this); gemsTv = new TextView(this);
         for (TextView t : new TextView[]{coinsTv, gemsTv}) { t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.92f * S); t.setGravity(Gravity.CENTER); t.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); }
         coinsTv.setTag("coins"); gemsTv.setTag("diamonds"); coinsTv.setContentDescription(getString(R.string.a11y_coins)); gemsTv.setContentDescription(getString(R.string.a11y_diamonds));
-        ar(refImg("rc_coinpill.webp"), 358, 27, 152, 44); ar(refImg("refcoin.webp"), 343, 25, 46, 46); ar(coinsTv, 392, 31, 76, 36);
-        ar(refImg("rc_gempill.webp"), 558, 27, 152, 44); ar(refImg("refgem.webp"), 541, 23, 52, 50); ar(gemsTv, 592, 31, 76, 36);
+        ar(refImg("rc_coinpill.webp"), 347.8f, 18.1f, 152, 44); ar(refImg("refcoin.webp"), 332.8f, 16.1f, 46, 46); ar(coinsTv, 381.8f, 22.1f, 76, 36);
+        ar(refImg("rc_gempill.webp"), 547.8f, 18.1f, 152, 44); ar(refImg("refgem.webp"), 530.8f, 14.1f, 52, 50); ar(gemsTv, 581.8f, 22.1f, 76, 36);
         for (int k = 0; k < 2; k++) {
             View plus = new View(this); plus.setTag(k == 0 ? "coins_plus" : "diamonds_plus"); final boolean gem = k == 1;
             plus.setOnClickListener(v -> { View c = row.findViewWithTag(gem ? "gem_pack_0" : "coin_pack_0"); if (c != null) ((HorizontalScrollView) row.getParent()).smoothScrollTo(Math.max(0, c.getLeft() - dp(16)), 0); });
-            ar(plus, k == 0 ? 470 : 670, 29, 36, 38);
+            ar(plus, k == 0 ? 459.8f : 659.8f, 20.1f, 36, 38);
         }
         root.addView(chrome, new FrameLayout.LayoutParams(-1, -1));
         HorizontalScrollView hs = new HorizontalScrollView(this); offers = hs; hs.setHorizontalScrollBarEnabled(false); hs.setTag("offers"); hs.setClipToPadding(false);

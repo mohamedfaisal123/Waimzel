@@ -48,13 +48,4 @@ public class SweepTest {
     @Test public void Friends_ar() throws Exception { shot(FriendsActivity.class, "ar"); }
     @Test public void Hub_en() throws Exception { shot(HubActivity.class, "en"); }
     @Test public void Hub_ar() throws Exception { shot(HubActivity.class, "ar"); }
-    private static void dump(String x) { try (java.io.FileWriter w = new java.io.FileWriter("/tmp/diag.txt", true)) { w.write(x + "\n"); } catch (Exception ignored) { } }
-    @Test public void diag() throws Exception {
-        Application a = RuntimeEnvironment.getApplication(); Wallet.reset(a); Lang.set(a, "ar");
-        Activity act = Robolectric.buildActivity(SettingsActivity.class, new Intent(a, SettingsActivity.class)).setup().get();
-        android.view.View root = act.getWindow().getDecorView();
-        root.measure(android.view.View.MeasureSpec.makeMeasureSpec(2340, 1073741824), android.view.View.MeasureSpec.makeMeasureSpec(1080, 1073741824)); root.layout(0, 0, 2340, 1080);
-        for (String t : new String[]{"lang_de", "lang_en", "set_reset_stats"}) { android.widget.TextView v = root.findViewWithTag(t);
-            dump("DIAG " + t + " w=" + v.getWidth() + " h=" + v.getHeight() + " pad=" + v.getPaddingLeft() + "," + v.getPaddingRight() + " textW=" + v.getLayout().getLineWidth(0) + " lay=" + v.getLayoutDirection() + " grav=" + v.getGravity() + " size=" + v.getTextSize() + " align=" + v.getTextAlignment() + " lineLeft=" + v.getLayout().getLineLeft(0) + " autosize=" + v.getAutoSizeTextType()); }
-    }
 }

@@ -58,6 +58,7 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
         chrome = new HomeShapes.RefLayout(this); chrome.setTag("chrome"); chrome.mirrorInRtl(); final boolean rtlP = chrome.mirrored();
         coinsTv = new TextView(this); gemsTv = new TextView(this);
         for (TextView t : new TextView[]{coinsTv, gemsTv}) { t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.92f * S); t.setGravity(Gravity.CENTER); t.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); }
+        for (TextView t : new TextView[]{coinsTv, gemsTv}) { t.setSingleLine(true); fitText(t, HomeShapes.TB * 24 * 0.92f * S); }
         coinsTv.setTag("coins"); gemsTv.setTag("diamonds"); coinsTv.setContentDescription(getString(R.string.a11y_coins)); gemsTv.setContentDescription(getString(R.string.a11y_diamonds));
         ar(flipP(refImg("rc_coinpill.webp"), rtlP), 347.8f, 18.1f, 152, 44); ar(refImg("refcoin.webp"), 332.8f, 16.1f, 46, 46); ar(coinsTv, 381.8f, 22.1f, 76, 36);
         ar(flipP(refImg("rc_gempill.webp"), rtlP), 547.8f, 18.1f, 152, 44); ar(refImg("refgem.webp"), 530.8f, 14.1f, 52, 50); ar(gemsTv, 581.8f, 22.1f, 76, 36);
@@ -91,6 +92,23 @@ public class RewardsActivity extends BaseActivity implements WzDialog.OverPage {
         bd.setFilterBitmap(true); bd.setAlpha(204); c.setBackground(bd); c.setPadding(dp(14), dp(14), dp(14), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(156), dp(246)); lp.setMargins(dp(7), 0, dp(7), 0); c.setLayoutParams(lp);
         return c;
+    }
+
+    private void fitText(final TextView t, final float maxPx) {
+        t.setEllipsize(null);
+        t.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            private boolean busy;
+            public void onLayoutChange(View v, int l, int tp, int r, int b, int ol, int ot, int or, int ob) {
+                if (busy) return; int w = r - l - t.getPaddingLeft() - t.getPaddingRight(); CharSequence c = t.getText();
+                if (w <= 0 || c == null || c.length() == 0) return;
+                busy = true; int hh = b - tp - t.getPaddingTop() - t.getPaddingBottom(); float px = hh > 0 ? Math.min(maxPx, hh * 0.85f) : maxPx;   // also never taller than its own box
+                android.graphics.Paint p = new android.graphics.Paint(t.getPaint());
+                p.setTextSize(px); float need = p.measureText(c.toString());
+                if (need > w) px = Math.max(Math.min(maxPx, px) * .3f, px * w / need * .98f);
+                if (Math.abs(t.getTextSize() - px) > 0.5f) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px);
+                busy = false;
+            }
+        });
     }
 
     private TextView title(String amount, String unit) {

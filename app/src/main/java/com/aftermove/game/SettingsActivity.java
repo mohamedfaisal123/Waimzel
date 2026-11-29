@@ -131,7 +131,7 @@ public class SettingsActivity extends BaseActivity implements WzDialog.OverPage 
         b1.addView(chips, lp(-1, -2, 0, 0, 0, 0, 3));
         LinearLayout nameRow = box(false); nameRow.setGravity(Gravity.CENTER_VERTICAL);
         nameRow.addView(tv(getString(R.string.player_name), 16, Color.WHITE), lp(-2, -2, 0, 0, 0, 12, 0));
-        EditText name = new EditText(this); name.setTag("set_name"); name.setText(Points.playerName(this)); name.setTextColor(Color.WHITE); name.setTextSize(15); name.setSingleLine(true);
+        EditText name = new EditText(this); name.setTag("set_name"); boolean defName = "Player".equals(Points.playerName(this)); name.setText(defName ? getString(R.string.player_default) : Points.playerName(this)); name.setTextColor(Color.WHITE); name.setTextSize(15); name.setSingleLine(true);
         name.setInputType(InputType.TYPE_CLASS_TEXT); name.setBackground(Wz.panel(this, 0xCC0C1446, 0xFF6A5BD8, 14)); name.setPadding(dp(12), dp(2), dp(12), dp(2));
         name.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b2, int c) { }

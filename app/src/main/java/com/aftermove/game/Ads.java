@@ -36,7 +36,7 @@ final class Ads {
     static String rewardedId() { return TEST_MODE ? TEST_REWARDED : REAL_REWARDED; }
 
     private static boolean inited;
-    static void init(Activity a) { if (!inited) { MobileAds.setRequestConfiguration(new com.google.android.gms.ads.RequestConfiguration.Builder().setMaxAdContentRating(com.google.android.gms.ads.RequestConfiguration.MAX_AD_CONTENT_RATING_PG).build()); MobileAds.initialize(a.getApplicationContext(), s -> { }); inited = true; } }
+    static void init(Activity a) { if (!inited) { MobileAds.setRequestConfiguration(new com.google.android.gms.ads.RequestConfiguration.Builder().setMaxAdContentRating(com.google.android.gms.ads.RequestConfiguration.MAX_AD_CONTENT_RATING_G).build()); MobileAds.initialize(a.getApplicationContext(), s -> { }); inited = true; } }
 
     /** Replaceable in tests. */
     interface InterstitialProvider { void show(Activity a, Runnable done); }
@@ -72,6 +72,9 @@ final class Ads {
     static void attachBanner(Activity a) { if (BANNERS_ENABLED) attachStrip(a); }
     static void attachHomeBanner(Activity a) { if (HOME_BANNER_ENABLED) attachStrip(a); }
 
+    /** Render tests only: shows a labelled stand-in strip instead of a live ad. */
+    static boolean testPlaceholder = false;
+
     private static void attachStrip(Activity a) {
         init(a);
         final FrameLayout content = a.findViewById(android.R.id.content);
@@ -91,6 +94,13 @@ final class Ads {
         final TextView tag = new TextView(a); tag.setText("Ad"); tag.setTextColor(0xFFB8B4D8); tag.setTextSize(10); tag.setGravity(Gravity.CENTER); tag.setVisibility(View.GONE);
         ad.setAdListener(new AdListener() { @Override public void onAdLoaded() { ad.setVisibility(View.VISIBLE); tag.setVisibility(View.VISIBLE); } });
         col.addView(tag, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (testPlaceholder) {
+            tag.setVisibility(View.VISIBLE);
+            TextView ph = new TextView(a); ph.setText("Test banner (placeholder, 320x50)"); ph.setTextColor(0xFFFFFFFF); ph.setGravity(Gravity.CENTER); ph.setBackgroundColor(0xFF3A3866);
+            float d = a.getResources().getDisplayMetrics().density;
+            LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams((int) (320 * d), (int) (50 * d)); pl.gravity = Gravity.CENTER_HORIZONTAL;
+            col.addView(ph, pl);
+        }
         col.addView(ad, lp);
         content.addView(col, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (a instanceof BaseActivity) ((BaseActivity) a).bannerColumn(col);

@@ -357,7 +357,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         ar(chrome, mailBadge, cr(1676f + 96f - 10f - 14f), (30f + 4f - 14f) * CK, 28f * CK, 28f * CK, HomeShapes.RefLayout.RIGHT, 1f);
         // In-screen ad card (Native style, game blue, "Ad" badge), away from the buttons; empty until an ad has loaded
         View adCard = Ads.homeCard(this); adCard.setTag("ad_card");
-        chrome.addRef(adCard, (271f - 172.5f) * CK, (797f - 36f - 34) * CK, 345f * CK, 72f * CK, HomeShapes.RefLayout.LEFT, 1f, HomeShapes.RefLayout.NONE);
+        chrome.addRef(adCard, (271f - 172.5f) * CK, (797f - 36f - 34 - 7.2f) * CK, 345f * CK, 86.4f * CK, HomeShapes.RefLayout.LEFT, 1f, HomeShapes.RefLayout.NONE);
         ImageView playImg = (ImageView) flipIf(refImg("rc_play.webp"), rtlH); playImg.setTag("play_img"); playImg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         final float PS = 0.92f, PW = 342f * PS, PH = 143f * PS, PX0 = cr(1669f) - PW / 2f, PY0 = (797f - 41) * CK - PH / 2f;
         ar(chrome, playImg, PX0, PY0, PW, PH, HomeShapes.RefLayout.RIGHT, 1.0f);

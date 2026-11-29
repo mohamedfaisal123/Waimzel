@@ -37,7 +37,8 @@ final class Outfits {
     /** Same as tryBuy on a background thread; the answer arrives on the UI thread. */
     static void buyAsync(final android.app.Activity a, final int id, final Done done) {
         final Context app = a.getApplicationContext();
-        new Thread(() -> { final int r = tryBuy(app, id); a.runOnUiThread(() -> { if (!a.isFinishing() && !a.isDestroyed()) done.run(r); }); }).start();
+        Busy.show(a, R.string.busy_server);   // loading state until the server answers
+        new Thread(() -> { final int r = tryBuy(app, id); a.runOnUiThread(() -> { if (a.isFinishing() || a.isDestroyed()) return; Busy.hide(a); done.run(r); }); }).start();
     }
     /** Shows an outfit the server says the player owns (purchase, box or restore). */
     static void grant(Context c, int id) {

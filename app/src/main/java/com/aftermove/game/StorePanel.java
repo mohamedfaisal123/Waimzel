@@ -65,7 +65,7 @@ final class StorePanel extends FrameLayout {
         hdrTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.9f * S); hdrTitle.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); /* top bar removed: title and count are not shown */
         hdrCount = new TextView(a); hdrCount.setTag("store_count"); hdrCount.setTextColor(Color.WHITE); hdrCount.setShadowLayer(0, 0, 0, 0); hdrCount.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
         hdrCount.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 22 * 0.9f * S); hdrCount.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD)); /* top bar removed */
-        rl.addRef(sv, 435, 174, 820, 402, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);
+        rl.addRef(sv, 435, 174, 820, 338, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);   // the bottom strip of the panel holds the Buy button
         // buy button (price next to it), only for an unowned outfit on the pedestal
         FrameLayout bb = new FrameLayout(a); bb.setTag("buy_button"); bb.setClickable(true);
         bb.setBackground(Wz.button(a, 0xFFFFD34D, 0xFFF2A81D, 0xFFB86A0A, 16));
@@ -78,7 +78,8 @@ final class StorePanel extends FrameLayout {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(px(34), px(34)); ip.leftMargin = px(12); ip.rightMargin = px(6); in.addView(buyIcon, ip);
         in.addView(buyPrice, new LinearLayout.LayoutParams(-2, -2));
         bb.addView(in, new FrameLayout.LayoutParams(-1, -1)); bb.setOnClickListener(v -> confirmBuy());
-        buyBtn = bb; rl.addRef(bb, 40, 636, 290, 56, HomeShapes.RefLayout.LEFT);
+        buyBtn = bb; rl.addRef(bb, 695, 522, 300, 50, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);   // inside the clothes panel, below the cards: nothing on Home can cover it
+        hdrCount.setGravity(Gravity.CENTER); hdrCount.setTextColor(0xFFD6CCFF); rl.addRef(hdrCount, 695, 522, 300, 50, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);
         rl.setClipChildren(true);
         sv.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or2, ob) -> { if (b - t != ob - ot) fitCards(); });
         addView(rl, new FrameLayout.LayoutParams(-1, -1));
@@ -179,7 +180,7 @@ final class StorePanel extends FrameLayout {
     /** The Buy button exists only for an outfit that is not owned. */
     private void updateBuy() {
         boolean show = tab != 1 && !Outfits.owned(act, preview) && Outfits.price(preview) + Outfits.diamondPrice(preview) > 0;
-        buyBtn.setVisibility(show ? View.VISIBLE : View.GONE);
+        buyBtn.setVisibility(show ? View.VISIBLE : View.GONE); hdrCount.setVisibility(show ? View.GONE : View.VISIBLE);
         if (show) {
             boolean dia = Outfits.featured(preview);
             buyIcon.setImageBitmap(dia ? gemIc() : coinIc());

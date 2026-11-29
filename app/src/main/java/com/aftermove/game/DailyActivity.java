@@ -53,10 +53,11 @@ public class DailyActivity extends BaseActivity {
     }
     private void claim(final String kind, final String id) {
         final android.content.Context app = getApplicationContext();
+        Busy.show(this, R.string.busy_server);
         new Thread(() -> {
             AccountSync.Api api = testApi != null ? testApi : AccountSync.http(app);
             final int g = AccountSync.claim(app, api, kind, id);
-            runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return; if (g > 0) refresh(); else if (status != null) status.setText(R.string.daily_offline); });
+            runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return; Busy.hide(this); if (g > 0) refresh(); else if (status != null) status.setText(R.string.daily_offline); });
         }).start();
     }
 

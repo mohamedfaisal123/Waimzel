@@ -14,7 +14,7 @@ import org.robolectric.annotation.GraphicsMode;
 /** Arabic render of the screens named in env CLS (comma list), files rtl_ar_Name.png. Simulation only (Robolectric, not on a device). */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = 34, qualifiers = "w411dp-h891dp-xxhdpi")
+@Config(sdk = 34, qualifiers = "w780dp-h360dp-xxhdpi")
 public class RtlSweepTest {
     @Test public void render() throws Exception {
         Application a = RuntimeEnvironment.getApplication();

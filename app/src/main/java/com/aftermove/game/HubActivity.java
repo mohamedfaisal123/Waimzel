@@ -307,7 +307,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         levelTv = Wz.text(this, "", 11, Color.WHITE); levelTv.setTag("level"); levelTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 20 * 0.92f * S); levelTv.setGravity(Gravity.CENTER_VERTICAL); levelTv.setShadowLayer(0, 0, 0, 0);
         levelTv.setSingleLine(true); fitText(levelTv, HomeShapes.TB * 20 * 0.92f * S);
         levelTv.setLayoutDirection(rtlH ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR); levelTv.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); levelTv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        ar(chrome, levelTv, 142.4f, 58.3f, 54, 24, HomeShapes.RefLayout.LEFT, 1.15f);
+        ar(chrome, levelTv, 142.4f, 58.3f, rtlH ? 62 : 54, 24, HomeShapes.RefLayout.LEFT, 1.15f);
         View profileTap = new View(this); profileTap.setTag("profile_tap"); profileTap.setContentDescription(getString(R.string.profile_title)); profileTap.setClickable(true);
         profileTap.setOnClickListener(v -> Sfx.open(this, new Intent(this, ProfileActivity.class), true));
         ar(chrome, profileTap, 25.4f, 2.3f, 280, 102, HomeShapes.RefLayout.LEFT, 1.15f);
@@ -316,7 +316,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         FrameLayout track = new FrameLayout(this); track.setBackground(rg(0xFF0C1446, 0xFF0C1446, 0xFF0C1446, 7 * S, 1)); xpTrack = track;
         xpFill = new View(this); xpFill.setBackground(rg(0xFFFFC93C, 0xFFE8861A, 0xFFFFC93C, 7 * S, 1));
         track.addView(xpFill, new FrameLayout.LayoutParams(0, -1, rtlH ? Gravity.RIGHT : Gravity.LEFT));
-        ar(chrome, track, 190.4f, 62.3f, 102, 13, HomeShapes.RefLayout.LEFT, 1.15f);
+        ar(chrome, track, rtlH ? 207.4f : 198.4f, 64.8f, rtlH ? 82 : 90, 11, HomeShapes.RefLayout.LEFT, 1.15f);
         coinsTv = new TextView(this); diamondsTv = new TextView(this);
         for (TextView t : new TextView[]{coinsTv, diamondsTv}) { t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.92f * S); t.setGravity(Gravity.CENTER); t.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)); }
         for (TextView t : new TextView[]{coinsTv, diamondsTv}) { t.setSingleLine(true); fitText(t, HomeShapes.TB * 24 * 0.92f * S); }
@@ -393,9 +393,10 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             public void onLayoutChange(View v, int l, int tp, int r, int b, int ol, int ot, int or, int ob) {
                 if (busy) return; int w = r - l - t.getPaddingLeft() - t.getPaddingRight(); CharSequence c = t.getText();
                 if (w <= 0 || c == null || c.length() == 0) return;
-                busy = true; float px = maxPx; android.graphics.Paint p = new android.graphics.Paint(t.getPaint());
+                busy = true; int hh = b - tp - t.getPaddingTop() - t.getPaddingBottom(); float px = hh > 0 ? Math.min(maxPx, hh * 0.85f) : maxPx;   // also never taller than its own box
+                android.graphics.Paint p = new android.graphics.Paint(t.getPaint());
                 p.setTextSize(px); float need = p.measureText(c.toString());
-                if (need > w) px = Math.max(maxPx * .4f, px * w / need * .98f);
+                if (need > w) px = Math.max(Math.min(maxPx, px) * .3f, px * w / need * .98f);
                 if (Math.abs(t.getTextSize() - px) > 0.5f) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px);
                 busy = false;
             }

@@ -296,7 +296,7 @@
     <string name="ww_computer_n">电脑（%1$s）</string>
     <string name="ww_ready">所有人已准备</string>
     <string name="ww_bt_hint">两到四部手机：一部创建，其他加入。</string>
-    <string name="ww_local_hint">选择棋盘，然后按“开始”。玩家人数以及哪些座位是朋友或电脑，将在下一个界面选择。</string>
+    <string name="ww_local_hint">选择棋盘，然后按“开始游戏”。玩家人数以及哪些座位是朋友或电脑，将在下一个界面选择。</string>
     <string name="ww_lobby_hint">点按座位添加朋友或电脑。再点一次可更改。</string>
     <string name="ww_seat_empty">点按添加</string>
     <string name="ww_seat_person">朋友 %1$d</string>

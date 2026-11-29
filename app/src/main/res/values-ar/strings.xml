@@ -97,7 +97,7 @@
     <string name="ww_computer_n">كمبيوتر (%1$s)</string>
     <string name="ww_ready">الكل جاهز</string>
     <string name="ww_bt_hint">من اتنين لأربع تليفونات: واحد يفتح الغرفة والباقي ينضموا.</string>
-    <string name="ww_local_hint">اختار اللوحة وبعدين اضغط العب. في الشاشة اللي بعدها تختار عدد اللاعبين وكل مقعد صاحب ولا كمبيوتر.</string>
+    <string name="ww_local_hint">اختار اللوحة وبعدين اضغط ابدأ. في الشاشة اللي بعدها تختار عدد اللاعبين وكل مقعد صاحب ولا كمبيوتر.</string>
     <string name="ww_lobby_hint">اضغط على أي مقعد عشان تضيف صاحب أو كمبيوتر. اضغط تاني عشان تغيّر.</string>
     <string name="ww_seat_empty">اضغط للإضافة</string>
     <string name="ww_seat_person">صاحب %1$d</string>

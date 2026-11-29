@@ -296,7 +296,7 @@
     <string name="ww_computer_n">Computadora (%1$s)</string>
     <string name="ww_ready">Todos están listos</string>
     <string name="ww_bt_hint">De dos a cuatro teléfonos: uno crea la sala y los demás se unen.</string>
-    <string name="ww_local_hint">Elige el tablero y pulsa Jugar. En la siguiente pantalla eliges cuántos jugadores y qué asientos son amigos o computadoras.</string>
+    <string name="ww_local_hint">Elige el tablero y pulsa EMPEZAR. En la siguiente pantalla eliges cuántos jugadores y qué asientos son amigos o computadoras.</string>
     <string name="ww_lobby_hint">Toca un asiento para añadir un amigo o una computadora. Vuelve a tocar para cambiarlo.</string>
     <string name="ww_seat_empty">Toca para añadir</string>
     <string name="ww_seat_person">Amigo %1$d</string>

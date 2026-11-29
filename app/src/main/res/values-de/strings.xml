@@ -296,7 +296,7 @@
     <string name="ww_computer_n">Computer (%1$s)</string>
     <string name="ww_ready">Alle sind bereit</string>
     <string name="ww_bt_hint">Zwei bis vier Handys: eines hostet, die anderen treten bei.</string>
-    <string name="ww_local_hint">Wähle das Brett und drücke Spielen. Wie viele Spieler und welche Plätze Freunde oder Computer sind, wählst du im nächsten Bildschirm.</string>
+    <string name="ww_local_hint">Wähle das Brett und drücke START. Wie viele Spieler und welche Plätze Freunde oder Computer sind, wählst du im nächsten Bildschirm.</string>
     <string name="ww_lobby_hint">Tippe auf einen Platz, um einen Freund oder Computer hinzuzufügen. Nochmal tippen zum Ändern.</string>
     <string name="ww_seat_empty">Tippen zum Hinzufügen</string>
     <string name="ww_seat_person">Freund %1$d</string>

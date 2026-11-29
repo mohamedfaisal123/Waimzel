@@ -296,7 +296,7 @@
     <string name="ww_computer_n">Computer (%1$s)</string>
     <string name="ww_ready">Tutti sono pronti</string>
     <string name="ww_bt_hint">Da due a quattro telefoni: uno crea la stanza, gli altri entrano.</string>
-    <string name="ww_local_hint">Scegli il tabellone e premi Gioca. Nella schermata successiva scegli quanti giocatori e quali posti sono amici o computer.</string>
+    <string name="ww_local_hint">Scegli il tabellone e premi INIZIA. Nella schermata successiva scegli quanti giocatori e quali posti sono amici o computer.</string>
     <string name="ww_lobby_hint">Tocca un posto per aggiungere un amico o un computer. Tocca di nuovo per cambiare.</string>
     <string name="ww_seat_empty">Tocca per aggiungere</string>
     <string name="ww_seat_person">Amico %1$d</string>

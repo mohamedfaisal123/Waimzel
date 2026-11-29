@@ -77,7 +77,10 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
         pi.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); play.addView(pi, new FrameLayout.LayoutParams(-1, -1));
         TextView pt = Wz.text(this, getString(R.string.lobby_start), 20, Color.WHITE); pt.setGravity(Gravity.CENTER); pt.setSingleLine(true); pt.setIncludeFontPadding(false);
         pt.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)); pt.setTag("play_label");
-        FrameLayout.LayoutParams ptl = new FrameLayout.LayoutParams(-1, -1); ptl.bottomMargin = dp(6); play.addView(pt, ptl);
+        LinearLayout ptRow = new LinearLayout(this); ptRow.setOrientation(LinearLayout.HORIZONTAL); ptRow.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        ptRow.addView(new View(this), new LinearLayout.LayoutParams(0, -1, 33f)); ptRow.addView(pt, new LinearLayout.LayoutParams(0, -1, 62f)); ptRow.addView(new View(this), new LinearLayout.LayoutParams(0, -1, 5f));
+        FrameLayout.LayoutParams ptl = new FrameLayout.LayoutParams(-1, -1); ptl.bottomMargin = dp(6); play.addView(ptRow, ptl);
+        play.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, -2); pp.setMargins(dp(10), dp(4), dp(10), dp(4));
         left.addView(play, pp);
         body.addView(left, new LinearLayout.LayoutParams(0, -1, 36f));

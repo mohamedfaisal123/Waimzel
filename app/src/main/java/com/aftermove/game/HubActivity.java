@@ -237,7 +237,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         ImageView rwRib = new ImageView(this); rwRib.setImageBitmap(asset("rc_rwrib.webp")); rwRib.setScaleType(ImageView.ScaleType.FIT_START); rwRib.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         rw.addView(rwRib, new FrameLayout.LayoutParams(-1, -1));
         OutlineText rwt = new OutlineText(this); rwt.setText(getString(R.string.reward_one)); rwt.setTag("rewards_label"); rwt.setTextColor(Color.WHITE); rwt.setSingleLine(true); rwt.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL));
-        rwt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 14f * S); fitText(rwt, HomeShapes.TB * 14f * S);
+        rwt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 11f * S); fitText(rwt, HomeShapes.TB * 11f * S);
         rw.addView(labelRow(rwt, 68f, 19f), new FrameLayout.LayoutParams(-1, -1));
         rw.setClickable(true); rw.setOnClickListener(v -> Sfx.open(this, new Intent(this, RewardsActivity.class), false));
         home.addRef(rw, 34f * CK, 418f * CK, 134f * CK, 126f * CK, HomeShapes.RefLayout.LEFT);
@@ -247,7 +247,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         sp.addView(spi, new FrameLayout.LayoutParams(-1, -1));
         sp.addView(new OrbFx(this), new FrameLayout.LayoutParams(-1, -1));
         TextView spt = new OutlineText(this); spt.setText(getString(R.string.hub_special)); spt.setTextColor(Color.WHITE); spt.setSingleLine(true); spt.setTag("special_label");
-        spt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 14f * S); spt.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)); fitText(spt, HomeShapes.TB * 14f * S);
+        spt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 11f * S); spt.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)); fitText(spt, HomeShapes.TB * 11f * S);
         sp.addView(labelRow(spt, 68f, 19f), new FrameLayout.LayoutParams(-1, -1));
         sp.setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.show(this, getString(R.string.hub_special), getString(R.string.soon_body), R.string.close, null, 0, null); });
         home.addRef(sp, 34f * CK, 570f * CK, 134f * CK, 126f * CK, HomeShapes.RefLayout.LEFT);

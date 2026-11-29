@@ -97,14 +97,14 @@ final class Ads {
             cta.layout(w - m - cw, (h - ch) / 2, w - m, (h - ch) / 2 + ch);
             int tx = m + is + m, tr = w - m - cw - m;
             head.layout(tx, (int) (h * 0.14f), tr, (int) (h * 0.52f)); body.layout(tx, (int) (h * 0.52f), tr, (int) (h * 0.86f));
-            int tw = (int) (h * 0.40f), th = (int) (h * 0.20f);
+            int tw = (int) (h * 0.52f), th = (int) (h * 0.27f);
             tag.layout(0, 0, tw, th);
         }
         @Override protected void onMeasure(int ws, int hs) {
             int w = MeasureSpec.getSize(ws), h = MeasureSpec.getSize(hs); setMeasuredDimension(w, h);
             head.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.236f); body.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.17f);
-            cta.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.21f); tag.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.12f);
-            int tw = (int) (h * 0.40f), th = (int) (h * 0.20f), cw = (int) (w * 0.203f), ch = (int) (h * 0.444f), m = h / 6, is = (int) (h * 0.667f), tr = w - 3 * m - cw - is - m;
+            cta.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.21f); tag.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.17f);
+            int tw = (int) (h * 0.52f), th = (int) (h * 0.27f), cw = (int) (w * 0.203f), ch = (int) (h * 0.444f), m = h / 6, is = (int) (h * 0.667f), tr = w - 3 * m - cw - is - m;
             icon.measure(MeasureSpec.makeMeasureSpec(is, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(is, MeasureSpec.EXACTLY));
             cta.measure(MeasureSpec.makeMeasureSpec(cw, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(ch, MeasureSpec.EXACTLY));
             head.measure(MeasureSpec.makeMeasureSpec(Math.max(1, tr), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec((int) (h * .38f), MeasureSpec.EXACTLY));

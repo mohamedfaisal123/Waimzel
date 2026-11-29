@@ -33,6 +33,7 @@ final class StorePanel extends FrameLayout {
     private TextView nameTv, tabO, tabD, tabF, buyTv, buyPrice;
     private ImageView buyIcon;
     private View buyBtn;
+    private boolean rtl, toEnd;   // right-to-left language: tabs and cards run from the right, the list starts at its right end
     private HorizontalScrollView sv;
     private float cardK() { return cardH > 0 ? cardH / 176f : S; }
     private int cpx(float ref) { return Math.round(ref * cardK()); }
@@ -41,6 +42,7 @@ final class StorePanel extends FrameLayout {
     StorePanel(Activity a) {
         super(a); act = a; setTag("store_panel"); preview = Outfits.current(a);
         S = a.getResources().getDisplayMetrics().heightPixels / 720f;
+        rtl = a.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL; toEnd = rtl;
         setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         HomeShapes.RefLayout rl = new HomeShapes.RefLayout(a);
         // hero: same rectangle and class as Home
@@ -54,9 +56,9 @@ final class StorePanel extends FrameLayout {
         View panel = new View(a); panel.setBackground(uiBg("panel", 1280)); panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         rl.addRef(panel, 425, 164, 840, 418, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);
         tabO = tabView(a.getString(R.string.store_outfits), "tab_outfits", 0); tabD = tabView(a.getString(R.string.store_emotes), "tab_dances", 1); tabF = tabView(a.getString(R.string.store_featured), "tab_featured", 2);
-        rl.addRef(tabO, 431, 106, 262, 50, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS); rl.addRef(tabD, 707, 106, 262, 50, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS); rl.addRef(tabF, 983, 106, 270, 50, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);
-        sv = new HorizontalScrollView(a); sv.setHorizontalScrollBarEnabled(false); sv.setTag("store_scroll");
-        LinearLayout col = new LinearLayout(a); col.setOrientation(LinearLayout.VERTICAL);
+        rl.addRef(tabO, rtl ? 991 : 431, 106, 262, 50, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS); rl.addRef(tabD, 707, 106, 262, 50, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS); rl.addRef(tabF, rtl ? 431 : 983, 106, 270, 50, HomeShapes.RefLayout.RIGHT, 0.9f, HomeShapes.RefLayout.CARDS);
+        sv = new HorizontalScrollView(a); sv.setHorizontalScrollBarEnabled(false); sv.setTag("store_scroll"); sv.setOnTouchListener((v, e) -> { if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) toEnd = false; return false; });
+        LinearLayout col = new LinearLayout(a); col.setOrientation(LinearLayout.VERTICAL); if (rtl) col.setGravity(Gravity.RIGHT);
         rowTop = new LinearLayout(a); rowTop.setOrientation(LinearLayout.HORIZONTAL); rowBottom = new LinearLayout(a); rowBottom.setOrientation(LinearLayout.HORIZONTAL);
         col.addView(rowTop, new LinearLayout.LayoutParams(-2, px(184))); col.addView(rowBottom, new LinearLayout.LayoutParams(-2, px(184)));
         sv.addView(col, new FrameLayout.LayoutParams(-2, -1));
@@ -90,7 +92,7 @@ final class StorePanel extends FrameLayout {
         TextView v = new TextView(act); v.setText(s); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setClickable(true); v.setTextColor(Color.WHITE); v.setShadowLayer(0, 0, 0, 0);
         v.setTextSize(TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 24 * 0.9f * S); v.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
         v.setCompoundDrawablePadding(px(6)); v.setPadding(px(12), 0, px(12), 0);
-        v.setOnClickListener(x -> { endPreview(); tab = t; sv.scrollTo(0, 0); rebuild(); });
+        v.setOnClickListener(x -> { endPreview(); tab = t; toEnd = rtl; sv.scrollTo(0, 0); rebuild(); });
         return v;
     }
 
@@ -145,6 +147,8 @@ final class StorePanel extends FrameLayout {
             nameTv.setText(R.string.store_emotes);
             updateBuy();
         }
+        if (rtl) for (LinearLayout row : new LinearLayout[]{rowTop, rowBottom}) { java.util.ArrayList<View> k = new java.util.ArrayList<>(); for (int i = row.getChildCount() - 1; i >= 0; i--) k.add(row.getChildAt(i)); row.removeAllViews(); for (View v : k) row.addView(v); }   // first item at the right
+        if (rtl && toEnd) { sv.post(() -> sv.fullScroll(View.FOCUS_RIGHT)); return; }
         sv.scrollTo(keepX, 0); sv.post(() -> sv.scrollTo(keepX, 0));
     }
 
@@ -247,7 +251,7 @@ final class StorePanel extends FrameLayout {
         return c;
     }
 
-    void showTab(int t) { endPreview(); tab = t; sv.scrollTo(0, 0); rebuild(); }
+    void showTab(int t) { endPreview(); tab = t; toEnd = rtl; sv.scrollTo(0, 0); rebuild(); }
     /** A preview of an outfit you do not own ends the moment you leave it: the hero goes back to the outfit he is wearing. */
     void endPreview() {
         int cur = Outfits.current(act);

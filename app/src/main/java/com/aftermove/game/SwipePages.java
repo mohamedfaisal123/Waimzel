@@ -72,7 +72,7 @@ final class SwipePages extends FrameLayout {
             case MotionEvent.ACTION_UP: {
                 boolean t = taken; taken = false;
                 float dx = e.getX() - downX;
-                if (t && Math.abs(dx) >= trigger) listener.onSwipe(dx > 0 ? -1 : 1);
+                if (t && Math.abs(dx) >= trigger) listener.onSwipe((dx > 0 ? -1 : 1) * (getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1 : 1));   // right-to-left: the tabs run the other way, so does the swipe
                 return tracking;
             }
             default: taken = false; return tracking;

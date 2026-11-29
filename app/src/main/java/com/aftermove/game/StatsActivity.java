@@ -89,7 +89,7 @@ public class StatsActivity extends BaseActivity implements WzDialog.OverPage {
     }
 
     // ---- small view helpers
-    private LinearLayout.LayoutParams lp(int w, int h, float wt, int l, int t, int r, int b) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h, wt); p.setMargins(dp(l), dp(t), dp(r), dp(b)); return p; }
+    private LinearLayout.LayoutParams lp(int w, int h, float wt, int l, int t, int r, int b) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h, wt); p.setMargins(dp(l), dp(t), dp(r), dp(b)); p.setMarginStart(dp(l)); p.setMarginEnd(dp(r)); return p; }   // start/end, so the gap stays on the correct side in right-to-left
     private LinearLayout box(boolean vertical) { LinearLayout l = new LinearLayout(this); l.setOrientation(vertical ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL); return l; }
     private TextView tv(String s, float sp, int color) { TextView t = Wz.text(this, s, sp, color); t.setGravity(Gravity.START); t.setSingleLine(false); return t; }
     private void cardBg(View v, int padDp) {

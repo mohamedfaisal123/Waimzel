@@ -504,4 +504,5 @@
     <string name="a11y_claim">Reclamar</string>
     <string name="a11y_claimed">Reclamado</string>
     <string name="a11y_progress">En curso</string>
+    <string name="hub_play">JUGAR</string>
 </resources>

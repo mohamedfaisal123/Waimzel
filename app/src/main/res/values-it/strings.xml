@@ -504,4 +504,5 @@
     <string name="a11y_claim">Riscuoti</string>
     <string name="a11y_claimed">Riscosso</string>
     <string name="a11y_progress">In corso</string>
+    <string name="hub_play">GIOCA</string>
 </resources>

@@ -552,4 +552,5 @@
     <string name="a11y_claim">Claim</string>
     <string name="a11y_claimed">Claimed</string>
     <string name="a11y_progress">In progress</string>
+    <string name="hub_play">PLAY</string>
 </resources>

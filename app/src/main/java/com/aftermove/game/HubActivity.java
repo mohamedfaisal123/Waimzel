@@ -161,6 +161,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         return t;
     }
 
+    static boolean testBadges = false;
     private ImageView refImg(String n) {
         ImageView v = new ImageView(this); v.setImageBitmap(asset(n)); v.setScaleType(ImageView.ScaleType.FIT_XY);
         return v;
@@ -330,6 +331,25 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         ar(chrome, gear, 1189, 19, 74, 64, HomeShapes.RefLayout.RIGHT, 1.3f);
         ImageView gearIc = new ImageView(this); gearIc.setImageResource(R.drawable.ic_gear); gearIc.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFF2F6FF)); gearIc.setScaleType(ImageView.ScaleType.FIT_CENTER);
         gearIc.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); ar(chrome, gearIc, 1207, 32, 38, 38, HomeShapes.RefLayout.RIGHT, 1.3f);
+        // Daily rewards and Tasks shortcuts next to mail and settings (badge only when there is something to claim), then PLAY
+        ImageView dailyB = refImg("rc_daily.webp"); dailyB.setTag("daily_btn"); dailyB.setContentDescription(getString(R.string.daily_title));
+        dailyB.setOnClickListener(v -> startActivity(new Intent(this, DailyActivity.class)));
+        ar(chrome, dailyB, 907, 13, 82, 70, HomeShapes.RefLayout.RIGHT, 1.3f);
+        ImageView tasksB = refImg("rc_tasks.webp"); tasksB.setTag("tasks_btn"); tasksB.setContentDescription(getString(R.string.tasks_title));
+        tasksB.setOnClickListener(v -> startActivity(new Intent(this, TasksActivity.class)));
+        ar(chrome, tasksB, 1001, 13, 82, 70, HomeShapes.RefLayout.RIGHT, 1.3f);
+        ImageView dailyBadge = refImg("rc_badge.webp"); dailyBadge.setTag("daily_badge"); dailyBadge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        dailyBadge.setVisibility(testBadges || Wallet.dailyLoginReady(this) ? View.VISIBLE : View.GONE);
+        ar(chrome, dailyBadge, 972, 4, 30, 30, HomeShapes.RefLayout.RIGHT, 1.3f);
+        ImageView tasksBadge = refImg("rc_badge.webp"); tasksBadge.setTag("tasks_badge"); tasksBadge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        tasksBadge.setVisibility(testBadges ? View.VISIBLE : View.GONE);
+        ar(chrome, tasksBadge, 1066, 4, 30, 30, HomeShapes.RefLayout.RIGHT, 1.3f);
+        ImageView playImg = refImg("rc_play.webp"); playImg.setTag("play_img"); playImg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        ar(chrome, playImg, 907, 382, 365, 165, HomeShapes.RefLayout.RIGHT, 1.0f);
+        TextView playTv = Wz.text(this, getString(R.string.hub_play), 30, Color.WHITE); playTv.setTag("play_btn"); playTv.setGravity(Gravity.CENTER); playTv.setSingleLine(true);
+        playTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 46 * 0.92f * S); playTv.setTypeface(playTv.getTypeface(), android.graphics.Typeface.BOLD); playTv.setShadowLayer(3 * S, 0, 2 * S, 0xFF9A5A08);
+        playTv.setContentDescription(getString(R.string.hub_play)); playTv.setOnClickListener(v -> open(1));
+        ar(chrome, playTv, 1010, 412, 220, 105, HomeShapes.RefLayout.RIGHT, 1.0f);
         navBg = refImg("rc_nav.webp"); navBg.setTag("nav"); ar(chrome, navBg, 372, 612, 546, 102, 0, 1.25f);
         navPlain = refImg("nav_plain.webp"); navPlain.setTag("nav_plain");
         ar(chrome, navPlain, 372, 612, 546, 102, 0, 1.25f);
@@ -342,7 +362,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         for (int i = 0; i < 4; i++) { TextView t = navTab(ids[i], 0, idx[i], tg[i], S); ar(chrome, t, tabs[i][0], 627, tabs[i][1], 73, 0, 1.25f); }
         root.addView(chrome, new FrameLayout.LayoutParams(-1, -1));
         styleNav(); updateArrows();
-        setContentView(root);
+        setContentView(root); Ads.attachHomeBanner(this);
     }
 
     /** Adds a reference-space item scaled by k about its edge anchor (left edge, right edge, or bottom centre). */

@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
@@ -35,7 +36,7 @@ final class Ads {
     static String rewardedId() { return TEST_MODE ? TEST_REWARDED : REAL_REWARDED; }
 
     private static boolean inited;
-    static void init(Activity a) { if (!inited) { MobileAds.initialize(a.getApplicationContext(), s -> { }); inited = true; } }
+    static void init(Activity a) { if (!inited) { MobileAds.setRequestConfiguration(new com.google.android.gms.ads.RequestConfiguration.Builder().setMaxAdContentRating(com.google.android.gms.ads.RequestConfiguration.MAX_AD_CONTENT_RATING_PG).build()); MobileAds.initialize(a.getApplicationContext(), s -> { }); inited = true; } }
 
     /** Replaceable in tests. */
     interface InterstitialProvider { void show(Activity a, Runnable done); }
@@ -65,8 +66,13 @@ final class Ads {
     /** The user asked for no banner ads anywhere in the app. Kept switched off so the strip code stays out of every screen. */
     static final boolean BANNERS_ENABLED = false;
 
-    static void attachBanner(Activity a) {
-        if (!BANNERS_ENABLED) return;
+    /** Home only: the one banner the user approved, in its own strip under the screen, hidden until an ad loads, with a small "Ad" label. */
+    static final boolean HOME_BANNER_ENABLED = true;
+
+    static void attachBanner(Activity a) { if (BANNERS_ENABLED) attachStrip(a); }
+    static void attachHomeBanner(Activity a) { if (HOME_BANNER_ENABLED) attachStrip(a); }
+
+    private static void attachStrip(Activity a) {
         init(a);
         final FrameLayout content = a.findViewById(android.R.id.content);
         if (content.getChildCount() == 0) return;
@@ -82,6 +88,9 @@ final class Ads {
         ad.setAdListener(new AdListener() { @Override public void onAdLoaded() { ad.setVisibility(View.VISIBLE); } });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.gravity = Gravity.CENTER_HORIZONTAL;
+        final TextView tag = new TextView(a); tag.setText("Ad"); tag.setTextColor(0xFFB8B4D8); tag.setTextSize(10); tag.setGravity(Gravity.CENTER); tag.setVisibility(View.GONE);
+        ad.setAdListener(new AdListener() { @Override public void onAdLoaded() { ad.setVisibility(View.VISIBLE); tag.setVisibility(View.VISIBLE); } });
+        col.addView(tag, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         col.addView(ad, lp);
         content.addView(col, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (a instanceof BaseActivity) ((BaseActivity) a).bannerColumn(col);

@@ -226,7 +226,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         boy.setOutfit(Outfits.current(this));
         // Wall War is the only game for now, a small side card. The big main-game slot (play button) is left empty on purpose: nothing is drawn there until that game exists.
         String[] names = {"", getString(R.string.game_inkwar)};
-        for (int[] q : new int[][]{{1, 22, 226, 104, 111}}) {
+        for (int[] q : new int[][]{{1, 22, 244, 104, 111}}) {
             final int s = q[0];
             FrameLayout card = new FrameLayout(this);
             ImageView iv = new ImageView(this);
@@ -238,19 +238,24 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             home.addRef(card, q[1], q[2], q[3], q[4], HomeShapes.RefLayout.LEFT);
         }
         // Rewards is the only shortcut left on the home page; outfits and emotes live in Shop
-        ImageView rw = new ImageView(this); rw.setImageBitmap(asset("rc_rewards.webp")); rw.setScaleType(ImageView.ScaleType.FIT_XY); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
+        FrameLayout rw = new FrameLayout(this); rw.setTag("rewards"); rw.setContentDescription(getString(R.string.rewards));
+        ImageView rwBg = new ImageView(this); rwBg.setImageBitmap(asset("rc_rw_bg.webp")); rwBg.setScaleType(ImageView.ScaleType.FIT_XY); rw.addView(rwBg, new FrameLayout.LayoutParams(-1, -1));
+        rwGift = new ImageView(this); rwGift.setImageBitmap(asset("rc_rw_gift.webp")); rwGift.setScaleType(ImageView.ScaleType.FIT_XY); rwGift.setTag("rewards_gift"); rw.addView(rwGift, new FrameLayout.LayoutParams(-1, -1));
+        rwBg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); rwGift.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         rw.setClickable(true); rw.setOnClickListener(v -> Sfx.open(this, new Intent(this, RewardsActivity.class), false));
-        home.addRef(rw, 10.6f, 367.5f, 118, 87.5f, HomeShapes.RefLayout.LEFT);
+        // left column: card, gift and orb share one centre axis (x = 74) with equal 16-unit gaps between their visible edges
+        home.addRef(rw, 19.73f, 368.73f, 107.7f, 96.4f, HomeShapes.RefLayout.LEFT);
         // Special Event (as in the approved v3 mockup): no event exists yet, so it only says so; the badge shows only in render tests
         FrameLayout sp = new FrameLayout(this); sp.setTag("special"); sp.setContentDescription(getString(R.string.hub_special));
         ImageView spi = refImg("rc_special.webp"); sp.addView(spi, new FrameLayout.LayoutParams(-1, -1)); spi.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        sp.addView(new OrbFx(this), new FrameLayout.LayoutParams(-1, -1));
         TextView spt = Wz.text(this, getString(R.string.hub_special), 11, Color.WHITE); spt.setGravity(Gravity.CENTER); spt.setSingleLine(true); spt.setTag("special_label");
         spt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, HomeShapes.TB * 16.5f * S); spt.setTypeface(spt.getTypeface(), android.graphics.Typeface.BOLD);
         LinearLayout spc = new LinearLayout(this); spc.setOrientation(LinearLayout.VERTICAL); spc.setWeightSum(100f);
         spc.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 78f)); spc.addView(spt, new LinearLayout.LayoutParams(-1, 0, 16f));
         sp.addView(spc, new FrameLayout.LayoutParams(-1, -1));
         sp.setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.show(this, getString(R.string.hub_special), getString(R.string.soon_body), R.string.close, null, 0, null); });
-        home.addRef(sp, -10.5f, 425.7f, 155, 155, HomeShapes.RefLayout.LEFT);
+        home.addRef(sp, -2.5f, 445.6f, 153f, 153f, HomeShapes.RefLayout.LEFT);
         page[PAGE_HOME] = home;
 
         // ---- page 1: Store (outfit preview, dances; nothing can be bought until the owner sets prices)
@@ -438,8 +443,22 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
             .no(getString(R.string.offer_guest), null).show();
     }
 
+    private ImageView rwGift;
+    private final Runnable giftLoop = new Runnable() { @Override public void run() {
+        if (rwGift == null || !rwGift.isAttachedToWindow()) return;
+        rwGift.setPivotX(rwGift.getWidth() / 2f); rwGift.setPivotY(rwGift.getHeight() * 0.85f); wiggle(rwGift);
+        rwGift.postDelayed(this, 3800); } };
+    /** "come take me": the gift hops and shakes inside its tile, then rests */
+    static void wiggle(View g) {
+        g.animate().cancel();
+        android.animation.ObjectAnimator rot = android.animation.ObjectAnimator.ofFloat(g, "rotation", 0, -10, 10, -7, 7, -3, 0); rot.setDuration(760);
+        android.animation.ObjectAnimator sx = android.animation.ObjectAnimator.ofFloat(g, "scaleX", 1f, 1.14f, 1f), sy = android.animation.ObjectAnimator.ofFloat(g, "scaleY", 1f, 1.14f, 1f); sx.setDuration(520); sy.setDuration(520);
+        android.animation.ObjectAnimator ty = android.animation.ObjectAnimator.ofFloat(g, "translationY", 0, -g.getHeight() * 0.06f, 0); ty.setDuration(520);
+        android.animation.AnimatorSet as = new android.animation.AnimatorSet(); as.playTogether(rot, sx, sy, ty); as.start();
+    }
     @Override protected void onResume() {
         super.onResume(); ResumeMatch.check(this);
+        if (rwGift != null && !Motion.reduced(this) && !"robolectric".equals(android.os.Build.FINGERPRINT)) { rwGift.removeCallbacks(giftLoop); rwGift.postDelayed(giftLoop, 1500); }
         offerSignInOnce();
         CloudAuth.drainAsync(this);
         AccountSync.boxesAsync(this, () -> { if (!isFinishing() && !isDestroyed() && (GiftBox.pending(this) > 0 || GiftBox.showing(this)) && !Overlay.isShowing(this)) startActivity(new Intent(this, BoxActivity.class)); });
@@ -454,11 +473,36 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         if ((GiftBox.pending(this) > 0 || GiftBox.showing(this)) && !Overlay.isShowing(this)) startActivity(new Intent(this, BoxActivity.class));
     }
 
-    @Override protected void onPause() { super.onPause(); if (boy != null) boy.stopAll(); if (page[PAGE_SHOP] instanceof StorePanel) ((StorePanel) page[PAGE_SHOP]).endPreview(); }
+    @Override protected void onPause() { super.onPause(); if (rwGift != null) { rwGift.removeCallbacks(giftLoop); rwGift.animate().cancel(); } if (boy != null) boy.stopAll(); if (page[PAGE_SHOP] instanceof StorePanel) ((StorePanel) page[PAGE_SHOP]).endPreview(); }
 
     private void open(int slot) {
         if (Overlay.isShowing(this)) return;
         if (slot == 1) startActivity(new Intent(this, WallWarEntryActivity.class));
         else Overlay.show(this, getString(R.string.coming_soon), getString(R.string.soon_body), R.string.close, null, 0, null);
+    }
+
+    /** Glow and twinkling sparkles around the Special Event orb. Still frame in tests or with reduced motion. */
+    static class OrbFx extends View {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG); private final boolean live;
+        OrbFx(android.content.Context c) { super(c); live = !Motion.reduced(c) && !"robolectric".equals(android.os.Build.FINGERPRINT); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); setTag("orb_fx"); }
+        private void star(android.graphics.Canvas c, float x, float y, float r, int a) {
+            p.setColor(Color.argb(a, 255, 245, 255)); android.graphics.Path q = new android.graphics.Path();
+            q.moveTo(x, y - r); q.quadTo(x, y, x + r * .35f, y); q.quadTo(x, y, x, y + r); q.quadTo(x, y, x - r * .35f, y); q.quadTo(x, y, x, y - r);
+            q.moveTo(x - r, y); q.quadTo(x, y, x, y - r * .35f); q.quadTo(x, y, x + r, y); q.quadTo(x, y, x, y + r * .35f); q.quadTo(x, y, x - r, y); c.drawPath(q, p);
+        }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(); if (w <= 0) return;
+            double t = live ? System.nanoTime() / 1e9 : 0.7; float cx = w * .5f, cy = getHeight() * .549f, R = w * .34f;
+            float pulse = (float) (0.5 + 0.5 * Math.sin(t * 2 * Math.PI / 2.4));
+            p.setShader(new android.graphics.RadialGradient(cx, cy, R * 1.5f, new int[]{Color.argb((int) (60 + 80 * pulse), 200, 120, 255), Color.argb((int) (25 * pulse), 150, 80, 255), 0}, new float[]{0.5f, 0.8f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            c.drawCircle(cx, cy, R * 1.5f, p); p.setShader(null);
+            p.setShader(new android.graphics.RadialGradient(cx, cy, R * .55f, new int[]{Color.argb((int) (50 + 90 * (1 - pulse)), 255, 255, 255), 0}, null, android.graphics.Shader.TileMode.CLAMP));
+            c.drawCircle(cx, cy, R * .55f, p); p.setShader(null);
+            for (int i = 0; i < 4; i++) {
+                double ang = t * 0.8 + i * Math.PI / 2 + 0.5; float tw = (float) ((Math.sin(t * 3.1 + i * 1.9) + 1) / 2);
+                star(c, cx + (float) Math.cos(ang) * R * 1.05f, cy + (float) Math.sin(ang) * R * 1.05f, w * (0.02f + 0.05f * tw), (int) (90 + 165 * tw));
+            }
+            if (live) postInvalidateOnAnimation();
+        }
     }
 }

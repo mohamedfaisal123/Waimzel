@@ -25,7 +25,7 @@ public class StageCreateActivity extends BaseActivity implements Ui.Themed {
         LinearLayout row = new LinearLayout(this);
         openCard = card(R.string.stage_open_room, R.string.stage_open_sub, "stage_open", () -> { open = true; refresh(); });
         fixedCard = card(R.string.stage_fixed_room, R.string.stage_fixed_sub, "stage_fixed", () -> { open = false; refresh(); });
-        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, dp(110), 1f); cl.setMargins(dp(8), dp(14), dp(8), dp(8));
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, dp(110), 1f); Wz.mg(cl, dp(8), dp(14), dp(8), dp(8));
         row.addView(openCard, cl); row.addView(fixedCard, new LinearLayout.LayoutParams(cl));
         col.addView(row, new LinearLayout.LayoutParams(-1, -2));
         stepper = new LinearLayout(this); stepper.setGravity(Gravity.CENTER_VERTICAL);
@@ -37,7 +37,7 @@ public class StageCreateActivity extends BaseActivity implements Ui.Themed {
         TextView go = Wz.cta(this, R.string.stage_make, "stage_make", this::make);
         LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(dp(260), dp(60)); gl.topMargin = dp(10); col.addView(go, gl);
         root.addView(col, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER_VERTICAL));
-        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP | Gravity.START); bl.setMargins(dp(12), dp(8), 0, 0); root.addView(Wz.back(this), bl);
+        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP | Gravity.START); Wz.mg(bl, dp(12), dp(8), 0, 0); root.addView(Wz.back(this), bl);
         setContentView(root); refresh();
     }
 

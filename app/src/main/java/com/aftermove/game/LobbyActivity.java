@@ -34,7 +34,7 @@ public class LobbyActivity extends BaseActivity implements Ui.Themed {
         ImageView bg = new ImageView(this); bg.setImageBitmap(Wz.asset(this, "home/bg_blur.webp", 1280)); bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         bg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         root.addView(bg, new FrameLayout.LayoutParams(-1, -1));
-        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.TOP | Gravity.START); bp.setMargins(dp(10), dp(8), 0, 0);
+        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.TOP | Gravity.START); Wz.mg(bp, dp(10), dp(8), 0, 0);
         root.addView(Wz.back(this), bp);
         TextView plate = Wz.text(this, getString(R.string.game_inkwar), 20, Color.WHITE); plate.setGravity(Gravity.CENTER);
         plate.setBackground(Wz.panel(this, 0xF03F1E96, 0xFFFFC93C, 18)); plate.setPadding(dp(26), dp(6), dp(26), dp(8));
@@ -42,21 +42,21 @@ public class LobbyActivity extends BaseActivity implements Ui.Themed {
         root.addView(plate, pl);
         TextView badge = Wz.text(this, getString(R.string.ww_mode_local), 12, Color.WHITE); badge.setGravity(Gravity.CENTER);
         badge.setBackground(Wz.panel(this, 0xF01C1747, 0xFF5BD68C, 16)); badge.setPadding(dp(12), dp(6), dp(12), dp(7)); badge.setTag("mode_badge");
-        FrameLayout.LayoutParams ba = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); ba.setMargins(0, dp(12), dp(12), 0);
+        FrameLayout.LayoutParams ba = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); Wz.mg(ba, 0, dp(12), dp(12), 0);
         root.addView(badge, ba);
 
         slots = new LinearLayout(this); slots.setOrientation(LinearLayout.HORIZONTAL); slots.setGravity(Gravity.CENTER); slots.setTag("seats");
-        FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(-1, -1); sp.setMargins(dp(24), dp(62), dp(24), dp(70));
+        FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(-1, -1); Wz.mg(sp, dp(24), dp(62), dp(24), dp(70));
         root.addView(slots, sp);
         status = Wz.text(this, "", 13, Color.WHITE); status.setGravity(Gravity.CENTER); status.setTag("status");
         status.setBackground(Wz.panel(this, 0xDD0E0B2B, 0x55FFFFFF, 16)); status.setPadding(dp(18), dp(8), dp(18), dp(9));
-        FrameLayout.LayoutParams st = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START); st.setMargins(dp(24), 0, 0, dp(14));
+        FrameLayout.LayoutParams st = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START); Wz.mg(st, dp(24), 0, 0, dp(14));
         root.addView(status, st);
         TextView hint = Wz.text(this, getString(R.string.ww_lobby_hint), 11, 0xFFFFD84A); hint.setGravity(Gravity.CENTER); hint.setSingleLine(false); hint.setTag("lobby_hint");
-        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(dp(300), -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); hl.setMargins(0, 0, 0, dp(14));
+        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(dp(300), -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); Wz.mg(hl, 0, 0, 0, dp(14));
         root.addView(hint, hl);
         TextView start = Wz.cta(this, R.string.start, "start", this::go); startBtn = start;
-        FrameLayout.LayoutParams sg = new FrameLayout.LayoutParams(dp(180), -2, Gravity.BOTTOM | Gravity.END); sg.setMargins(0, 0, dp(24), dp(10));
+        FrameLayout.LayoutParams sg = new FrameLayout.LayoutParams(dp(180), -2, Gravity.BOTTOM | Gravity.END); Wz.mg(sg, 0, 0, dp(24), dp(10));
         root.addView(start, sg);
         setContentView(root); Ads.attachBanner(this);
         refresh();
@@ -99,7 +99,7 @@ public class LobbyActivity extends BaseActivity implements Ui.Themed {
                 LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2); rl.topMargin = dp(4); slot.addView(rc, rl);
             }
             slot.setClickable(true); slot.setOnClickListener(v -> cycle(k));
-            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, -1, 1f); sl.setMargins(dp(5), 0, dp(5), 0); slots.addView(slot, sl);
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, -1, 1f); Wz.mg(sl, dp(5), 0, dp(5), 0); slots.addView(slot, sl);
         }
         int n = activeCount();
         StringBuilder wait = new StringBuilder();

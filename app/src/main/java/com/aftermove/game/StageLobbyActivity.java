@@ -7,6 +7,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.aftermove.game.net.StageClient;
@@ -25,18 +26,21 @@ public class StageLobbyActivity extends BaseActivity implements Ui.Themed {
         LinearLayout row = new LinearLayout(this);
         Button q = big(R.string.stage_quick, v -> open("match", null)); q.setTag("stage_quick");
         Button c = big(R.string.stage_create, v -> startActivity(new Intent(this, StageCreateActivity.class))); c.setTag("stage_create");
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(72), 1f); lp.setMargins(dp(6), 0, dp(6), 0);
-        row.addView(q, lp); row.addView(c, new LinearLayout.LayoutParams(lp));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(72), 1f); lp.setMarginEnd(dp(6));   // outer edges flush with the code row below
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, dp(72), 1f); lp2.setMarginStart(dp(6));
+        row.addView(q, lp); row.addView(c, lp2);
         root.addView(row, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout join = new LinearLayout(this); join.setGravity(Gravity.CENTER_VERTICAL);
         codeBox = new EditText(this); codeBox.setHint(R.string.stage_code_hint); codeBox.setTextColor(0xFFFFFFFF); codeBox.setHintTextColor(0xCCFFFFFF); codeBox.setBackground(Wz.panel(this, 0xCC1C1747, 0xFFFFE27A, 14)); codeBox.setPadding(dp(14), 0, dp(14), 0); codeBox.setMaxLines(1);
         codeBox.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(8), new android.text.InputFilter.AllCaps()}); codeBox.setTag("stage_code_box");
         join.addView(codeBox, new LinearLayout.LayoutParams(0, dp(56), 1f));
         Button j = big(R.string.stage_join, v -> joinCode()); j.setTag("stage_join");
-        join.addView(j, new LinearLayout.LayoutParams(dp(130), dp(56)));
+        LinearLayout.LayoutParams jp = new LinearLayout.LayoutParams(dp(130), dp(56)); jp.setMarginStart(dp(8)); join.addView(j, jp);
         LinearLayout.LayoutParams jl = new LinearLayout.LayoutParams(-1, -2); jl.topMargin = dp(14); root.addView(join, jl);
         note = new TextView(this); note.setTextColor(0xFFFF8A8A); note.setTextSize(14); note.setTag("stage_note"); note.setGravity(Gravity.CENTER); root.addView(note);
-        setContentView(root);
+        FrameLayout shell = new FrameLayout(this); shell.addView(root, new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.TOP | Gravity.START); bp.setMargins(dp(10), dp(8), 0, 0); shell.addView(Wz.back(this), bp);
+        setContentView(shell);
         handle(getIntent());
     }
 

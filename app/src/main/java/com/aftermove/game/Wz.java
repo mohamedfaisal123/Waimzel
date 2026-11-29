@@ -48,8 +48,24 @@ final class Wz {
         GradientDrawable g = new GradientDrawable(); g.setColor(color); g.setCornerRadius(dp(c, radiusDp)); if (stroke != 0) g.setStroke(dp(c, 2), stroke); return g;
     }
 
+    /** TextView whose wrapped width has 2dp spare at the end of the line: the heavy font's glyphs (Arabic joins, italic Latin) overhang their advance and were cut at the edge. */
+    static class WzText extends TextView {
+        WzText(Context c) { super(c); }
+        /** a one-line label is width-bounded (max 1 line + ellipsis): the plain single-line mode lays text out 1M px wide, which cut centred Arabic at the edge */
+        @Override public void setSingleLine(boolean single) { if (single) { setMaxLines(1); setEllipsize(android.text.TextUtils.TruncateAt.END); } else super.setSingleLine(false); }
+        @Override protected void onMeasure(int wSpec, int hSpec) {
+            super.onMeasure(wSpec, hSpec);
+            if (View.MeasureSpec.getMode(wSpec) != View.MeasureSpec.EXACTLY) {
+                int extra = Math.round(2 * getResources().getDisplayMetrics().density), w = getMeasuredWidth() + extra;
+                if (View.MeasureSpec.getMode(wSpec) == View.MeasureSpec.AT_MOST) w = Math.min(w, View.MeasureSpec.getSize(wSpec));
+                setMeasuredDimension(w, getMeasuredHeight());
+            }
+        }
+    }
+    /** margins in start/end terms so they mirror with the language */
+    static void mg(android.view.ViewGroup.MarginLayoutParams p, int l, int t, int r, int b) { p.setMargins(l, t, r, b); p.setMarginStart(l); p.setMarginEnd(r); }
     static TextView text(Context c, CharSequence s, float sp, int color) {
-        TextView t = new TextView(c); t.setText(s); t.setTextSize(sp); t.setTextColor(color); t.setTypeface(heavy());
+        TextView t = new WzText(c); t.setText(s); t.setTextSize(sp); t.setTextColor(color); t.setTypeface(heavy());
         t.setShadowLayer(dp(c, 1.5f), 0, dp(c, 1.2f), 0xAA000000); t.setIncludeFontPadding(false); return t;
     }
 

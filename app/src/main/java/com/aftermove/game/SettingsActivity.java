@@ -65,9 +65,19 @@ public class SettingsActivity extends BaseActivity implements WzDialog.OverPage 
         ScrollView sv = new ScrollView(this); sv.setVerticalScrollBarEnabled(false); sv.setTag(tag); sv.setClipToPadding(true);
         sv.addView(inner, new FrameLayout.LayoutParams(-1, -2)); return sv;
     }
+    /** shrink the text until it fits its fixed-width button (long words in Arabic, German) instead of being cut */
+    private void fit(TextView v) {
+        v.addOnLayoutChangeListener((x, l, t, r, bt, ol, ot, or2, ob) -> {
+            int avail = (r - l) - v.getPaddingLeft() - v.getPaddingRight(); if (avail <= 0) return;
+            float sp = 14f, min = 9f, d = v.getResources().getDisplayMetrics().scaledDensity;
+            android.text.TextPaint tp = new android.text.TextPaint(v.getPaint()); CharSequence txt = v.getText();
+            while (sp > min) { tp.setTextSize(sp * d); if (tp.measureText(txt, 0, txt.length()) <= avail) break; sp -= 0.5f; }
+            if (Math.abs(v.getTextSize() - sp * d) > 0.5f) v.setTextSize(sp);
+        });
+    }
     private TextView btn(String label, String tag, boolean gold, Runnable r) {
-        TextView v = Wz.text(this, label, 14, gold ? 0xFF3A2200 : Color.WHITE); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setSingleLine(true); v.setShadowLayer(0, 0, 0, 0);
-        v.setBackground(gold ? Wz.button(this, 0xFFFFD34D, 0xFFE59A12, 0xFF7A4A00, 14) : Wz.button(this, Wz.PURPLE, Wz.PURPLE_D, 0xFF241060, 14)); v.setPadding(dp(10), dp(5), dp(10), dp(8));
+        TextView v = Wz.text(this, label, 14, gold ? 0xFF3A2200 : Color.WHITE); v.setTag(tag); v.setGravity(Gravity.CENTER); v.setMaxLines(1); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); v.setShadowLayer(0, 0, 0, 0);
+        v.setBackground(gold ? Wz.button(this, 0xFFFFD34D, 0xFFE59A12, 0xFF7A4A00, 14) : Wz.button(this, Wz.PURPLE, Wz.PURPLE_D, 0xFF241060, 14)); v.setPadding(dp(8), dp(5), dp(8), dp(8));
         v.setClickable(true); v.setOnClickListener(x -> r.run()); return v;
     }
     private LinearLayout tile(String tag, String value, String label, float valueSp) {
@@ -114,7 +124,7 @@ public class SettingsActivity extends BaseActivity implements WzDialog.OverPage 
         for (int i = 0; i < Lang.NAMES.length; i++) {
             final int k = i;
             TextView t = btn(Lang.NAMES[i], "lang_" + Lang.CODES[i], Lang.CODES[i].equals(cur), () -> { Lang.set(this, Lang.CODES[k]); recreate(); });
-            t.setTextSize(14); t.setPadding(dp(4), dp(3), dp(4), dp(5)); chips.addView(t, lp(0, -2, 1, 0, 0, i == Lang.NAMES.length - 1 ? 0 : 6, 0));
+            t.setTextSize(14); t.setPadding(dp(3), dp(3), dp(3), dp(5)); fit(t); chips.addView(t, lp(0, -2, 1, 0, 0, i == Lang.NAMES.length - 1 ? 0 : 6, 0));
         }
         b1.addView(chips, lp(-1, -2, 0, 0, 0, 0, 3));
         LinearLayout nameRow = box(false); nameRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -145,11 +155,11 @@ public class SettingsActivity extends BaseActivity implements WzDialog.OverPage 
         LinearLayout r4 = box(false); r4.setGravity(Gravity.CENTER_VERTICAL);
         TextView st = tv(getString(in ? R.string.profile_signed_in : R.string.set_guest), 15, in ? 0xFF7CE6A0 : SOFT); st.setTag("set_account_state"); st.setShadowLayer(0, 0, 0, 0); r4.addView(st, lp(0, -2, 1, 0, 0, 8, 0));
         if (in) { TextView so = btn(getString(R.string.profile_sign_out), "set_sign_out", false, () -> new WzDialog(this).title(getString(R.string.profile_sign_out)).message(getString(R.string.set_sign_out_ask))
-            .no(getString(R.string.stats_reset_no)).yes(getString(R.string.profile_sign_out), () -> { Session.logout(this); render(); }).show()); so.setTextSize(14); r4.addView(so, lp(0, -2, 1, 0, 0, 6, 0)); }
-        TextView sts = btn(getString(R.string.stats_open), "set_open_stats", false, () -> startActivity(new android.content.Intent(this, StatsActivity.class))); sts.setTextSize(14); r4.addView(sts, lp(0, -2, 1, 0, 0, 6, 0));
+            .no(getString(R.string.stats_reset_no)).yes(getString(R.string.profile_sign_out), () -> { Session.logout(this); render(); }).show()); so.setTextSize(14); so.setMaxLines(2); so.setMinHeight(dp(40)); r4.addView(so, lp(0, -2, 1, 0, 0, 6, 0)); }
+        TextView sts = btn(getString(R.string.stats_open), "set_open_stats", false, () -> startActivity(new android.content.Intent(this, StatsActivity.class))); sts.setTextSize(14); sts.setMaxLines(2); sts.setMinHeight(dp(40)); r4.addView(sts, lp(0, -2, 1, 0, 0, 6, 0));
         TextView rst = btn(getString(R.string.stats_reset), "set_reset_stats", false, () -> new WzDialog(this).title(getString(R.string.stats_reset)).message(getString(R.string.stats_reset_ask))
             .no(getString(R.string.stats_reset_no)).yes(getString(R.string.stats_reset_yes), () -> { PlayerStats.resetStats(this); android.widget.Toast.makeText(this, R.string.set_stats_cleared, android.widget.Toast.LENGTH_SHORT).show(); }).show());
-        rst.setTextSize(14); r4.addView(rst, lp(0, -2, 1, 0, 0, 0, 0));
+        rst.setTextSize(14); rst.setMaxLines(2); rst.setMinHeight(dp(40)); r4.addView(rst, lp(0, -2, 1, 0, 0, 0, 0));
         b4.addView(r4, lp(-1, -2, 0, 0, 0, 0, 4));
         if (CrashLog.last(this) != null) {   // shown only after the app crashed: copy the report so the cause can be read
             TextView cr = btn("Copy last crash report", "set_copy_crash", false, () -> { ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("crash", CrashLog.last(this))); android.widget.Toast.makeText(this, "Copied", android.widget.Toast.LENGTH_SHORT).show(); });

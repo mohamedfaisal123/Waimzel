@@ -50,7 +50,7 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
         root.addView(bg, new FrameLayout.LayoutParams(-1, -1));
 
         // top bar: back, game plate, how to play
-        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.TOP | Gravity.START); bp.setMargins(dp(10), dp(8), 0, 0);
+        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.TOP | Gravity.START); Wz.mg(bp, dp(10), dp(8), 0, 0);
         root.addView(Wz.back(this), bp);
         TextView plate = Wz.text(this, getString(R.string.game_inkwar), 20, Color.WHITE); plate.setGravity(Gravity.CENTER);
         plate.setBackground(Wz.panel(this, 0xF03F1E96, 0xFFFFC93C, 18)); plate.setPadding(dp(26), dp(6), dp(26), dp(8)); plate.setTag("plate");
@@ -59,7 +59,7 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
         ImageView info = new ImageView(this); info.setImageResource(R.drawable.ic_info); info.setPadding(dp(9), dp(9), dp(9), dp(12));
         info.setBackground(Wz.button(this, Wz.PURPLE, Wz.PURPLE_D, 0xFF241060, 20)); info.setContentDescription(getString(R.string.how_to_play)); info.setTag("info");
         info.setOnClickListener(v -> { if (!Overlay.isShowing(this)) Overlay.showView(this, new InkUi.Legend(this), R.string.close, null); });
-        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.TOP | Gravity.END); ip.setMargins(0, dp(8), dp(10), 0);
+        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.TOP | Gravity.END); Wz.mg(ip, 0, dp(8), dp(10), 0);
         root.addView(info, ip);
 
         LinearLayout body = new LinearLayout(this); body.setOrientation(LinearLayout.HORIZONTAL);
@@ -81,7 +81,7 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
         ptRow.addView(new View(this), new LinearLayout.LayoutParams(0, -1, 33f)); ptRow.addView(pt, new LinearLayout.LayoutParams(0, -1, 62f)); ptRow.addView(new View(this), new LinearLayout.LayoutParams(0, -1, 5f));
         FrameLayout.LayoutParams ptl = new FrameLayout.LayoutParams(-1, -1); ptl.bottomMargin = dp(6); play.addView(ptRow, ptl);
         play.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, -2); pp.setMargins(dp(10), dp(4), dp(10), dp(4));
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, -2); Wz.mg(pp, dp(10), dp(4), dp(10), dp(4));
         left.addView(play, pp);
         body.addView(left, new LinearLayout.LayoutParams(0, -1, 36f));
 
@@ -96,7 +96,7 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
         TextView gh = Wz.text(this, getString(R.string.game_inkwar), 14, 0xFFFFD84A); gtc.addView(gh, new LinearLayout.LayoutParams(-2, -2));
         TextView gt = Wz.text(this, getString(R.string.ww_goal), 12, Color.WHITE); gt.setShadowLayer(0, 0, 0, 0); gt.setTag("goal");
         gtc.addView(gt, new LinearLayout.LayoutParams(-1, -2));
-        LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(0, -2, 1f); gl.leftMargin = dp(10); goal.addView(gtc, gl);
+        LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(0, -2, 1f); gl.setMarginStart(dp(10)); goal.addView(gtc, gl);
         col.addView(goal, cardLp());
         LinearLayout modeCard = card("");
         LinearLayout modes = new LinearLayout(this); modes.setOrientation(LinearLayout.HORIZONTAL);
@@ -105,7 +105,7 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
         for (int i = 1; i < 4; i++) {
             final int m = i;
             modeChips[i] = chip(mn[i], i == mode, () -> setMode(m), mt[i]);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f); lp.setMargins(dp(2), 0, dp(2), 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f); Wz.mg(lp, dp(2), 0, dp(2), 0);
             modes.addView(modeChips[i], lp);
         }
         modeCard.removeViewAt(0);
@@ -120,13 +120,13 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
         for (int i = -1; i < InkGame.TEMPLATE_COUNT; i++) {
             final TemplateThumb th = new TemplateThumb(this, i); th.ink = true; th.sizeDp = 62; thumbs[i + 1] = th;
             th.setOnClickListener(v -> pickBoard(th));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.rightMargin = dp(6); strip.addView(th, lp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.setMarginEnd(dp(6)); strip.addView(th, lp);
         }
         hs.addView(strip);
         boardCard.addView(hs, new LinearLayout.LayoutParams(-1, -2));
         col.addView(boardCard, cardLp());
         ScrollView sv = new ScrollView(this); sv.setFillViewport(true); sv.addView(col);
-        LinearLayout.LayoutParams svp = new LinearLayout.LayoutParams(0, -1, 64f); svp.setMargins(0, 0, dp(10), 0);
+        LinearLayout.LayoutParams svp = new LinearLayout.LayoutParams(0, -1, 64f); Wz.mg(svp, 0, 0, dp(10), 0);
         body.addView(sv, svp);
         setContentView(root); Ads.attachBanner(this);
         setMode(mode);
@@ -154,9 +154,9 @@ public class WallWarEntryActivity extends BaseActivity implements Ui.Themed {
             final int k = i;
             cs[i] = chip(labels[i], i == sel, () -> { p.on(k); for (int j = 0; j < cs.length; j++) { boolean on = j == k; cs[j].setTextColor(on ? 0xFF3A2200 : Color.WHITE); cs[j].setShadowLayer(on ? 0 : dp(1.5f), 0, dp(1.2f), 0xAA000000);
                 cs[j].setBackground(on ? Wz.button(this, 0xFFFFD84A, 0xFFFFA81C, 0xFFB86A00, 14) : Wz.button(this, 0xFF5A47B8, 0xFF3B2B8A, 0xFF1E1450, 14)); cs[j].setPadding(dp(10), dp(6), dp(10), dp(9)); } }, tag + i);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.leftMargin = dp(6); box.addView(cs[i], lp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.setMarginStart(dp(6)); box.addView(cs[i], lp);
         }
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, -2); bl.rightMargin = dp(14); options.addView(box, bl);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, -2); bl.setMarginEnd(dp(14)); options.addView(box, bl);
     }
 
     private void refreshBoards() {

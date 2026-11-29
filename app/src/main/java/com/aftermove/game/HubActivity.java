@@ -323,10 +323,10 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
         coinsTv.setTag("coins"); diamondsTv.setTag("diamonds"); coinsTv.setContentDescription(getString(R.string.a11y_coins)); diamondsTv.setContentDescription(getString(R.string.a11y_diamonds));
         ar(chrome, flipIf(refImg("rc_coinpill.webp"), rtlH), 370.6f, 18.1f, 152, 44, HomeShapes.RefLayout.LEFT, 1.104f);
         ar(chrome, refImg("refcoin.webp"), 355.6f, 16.1f, 46, 46, HomeShapes.RefLayout.LEFT, 1.104f);
-        ar(chrome, coinsTv, 404.6f, 22.1f, 76, 36, HomeShapes.RefLayout.LEFT, 1.104f);
+        ar(chrome, coinsTv, 398.6f, 22.1f, 76, 36, HomeShapes.RefLayout.LEFT, 1.104f);
         ar(chrome, flipIf(refImg("rc_gempill.webp"), rtlH), 570.6f, 18.1f, 152, 44, HomeShapes.RefLayout.LEFT, 1.104f);
         ar(chrome, refImg("refgem.webp"), 553.6f, 14.1f, 52, 50, HomeShapes.RefLayout.LEFT, 1.104f);
-        ar(chrome, diamondsTv, 604.6f, 22.1f, 76, 36, HomeShapes.RefLayout.LEFT, 1.104f);
+        ar(chrome, diamondsTv, 598.6f, 22.1f, 76, 36, HomeShapes.RefLayout.LEFT, 1.104f);
         for (int k = 0; k < 2; k++) {
             View plus = new View(this); plus.setContentDescription(getString(R.string.rewards)); plus.setTag(k == 0 ? "coins_plus" : "diamonds_plus");
             plus.setOnClickListener(v -> startActivity(new Intent(this, RewardsActivity.class)));

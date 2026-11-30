@@ -1,0 +1,7 @@
+* -text
+*.remap binary
+*.scn binary
+*.ctex binary
+*.binary binary
+*.sparsepck binary
+*.gdc binary

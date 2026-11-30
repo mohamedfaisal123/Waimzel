@@ -47,8 +47,18 @@ public class GameActivity extends AppCompatActivity implements GodotHost {
         });
     }
 
+    /** Godot supports one engine per process. If this process already started one (for example Android Studio "Apply Changes" kept the old process), end it so the next Play gets a clean process. */
+    private static boolean engineStarted = false;
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (engineStarted) {
+            Log.e(TAG, "Godot already started in this process; closing it. Press Play again.");
+            android.widget.Toast.makeText(this, "Old Godot process closed. Press Play again.", android.widget.Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        engineStarted = true;
         status("1. GameActivity started (Play worked). ABI: " + android.os.Build.SUPPORTED_ABIS[0] + ", GLES: 0x" + Integer.toHexString(
             ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getDeviceConfigurationInfo().reqGlEsVersion));
         watchdog();
@@ -114,7 +124,7 @@ public class GameActivity extends AppCompatActivity implements GodotHost {
     @Override public void onGodotSetupCompleted() { status("2. Godot engine setup completed (pck: --main-pack)"); }
     @Override public void onGodotMainLoopStarted() { status("3. Godot main loop started (PCK loaded)"); }
     /** Only one Godot engine per process is supported, so end this process when the screen closes: the next Play starts a clean engine. */
-    @Override protected void onDestroy() { super.onDestroy(); android.os.Process.killProcess(android.os.Process.myPid()); }
+    @Override protected void onDestroy() { super.onDestroy(); if (isFinishing()) android.os.Process.killProcess(android.os.Process.myPid()); }
     @Override public void onGodotForceQuit(Godot g) { finish(); }
     @Override public boolean onGodotForceQuit(int id) { finish(); return true; }
 }

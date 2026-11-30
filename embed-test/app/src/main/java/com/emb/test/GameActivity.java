@@ -84,20 +84,23 @@ public class GameActivity extends AppCompatActivity implements GodotHost {
     private void watchdog() {
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
             if (lines.containsKey('2')) return;
-            status("X. Godot setup did not finish in 5 s. Native log below");
+            status("X. Godot setup did not finish in 5 s. First errors of this process:");
             new Thread(() -> {
                 StringBuilder sb = new StringBuilder();
                 try {
-                    Process pr = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "-t", "400"});
+                    Process pr = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "--pid=" + android.os.Process.myPid(), "-t", "4000"});
                     java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(pr.getInputStream()));
-                    String l; java.util.ArrayList<String> keep = new java.util.ArrayList<>();
-                    while ((l = r.readLine()) != null) {
+                    String l; java.util.LinkedHashSet<String> first = new java.util.LinkedHashSet<>();
+                    // first distinct warning/error lines of this process (the first error is the cause; later ones repeat)
+                    while ((l = r.readLine()) != null && first.size() < 12) {
                         String lc = l.toLowerCase();
-                        if (lc.contains("godot") || lc.contains("androidruntime") || lc.contains("fatal")) keep.add(l);
+                        boolean bad = l.contains(" E ") || l.contains(" W ") || l.contains(" F ") || lc.contains("fatal");
+                        if (!bad) continue;
+                        int i = l.indexOf(": "); String msg = i > 0 ? l.substring(i + 2) : l;
+                        if (msg.length() > 140) msg = msg.substring(0, 140);
+                        first.add(msg);
                     }
-                    for (int i = Math.max(0, keep.size() - 14); i < keep.size(); i++) {
-                        String k = keep.get(i); sb.append(k.length() > 150 ? k.substring(0, 150) : k).append('\n'); Log.e(TAG, "native: " + k);
-                    }
+                    for (String k : first) { sb.append(k).append('\n'); Log.e(TAG, "native: " + k); }
                 } catch (Exception e) { sb.append("logcat read failed: ").append(e); }
                 final String out = sb.toString();
                 runOnUiThread(() -> { if (statusView != null) statusView.append("\n" + out); });
@@ -110,6 +113,8 @@ public class GameActivity extends AppCompatActivity implements GodotHost {
     }
     @Override public void onGodotSetupCompleted() { status("2. Godot engine setup completed (pck: --main-pack)"); }
     @Override public void onGodotMainLoopStarted() { status("3. Godot main loop started (PCK loaded)"); }
+    /** Only one Godot engine per process is supported, so end this process when the screen closes: the next Play starts a clean engine. */
+    @Override protected void onDestroy() { super.onDestroy(); android.os.Process.killProcess(android.os.Process.myPid()); }
     @Override public void onGodotForceQuit(Godot g) { finish(); }
     @Override public boolean onGodotForceQuit(int id) { finish(); return true; }
 }

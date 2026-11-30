@@ -565,4 +565,6 @@
     <string name="prof_err_bad_name">3 到 16 个字母、数字或下划线。</string>
     <string name="prof_err_taken">该用户名已被使用。</string>
     <string name="dragon_back">返回</string>
+    <string name="credits_title">致谢与许可</string>
+    <string name="credits_third_party">第三方许可 (Godot)</string>
 </resources>

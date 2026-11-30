@@ -3,11 +3,15 @@ config_version=5
 config/name="EmbTest"
 config/icon="res://icon.svg"
 run/main_scene="res://main.tscn"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.09, 0.05, 0.16, 1)
+boot_splash/minimum_display_time=0
 [display]
 window/size/viewport_width=960
 window/size/viewport_height=540
 window/handheld/orientation=0
 [rendering]
+environment/defaults/default_clear_color=Color(0.09, 0.05, 0.16, 1)
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true

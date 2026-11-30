@@ -565,4 +565,6 @@
     <string name="prof_err_bad_name">3 bis 16 Buchstaben, Ziffern oder Unterstrich.</string>
     <string name="prof_err_taken">Dieser Benutzername ist vergeben.</string>
     <string name="dragon_back">Zurück</string>
+    <string name="credits_title">Danksagungen und Lizenzen</string>
+    <string name="credits_third_party">Lizenzen von Drittanbietern (Godot)</string>
 </resources>

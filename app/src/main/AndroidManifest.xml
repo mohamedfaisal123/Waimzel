@@ -30,6 +30,7 @@
         <activity android:name=".TasksActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".BoardActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".FriendsActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
+        <activity android:name=".CreditsActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".InviteActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".DailyActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".RewardsActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>

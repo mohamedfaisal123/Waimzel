@@ -165,6 +165,7 @@ public class SettingsActivity extends BaseActivity implements WzDialog.OverPage 
             TextView cr = btn("Copy last crash report", "set_copy_crash", false, () -> { ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("crash", CrashLog.last(this))); android.widget.Toast.makeText(this, "Copied", android.widget.Toast.LENGTH_SHORT).show(); });
             cr.setTextSize(13); b4.addView(cr, lp(-2, -2, 0, 0, 0, 0, 4));
         }
+        TextView cred = btn(getString(R.string.credits_title), "set_credits", false, () -> startActivity(new android.content.Intent(this, CreditsActivity.class))); cred.setTextSize(13); b4.addView(cred, lp(-2, -2, 0, 0, 0, 0, 4));
         String ver = "";
         try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
         TextView vv = tv(getString(R.string.set_version, ver == null ? "" : ver), 12, SOFT); vv.setTag("set_version"); vv.setShadowLayer(0, 0, 0, 0); vv.setGravity(Gravity.END); b4.addView(vv, lp(-1, -2, 0, 0, 0, 0, 0));

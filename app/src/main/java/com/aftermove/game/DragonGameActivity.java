@@ -49,6 +49,8 @@ public class DragonGameActivity extends FragmentActivity implements GodotHost {
 
     /** Godot supports one engine per process. If this process already started one (for example Android Studio "Apply Changes" kept the old process), end it so the next Play gets a clean process. */
     private static boolean engineStarted = false;
+    private TextView loading;
+    private void hideLoading() { runOnUiThread(() -> { if (loading != null) { loading.animate().alpha(0f).setDuration(250).withEndAction(() -> loading.setVisibility(View.GONE)).start(); } }); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -62,12 +64,17 @@ public class DragonGameActivity extends FragmentActivity implements GodotHost {
         status("1. DragonGameActivity started (Play worked). ABI: " + android.os.Build.SUPPORTED_ABIS[0] + ", GLES: 0x" + Integer.toHexString(
             ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getDeviceConfigurationInfo().reqGlEsVersion));
         watchdog();
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(this::hideLoading, 12000);
         FrameLayout root = new FrameLayout(this);
         FragmentContainerView c = new FragmentContainerView(this); c.setId(View.generateViewId());
         root.addView(c, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         fragment = new GodotFragment();
         getSupportFragmentManager().beginTransaction().replace(c.getId(), fragment).commitNowAllowingStateLoss();
+        // Waimzel loading screen above the Godot view (the Godot boot logo is turned off in project.godot); removed when the Godot main loop starts
+        loading = new TextView(this); loading.setText(R.string.app_name); loading.setGravity(Gravity.CENTER); loading.setTextColor(0xFFFFE27A); loading.setTextSize(40);
+        loading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); loading.setBackgroundColor(0xFF170D29);
+        root.addView(loading, new FrameLayout.LayoutParams(-1, -1));
         JoystickView joy = new JoystickView(this);
         joy.setListener((x, y) -> { dx = x; dy = y; status(String.format("6. Joystick sent to Godot x=%.2f y=%.2f", x, y)); send(); });
         FrameLayout.LayoutParams jp = new FrameLayout.LayoutParams(Wz.dp(this, 150), Wz.dp(this, 150), Gravity.BOTTOM | Gravity.START); jp.setMargins(Wz.dp(this, 24), 0, 0, Wz.dp(this, 24));
@@ -122,7 +129,7 @@ public class DragonGameActivity extends FragmentActivity implements GodotHost {
         return Collections.singleton(bridge);
     }
     @Override public void onGodotSetupCompleted() { status("2. Godot engine setup completed (project: loose assets, no command line)"); }
-    @Override public void onGodotMainLoopStarted() { status("3. Godot main loop started (PCK loaded)"); }
+    @Override public void onGodotMainLoopStarted() { status("3. Godot main loop started (PCK loaded)"); hideLoading(); }
     /** Only one Godot engine per process is supported, so end this process when the screen closes: the next Play starts a clean engine. */
     @Override protected void onDestroy() { super.onDestroy(); if (isFinishing()) android.os.Process.killProcess(android.os.Process.myPid()); }
     @Override public void onGodotForceQuit(Godot g) { finish(); }

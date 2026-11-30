@@ -565,4 +565,6 @@
     <string name="prof_err_bad_name">Da 3 a 16 lettere, cifre o trattino basso.</string>
     <string name="prof_err_taken">Nome utente già in uso.</string>
     <string name="dragon_back">Indietro</string>
+    <string name="credits_title">Crediti e licenze</string>
+    <string name="credits_third_party">Licenze di terze parti (Godot)</string>
 </resources>

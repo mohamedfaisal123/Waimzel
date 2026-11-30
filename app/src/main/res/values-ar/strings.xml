@@ -590,4 +590,6 @@
     <string name="prof_err_bad_name">من 3 إلى 16 حرفًا أو رقمًا أو شرطة سفلية.</string>
     <string name="prof_err_taken">اسم المستخدم مستخدم بالفعل.</string>
     <string name="dragon_back">رجوع</string>
+    <string name="credits_title">الشكر والتراخيص</string>
+    <string name="credits_third_party">تراخيص الأطراف الثالثة (Godot)</string>
 </resources>

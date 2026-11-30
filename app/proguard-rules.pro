@@ -1,1 +1,4 @@
 -dontwarn com.google.android.gms.**
+-keep class org.godotengine.** { *; }
+-keep class com.aftermove.game.HostBridge { *; }
+-dontwarn org.godotengine.**

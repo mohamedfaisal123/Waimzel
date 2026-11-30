@@ -589,4 +589,5 @@
     <string name="prof_since">Member since %1$s</string>
     <string name="prof_err_bad_name">3 to 16 letters, digits or underscore.</string>
     <string name="prof_err_taken">That username is taken.</string>
+    <string name="dragon_back">Back</string>
 </resources>

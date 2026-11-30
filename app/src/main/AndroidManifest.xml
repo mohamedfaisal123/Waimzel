@@ -34,6 +34,9 @@
         <activity android:name=".DailyActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".RewardsActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".BoxActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
+        <activity android:name=".DragonGameActivity" android:process=":godot" android:launchMode="singleTask" android:exported="false"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen" android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"/>
         <activity android:name=".WallWarEntryActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".LobbyActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <activity android:name=".StageLobbyActivity" android:exported="true" android:screenOrientation="sensorLandscape">

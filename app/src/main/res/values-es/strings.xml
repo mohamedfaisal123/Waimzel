@@ -564,4 +564,5 @@
     <string name="prof_since">Miembro desde %1$s</string>
     <string name="prof_err_bad_name">De 3 a 16 letras, números o guion bajo.</string>
     <string name="prof_err_taken">Ese nombre de usuario ya existe.</string>
+    <string name="dragon_back">Atrás</string>
 </resources>

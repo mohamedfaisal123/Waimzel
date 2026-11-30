@@ -62,7 +62,7 @@ public class HomeRoutingTest {
         HubActivity a = fresh();
         tag(a, "tile1").performClick();
         Intent i = Shadows.shadowOf(a).getNextStartedActivity();
-        assertEquals(WallWarEntryActivity.class.getName(), i.getComponent().getClassName());
+        assertEquals((GodotPlay.ENABLED ? DragonGameActivity.class : WallWarEntryActivity.class).getName(), i.getComponent().getClassName());
     }
     @Test public void settingsOpensSettings() {
         HubActivity a = fresh();

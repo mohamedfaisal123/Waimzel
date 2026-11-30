@@ -479,7 +479,7 @@ public class HubActivity extends BaseActivity implements Ui.Themed {
 
     private void open(int slot) {
         if (Overlay.isShowing(this)) return;
-        if (slot == 1) startActivity(new Intent(this, WallWarEntryActivity.class));
+        if (slot == 1) startActivity(new Intent(this, GodotPlay.ENABLED ? DragonGameActivity.class : WallWarEntryActivity.class));
         else Overlay.show(this, getString(R.string.coming_soon), getString(R.string.soon_body), R.string.close, null, 0, null);
     }
 

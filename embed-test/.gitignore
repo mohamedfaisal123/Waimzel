@@ -10,3 +10,5 @@
 *.aab
 *.jks
 *.keystore
+*.import
+*.uid

@@ -19,7 +19,7 @@ public class MainActivity extends Activity {
         TextView t = new TextView(this);
         t.setText("Embed test (Java host + Godot 4.7.2)"); t.setTextColor(Color.rgb(255, 215, 0)); t.setTextSize(22);
         Button play = new Button(this); play.setText("Play");
-        play.setOnClickListener(v -> startActivity(new Intent(this, GameActivity.class)));
+        play.setOnClickListener(v -> { android.util.Log.i("EmbTest", "0. Play pressed"); startActivity(new Intent(this, GameActivity.class)); });
         l.addView(t); l.addView(play);
         setContentView(l);
     }

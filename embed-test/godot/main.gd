@@ -28,11 +28,16 @@ func _ready() -> void:
 		if an: an.loop_mode = Animation.LOOP_LINEAR; p.play(ANIM_FLY)
 	dragon.position = Vector3(0, 12, 0)
 	cam = Camera3D.new(); add_child(cam); cam.fov = 65
+	if not Engine.has_singleton("HostBridge"): print("HostBridge NOT found")
 	if Engine.has_singleton("HostBridge"):
 		bridge = Engine.get_singleton("HostBridge")
 		bridge.connect("move_dir", _on_move)
 		print("HostBridge connected")
+		bridge.sceneReady()
+var last_ack := 0
 func _on_move(x: float, y: float) -> void:
+	if bridge != null and Time.get_ticks_msec() - last_ack > 400:
+		last_ack = Time.get_ticks_msec(); bridge.signalAck(x, y)
 	dirv = Vector2(clampf(x, -1, 1), clampf(y, -1, 1))
 const SPEED := 16.0   # constant forward speed, the joystick only steers
 var yaw := 0.0; var pitch := 0.0; var roll := 0.0

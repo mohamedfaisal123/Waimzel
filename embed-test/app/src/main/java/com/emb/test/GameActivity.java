@@ -121,7 +121,7 @@ public class GameActivity extends AppCompatActivity implements GodotHost {
         bridge = new HostBridge(godot, this::status);
         return Collections.singleton(bridge);
     }
-    @Override public void onGodotSetupCompleted() { status("2. Godot engine setup completed (pck: --main-pack)"); }
+    @Override public void onGodotSetupCompleted() { status("2. Godot engine setup completed (project: loose assets, no command line)"); }
     @Override public void onGodotMainLoopStarted() { status("3. Godot main loop started (PCK loaded)"); }
     /** Only one Godot engine per process is supported, so end this process when the screen closes: the next Play starts a clean engine. */
     @Override protected void onDestroy() { super.onDestroy(); if (isFinishing()) android.os.Process.killProcess(android.os.Process.myPid()); }

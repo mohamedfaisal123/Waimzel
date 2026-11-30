@@ -5,10 +5,8 @@
 .DS_Store
 /build/
 /app/build/
-.godot/
+/godot/.godot/
 *.apk
 *.aab
 *.jks
 *.keystore
-*.import
-*.uid

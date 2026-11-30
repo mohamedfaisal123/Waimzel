@@ -31,8 +31,7 @@ import java.util.Set;
 public class GameActivity extends AppCompatActivity implements GodotHost {
     private GodotFragment fragment;
     private HostBridge bridge;
-    private String packPath;
-    private float dx = 0, dy = 0;
+        private float dx = 0, dy = 0;
     private static final String TAG = "EmbTest";
     private TextView statusView;
     private final Map<Character, String> lines = new LinkedHashMap<>();
@@ -50,10 +49,9 @@ public class GameActivity extends AppCompatActivity implements GodotHost {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        try {
-            packPath = copyPack();
-            status("1. GameActivity started (Play worked). PCK copied: " + new File(packPath).length() + " bytes");
-        } catch (Exception e) { Log.e(TAG, "PCK copy failed", e); throw new RuntimeException(e); }
+        status("1. GameActivity started (Play worked). ABI: " + android.os.Build.SUPPORTED_ABIS[0] + ", GLES: 0x" + Integer.toHexString(
+            ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getDeviceConfigurationInfo().reqGlEsVersion));
+        watchdog();
         FrameLayout root = new FrameLayout(this);
         FragmentContainerView c = new FragmentContainerView(this); c.setId(View.generateViewId());
         root.addView(c, new FrameLayout.LayoutParams(-1, -1));
@@ -77,17 +75,35 @@ public class GameActivity extends AppCompatActivity implements GodotHost {
 
     private void send() { if (bridge != null) bridge.move(dx, dy); }
 
-    private String copyPack() throws Exception {
-        File out = new File(getFilesDir(), "game.pck");
-        try (InputStream in = getAssets().open("game.pck"); FileOutputStream o = new FileOutputStream(out)) {
-            byte[] buf = new byte[65536]; int n; while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
-        }
-        return out.getAbsolutePath();
-    }
-
     @Override public Activity getActivity() { return this; }
     @Override public Godot getGodot() { return fragment != null ? fragment.getGodot() : null; }
-    @Override public List<String> getCommandLine() { return Arrays.asList("--main-pack", packPath); }
+    /** The Godot project is loose files in assets/ (like a Godot-exported APK), so no arguments are needed. */
+    @Override public List<String> getCommandLine() { return Collections.emptyList(); }
+
+    /** If Godot setup (step 2) has not reported within 5 s, show the native Godot log lines so the reason is visible. */
+    private void watchdog() {
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            if (lines.containsKey('2')) return;
+            status("X. Godot setup did not finish in 5 s. Native log below");
+            new Thread(() -> {
+                StringBuilder sb = new StringBuilder();
+                try {
+                    Process pr = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "-t", "400"});
+                    java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(pr.getInputStream()));
+                    String l; java.util.ArrayList<String> keep = new java.util.ArrayList<>();
+                    while ((l = r.readLine()) != null) {
+                        String lc = l.toLowerCase();
+                        if (lc.contains("godot") || lc.contains("androidruntime") || lc.contains("fatal")) keep.add(l);
+                    }
+                    for (int i = Math.max(0, keep.size() - 14); i < keep.size(); i++) {
+                        String k = keep.get(i); sb.append(k.length() > 150 ? k.substring(0, 150) : k).append('\n'); Log.e(TAG, "native: " + k);
+                    }
+                } catch (Exception e) { sb.append("logcat read failed: ").append(e); }
+                final String out = sb.toString();
+                runOnUiThread(() -> { if (statusView != null) statusView.append("\n" + out); });
+            }).start();
+        }, 5000);
+    }
     @Override public Set<GodotPlugin> getHostPlugins(Godot godot) {
         bridge = new HostBridge(godot, this::status);
         return Collections.singleton(bridge);
